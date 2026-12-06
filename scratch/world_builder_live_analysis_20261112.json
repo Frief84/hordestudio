@@ -1,0 +1,131 @@
+{
+  "shape": "valid",
+  "directory": {
+    "score": 14,
+    "issues": [
+      {
+        "area": "Locations",
+        "count": 5,
+        "detail": "missing a player-facing description or search tags",
+        "pass": "Structure"
+      },
+      {
+        "area": "Map",
+        "count": 5,
+        "detail": "still rely on inferred region or map roles",
+        "pass": "Structure"
+      },
+      {
+        "area": "People",
+        "count": 5,
+        "detail": "missing a public impression or persona",
+        "pass": "People"
+      },
+      {
+        "area": "People",
+        "count": 5,
+        "detail": "missing a starting place or home",
+        "pass": "People"
+      },
+      {
+        "area": "Living world",
+        "count": 5,
+        "detail": "missing a schedule or off-screen agenda",
+        "pass": "People"
+      },
+      {
+        "area": "Households",
+        "count": 5,
+        "detail": "not linked to a household, family or organization",
+        "pass": "People"
+      }
+    ],
+    "counts": {
+      "regions": 0,
+      "locations": 5,
+      "people": 5,
+      "items": 0,
+      "groups": 0
+    }
+  },
+  "pathways": [
+    "Uni-directional path: \"Smithy\" exits to \"Village Square\", but \"Village Square\" has no way back.",
+    "Uni-directional path: \"River Gate\" exits to \"Village Square\", but \"Village Square\" has no way back."
+  ],
+  "references": {
+    "broken": [],
+    "suggestions": {}
+  },
+  "lint": [
+    {
+      "sev": "warning",
+      "area": "Locations",
+      "msg": "\"Smithy\" leads to \"Village Square\", but \"Village Square\" has no way back — the connection works in one direction only. Add the return exit, or tick 1-Way if that is intended."
+    },
+    {
+      "sev": "warning",
+      "area": "Locations",
+      "msg": "\"River Gate\" leads to \"Village Square\", but \"Village Square\" has no way back — the connection works in one direction only. Add the return exit, or tick 1-Way if that is intended."
+    },
+    {
+      "sev": "warning",
+      "area": "Map",
+      "msg": "\"Smithy\" is unreachable — no chain of exits leads there from the start location."
+    },
+    {
+      "sev": "warning",
+      "area": "Map",
+      "msg": "\"River Gate\" is unreachable — no chain of exits leads there from the start location."
+    }
+  ],
+  "calibration": [
+    {
+      "type": "set_start_location",
+      "title": "No starting location is set"
+    },
+    {
+      "type": "raise_context_size",
+      "title": "No context size set"
+    },
+    {
+      "type": "add_reciprocal_exit",
+      "title": "\"Village Square\" has no way back to \"Smithy\""
+    },
+    {
+      "type": "add_reciprocal_exit",
+      "title": "\"Village Square\" has no way back to \"River Gate\""
+    },
+    {
+      "type": "report_orphan",
+      "title": "\"Smithy\" cannot be reached"
+    },
+    {
+      "type": "report_orphan",
+      "title": "\"River Gate\" cannot be reached"
+    },
+    {
+      "type": "report_directory_gap",
+      "title": "5 locations need enrichment"
+    },
+    {
+      "type": "report_directory_gap",
+      "title": "5 locations need enrichment"
+    },
+    {
+      "type": "report_directory_gap",
+      "title": "5 persons need enrichment"
+    },
+    {
+      "type": "report_directory_gap",
+      "title": "5 persons need enrichment"
+    },
+    {
+      "type": "report_directory_gap",
+      "title": "5 persons need enrichment"
+    },
+    {
+      "type": "report_directory_gap",
+      "title": "5 persons need enrichment"
+    }
+  ]
+}

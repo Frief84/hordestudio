@@ -1,0 +1,721 @@
+{
+  "setup": {
+    "worldId": "world_haus_am_apfelbaum_gameplay_object_test_20261113",
+    "timelineId": "wsess_object_objects_1794525752232",
+    "initialState": {
+      "playerLocation": "loc_flur",
+      "inventory": [],
+      "entityStates": {
+        "npc_mara": {
+          "location": "loc_garten",
+          "observations": [],
+          "goal": "Bis Sonntagmittag die Gemüsebeete für einen gemeinsamen Pflanztag vorbereiten und von Jonas die noch ausstehende Schlauchreparatur bekommen.",
+          "goalProgress": 0,
+          "goalDifficulty": 20,
+          "goalAutonomy": "medium",
+          "goalStatus": "active",
+          "goalSteps": [
+            "Beete und Regentonne kontrollieren",
+            "Jonas nach dem Gartenschlauch fragen",
+            "Elif um Hilfe beim Beschriften der Beete bitten",
+            "Pflanztag vorbereiten"
+          ],
+          "goalStepIndex": 0,
+          "goalStepReported": -1,
+          "goalHistory": []
+        },
+        "npc_jonas": {
+          "location": "loc_kueche",
+          "observations": [],
+          "goal": "Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt.",
+          "goalProgress": 0,
+          "goalDifficulty": 15,
+          "goalAutonomy": "medium",
+          "goalStatus": "active",
+          "goalSteps": [
+            "Ersatzstück im Schuppen suchen",
+            "Schlauch reparieren",
+            "Mara gegenüber den Unfall zugeben",
+            "Reparatur gemeinsam prüfen"
+          ],
+          "goalStepIndex": 0,
+          "goalStepReported": -1,
+          "goalHistory": []
+        },
+        "npc_elif": {
+          "location": "loc_wohnzimmer",
+          "observations": [],
+          "goal": "Ein kleines handgezeichnetes Pflanzenschild-Set für Maras Beete fertigstellen und die beiden anderen für ein gemeinsames Essen im Garten gewinnen.",
+          "goalProgress": 0,
+          "goalDifficulty": 15,
+          "goalAutonomy": "medium",
+          "goalStatus": "active",
+          "goalSteps": [
+            "Die Namen der Pflanzen bei Mara erfragen",
+            "Schilder zeichnen",
+            "Mit Jonas nach geeignetem Holz fragen",
+            "Schilder im Garten aufstellen"
+          ],
+          "goalStepIndex": 0,
+          "goalStepReported": -1,
+          "goalHistory": []
+        },
+        "obj_fenster": {
+          "location": "loc_kueche",
+          "observations": []
+        },
+        "obj_apfelbaum": {
+          "location": "loc_garten",
+          "observations": []
+        },
+        "obj_kuechentisch": {
+          "location": "loc_kueche",
+          "observations": []
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "testId": "O01",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_79553da7dcfb11ea64e52481_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.location",
+        "entityStates.npc_mara.goalStates",
+        "entityStates.npc_mara.goalSelection",
+        "entityStates.npc_mara.goalBlockedReason",
+        "entityStates.npc_mara.goalWaitStatus",
+        "entityStates.npc_mara.lastKnownLocation",
+        "entityStates.npc_mara.journey",
+        "entityStates.npc_mara.currentActivity",
+        "entityStates.npc_jonas.location",
+        "entityStates.npc_jonas.goalStates",
+        "entityStates.npc_jonas.goalSelection",
+        "entityStates.npc_jonas.goalBlockedReason",
+        "entityStates.npc_jonas.goalWaitStatus",
+        "entityStates.npc_jonas.lastKnownLocation",
+        "entityStates.npc_jonas.journey",
+        "entityStates.npc_jonas.currentActivity",
+        "entityStates.npc_elif.location",
+        "entityStates.npc_elif.goalStates",
+        "entityStates.npc_elif.goalSelection",
+        "entityStates.npc_elif.goalBlockedReason",
+        "entityStates.npc_elif.goalWaitStatus",
+        "entityStates.npc_elif.lastKnownLocation",
+        "entityStates.npc_elif.journey",
+        "entityStates.npc_elif.currentActivity",
+        "entityStates.obj_fenster.goalStates",
+        "entityStates.obj_fenster.goalSelection",
+        "entityStates.obj_apfelbaum.goalStates",
+        "entityStates.obj_apfelbaum.goalSelection",
+        "entityStates.obj_kuechentisch.goalStates",
+        "entityStates.obj_kuechentisch.goalSelection",
+        "entityStates.player",
+        "locationStates.loc_haus.lastEnteredTurn",
+        "locationStates.loc_haus.lastExitedTurn",
+        "locationStates.loc_flur.prosperity",
+        "locationStates.loc_flur.lastExitedTurn",
+        "locationStates.loc_wohnzimmer.prosperity",
+        "locationStates.loc_zimmer_mara.prosperity",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "locationStates.loc_garten.lastExitedTurn",
+        "locationStates.loc_schuppen.lastEnteredTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "O02",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_305e106db65873860dc3a88e_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "inventory.0",
+        "entityStates.npc_mara.location",
+        "entityStates.npc_mara.goalStates.Bis Sonntagmittag die Gemüsebeete für einen gemeinsamen Pflanztag vorbereiten und von Jonas die noch ausstehende Schlauchreparatur bekommen..goalBlockedReason",
+        "entityStates.npc_mara.goalStates.Bis Sonntagmittag die Gemüsebeete für einen gemeinsamen Pflanztag vorbereiten und von Jonas die noch ausstehende Schlauchreparatur bekommen..goalWaitStatus",
+        "entityStates.npc_mara.goalSelection.turn",
+        "entityStates.npc_mara.journey",
+        "entityStates.npc_mara.currentActivity",
+        "entityStates.npc_jonas.location",
+        "entityStates.npc_jonas.goalStates.Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt..goalBlockedReason",
+        "entityStates.npc_jonas.goalStates.Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt..goalWaitStatus",
+        "entityStates.npc_jonas.goalSelection.turn",
+        "entityStates.npc_jonas.journey",
+        "entityStates.npc_jonas.currentActivity",
+        "entityStates.npc_elif.location",
+        "entityStates.npc_elif.goalStates.Ein kleines handgezeichnetes Pflanzenschild-Set für Maras Beete fertigstellen und die beiden anderen für ein gemeinsames Essen im Garten gewinnen..goalBlockedReason",
+        "entityStates.npc_elif.goalStates.Ein kleines handgezeichnetes Pflanzenschild-Set für Maras Beete fertigstellen und die beiden anderen für ein gemeinsames Essen im Garten gewinnen..goalWaitStatus",
+        "entityStates.npc_elif.goalSelection.turn",
+        "entityStates.npc_elif.journey",
+        "entityStates.npc_elif.currentActivity",
+        "entityStates.obj_fenster.goalSelection.turn",
+        "entityStates.obj_apfelbaum.goalSelection.turn",
+        "entityStates.obj_kuechentisch.goalSelection.turn",
+        "entityStates.player.observations",
+        "entityStates.item_axt",
+        "locationStates.loc_kueche.prosperity",
+        "locationStates.loc_zimmer_jonas.prosperity",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "O03",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_798149f0f7ef975c13a704d0_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "inventory.0",
+        "entityStates.npc_mara.observations.0",
+        "entityStates.npc_mara.goalSelection.turn",
+        "entityStates.npc_jonas.observations.0",
+        "entityStates.npc_jonas.goalSelection.turn",
+        "entityStates.npc_jonas.goalSelection.candidates.0.score",
+        "entityStates.npc_jonas.goalSelection.candidates.0.factors.executable",
+        "entityStates.npc_jonas.goalBlockedReason",
+        "entityStates.npc_jonas.goalWaitStatus",
+        "entityStates.npc_jonas.goalActionProgress",
+        "entityStates.npc_jonas.inventory",
+        "entityStates.npc_jonas.goalActionProposal",
+        "entityStates.npc_jonas.goalLastAction",
+        "entityStates.npc_elif.goalSelection.turn",
+        "entityStates.obj_fenster.goalSelection.turn",
+        "entityStates.obj_apfelbaum.observations.0",
+        "entityStates.obj_apfelbaum.observations.1",
+        "entityStates.obj_apfelbaum.goalSelection.turn",
+        "entityStates.obj_kuechentisch.goalSelection.turn",
+        "entityStates.item_axt.observations",
+        "entityStates.item_gartenschlauch",
+        "locationStates.loc_flur.prosperity",
+        "locationStates.loc_zimmer_mara.prosperity",
+        "locationStates.loc_zimmer_jonas.prosperity",
+        "locationStates.loc_garten.prosperity",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "O04",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_424028527718670b1d223bab_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations.1",
+        "entityStates.npc_mara.goalSelection.turn",
+        "entityStates.npc_jonas.observations.1",
+        "entityStates.npc_jonas.goalStates.Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt..goalBlockedReason",
+        "entityStates.npc_jonas.goalStates.Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt..goalWaitStatus",
+        "entityStates.npc_jonas.goalStates.Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt..goalActionProposal",
+        "entityStates.npc_jonas.goalStates.Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt..goalActionProgress",
+        "entityStates.npc_jonas.goalStates.Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt..goalLastAction",
+        "entityStates.npc_jonas.goalSelection.turn",
+        "entityStates.npc_jonas.goalSelection.candidates.0.score",
+        "entityStates.npc_jonas.goalSelection.candidates.0.factors.executable",
+        "entityStates.npc_jonas.goalBlockedReason",
+        "entityStates.npc_jonas.goalWaitStatus",
+        "entityStates.npc_elif.goalSelection.turn",
+        "entityStates.obj_fenster.goalSelection.turn",
+        "entityStates.obj_apfelbaum.goalSelection.turn",
+        "entityStates.obj_kuechentisch.goalSelection.turn",
+        "entityStates.player.location",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "locationStates.loc_schuppen.prosperity",
+        "locationStates.loc_schuppen.lastExitedTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "O05",
+      "errorCode": "intent_source_coverage_failed",
+      "modelCalls": 1,
+      "executedActions": [
+        {
+          "action_id": "turn_424028527718670b1d223bab_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": []
+    },
+    {
+      "testId": "O06",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_d27a40d933711cc3736d8b80_action_0",
+          "outcome": "blocked"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.goalSelection.turn",
+        "entityStates.npc_jonas.observations.2",
+        "entityStates.npc_jonas.goalStates.Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt..goalBlockedReason",
+        "entityStates.npc_jonas.goalStates.Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt..goalWaitStatus",
+        "entityStates.npc_jonas.goalSelection.turn",
+        "entityStates.npc_elif.goalSelection.turn",
+        "entityStates.obj_fenster.goalSelection.turn",
+        "entityStates.obj_apfelbaum.observations.2",
+        "entityStates.obj_apfelbaum.goalSelection.turn",
+        "entityStates.obj_kuechentisch.goalSelection.turn",
+        "locationStates.loc_zimmer_mara.prosperity",
+        "locationStates.loc_zimmer_elif.prosperity",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "O07",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_071383bbf97499500be1c7c8_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.goalSelection.turn",
+        "entityStates.npc_jonas.observations.3",
+        "entityStates.npc_jonas.goalSelection.turn",
+        "entityStates.npc_elif.goalSelection.turn",
+        "entityStates.obj_fenster.goalSelection.turn",
+        "entityStates.obj_apfelbaum.observations.3",
+        "entityStates.obj_apfelbaum.observations.4",
+        "entityStates.obj_apfelbaum.goalSelection.turn",
+        "entityStates.obj_kuechentisch.goalSelection.turn",
+        "entityStates.player.location",
+        "locationStates.loc_flur.prosperity",
+        "locationStates.loc_kueche.lastEnteredTurn",
+        "locationStates.loc_zimmer_mara.prosperity",
+        "locationStates.loc_garten.lastExitedTurn",
+        "locationStates.loc_schuppen.prosperity",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "O08",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_64ca5d9cf23256cad33f23b3_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.goalSelection.turn",
+        "entityStates.npc_jonas.location",
+        "entityStates.npc_jonas.goalSelection.turn",
+        "entityStates.npc_jonas.lastKnownLocation",
+        "entityStates.npc_jonas.currentActivity",
+        "entityStates.npc_jonas.journey",
+        "entityStates.npc_elif.observations.0",
+        "entityStates.npc_elif.goalSelection.turn",
+        "entityStates.obj_fenster.observations.0",
+        "entityStates.obj_fenster.goalSelection.turn",
+        "entityStates.obj_apfelbaum.observations.5",
+        "entityStates.obj_apfelbaum.goalSelection.turn",
+        "entityStates.obj_kuechentisch.observations.0",
+        "entityStates.obj_kuechentisch.goalSelection.turn",
+        "locationStates.loc_flur.prosperity",
+        "locationStates.loc_wohnzimmer.prosperity",
+        "locationStates.loc_zimmer_mara.prosperity",
+        "locationStates.loc_schuppen.prosperity",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "O09",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_de1419f1bb1702e1b16dd158_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations.2",
+        "entityStates.npc_mara.observations.3",
+        "entityStates.npc_mara.goalSelection.turn",
+        "entityStates.npc_jonas.location",
+        "entityStates.npc_jonas.goalSelection.turn",
+        "entityStates.npc_jonas.currentActivity",
+        "entityStates.npc_jonas.journey",
+        "entityStates.npc_elif.observations.1",
+        "entityStates.npc_elif.goalSelection.turn",
+        "entityStates.obj_fenster.observations.1",
+        "entityStates.obj_fenster.goalSelection.turn",
+        "entityStates.obj_apfelbaum.goalSelection.turn",
+        "entityStates.obj_kuechentisch.observations.1",
+        "entityStates.obj_kuechentisch.goalSelection.turn",
+        "entityStates.player.location",
+        "locationStates.loc_wohnzimmer.prosperity",
+        "locationStates.loc_kueche.lastExitedTurn",
+        "locationStates.loc_zimmer_elif.prosperity",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "O10",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_205b3baed9e43caceaaa89ab_action_0",
+          "outcome": "blocked"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations.4",
+        "entityStates.npc_mara.goalSelection.turn",
+        "entityStates.npc_jonas.observations.4",
+        "entityStates.npc_jonas.goalSelection.turn",
+        "entityStates.npc_elif.goalSelection.turn",
+        "entityStates.obj_fenster.goalSelection.turn",
+        "entityStates.obj_apfelbaum.observations.6",
+        "entityStates.obj_apfelbaum.goalSelection.turn",
+        "entityStates.obj_kuechentisch.goalSelection.turn",
+        "locationStates.loc_zimmer_elif.prosperity",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "O11",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_6ead79ee707141e93742ac56_action_0",
+          "outcome": "blocked"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.goalSelection.turn",
+        "entityStates.npc_jonas.observations.5",
+        "entityStates.npc_jonas.goalSelection.turn",
+        "entityStates.npc_elif.goalSelection.turn",
+        "entityStates.obj_fenster.goalSelection.turn",
+        "entityStates.obj_apfelbaum.observations.7",
+        "entityStates.obj_apfelbaum.goalSelection.turn",
+        "entityStates.obj_kuechentisch.goalSelection.turn",
+        "locationStates.loc_flur.prosperity",
+        "locationStates.loc_zimmer_jonas.prosperity",
+        "locationStates.loc_garten.prosperity",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "O12",
+      "errorCode": "intent_source_coverage_failed",
+      "modelCalls": 1,
+      "executedActions": [
+        {
+          "action_id": "turn_6ead79ee707141e93742ac56_action_0",
+          "outcome": "blocked"
+        }
+      ],
+      "changed": []
+    },
+    {
+      "testId": "O13",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_aa2e87a2d083abf578eda27f_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.goalSelection.turn",
+        "entityStates.npc_jonas.observations.6",
+        "entityStates.npc_jonas.goalSelection.turn",
+        "entityStates.npc_elif.goalSelection.turn",
+        "entityStates.obj_fenster.goalSelection.turn",
+        "entityStates.obj_apfelbaum.observations.8",
+        "entityStates.obj_apfelbaum.goalSelection.turn",
+        "entityStates.obj_kuechentisch.goalSelection.turn",
+        "entityStates.player.location",
+        "locationStates.loc_wohnzimmer.prosperity",
+        "locationStates.loc_kueche.lastEnteredTurn",
+        "locationStates.loc_garten.prosperity",
+        "locationStates.loc_garten.lastExitedTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "O14",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_4c1954cab5864ab78488635e_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "inventory.1",
+        "entityStates.npc_mara.observations.5",
+        "entityStates.npc_mara.observations.6",
+        "entityStates.npc_mara.goalSelection.turn",
+        "entityStates.npc_jonas.goalSelection.turn",
+        "entityStates.npc_elif.observations.2",
+        "entityStates.npc_elif.goalSelection.turn",
+        "entityStates.obj_fenster.observations.2",
+        "entityStates.obj_fenster.goalSelection.turn",
+        "entityStates.obj_apfelbaum.goalSelection.turn",
+        "entityStates.obj_kuechentisch.observations.2",
+        "entityStates.obj_kuechentisch.goalSelection.turn",
+        "entityStates.item_tasse",
+        "locationStates.loc_zimmer_jonas.prosperity",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "O15",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_5fe98b2adf2e39c8cbd7f30e_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "inventory.1",
+        "entityStates.npc_mara.location",
+        "entityStates.npc_mara.goalSelection.turn",
+        "entityStates.npc_mara.lastKnownLocation",
+        "entityStates.npc_mara.currentActivity",
+        "entityStates.npc_mara.journey",
+        "entityStates.npc_jonas.location",
+        "entityStates.npc_jonas.observations.7",
+        "entityStates.npc_jonas.goalSelection.turn",
+        "entityStates.npc_jonas.lastKnownLocation",
+        "entityStates.npc_jonas.currentActivity",
+        "entityStates.npc_jonas.journey",
+        "entityStates.npc_elif.observations.3",
+        "entityStates.npc_elif.goalSelection.turn",
+        "entityStates.npc_elif.currentActivity",
+        "entityStates.obj_fenster.observations.3",
+        "entityStates.obj_fenster.goalSelection.turn",
+        "entityStates.obj_apfelbaum.goalSelection.turn",
+        "entityStates.obj_kuechentisch.observations.3",
+        "entityStates.obj_kuechentisch.goalSelection.turn",
+        "entityStates.item_tasse.quantity",
+        "entityStates.item_tasse.location",
+        "entityStates.item_tasse.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "O16",
+      "errorCode": "Insufficient context space",
+      "modelCalls": 1,
+      "executedActions": [
+        {
+          "action_id": "turn_5fe98b2adf2e39c8cbd7f30e_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": []
+    },
+    {
+      "testId": "O17",
+      "errorCode": "Insufficient context space",
+      "modelCalls": 1,
+      "executedActions": [
+        {
+          "action_id": "turn_5fe98b2adf2e39c8cbd7f30e_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": []
+    },
+    {
+      "testId": "O18",
+      "errorCode": "Insufficient context space",
+      "modelCalls": 1,
+      "executedActions": [
+        {
+          "action_id": "turn_5fe98b2adf2e39c8cbd7f30e_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": []
+    },
+    {
+      "testId": "O19",
+      "errorCode": "Insufficient context space",
+      "modelCalls": 1,
+      "executedActions": [
+        {
+          "action_id": "turn_5fe98b2adf2e39c8cbd7f30e_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": []
+    },
+    {
+      "testId": "O20",
+      "errorCode": "Insufficient context space",
+      "modelCalls": 1,
+      "executedActions": [
+        {
+          "action_id": "turn_5fe98b2adf2e39c8cbd7f30e_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": []
+    },
+    {
+      "testId": "O21",
+      "errorCode": "Insufficient context space",
+      "modelCalls": 1,
+      "executedActions": [
+        {
+          "action_id": "turn_5fe98b2adf2e39c8cbd7f30e_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": []
+    },
+    {
+      "testId": "O22",
+      "errorCode": "Insufficient context space",
+      "modelCalls": 1,
+      "executedActions": [
+        {
+          "action_id": "turn_5fe98b2adf2e39c8cbd7f30e_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": []
+    },
+    {
+      "testId": "O23",
+      "errorCode": "Insufficient context space",
+      "modelCalls": 1,
+      "executedActions": [
+        {
+          "action_id": "turn_5fe98b2adf2e39c8cbd7f30e_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": []
+    },
+    {
+      "testId": "O24",
+      "errorCode": "Insufficient context space",
+      "modelCalls": 1,
+      "executedActions": [
+        {
+          "action_id": "turn_5fe98b2adf2e39c8cbd7f30e_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": []
+    },
+    {
+      "testId": "O25",
+      "errorCode": "Insufficient context space",
+      "modelCalls": 1,
+      "executedActions": [
+        {
+          "action_id": "turn_5fe98b2adf2e39c8cbd7f30e_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": []
+    },
+    {
+      "testId": "O26",
+      "errorCode": "Insufficient context space",
+      "modelCalls": 1,
+      "executedActions": [
+        {
+          "action_id": "turn_5fe98b2adf2e39c8cbd7f30e_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": []
+    },
+    {
+      "testId": "O27",
+      "errorCode": "Insufficient context space",
+      "modelCalls": 1,
+      "executedActions": [
+        {
+          "action_id": "turn_5fe98b2adf2e39c8cbd7f30e_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": []
+    },
+    {
+      "testId": "O28",
+      "errorCode": "unknown_intent_recipient at step 1",
+      "modelCalls": 1,
+      "executedActions": [
+        {
+          "action_id": "turn_5fe98b2adf2e39c8cbd7f30e_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": []
+    }
+  ],
+  "pageErrors": []
+}

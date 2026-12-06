@@ -132,8 +132,12 @@ const root = path.resolve(__dirname, '..');
         assert.equal(result.first.sessionId, result.sessionId);
         assert.equal(result.first.attemptId, 'attempt_one');
         assert.equal(result.first.worldTurn, 1);
+        assert(result.first.activities.every(item => item.turnId === 'turn_one'
+            && item.persistenceStatus === 'saved'));
         assert.equal(result.second.attemptId, 'attempt_two');
         assert.equal(result.second.worldTurn, 2);
+        assert(result.second.activities.every(item => item.turnId === 'turn_two'
+            && item.persistenceStatus === 'saved'));
         const dialogue = result.first.activities.find(item => item.kind === 'npc_dialogue');
         assert(dialogue, 'autonomous confirmed dialogue is recorded');
         assert.equal(dialogue.data.speakerId, 'a');
@@ -169,6 +173,8 @@ const root = path.resolve(__dirname, '..');
         assert.equal(result.failed.attemptId, 'attempt_failed');
         assert.equal(result.failed.sessionId, result.sessionId);
         assert.equal(result.failed.worldTurn, 3);
+        assert(result.failed.activities.every(item => item.turnId === 'turn_failed'
+            && item.persistenceStatus === 'discarded'));
         assert(result.failed.activities.some(item => item.kind === 'early_bound_event'));
         assert(result.failed.activities.some(item => item.kind === 'npc_movement_interrupted'
             && item.data.reason === 'explicit_placement'));

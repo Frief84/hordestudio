@@ -1,0 +1,174 @@
+{
+  "before": {
+    "playerLocation": "loc_kueche",
+    "inventory": [
+      {
+        "schemaVersion": 1,
+        "id": "item_axt",
+        "name": "Axt",
+        "type": "custom",
+        "subtype": "",
+        "quantity": 1,
+        "description": "",
+        "tags": [],
+        "slot": "",
+        "equipped": false,
+        "weight": 0,
+        "value": 0,
+        "rarity": "common",
+        "damage": "",
+        "damageType": "",
+        "armor": 0,
+        "range": "",
+        "charges": 0,
+        "maxCharges": 0,
+        "durability": 0,
+        "maxDurability": 0,
+        "requirements": {
+          "level": 0,
+          "attributes": {},
+          "skills": {},
+          "text": ""
+        },
+        "modifiers": {
+          "checks": 0,
+          "damage": 0,
+          "armor": 0,
+          "attributes": {},
+          "skills": {},
+          "stats": {},
+          "defenses": {},
+          "resources": {}
+        },
+        "useEffects": []
+      },
+      {
+        "schemaVersion": 1,
+        "id": "item_tasse",
+        "name": "Tasse",
+        "type": "custom",
+        "subtype": "",
+        "quantity": 1,
+        "description": "",
+        "tags": [],
+        "slot": "",
+        "equipped": false,
+        "weight": 0,
+        "value": 0,
+        "rarity": "common",
+        "damage": "",
+        "damageType": "",
+        "armor": 0,
+        "range": "",
+        "charges": 0,
+        "maxCharges": 0,
+        "durability": 0,
+        "maxDurability": 0,
+        "requirements": {
+          "level": 0,
+          "attributes": {},
+          "skills": {},
+          "text": ""
+        },
+        "modifiers": {
+          "checks": 0,
+          "damage": 0,
+          "armor": 0,
+          "attributes": {},
+          "skills": {},
+          "stats": {},
+          "defenses": {},
+          "resources": {}
+        },
+        "useEffects": []
+      }
+    ],
+    "worldStateVersion": 10
+  },
+  "after": {
+    "playerLocation": "loc_kueche",
+    "inventory": [
+      {
+        "schemaVersion": 1,
+        "id": "item_axt",
+        "name": "Axt",
+        "type": "custom",
+        "subtype": "",
+        "quantity": 1,
+        "description": "",
+        "tags": [],
+        "slot": "",
+        "equipped": false,
+        "weight": 0,
+        "value": 0,
+        "rarity": "common",
+        "damage": "",
+        "damageType": "",
+        "armor": 0,
+        "range": "",
+        "charges": 0,
+        "maxCharges": 0,
+        "durability": 0,
+        "maxDurability": 0,
+        "requirements": {
+          "level": 0,
+          "attributes": {},
+          "skills": {},
+          "text": ""
+        },
+        "modifiers": {
+          "checks": 0,
+          "damage": 0,
+          "armor": 0,
+          "attributes": {},
+          "skills": {},
+          "stats": {},
+          "defenses": {},
+          "resources": {}
+        },
+        "useEffects": []
+      },
+      {
+        "schemaVersion": 1,
+        "id": "item_tasse",
+        "name": "Tasse",
+        "type": "custom",
+        "subtype": "",
+        "quantity": 1,
+        "description": "",
+        "tags": [],
+        "slot": "",
+        "equipped": false,
+        "weight": 0,
+        "value": 0,
+        "rarity": "common",
+        "damage": "",
+        "damageType": "",
+        "armor": 0,
+        "range": "",
+        "charges": 0,
+        "maxCharges": 0,
+        "durability": 0,
+        "maxDurability": 0,
+        "requirements": {
+          "level": 0,
+          "attributes": {},
+          "skills": {},
+          "text": ""
+        },
+        "modifiers": {
+          "checks": 0,
+          "damage": 0,
+          "armor": 0,
+          "attributes": {},
+          "skills": {},
+          "stats": {},
+          "defenses": {},
+          "resources": {}
+        },
+        "useEffects": []
+      }
+    ],
+    "worldStateVersion": 10
+  }
+}

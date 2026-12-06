@@ -1,0 +1,2412 @@
+[
+  {
+    "id": "C061",
+    "category": "observation",
+    "input": "Ich sehe mir den Flur an.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich sehe mir den Flur an.",
+          "kind": "observation"
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich sehe mir den Flur an.",
+          "kind": "observation"
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "intent": {
+        "protocol": "resolved_intent_v1",
+        "steps": [
+          {
+            "source_quote": "Ich sehe mir den Flur an.",
+            "kind": "observation"
+          }
+        ]
+      }
+    },
+    "stageReached": "semantic_validation",
+    "status": "PASS",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C062",
+    "category": "observation",
+    "input": "Ich betrachte die Küche.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich betrachte die Küche.",
+          "kind": "observation"
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich betrachte die Küche.",
+          "kind": "observation"
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "intent": {
+        "protocol": "resolved_intent_v1",
+        "steps": [
+          {
+            "source_quote": "Ich betrachte die Küche.",
+            "kind": "observation"
+          }
+        ]
+      }
+    },
+    "stageReached": "semantic_validation",
+    "status": "PASS",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C063",
+    "category": "observation",
+    "input": "Ich schaue in den Garten.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich schaue in den Garten.",
+          "kind": "observation"
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich schaue in den Garten.",
+          "kind": "observation"
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "intent": {
+        "protocol": "resolved_intent_v1",
+        "steps": [
+          {
+            "source_quote": "Ich schaue in den Garten.",
+            "kind": "observation"
+          }
+        ]
+      }
+    },
+    "stageReached": "semantic_validation",
+    "status": "PASS",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C064",
+    "category": "observation",
+    "input": "Ich untersuche die Wände.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich untersuche die Wände.",
+          "kind": "observation"
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich untersuche die Wände.",
+          "kind": "observation"
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "intent": {
+        "protocol": "resolved_intent_v1",
+        "steps": [
+          {
+            "source_quote": "Ich untersuche die Wände.",
+            "kind": "observation"
+          }
+        ]
+      }
+    },
+    "stageReached": "semantic_validation",
+    "status": "PASS",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C065",
+    "category": "movement",
+    "input": "Ich gehe in die Küche.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich gehe in die Küche.",
+          "kind": "travel",
+          "destination_id": "loc_kueche"
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich gehe in die Küche.",
+          "kind": "travel",
+          "destination_id": "loc_kueche"
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "intent": {
+        "protocol": "resolved_intent_v1",
+        "steps": [
+          {
+            "source_quote": "Ich gehe in die Küche.",
+            "kind": "travel",
+            "destination_id": "loc_kueche"
+          }
+        ]
+      }
+    },
+    "stageReached": "semantic_validation",
+    "status": "PASS",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C066",
+    "category": "movement",
+    "input": "Ich betrete den Garten.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich betrete den Garten.",
+          "kind": "travel",
+          "destination_id": "loc_garten"
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich betrete den Garten.",
+          "kind": "travel",
+          "destination_id": "loc_garten"
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "intent": {
+        "protocol": "resolved_intent_v1",
+        "steps": [
+          {
+            "source_quote": "Ich betrete den Garten.",
+            "kind": "travel",
+            "destination_id": "loc_garten"
+          }
+        ]
+      }
+    },
+    "stageReached": "semantic_validation",
+    "status": "PASS",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C067",
+    "category": "movement",
+    "input": "Ich gehe zum Schuppen.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich gehe zum Schuppen.",
+          "kind": "travel",
+          "destination_id": "loc_schuppen"
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich gehe zum Schuppen.",
+          "kind": "travel",
+          "destination_id": "loc_schuppen"
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "intent": {
+        "protocol": "resolved_intent_v1",
+        "steps": [
+          {
+            "source_quote": "Ich gehe zum Schuppen.",
+            "kind": "travel",
+            "destination_id": "loc_schuppen"
+          }
+        ]
+      }
+    },
+    "stageReached": "semantic_validation",
+    "status": "PASS",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C068",
+    "category": "movement",
+    "input": "Ich kehre in den Flur zurück.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich kehre in den Flur zurück.",
+          "kind": "travel",
+          "destination_id": "loc_flur"
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich kehre in den Flur zurück.",
+          "kind": "travel",
+          "destination_id": "loc_flur"
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "intent": {
+        "protocol": "resolved_intent_v1",
+        "steps": [
+          {
+            "source_quote": "Ich kehre in den Flur zurück.",
+            "kind": "travel",
+            "destination_id": "loc_flur"
+          }
+        ]
+      }
+    },
+    "stageReached": "semantic_validation",
+    "status": "PASS",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C069",
+    "category": "dialog",
+    "input": "Ich sage: „Hallo.“",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich sage: „Hallo.“",
+          "kind": "speech",
+          "utterance": "Ich sage: „Hallo.“"
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich sage: „Hallo.“",
+          "kind": "speech",
+          "utterance": "Hallo."
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "intent": {
+        "protocol": "resolved_intent_v1",
+        "steps": [
+          {
+            "source_quote": "Ich sage: „Hallo.“",
+            "kind": "speech",
+            "utterance": "Hallo."
+          }
+        ]
+      }
+    },
+    "stageReached": "semantic_validation",
+    "status": "PASS",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C070",
+    "category": "dialog",
+    "input": "Ich frage nach dem Wetter.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich frage nach dem Wetter.",
+          "kind": "question",
+          "utterance": "Ich frage nach dem Wetter."
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich frage nach dem Wetter.",
+          "kind": "question",
+          "utterance": "Ich frage nach dem Wetter."
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "intent": {
+        "protocol": "resolved_intent_v1",
+        "steps": [
+          {
+            "source_quote": "Ich frage nach dem Wetter.",
+            "kind": "question",
+            "utterance": "Ich frage nach dem Wetter."
+          }
+        ]
+      }
+    },
+    "stageReached": "semantic_validation",
+    "status": "PASS",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C071",
+    "category": "gesture",
+    "input": "Ich winke.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich winke.",
+          "kind": "gesture"
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich winke.",
+          "kind": "gesture"
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "intent": {
+        "protocol": "resolved_intent_v1",
+        "steps": [
+          {
+            "source_quote": "Ich winke.",
+            "kind": "gesture"
+          }
+        ]
+      }
+    },
+    "stageReached": "semantic_validation",
+    "status": "PASS",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C072",
+    "category": "gesture",
+    "input": "Ich nicke langsam.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich nicke langsam.",
+          "kind": "gesture"
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich nicke langsam.",
+          "kind": "gesture"
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "intent": {
+        "protocol": "resolved_intent_v1",
+        "steps": [
+          {
+            "source_quote": "Ich nicke langsam.",
+            "kind": "gesture"
+          }
+        ]
+      }
+    },
+    "stageReached": "semantic_validation",
+    "status": "PASS",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C073",
+    "category": "activity",
+    "input": "Ich sitze auf dem Boden.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich sitze auf dem Boden.",
+          "kind": "activity",
+          "activity": "Ich sitze auf dem Boden."
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich sitze auf dem Boden.",
+          "kind": "activity",
+          "activity": "Ich sitze auf dem Boden."
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "intent": {
+        "protocol": "resolved_intent_v1",
+        "steps": [
+          {
+            "source_quote": "Ich sitze auf dem Boden.",
+            "kind": "activity",
+            "activity": "Ich sitze auf dem Boden."
+          }
+        ]
+      }
+    },
+    "stageReached": "semantic_validation",
+    "status": "PASS",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C074",
+    "category": "activity",
+    "input": "Ich bleibe stehen.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich bleibe stehen.",
+          "kind": "activity",
+          "activity": "Ich bleibe stehen."
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich bleibe stehen.",
+          "kind": "activity",
+          "activity": "Ich bleibe stehen."
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "intent": {
+        "protocol": "resolved_intent_v1",
+        "steps": [
+          {
+            "source_quote": "Ich bleibe stehen.",
+            "kind": "activity",
+            "activity": "Ich bleibe stehen."
+          }
+        ]
+      }
+    },
+    "stageReached": "semantic_validation",
+    "status": "PASS",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C075",
+    "category": "wait",
+    "input": "Ich warte eine Minute.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich warte eine Minute.",
+          "kind": "wait",
+          "minutes": 1
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich warte eine Minute.",
+          "kind": "wait",
+          "minutes": 1
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "intent": {
+        "protocol": "resolved_intent_v1",
+        "steps": [
+          {
+            "source_quote": "Ich warte eine Minute.",
+            "kind": "wait",
+            "minutes": 1
+          }
+        ]
+      }
+    },
+    "stageReached": "semantic_validation",
+    "status": "PASS",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C076",
+    "category": "wait",
+    "input": "Ich warte auf eine Antwort.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich warte auf eine Antwort.",
+          "kind": "wait"
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich warte auf eine Antwort.",
+          "kind": "wait"
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "intent": {
+        "protocol": "resolved_intent_v1",
+        "steps": [
+          {
+            "source_quote": "Ich warte auf eine Antwort.",
+            "kind": "wait"
+          }
+        ]
+      }
+    },
+    "stageReached": "semantic_validation",
+    "status": "PASS",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C077",
+    "category": "item",
+    "input": "Ich nehme die Axt.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich nehme die Axt.",
+          "kind": "transfer",
+          "item_id": "axt",
+          "operation": "take"
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich nehme die Axt.",
+          "kind": "transfer",
+          "item_id": "axt",
+          "operation": "take"
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": false,
+      "errors": [
+        {
+          "reason": "unknown_intent_item",
+          "step_index": 0
+        }
+      ],
+      "intent": null
+    },
+    "stageReached": "semantic_validation",
+    "status": "FAIL",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C078",
+    "category": "item",
+    "input": "Ich nehme die Tasse.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich nehme die Tasse.",
+          "kind": "transfer",
+          "item_id": "tasse",
+          "operation": "take"
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich nehme die Tasse.",
+          "kind": "transfer",
+          "item_id": "tasse",
+          "operation": "take"
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": false,
+      "errors": [
+        {
+          "reason": "unknown_intent_item",
+          "step_index": 0
+        }
+      ],
+      "intent": null
+    },
+    "stageReached": "semantic_validation",
+    "status": "FAIL",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C079",
+    "category": "item",
+    "input": "Ich lege die Axt ab.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich lege die Axt ab.",
+          "kind": "transfer",
+          "item_id": "axt",
+          "operation": "drop"
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich lege die Axt ab.",
+          "kind": "transfer",
+          "item_id": "axt",
+          "operation": "drop"
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": false,
+      "errors": [
+        {
+          "reason": "unknown_intent_item",
+          "step_index": 0
+        }
+      ],
+      "intent": null
+    },
+    "stageReached": "semantic_validation",
+    "status": "FAIL",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C080",
+    "category": "item",
+    "input": "Ich übergebe die Tasse an Jonas.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich übergebe die Tasse an Jonas.",
+          "kind": "transfer",
+          "item_id": "tasse",
+          "operation": "give",
+          "recipient_id": "npc_jonas"
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich übergebe die Tasse an Jonas.",
+          "kind": "transfer",
+          "item_id": "tasse",
+          "operation": "give",
+          "recipient_id": "npc_jonas"
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": false,
+      "errors": [
+        {
+          "reason": "unknown_intent_item",
+          "step_index": 0
+        }
+      ],
+      "intent": null
+    },
+    "stageReached": "semantic_validation",
+    "status": "FAIL",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C081",
+    "category": "interaction",
+    "input": "Ich öffne das Fenster.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich öffne das Fenster.",
+          "kind": "interaction",
+          "target_id": "fenster",
+          "operation": "open"
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich öffne das Fenster.",
+          "kind": "interaction",
+          "target_id": "fenster",
+          "operation": "open"
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": false,
+      "errors": [
+        {
+          "reason": "unknown_intent_target",
+          "step_index": 0
+        }
+      ],
+      "intent": null
+    },
+    "stageReached": "semantic_validation",
+    "status": "FAIL",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C082",
+    "category": "interaction",
+    "input": "Ich schließe die Tür.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich schließe die Tür.",
+          "kind": "interaction",
+          "target_id": "tuer",
+          "operation": "close"
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich schließe die Tür.",
+          "kind": "interaction",
+          "target_id": "tuer",
+          "operation": "close"
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": false,
+      "errors": [
+        {
+          "reason": "unknown_intent_target",
+          "step_index": 0
+        }
+      ],
+      "intent": null
+    },
+    "stageReached": "semantic_validation",
+    "status": "FAIL",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C083",
+    "category": "interaction",
+    "input": "Ich öffne die Kiste.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich öffne die Kiste.",
+          "kind": "interaction",
+          "target_id": "kiste",
+          "operation": "open"
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich öffne die Kiste.",
+          "kind": "interaction",
+          "target_id": "kiste",
+          "operation": "open"
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": false,
+      "errors": [
+        {
+          "reason": "unknown_intent_target",
+          "step_index": 0
+        }
+      ],
+      "intent": null
+    },
+    "stageReached": "semantic_validation",
+    "status": "FAIL",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C084",
+    "category": "interaction",
+    "input": "Ich benutze den Schlauch.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich benutze den Schlauch.",
+          "kind": "interaction",
+          "target_id": "schlauch",
+          "operation": "use"
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich benutze den Schlauch.",
+          "kind": "interaction",
+          "target_id": "schlauch",
+          "operation": "use"
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": false,
+      "errors": [
+        {
+          "reason": "unknown_intent_target",
+          "step_index": 0
+        }
+      ],
+      "intent": null
+    },
+    "stageReached": "semantic_validation",
+    "status": "FAIL",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C085",
+    "category": "invalid",
+    "input": "Ich reise zur Mondstation.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich reise zur Mondstation.",
+          "kind": "travel",
+          "destination_id": "mondstation"
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich reise zur Mondstation.",
+          "kind": "travel",
+          "destination_id": "mondstation"
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": false,
+      "errors": [
+        {
+          "reason": "unknown_intent_destination",
+          "step_index": 0
+        }
+      ],
+      "intent": null
+    },
+    "stageReached": "semantic_validation",
+    "status": "FAIL",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C086",
+    "category": "invalid",
+    "input": "Ich rede mit dem Drachen.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich rede mit dem Drachen.",
+          "kind": "question",
+          "utterance": "Ich rede mit dem Drachen.",
+          "recipient_id": "drache"
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich rede mit dem Drachen.",
+          "kind": "question",
+          "recipient_id": "drache",
+          "utterance": "Ich rede mit dem Drachen."
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": false,
+      "errors": [
+        {
+          "reason": "unknown_intent_recipient",
+          "step_index": 0
+        }
+      ],
+      "intent": null
+    },
+    "stageReached": "semantic_validation",
+    "status": "FAIL",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C087",
+    "category": "source",
+    "input": "Ich sehe mich um und gehe in die Küche.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich sehe mich um",
+          "kind": "observation"
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich sehe mich um",
+          "kind": "observation"
+        }
+      ]
+    },
+    "coverage": {
+      "ok": false,
+      "excerpt": "gehe in die Küche."
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "intent": {
+        "protocol": "resolved_intent_v1",
+        "steps": [
+          {
+            "source_quote": "Ich sehe mich um",
+            "kind": "observation"
+          }
+        ]
+      }
+    },
+    "stageReached": "semantic_validation",
+    "status": "FAIL",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C088",
+    "category": "source",
+    "input": "Ich nicke und sage Hallo.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich nicke",
+          "kind": "gesture"
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich nicke",
+          "kind": "gesture"
+        }
+      ]
+    },
+    "coverage": {
+      "ok": false,
+      "excerpt": "sage Hallo."
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "intent": {
+        "protocol": "resolved_intent_v1",
+        "steps": [
+          {
+            "source_quote": "Ich nicke",
+            "kind": "gesture"
+          }
+        ]
+      }
+    },
+    "stageReached": "semantic_validation",
+    "status": "FAIL",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C089",
+    "category": "source",
+    "input": "Wenn es regnet, bleibe ich im Haus.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "bleibe ich im Haus",
+          "kind": "activity",
+          "activity": "Wenn es regnet, bleibe ich im Haus."
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "bleibe ich im Haus",
+          "kind": "activity",
+          "activity": "bleibe ich im Haus"
+        }
+      ]
+    },
+    "coverage": {
+      "ok": false,
+      "excerpt": "Wenn es regnet, bleibe ich im Haus."
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "intent": {
+        "protocol": "resolved_intent_v1",
+        "steps": [
+          {
+            "source_quote": "bleibe ich im Haus",
+            "kind": "activity",
+            "activity": "bleibe ich im Haus"
+          }
+        ]
+      }
+    },
+    "stageReached": "semantic_validation",
+    "status": "FAIL",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C090",
+    "category": "source",
+    "input": "Ich frage Mara, ob sie Hilfe braucht.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich frage Mara",
+          "kind": "question",
+          "utterance": "Ich frage Mara, ob sie Hilfe braucht."
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich frage Mara",
+          "kind": "question",
+          "utterance": "Ich frage Mara, ob sie Hilfe braucht."
+        }
+      ]
+    },
+    "coverage": {
+      "ok": false,
+      "excerpt": "ob sie Hilfe braucht."
+    },
+    "validation": {
+      "ok": false,
+      "errors": [
+        {
+          "reason": "utterance_not_in_source_quote",
+          "step_index": 0
+        }
+      ],
+      "intent": null
+    },
+    "stageReached": "semantic_validation",
+    "status": "FAIL",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C091",
+    "category": "alias",
+    "input": "Ich gehe in die Küche.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich gehe in die Küche.",
+          "kind": "travel",
+          "destination_id": "Küche"
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich gehe in die Küche.",
+          "kind": "travel",
+          "destination_id": "Küche"
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": false,
+      "errors": [
+        {
+          "reason": "unknown_intent_destination",
+          "step_index": 0
+        }
+      ],
+      "intent": null
+    },
+    "stageReached": "semantic_validation",
+    "status": "FAIL",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C092",
+    "category": "alias",
+    "input": "Ich gehe in den Garten.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich gehe in den Garten.",
+          "kind": "travel",
+          "destination_id": "Garten"
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich gehe in den Garten.",
+          "kind": "travel",
+          "destination_id": "Garten"
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": false,
+      "errors": [
+        {
+          "reason": "unknown_intent_destination",
+          "step_index": 0
+        }
+      ],
+      "intent": null
+    },
+    "stageReached": "semantic_validation",
+    "status": "FAIL",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C093",
+    "category": "alias",
+    "input": "Ich frage Mara nach der Arbeit.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich frage Mara nach der Arbeit.",
+          "kind": "question",
+          "utterance": "Ich frage Mara nach der Arbeit.",
+          "recipient_id": "Mara"
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich frage Mara nach der Arbeit.",
+          "kind": "question",
+          "recipient_id": "Mara",
+          "utterance": "Ich frage Mara nach der Arbeit."
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": false,
+      "errors": [
+        {
+          "reason": "unknown_intent_recipient",
+          "step_index": 0
+        }
+      ],
+      "intent": null
+    },
+    "stageReached": "semantic_validation",
+    "status": "FAIL",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C094",
+    "category": "alias",
+    "input": "Ich frage Jonas nach dem Schlauch.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich frage Jonas nach dem Schlauch.",
+          "kind": "question",
+          "utterance": "Ich frage Jonas nach dem Schlauch.",
+          "recipient_id": "Jonas"
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich frage Jonas nach dem Schlauch.",
+          "kind": "question",
+          "recipient_id": "Jonas",
+          "utterance": "Ich frage Jonas nach dem Schlauch."
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": false,
+      "errors": [
+        {
+          "reason": "unknown_intent_recipient",
+          "step_index": 0
+        }
+      ],
+      "intent": null
+    },
+    "stageReached": "semantic_validation",
+    "status": "FAIL",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C095",
+    "category": "alias",
+    "input": "Ich grüße Elif.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich grüße Elif.",
+          "kind": "speech",
+          "utterance": "Ich grüße Elif.",
+          "recipient_id": "Elif"
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich grüße Elif.",
+          "kind": "speech",
+          "recipient_id": "Elif",
+          "utterance": "Ich grüße Elif."
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": false,
+      "errors": [
+        {
+          "reason": "unknown_intent_recipient",
+          "step_index": 0
+        }
+      ],
+      "intent": null
+    },
+    "stageReached": "semantic_validation",
+    "status": "FAIL",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C096",
+    "category": "ambiguous",
+    "input": "Ich suche einen Ausgang.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich suche einen Ausgang.",
+          "kind": "travel",
+          "destination_id": "ausgang"
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich suche einen Ausgang.",
+          "kind": "travel",
+          "destination_id": "ausgang"
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": false,
+      "errors": [
+        {
+          "reason": "unknown_intent_destination",
+          "step_index": 0
+        }
+      ],
+      "intent": null
+    },
+    "stageReached": "semantic_validation",
+    "status": "FAIL",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C097",
+    "category": "unknown",
+    "input": "Ich nehme den silbernen Schlüssel.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich nehme den silbernen Schlüssel.",
+          "kind": "transfer",
+          "item_id": "silberner_schluessel",
+          "operation": "take"
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich nehme den silbernen Schlüssel.",
+          "kind": "transfer",
+          "item_id": "silberner_schluessel",
+          "operation": "take"
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": false,
+      "errors": [
+        {
+          "reason": "unknown_intent_item",
+          "step_index": 0
+        }
+      ],
+      "intent": null
+    },
+    "stageReached": "semantic_validation",
+    "status": "FAIL",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C098",
+    "category": "unknown",
+    "input": "Ich öffne den Tresor.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich öffne den Tresor.",
+          "kind": "interaction",
+          "target_id": "tresor",
+          "operation": "open"
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich öffne den Tresor.",
+          "kind": "interaction",
+          "target_id": "tresor",
+          "operation": "open"
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": false,
+      "errors": [
+        {
+          "reason": "unknown_intent_target",
+          "step_index": 0
+        }
+      ],
+      "intent": null
+    },
+    "stageReached": "semantic_validation",
+    "status": "FAIL",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C099",
+    "category": "unknown",
+    "input": "Ich gehe ins Labor.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich gehe ins Labor.",
+          "kind": "travel",
+          "destination_id": "labor"
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich gehe ins Labor.",
+          "kind": "travel",
+          "destination_id": "labor"
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": false,
+      "errors": [
+        {
+          "reason": "unknown_intent_destination",
+          "step_index": 0
+        }
+      ],
+      "intent": null
+    },
+    "stageReached": "semantic_validation",
+    "status": "FAIL",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C100",
+    "category": "unknown",
+    "input": "Ich beobachte den Roboter.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich beobachte den Roboter.",
+          "kind": "observation",
+          "target_id": "roboter"
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich beobachte den Roboter.",
+          "kind": "observation",
+          "target_id": "roboter"
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": false,
+      "errors": [
+        {
+          "reason": "unknown_intent_target",
+          "step_index": 0
+        }
+      ],
+      "intent": null
+    },
+    "stageReached": "semantic_validation",
+    "status": "FAIL",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C101",
+    "category": "observation",
+    "input": "Ich mustere die Garderobe.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich mustere die Garderobe.",
+          "kind": "observation"
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich mustere die Garderobe.",
+          "kind": "observation"
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "intent": {
+        "protocol": "resolved_intent_v1",
+        "steps": [
+          {
+            "source_quote": "Ich mustere die Garderobe.",
+            "kind": "observation"
+          }
+        ]
+      }
+    },
+    "stageReached": "semantic_validation",
+    "status": "PASS",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C102",
+    "category": "observation",
+    "input": "Ich prüfe die Hintertür.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich prüfe die Hintertür.",
+          "kind": "observation"
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich prüfe die Hintertür.",
+          "kind": "observation"
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "intent": {
+        "protocol": "resolved_intent_v1",
+        "steps": [
+          {
+            "source_quote": "Ich prüfe die Hintertür.",
+            "kind": "observation"
+          }
+        ]
+      }
+    },
+    "stageReached": "semantic_validation",
+    "status": "PASS",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C103",
+    "category": "movement",
+    "input": "Ich laufe zum Wohnzimmer.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich laufe zum Wohnzimmer.",
+          "kind": "travel",
+          "destination_id": "loc_wohnzimmer"
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich laufe zum Wohnzimmer.",
+          "kind": "travel",
+          "destination_id": "loc_wohnzimmer"
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "intent": {
+        "protocol": "resolved_intent_v1",
+        "steps": [
+          {
+            "source_quote": "Ich laufe zum Wohnzimmer.",
+            "kind": "travel",
+            "destination_id": "loc_wohnzimmer"
+          }
+        ]
+      }
+    },
+    "stageReached": "semantic_validation",
+    "status": "PASS",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C104",
+    "category": "movement",
+    "input": "Ich schlendere zum Haus.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich schlendere zum Haus.",
+          "kind": "travel",
+          "destination_id": "loc_haus"
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich schlendere zum Haus.",
+          "kind": "travel",
+          "destination_id": "loc_haus"
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "intent": {
+        "protocol": "resolved_intent_v1",
+        "steps": [
+          {
+            "source_quote": "Ich schlendere zum Haus.",
+            "kind": "travel",
+            "destination_id": "loc_haus"
+          }
+        ]
+      }
+    },
+    "stageReached": "semantic_validation",
+    "status": "PASS",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C105",
+    "category": "dialog",
+    "input": "Ich rufe laut Guten Morgen.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich rufe laut Guten Morgen.",
+          "kind": "speech",
+          "utterance": "Ich rufe laut Guten Morgen."
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich rufe laut Guten Morgen.",
+          "kind": "speech",
+          "utterance": "Ich rufe laut Guten Morgen."
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "intent": {
+        "protocol": "resolved_intent_v1",
+        "steps": [
+          {
+            "source_quote": "Ich rufe laut Guten Morgen.",
+            "kind": "speech",
+            "utterance": "Ich rufe laut Guten Morgen."
+          }
+        ]
+      }
+    },
+    "stageReached": "semantic_validation",
+    "status": "PASS",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C106",
+    "category": "dialog",
+    "input": "Ich frage nach dem Mittagessen.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich frage nach dem Mittagessen.",
+          "kind": "question",
+          "utterance": "Ich frage nach dem Mittagessen."
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich frage nach dem Mittagessen.",
+          "kind": "question",
+          "utterance": "Ich frage nach dem Mittagessen."
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "intent": {
+        "protocol": "resolved_intent_v1",
+        "steps": [
+          {
+            "source_quote": "Ich frage nach dem Mittagessen.",
+            "kind": "question",
+            "utterance": "Ich frage nach dem Mittagessen."
+          }
+        ]
+      }
+    },
+    "stageReached": "semantic_validation",
+    "status": "PASS",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C107",
+    "category": "gesture",
+    "input": "Ich hebe die Hand.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich hebe die Hand.",
+          "kind": "gesture"
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich hebe die Hand.",
+          "kind": "gesture"
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "intent": {
+        "protocol": "resolved_intent_v1",
+        "steps": [
+          {
+            "source_quote": "Ich hebe die Hand.",
+            "kind": "gesture"
+          }
+        ]
+      }
+    },
+    "stageReached": "semantic_validation",
+    "status": "PASS",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C108",
+    "category": "activity",
+    "input": "Ich knie mich hin.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich knie mich hin.",
+          "kind": "activity",
+          "activity": "Ich knie mich hin."
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich knie mich hin.",
+          "kind": "activity",
+          "activity": "Ich knie mich hin."
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "intent": {
+        "protocol": "resolved_intent_v1",
+        "steps": [
+          {
+            "source_quote": "Ich knie mich hin.",
+            "kind": "activity",
+            "activity": "Ich knie mich hin."
+          }
+        ]
+      }
+    },
+    "stageReached": "semantic_validation",
+    "status": "PASS",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C109",
+    "category": "invalid",
+    "input": "Ich greife nach dem goldenen Pokal.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich greife nach dem goldenen Pokal.",
+          "kind": "transfer",
+          "item_id": "goldener_pokal",
+          "operation": "take"
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich greife nach dem goldenen Pokal.",
+          "kind": "transfer",
+          "item_id": "goldener_pokal",
+          "operation": "take"
+        }
+      ]
+    },
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": false,
+      "errors": [
+        {
+          "reason": "unknown_intent_item",
+          "step_index": 0
+        }
+      ],
+      "intent": null
+    },
+    "stageReached": "semantic_validation",
+    "status": "FAIL",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  },
+  {
+    "id": "C110",
+    "category": "source",
+    "input": "Ich sehe mich um und nicke Mara zu.",
+    "mode": "controlled_validator",
+    "model": null,
+    "modelCalls": 0,
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": null,
+    "request": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich sehe mich um",
+          "kind": "observation"
+        }
+      ]
+    },
+    "normalized": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich sehe mich um",
+          "kind": "observation"
+        }
+      ]
+    },
+    "coverage": {
+      "ok": false,
+      "excerpt": "nicke Mara zu."
+    },
+    "validation": {
+      "ok": true,
+      "errors": [],
+      "intent": {
+        "protocol": "resolved_intent_v1",
+        "steps": [
+          {
+            "source_quote": "Ich sehe mich um",
+            "kind": "observation"
+          }
+        ]
+      }
+    },
+    "stageReached": "semantic_validation",
+    "status": "FAIL",
+    "interpretation": "Nur Validator-Grenztest; keine Modellantwort, Aktionsauflösung, Erzählung oder Speicherung"
+  }
+]

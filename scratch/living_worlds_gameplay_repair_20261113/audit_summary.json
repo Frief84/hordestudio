@@ -1,0 +1,159 @@
+{
+  "runs": [
+    {
+      "directory": "live_axe_handoff",
+      "worldId": "world_haus_am_apfelbaum_gameplay_object_test_20261113",
+      "timelineId": "wsess_object_axe_handoff_1794526230521",
+      "turns": 6,
+      "modelCalls": 11,
+      "errors": 1,
+      "blockedOutcomes": 0,
+      "savedMismatches": 0,
+      "reloadFound": true
+    },
+    {
+      "directory": "live_chest",
+      "worldId": "world_haus_am_apfelbaum_gameplay_object_test_20261113",
+      "timelineId": "wsess_object_chest_1794526387342",
+      "turns": 10,
+      "modelCalls": 21,
+      "errors": 1,
+      "blockedOutcomes": 6,
+      "savedMismatches": 0,
+      "reloadFound": true
+    },
+    {
+      "directory": "live_chest_after",
+      "worldId": "world_haus_am_apfelbaum_gameplay_object_test_20261113",
+      "timelineId": "wsess_object_chest_1794526506889",
+      "turns": 10,
+      "modelCalls": 20,
+      "errors": 0,
+      "blockedOutcomes": 2,
+      "savedMismatches": 0,
+      "reloadFound": true
+    },
+    {
+      "directory": "live_chest_after2",
+      "worldId": "world_haus_am_apfelbaum_gameplay_object_test_20261113",
+      "timelineId": "wsess_object_chest_1794526651103",
+      "turns": 10,
+      "modelCalls": 20,
+      "errors": 0,
+      "blockedOutcomes": 2,
+      "savedMismatches": 0,
+      "reloadFound": true
+    },
+    {
+      "directory": "live_cup",
+      "worldId": "world_haus_am_apfelbaum_gameplay_object_test_20261113",
+      "timelineId": "wsess_object_cup_1794526315130",
+      "turns": 9,
+      "modelCalls": 17,
+      "errors": 1,
+      "blockedOutcomes": 0,
+      "savedMismatches": 0,
+      "reloadFound": true
+    },
+    {
+      "directory": "live_inventory",
+      "worldId": "world_haus_am_apfelbaum_gameplay_object_test_20261113",
+      "timelineId": "wsess_object_inventory_1794526274226",
+      "turns": 5,
+      "modelCalls": 10,
+      "errors": 0,
+      "blockedOutcomes": 0,
+      "savedMismatches": 0,
+      "reloadFound": true
+    },
+    {
+      "directory": "live_move_use",
+      "worldId": "world_haus_am_apfelbaum_gameplay_object_test_20261113",
+      "timelineId": "wsess_object_move_use_1794558112736",
+      "turns": 4,
+      "modelCalls": 8,
+      "errors": 0,
+      "blockedOutcomes": 0,
+      "savedMismatches": 0,
+      "reloadFound": true
+    },
+    {
+      "directory": "live_objects",
+      "worldId": "world_haus_am_apfelbaum_gameplay_object_test_20261113",
+      "timelineId": "wsess_object_objects_1794525752232",
+      "turns": 28,
+      "modelCalls": 41,
+      "errors": 15,
+      "blockedOutcomes": 3,
+      "savedMismatches": 0,
+      "reloadFound": true
+    },
+    {
+      "directory": "live_objects_after",
+      "worldId": "world_haus_am_apfelbaum_gameplay_object_test_20261113",
+      "timelineId": "wsess_object_objects_1794526070412",
+      "turns": 12,
+      "modelCalls": 22,
+      "errors": 2,
+      "blockedOutcomes": 1,
+      "savedMismatches": 0,
+      "reloadFound": true
+    },
+    {
+      "directory": "live_p1",
+      "worldId": "world_haus_am_apfelbaum_gameplay_object_test_20261113",
+      "timelineId": "wsess_object_p1_1794525611232",
+      "turns": 11,
+      "modelCalls": 22,
+      "errors": 0,
+      "blockedOutcomes": 0,
+      "savedMismatches": 0,
+      "reloadFound": true
+    },
+    {
+      "directory": "live_window",
+      "worldId": "world_haus_am_apfelbaum_gameplay_object_test_20261113",
+      "timelineId": "wsess_object_window_1794526727704",
+      "turns": 13,
+      "modelCalls": 25,
+      "errors": 1,
+      "blockedOutcomes": 1,
+      "savedMismatches": 0,
+      "reloadFound": true
+    },
+    {
+      "directory": "live_window_after",
+      "worldId": "world_haus_am_apfelbaum_gameplay_object_test_20261113",
+      "timelineId": "wsess_object_window_1794526866276",
+      "turns": 7,
+      "modelCalls": 14,
+      "errors": 0,
+      "blockedOutcomes": 1,
+      "savedMismatches": 0,
+      "reloadFound": true
+    },
+    {
+      "directory": "live_window_condition_success",
+      "worldId": "world_haus_am_apfelbaum_gameplay_object_test_20261113",
+      "timelineId": "wsess_object_window_condition_success_1794557835633",
+      "turns": 3,
+      "modelCalls": 6,
+      "errors": 0,
+      "blockedOutcomes": 0,
+      "savedMismatches": 0,
+      "reloadFound": true
+    }
+  ],
+  "totalTurns": 128,
+  "totalModelCalls": 237,
+  "errorCodes": {
+    "item_use_out_of_reach:item_axt": 2,
+    "unknown_intent_recipient at step 1": 2,
+    "item_use_out_of_reach:item_tasse": 1,
+    "intent_source_coverage_failed": 3,
+    "Insufficient context space": 12,
+    "unknown_intent_item at step 1": 1
+  },
+  "persistedMismatches": 0,
+  "reloadFailures": []
+}

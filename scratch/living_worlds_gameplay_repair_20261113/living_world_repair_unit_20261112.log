@@ -1,0 +1,3 @@
+PASS manifest isolation, five NPC positions, invalid reference, SSE at every byte split
+PASS explicit item alias resolves to ID; ambiguous alias rejects
+

@@ -464,8 +464,15 @@ const snippets = [
                     ['unknown', { protocol: 'resolved_intent_v1', steps: [{ source_quote: 'Wave once.', kind: 'speech',
                         utterance: 'Wave once.', target_ids: ['invented'] }] }]]) {
                     const invalid = await doTurn('invalid_' + name, 'Wave once.', proposal);
-                    requireCheck(invalid.versionDelta === 0 && invalid.historyDelta === 0 && invalid.inputValue === 'Wave once.'
-                        && /World intent (schema|semantic) validation failed/.test(invalid.error), 'Invalid response contract: ' + JSON.stringify(invalid));
+                    requireCheck(name === 'unknown'
+                        ? invalid.versionDelta === 1 && invalid.historyDelta === 2
+                            && invalid.receipt?.action_results?.[0]?.outcome === 'unresolved'
+                            && invalid.receipt?.confirmed_effects?.length === 0
+                            && invalid.debug?.intentValidation?.accepted === false
+                        : invalid.versionDelta === 0 && invalid.historyDelta === 0
+                            && invalid.inputValue === 'Wave once.'
+                            && /World intent schema validation failed/.test(invalid.error),
+                    'Invalid response contract: ' + JSON.stringify(invalid));
                 }
                 if (!liveModel) {
                     const incomplete = await doTurn('omitted_action', 'Wave once, then take the apple.',
@@ -688,11 +695,12 @@ const snippets = [
             : already.status.includes('already_satisfied') && already.status.includes('succeeded'),
         JSON.stringify(already));
         assert.equal(already.location, 'garden');
-        assert.equal(invalid.versionDelta, 0, JSON.stringify(invalid));
-        assert.equal(invalid.historyDelta, 0, JSON.stringify(invalid));
-        assert.equal(invalid.inputValue, 'Break the moon.', JSON.stringify(invalid));
-        assert.match(invalid.error, /World intent semantic validation failed: unknown_intent_destination/u,
-            JSON.stringify(invalid));
+        assert.equal(invalid.versionDelta, 1, JSON.stringify(invalid));
+        assert.equal(invalid.historyDelta, 2, JSON.stringify(invalid));
+        assert.equal(invalid.error, '', JSON.stringify(invalid));
+        assert.deepEqual(invalid.receipt?.action_results?.map(item => item.outcome),
+            ['unresolved'], JSON.stringify(invalid));
+        assert.deepEqual(invalid.receipt?.confirmed_effects, [], JSON.stringify(invalid));
         assert.equal(invalid.location, 'garden');
         assert.equal(invalid.callKinds.length, 1);
         assert.equal(invalid.debug.intentValidation.accepted, false);

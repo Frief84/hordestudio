@@ -1,0 +1,87 @@
+{
+  "setup": {
+    "worldId": "world_haus_am_apfelbaum_gameplay_object_test_20261113",
+    "timelineId": "wsess_object_cup_1794560169090",
+    "initialState": {
+      "playerLocation": "loc_flur",
+      "inventory": [],
+      "entityStates": {
+        "npc_mara": {
+          "location": "loc_garten",
+          "observations": [],
+          "goal": "Bis Sonntagmittag die Gemüsebeete für einen gemeinsamen Pflanztag vorbereiten und von Jonas die noch ausstehende Schlauchreparatur bekommen.",
+          "goalProgress": 0,
+          "goalDifficulty": 20,
+          "goalAutonomy": "medium",
+          "goalStatus": "active",
+          "goalSteps": [
+            "Beete und Regentonne kontrollieren",
+            "Jonas nach dem Gartenschlauch fragen",
+            "Elif um Hilfe beim Beschriften der Beete bitten",
+            "Pflanztag vorbereiten"
+          ],
+          "goalStepIndex": 0,
+          "goalStepReported": -1,
+          "goalHistory": []
+        },
+        "npc_jonas": {
+          "location": "loc_kueche",
+          "observations": [],
+          "goal": "Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt.",
+          "goalProgress": 0,
+          "goalDifficulty": 15,
+          "goalAutonomy": "medium",
+          "goalStatus": "active",
+          "goalSteps": [
+            "Ersatzstück im Schuppen suchen",
+            "Schlauch reparieren",
+            "Mara gegenüber den Unfall zugeben",
+            "Reparatur gemeinsam prüfen"
+          ],
+          "goalStepIndex": 0,
+          "goalStepReported": -1,
+          "goalHistory": []
+        },
+        "npc_elif": {
+          "location": "loc_wohnzimmer",
+          "observations": [],
+          "goal": "Ein kleines handgezeichnetes Pflanzenschild-Set für Maras Beete fertigstellen und die beiden anderen für ein gemeinsames Essen im Garten gewinnen.",
+          "goalProgress": 0,
+          "goalDifficulty": 15,
+          "goalAutonomy": "medium",
+          "goalStatus": "active",
+          "goalSteps": [
+            "Die Namen der Pflanzen bei Mara erfragen",
+            "Schilder zeichnen",
+            "Mit Jonas nach geeignetem Holz fragen",
+            "Schilder im Garten aufstellen"
+          ],
+          "goalStepIndex": 0,
+          "goalStepReported": -1,
+          "goalHistory": []
+        },
+        "obj_fenster": {
+          "location": "loc_kueche",
+          "observations": []
+        },
+        "obj_apfelbaum": {
+          "location": "loc_garten",
+          "observations": []
+        },
+        "obj_kuechentisch": {
+          "location": "loc_kueche",
+          "observations": []
+        }
+      }
+    }
+  },
+  "model": "gemma4:31b-it-q4_K_M",
+  "modelConfiguration": {
+    "provider": "local",
+    "contextSize": 32768,
+    "maxTokens": 2048,
+    "intentTemperature": 0.1,
+    "pinNpcs": true
+  },
+  "source": "N:\\Horde Studio\\app\\scratch\\living_worlds_gameplay_repair_20261113\\Haus_am_Apfelbaum_Gameplay_Object_Test.horde_world"
+}

@@ -1,0 +1,1266 @@
+{
+  "setup": {
+    "worldId": "world_haus_am_apfelbaum_gameplay_object_test_20261113",
+    "timelineId": "wsess_object_long_1794562907677",
+    "initialState": {
+      "playerLocation": "loc_kueche",
+      "inventory": [],
+      "entityStates": {
+        "npc_mara": {
+          "location": "loc_garten",
+          "observations": [
+            {
+              "id": "obs_0_ich_bergebe_mara_die_axt",
+              "eventId": "",
+              "text": "Ich übergebe Mara die Axt.",
+              "sourceType": "unknown",
+              "source": "unknown",
+              "sourceNpcId": "",
+              "sourceObservationId": "",
+              "originObservationId": "",
+              "originNpcId": "",
+              "reportedSourceType": "",
+              "deliveryActionId": "",
+              "deliveryEventId": "",
+              "deliveryLocationId": "",
+              "evidenceMode": "inference",
+              "confidence": 0.55,
+              "visibility": "private",
+              "contradicted": false,
+              "allowedToShare": true,
+              "learnedAt": {
+                "turn": 0,
+                "absoluteMinute": 0
+              },
+              "turn": 0
+            },
+            {
+              "id": "obs_0_ich_frage_mara_wem_die_axt_nun_geh_rt",
+              "eventId": "",
+              "text": "Ich frage Mara, wem die Axt nun gehört.",
+              "sourceType": "unknown",
+              "source": "unknown",
+              "sourceNpcId": "",
+              "sourceObservationId": "",
+              "originObservationId": "",
+              "originNpcId": "",
+              "reportedSourceType": "",
+              "deliveryActionId": "",
+              "deliveryEventId": "",
+              "deliveryLocationId": "",
+              "evidenceMode": "inference",
+              "confidence": 0.55,
+              "visibility": "private",
+              "contradicted": false,
+              "allowedToShare": true,
+              "learnedAt": {
+                "turn": 0,
+                "absoluteMinute": 0
+              },
+              "turn": 0
+            },
+            {
+              "id": "obs_0_ich_gehe_in_die_k_che",
+              "eventId": "",
+              "text": "Ich gehe in die Küche.",
+              "sourceType": "unknown",
+              "source": "unknown",
+              "sourceNpcId": "",
+              "sourceObservationId": "",
+              "originObservationId": "",
+              "originNpcId": "",
+              "reportedSourceType": "",
+              "deliveryActionId": "",
+              "deliveryEventId": "",
+              "deliveryLocationId": "",
+              "evidenceMode": "inference",
+              "confidence": 0.55,
+              "visibility": "private",
+              "contradicted": false,
+              "allowedToShare": true,
+              "learnedAt": {
+                "turn": 0,
+                "absoluteMinute": 0
+              },
+              "turn": 0
+            },
+            {
+              "id": "obs_0_ich_frage_mara_wie_es_den_beeten_geht",
+              "eventId": "",
+              "text": "Ich frage Mara, wie es den Beeten geht.",
+              "sourceType": "unknown",
+              "source": "unknown",
+              "sourceNpcId": "",
+              "sourceObservationId": "",
+              "originObservationId": "",
+              "originNpcId": "",
+              "reportedSourceType": "",
+              "deliveryActionId": "",
+              "deliveryEventId": "",
+              "deliveryLocationId": "",
+              "evidenceMode": "inference",
+              "confidence": 0.55,
+              "visibility": "private",
+              "contradicted": false,
+              "allowedToShare": true,
+              "learnedAt": {
+                "turn": 0,
+                "absoluteMinute": 0
+              },
+              "turn": 0
+            },
+            {
+              "id": "obs_0_ich_sehe_zum_apfelbaum",
+              "eventId": "",
+              "text": "Ich sehe zum Apfelbaum.",
+              "sourceType": "unknown",
+              "source": "unknown",
+              "sourceNpcId": "",
+              "sourceObservationId": "",
+              "originObservationId": "",
+              "originNpcId": "",
+              "reportedSourceType": "",
+              "deliveryActionId": "",
+              "deliveryEventId": "",
+              "deliveryLocationId": "",
+              "evidenceMode": "inference",
+              "confidence": 0.55,
+              "visibility": "private",
+              "contradicted": false,
+              "allowedToShare": true,
+              "learnedAt": {
+                "turn": 0,
+                "absoluteMinute": 0
+              },
+              "turn": 0
+            },
+            {
+              "id": "obs_0_ich_gehe_in_den_ger_teschuppen",
+              "eventId": "",
+              "text": "Ich gehe in den Geräteschuppen.",
+              "sourceType": "unknown",
+              "source": "unknown",
+              "sourceNpcId": "",
+              "sourceObservationId": "",
+              "originObservationId": "",
+              "originNpcId": "",
+              "reportedSourceType": "",
+              "deliveryActionId": "",
+              "deliveryEventId": "",
+              "deliveryLocationId": "",
+              "evidenceMode": "inference",
+              "confidence": 0.55,
+              "visibility": "private",
+              "contradicted": false,
+              "allowedToShare": true,
+              "learnedAt": {
+                "turn": 0,
+                "absoluteMinute": 0
+              },
+              "turn": 0
+            },
+            {
+              "id": "obs_0_ich_kehre_in_die_k_che_zur_ck",
+              "eventId": "",
+              "text": "Ich kehre in die Küche zurück.",
+              "sourceType": "unknown",
+              "source": "unknown",
+              "sourceNpcId": "",
+              "sourceObservationId": "",
+              "originObservationId": "",
+              "originNpcId": "",
+              "reportedSourceType": "",
+              "deliveryActionId": "",
+              "deliveryEventId": "",
+              "deliveryLocationId": "",
+              "evidenceMode": "inference",
+              "confidence": 0.55,
+              "visibility": "private",
+              "contradicted": false,
+              "allowedToShare": true,
+              "learnedAt": {
+                "turn": 0,
+                "absoluteMinute": 0
+              },
+              "turn": 0
+            }
+          ],
+          "goal": "Bis Sonntagmittag die Gemüsebeete für einen gemeinsamen Pflanztag vorbereiten und von Jonas die noch ausstehende Schlauchreparatur bekommen.",
+          "goalProgress": 0,
+          "goalDifficulty": 20,
+          "goalAutonomy": "medium",
+          "goalStatus": "active",
+          "goalSteps": [
+            "Beete und Regentonne kontrollieren",
+            "Jonas nach dem Gartenschlauch fragen",
+            "Elif um Hilfe beim Beschriften der Beete bitten",
+            "Pflanztag vorbereiten"
+          ],
+          "goalStepIndex": 0,
+          "goalStepReported": -1,
+          "goalHistory": [],
+          "goalStates": {
+            "Bis Sonntagmittag die Gemüsebeete für einen gemeinsamen Pflanztag vorbereiten und von Jonas die noch ausstehende Schlauchreparatur bekommen.": {
+              "goal": "Bis Sonntagmittag die Gemüsebeete für einen gemeinsamen Pflanztag vorbereiten und von Jonas die noch ausstehende Schlauchreparatur bekommen.",
+              "goalStatus": "active",
+              "goalProgress": 0,
+              "goalDifficulty": 20,
+              "goalAutonomy": "medium",
+              "goalSteps": [
+                "Beete und Regentonne kontrollieren",
+                "Jonas nach dem Gartenschlauch fragen",
+                "Elif um Hilfe beim Beschriften der Beete bitten",
+                "Pflanztag vorbereiten"
+              ],
+              "goalStepIndex": 0,
+              "goalStepReported": -1,
+              "goalBlockedReason": "awaiting_goal_decision",
+              "goalWaitStatus": "awaiting_decision"
+            }
+          },
+          "goalSelection": {
+            "turn": 790,
+            "selectedGoal": "Bis Sonntagmittag die Gemüsebeete für einen gemeinsamen Pflanztag vorbereiten und von Jonas die noch ausstehende Schlauchreparatur bekommen.",
+            "candidates": [
+              {
+                "goal": "Bis Sonntagmittag die Gemüsebeete für einen gemeinsamen Pflanztag vorbereiten und von Jonas die noch ausstehende Schlauchreparatur bekommen.",
+                "score": 46,
+                "factors": {
+                  "priority": 50,
+                  "urgency": 0,
+                  "deadlineBoost": 0,
+                  "progress": 0,
+                  "ruleScore": 0,
+                  "matchedRules": [],
+                  "currentBonus": 8,
+                  "executable": false,
+                  "blocked": false
+                }
+              }
+            ]
+          },
+          "goalBlockedReason": "awaiting_goal_decision",
+          "goalWaitStatus": "awaiting_decision",
+          "inventory": [
+            {
+              "id": "item_axt",
+              "name": "Axt",
+              "quantity": 1
+            }
+          ]
+        },
+        "npc_jonas": {
+          "location": "loc_kueche",
+          "observations": [
+            {
+              "id": "obs_gossip_news_rel_obj_fenster|obj_kuechentisch_2_npc_jonas",
+              "eventId": "news_rel_obj_fenster|obj_kuechentisch_2",
+              "text": "Relations between Fenster and Küchentisch have soured.",
+              "sourceType": "told",
+              "source": "told",
+              "sourceNpcId": "obj_fenster",
+              "sourceObservationId": "",
+              "originObservationId": "",
+              "originNpcId": "",
+              "reportedSourceType": "",
+              "deliveryActionId": "",
+              "deliveryEventId": "",
+              "deliveryLocationId": "",
+              "evidenceMode": "hearsay",
+              "confidence": 0.656,
+              "visibility": "private",
+              "contradicted": false,
+              "allowedToShare": true,
+              "learnedAt": {
+                "turn": 2,
+                "absoluteMinute": 0
+              },
+              "turn": 2
+            },
+            {
+              "id": "obs_0_ich_nehme_die_tasse",
+              "eventId": "",
+              "text": "Ich nehme die Tasse.",
+              "sourceType": "unknown",
+              "source": "unknown",
+              "sourceNpcId": "",
+              "sourceObservationId": "",
+              "originObservationId": "",
+              "originNpcId": "",
+              "reportedSourceType": "",
+              "deliveryActionId": "",
+              "deliveryEventId": "",
+              "deliveryLocationId": "",
+              "evidenceMode": "inference",
+              "confidence": 0.55,
+              "visibility": "private",
+              "contradicted": false,
+              "allowedToShare": true,
+              "learnedAt": {
+                "turn": 0,
+                "absoluteMinute": 0
+              },
+              "turn": 0
+            },
+            {
+              "id": "obs_0_ich_bergebe_jonas_die_tasse",
+              "eventId": "",
+              "text": "Ich übergebe Jonas die Tasse.",
+              "sourceType": "unknown",
+              "source": "unknown",
+              "sourceNpcId": "",
+              "sourceObservationId": "",
+              "originObservationId": "",
+              "originNpcId": "",
+              "reportedSourceType": "",
+              "deliveryActionId": "",
+              "deliveryEventId": "",
+              "deliveryLocationId": "",
+              "evidenceMode": "inference",
+              "confidence": 0.55,
+              "visibility": "private",
+              "contradicted": false,
+              "allowedToShare": true,
+              "learnedAt": {
+                "turn": 0,
+                "absoluteMinute": 0
+              },
+              "turn": 0
+            },
+            {
+              "id": "obs_0_ich_bitte_jonas_mir_die_tasse_zur_ckzugeben",
+              "eventId": "",
+              "text": "Ich bitte Jonas, mir die Tasse zurückzugeben.",
+              "sourceType": "unknown",
+              "source": "unknown",
+              "sourceNpcId": "",
+              "sourceObservationId": "",
+              "originObservationId": "",
+              "originNpcId": "",
+              "reportedSourceType": "",
+              "deliveryActionId": "",
+              "deliveryEventId": "",
+              "deliveryLocationId": "",
+              "evidenceMode": "inference",
+              "confidence": 0.55,
+              "visibility": "private",
+              "contradicted": false,
+              "allowedToShare": true,
+              "learnedAt": {
+                "turn": 0,
+                "absoluteMinute": 0
+              },
+              "turn": 0
+            },
+            {
+              "id": "obs_0_ich_ffne_das_fenster",
+              "eventId": "",
+              "text": "Ich öffne das Fenster.",
+              "sourceType": "unknown",
+              "source": "unknown",
+              "sourceNpcId": "",
+              "sourceObservationId": "",
+              "originObservationId": "",
+              "originNpcId": "",
+              "reportedSourceType": "",
+              "deliveryActionId": "",
+              "deliveryEventId": "",
+              "deliveryLocationId": "",
+              "evidenceMode": "inference",
+              "confidence": 0.55,
+              "visibility": "private",
+              "contradicted": false,
+              "allowedToShare": true,
+              "learnedAt": {
+                "turn": 0,
+                "absoluteMinute": 0
+              },
+              "turn": 0
+            },
+            {
+              "id": "obs_0_ich_schlie_e_das_fenster",
+              "eventId": "",
+              "text": "Ich schließe das Fenster.",
+              "sourceType": "unknown",
+              "source": "unknown",
+              "sourceNpcId": "",
+              "sourceObservationId": "",
+              "originObservationId": "",
+              "originNpcId": "",
+              "reportedSourceType": "",
+              "deliveryActionId": "",
+              "deliveryEventId": "",
+              "deliveryLocationId": "",
+              "evidenceMode": "inference",
+              "confidence": 0.55,
+              "visibility": "private",
+              "contradicted": false,
+              "allowedToShare": true,
+              "learnedAt": {
+                "turn": 0,
+                "absoluteMinute": 0
+              },
+              "turn": 0
+            },
+            {
+              "id": "obs_0_ich_frage_jonas_wie_es_ihm_geht",
+              "eventId": "",
+              "text": "Ich frage Jonas, wie es ihm geht.",
+              "sourceType": "unknown",
+              "source": "unknown",
+              "sourceNpcId": "",
+              "sourceObservationId": "",
+              "originObservationId": "",
+              "originNpcId": "",
+              "reportedSourceType": "",
+              "deliveryActionId": "",
+              "deliveryEventId": "",
+              "deliveryLocationId": "",
+              "evidenceMode": "inference",
+              "confidence": 0.55,
+              "visibility": "private",
+              "contradicted": false,
+              "allowedToShare": true,
+              "learnedAt": {
+                "turn": 0,
+                "absoluteMinute": 0
+              },
+              "turn": 0
+            },
+            {
+              "id": "obs_0_ich_ffne_das_fenster",
+              "eventId": "",
+              "text": "Ich öffne das Fenster.",
+              "sourceType": "unknown",
+              "source": "unknown",
+              "sourceNpcId": "",
+              "sourceObservationId": "",
+              "originObservationId": "",
+              "originNpcId": "",
+              "reportedSourceType": "",
+              "deliveryActionId": "",
+              "deliveryEventId": "",
+              "deliveryLocationId": "",
+              "evidenceMode": "inference",
+              "confidence": 0.55,
+              "visibility": "private",
+              "contradicted": false,
+              "allowedToShare": true,
+              "learnedAt": {
+                "turn": 0,
+                "absoluteMinute": 0
+              },
+              "turn": 0
+            },
+            {
+              "id": "obs_0_ich_gehe_in_den_garten",
+              "eventId": "",
+              "text": "Ich gehe in den Garten.",
+              "sourceType": "unknown",
+              "source": "unknown",
+              "sourceNpcId": "",
+              "sourceObservationId": "",
+              "originObservationId": "",
+              "originNpcId": "",
+              "reportedSourceType": "",
+              "deliveryActionId": "",
+              "deliveryEventId": "",
+              "deliveryLocationId": "",
+              "evidenceMode": "inference",
+              "confidence": 0.55,
+              "visibility": "private",
+              "contradicted": false,
+              "allowedToShare": true,
+              "learnedAt": {
+                "turn": 0,
+                "absoluteMinute": 0
+              },
+              "turn": 0
+            }
+          ],
+          "goal": "Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt.",
+          "goalProgress": 0,
+          "goalDifficulty": 15,
+          "goalAutonomy": "medium",
+          "goalStatus": "active",
+          "goalSteps": [
+            "Ersatzstück im Schuppen suchen",
+            "Schlauch reparieren",
+            "Mara gegenüber den Unfall zugeben",
+            "Reparatur gemeinsam prüfen"
+          ],
+          "goalStepIndex": 0,
+          "goalStepReported": -1,
+          "goalHistory": [],
+          "goalStates": {
+            "Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt.": {
+              "goal": "Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt.",
+              "goalStatus": "active",
+              "goalProgress": 0,
+              "goalDifficulty": 15,
+              "goalAutonomy": "medium",
+              "goalSteps": [
+                "Ersatzstück im Schuppen suchen",
+                "Schlauch reparieren",
+                "Mara gegenüber den Unfall zugeben",
+                "Reparatur gemeinsam prüfen"
+              ],
+              "goalStepIndex": 0,
+              "goalStepReported": -1,
+              "goalBlockedReason": "awaiting_goal_decision",
+              "goalWaitStatus": "awaiting_decision"
+            }
+          },
+          "goalSelection": {
+            "turn": 790,
+            "selectedGoal": "Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt.",
+            "candidates": [
+              {
+                "goal": "Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt.",
+                "score": 46,
+                "factors": {
+                  "priority": 50,
+                  "urgency": 0,
+                  "deadlineBoost": 0,
+                  "progress": 0,
+                  "ruleScore": 0,
+                  "matchedRules": [],
+                  "currentBonus": 8,
+                  "executable": false,
+                  "blocked": false
+                }
+              }
+            ]
+          },
+          "goalBlockedReason": "awaiting_goal_decision",
+          "goalWaitStatus": "awaiting_decision",
+          "inventory": [
+            {
+              "id": "item_tasse",
+              "name": "Tasse",
+              "quantity": 1
+            }
+          ]
+        },
+        "npc_elif": {
+          "location": "loc_wohnzimmer",
+          "observations": [],
+          "goal": "Ein kleines handgezeichnetes Pflanzenschild-Set für Maras Beete fertigstellen und die beiden anderen für ein gemeinsames Essen im Garten gewinnen.",
+          "goalProgress": 0,
+          "goalDifficulty": 15,
+          "goalAutonomy": "medium",
+          "goalStatus": "active",
+          "goalSteps": [
+            "Die Namen der Pflanzen bei Mara erfragen",
+            "Schilder zeichnen",
+            "Mit Jonas nach geeignetem Holz fragen",
+            "Schilder im Garten aufstellen"
+          ],
+          "goalStepIndex": 0,
+          "goalStepReported": -1,
+          "goalHistory": [],
+          "goalStates": {
+            "Ein kleines handgezeichnetes Pflanzenschild-Set für Maras Beete fertigstellen und die beiden anderen für ein gemeinsames Essen im Garten gewinnen.": {
+              "goal": "Ein kleines handgezeichnetes Pflanzenschild-Set für Maras Beete fertigstellen und die beiden anderen für ein gemeinsames Essen im Garten gewinnen.",
+              "goalStatus": "active",
+              "goalProgress": 0,
+              "goalDifficulty": 15,
+              "goalAutonomy": "medium",
+              "goalSteps": [
+                "Die Namen der Pflanzen bei Mara erfragen",
+                "Schilder zeichnen",
+                "Mit Jonas nach geeignetem Holz fragen",
+                "Schilder im Garten aufstellen"
+              ],
+              "goalStepIndex": 0,
+              "goalStepReported": -1,
+              "goalBlockedReason": "awaiting_goal_decision",
+              "goalWaitStatus": "awaiting_decision"
+            }
+          },
+          "goalSelection": {
+            "turn": 790,
+            "selectedGoal": "Ein kleines handgezeichnetes Pflanzenschild-Set für Maras Beete fertigstellen und die beiden anderen für ein gemeinsames Essen im Garten gewinnen.",
+            "candidates": [
+              {
+                "goal": "Ein kleines handgezeichnetes Pflanzenschild-Set für Maras Beete fertigstellen und die beiden anderen für ein gemeinsames Essen im Garten gewinnen.",
+                "score": 46,
+                "factors": {
+                  "priority": 50,
+                  "urgency": 0,
+                  "deadlineBoost": 0,
+                  "progress": 0,
+                  "ruleScore": 0,
+                  "matchedRules": [],
+                  "currentBonus": 8,
+                  "executable": false,
+                  "blocked": false
+                }
+              }
+            ]
+          },
+          "goalBlockedReason": "awaiting_goal_decision",
+          "goalWaitStatus": "awaiting_decision"
+        },
+        "obj_fenster": {
+          "location": "loc_kueche",
+          "observations": [
+            {
+              "id": "obs_0_ich_nehme_die_tasse",
+              "eventId": "",
+              "text": "Ich nehme die Tasse.",
+              "sourceType": "unknown",
+              "source": "unknown",
+              "sourceNpcId": "",
+              "sourceObservationId": "",
+              "originObservationId": "",
+              "originNpcId": "",
+              "reportedSourceType": "",
+              "deliveryActionId": "",
+              "deliveryEventId": "",
+              "deliveryLocationId": "",
+              "evidenceMode": "inference",
+              "confidence": 0.55,
+              "visibility": "private",
+              "contradicted": false,
+              "allowedToShare": true,
+              "learnedAt": {
+                "turn": 0,
+                "absoluteMinute": 0
+              },
+              "turn": 0
+            },
+            {
+              "id": "obs_gossip_news_rel_npc_jonas|obj_kuechentisch_6_obj_fenster",
+              "eventId": "news_rel_npc_jonas|obj_kuechentisch_6",
+              "text": "Relations between Jonas Weber and Küchentisch have soured.",
+              "sourceType": "told",
+              "source": "told",
+              "sourceNpcId": "npc_jonas",
+              "sourceObservationId": "",
+              "originObservationId": "",
+              "originNpcId": "",
+              "reportedSourceType": "",
+              "deliveryActionId": "",
+              "deliveryEventId": "",
+              "deliveryLocationId": "",
+              "evidenceMode": "hearsay",
+              "confidence": 0.656,
+              "visibility": "private",
+              "contradicted": false,
+              "allowedToShare": true,
+              "learnedAt": {
+                "turn": 8,
+                "absoluteMinute": 0
+              },
+              "turn": 8
+            },
+            {
+              "id": "obs_0_ich_bergebe_jonas_die_tasse",
+              "eventId": "",
+              "text": "Ich übergebe Jonas die Tasse.",
+              "sourceType": "unknown",
+              "source": "unknown",
+              "sourceNpcId": "",
+              "sourceObservationId": "",
+              "originObservationId": "",
+              "originNpcId": "",
+              "reportedSourceType": "",
+              "deliveryActionId": "",
+              "deliveryEventId": "",
+              "deliveryLocationId": "",
+              "evidenceMode": "inference",
+              "confidence": 0.55,
+              "visibility": "private",
+              "contradicted": false,
+              "allowedToShare": true,
+              "learnedAt": {
+                "turn": 0,
+                "absoluteMinute": 0
+              },
+              "turn": 0
+            },
+            {
+              "id": "obs_0_ich_bitte_jonas_mir_die_tasse_zur_ckzugeben",
+              "eventId": "",
+              "text": "Ich bitte Jonas, mir die Tasse zurückzugeben.",
+              "sourceType": "unknown",
+              "source": "unknown",
+              "sourceNpcId": "",
+              "sourceObservationId": "",
+              "originObservationId": "",
+              "originNpcId": "",
+              "reportedSourceType": "",
+              "deliveryActionId": "",
+              "deliveryEventId": "",
+              "deliveryLocationId": "",
+              "evidenceMode": "inference",
+              "confidence": 0.55,
+              "visibility": "private",
+              "contradicted": false,
+              "allowedToShare": true,
+              "learnedAt": {
+                "turn": 0,
+                "absoluteMinute": 0
+              },
+              "turn": 0
+            },
+            {
+              "id": "obs_0_ich_ffne_das_fenster",
+              "eventId": "",
+              "text": "Ich öffne das Fenster.",
+              "sourceType": "unknown",
+              "source": "unknown",
+              "sourceNpcId": "",
+              "sourceObservationId": "",
+              "originObservationId": "",
+              "originNpcId": "",
+              "reportedSourceType": "",
+              "deliveryActionId": "",
+              "deliveryEventId": "",
+              "deliveryLocationId": "",
+              "evidenceMode": "inference",
+              "confidence": 0.55,
+              "visibility": "private",
+              "contradicted": false,
+              "allowedToShare": true,
+              "learnedAt": {
+                "turn": 0,
+                "absoluteMinute": 0
+              },
+              "turn": 0
+            },
+            {
+              "id": "obs_0_ich_schlie_e_das_fenster",
+              "eventId": "",
+              "text": "Ich schließe das Fenster.",
+              "sourceType": "unknown",
+              "source": "unknown",
+              "sourceNpcId": "",
+              "sourceObservationId": "",
+              "originObservationId": "",
+              "originNpcId": "",
+              "reportedSourceType": "",
+              "deliveryActionId": "",
+              "deliveryEventId": "",
+              "deliveryLocationId": "",
+              "evidenceMode": "inference",
+              "confidence": 0.55,
+              "visibility": "private",
+              "contradicted": false,
+              "allowedToShare": true,
+              "learnedAt": {
+                "turn": 0,
+                "absoluteMinute": 0
+              },
+              "turn": 0
+            },
+            {
+              "id": "obs_0_ich_frage_jonas_wie_es_ihm_geht",
+              "eventId": "",
+              "text": "Ich frage Jonas, wie es ihm geht.",
+              "sourceType": "unknown",
+              "source": "unknown",
+              "sourceNpcId": "",
+              "sourceObservationId": "",
+              "originObservationId": "",
+              "originNpcId": "",
+              "reportedSourceType": "",
+              "deliveryActionId": "",
+              "deliveryEventId": "",
+              "deliveryLocationId": "",
+              "evidenceMode": "inference",
+              "confidence": 0.55,
+              "visibility": "private",
+              "contradicted": false,
+              "allowedToShare": true,
+              "learnedAt": {
+                "turn": 0,
+                "absoluteMinute": 0
+              },
+              "turn": 0
+            },
+            {
+              "id": "obs_0_ich_ffne_das_fenster",
+              "eventId": "",
+              "text": "Ich öffne das Fenster.",
+              "sourceType": "unknown",
+              "source": "unknown",
+              "sourceNpcId": "",
+              "sourceObservationId": "",
+              "originObservationId": "",
+              "originNpcId": "",
+              "reportedSourceType": "",
+              "deliveryActionId": "",
+              "deliveryEventId": "",
+              "deliveryLocationId": "",
+              "evidenceMode": "inference",
+              "confidence": 0.55,
+              "visibility": "private",
+              "contradicted": false,
+              "allowedToShare": true,
+              "learnedAt": {
+                "turn": 0,
+                "absoluteMinute": 0
+              },
+              "turn": 0
+            },
+            {
+              "id": "obs_0_ich_gehe_in_den_garten",
+              "eventId": "",
+              "text": "Ich gehe in den Garten.",
+              "sourceType": "unknown",
+              "source": "unknown",
+              "sourceNpcId": "",
+              "sourceObservationId": "",
+              "originObservationId": "",
+              "originNpcId": "",
+              "reportedSourceType": "",
+              "deliveryActionId": "",
+              "deliveryEventId": "",
+              "deliveryLocationId": "",
+              "evidenceMode": "inference",
+              "confidence": 0.55,
+              "visibility": "private",
+              "contradicted": false,
+              "allowedToShare": true,
+              "learnedAt": {
+                "turn": 0,
+                "absoluteMinute": 0
+              },
+              "turn": 0
+            }
+          ],
+          "goalStates": {},
+          "goalSelection": {
+            "turn": 790,
+            "selectedGoal": "",
+            "candidates": []
+          },
+          "interactableState": "open"
+        },
+        "obj_apfelbaum": {
+          "location": "loc_garten",
+          "observations": [
+            {
+              "id": "obs_0_ich_bergebe_mara_die_axt",
+              "eventId": "",
+              "text": "Ich übergebe Mara die Axt.",
+              "sourceType": "unknown",
+              "source": "unknown",
+              "sourceNpcId": "",
+              "sourceObservationId": "",
+              "originObservationId": "",
+              "originNpcId": "",
+              "reportedSourceType": "",
+              "deliveryActionId": "",
+              "deliveryEventId": "",
+              "deliveryLocationId": "",
+              "evidenceMode": "inference",
+              "confidence": 0.55,
+              "visibility": "private",
+              "contradicted": false,
+              "allowedToShare": true,
+              "learnedAt": {
+                "turn": 0,
+                "absoluteMinute": 0
+              },
+              "turn": 0
+            },
+            {
+              "id": "obs_0_ich_frage_mara_wem_die_axt_nun_geh_rt",
+              "eventId": "",
+              "text": "Ich frage Mara, wem die Axt nun gehört.",
+              "sourceType": "unknown",
+              "source": "unknown",
+              "sourceNpcId": "",
+              "sourceObservationId": "",
+              "originObservationId": "",
+              "originNpcId": "",
+              "reportedSourceType": "",
+              "deliveryActionId": "",
+              "deliveryEventId": "",
+              "deliveryLocationId": "",
+              "evidenceMode": "inference",
+              "confidence": 0.55,
+              "visibility": "private",
+              "contradicted": false,
+              "allowedToShare": true,
+              "learnedAt": {
+                "turn": 0,
+                "absoluteMinute": 0
+              },
+              "turn": 0
+            },
+            {
+              "id": "obs_0_ich_gehe_in_die_k_che",
+              "eventId": "",
+              "text": "Ich gehe in die Küche.",
+              "sourceType": "unknown",
+              "source": "unknown",
+              "sourceNpcId": "",
+              "sourceObservationId": "",
+              "originObservationId": "",
+              "originNpcId": "",
+              "reportedSourceType": "",
+              "deliveryActionId": "",
+              "deliveryEventId": "",
+              "deliveryLocationId": "",
+              "evidenceMode": "inference",
+              "confidence": 0.55,
+              "visibility": "private",
+              "contradicted": false,
+              "allowedToShare": true,
+              "learnedAt": {
+                "turn": 0,
+                "absoluteMinute": 0
+              },
+              "turn": 0
+            },
+            {
+              "id": "obs_0_ich_frage_mara_wie_es_den_beeten_geht",
+              "eventId": "",
+              "text": "Ich frage Mara, wie es den Beeten geht.",
+              "sourceType": "unknown",
+              "source": "unknown",
+              "sourceNpcId": "",
+              "sourceObservationId": "",
+              "originObservationId": "",
+              "originNpcId": "",
+              "reportedSourceType": "",
+              "deliveryActionId": "",
+              "deliveryEventId": "",
+              "deliveryLocationId": "",
+              "evidenceMode": "inference",
+              "confidence": 0.55,
+              "visibility": "private",
+              "contradicted": false,
+              "allowedToShare": true,
+              "learnedAt": {
+                "turn": 0,
+                "absoluteMinute": 0
+              },
+              "turn": 0
+            },
+            {
+              "id": "obs_0_ich_sehe_zum_apfelbaum",
+              "eventId": "",
+              "text": "Ich sehe zum Apfelbaum.",
+              "sourceType": "unknown",
+              "source": "unknown",
+              "sourceNpcId": "",
+              "sourceObservationId": "",
+              "originObservationId": "",
+              "originNpcId": "",
+              "reportedSourceType": "",
+              "deliveryActionId": "",
+              "deliveryEventId": "",
+              "deliveryLocationId": "",
+              "evidenceMode": "inference",
+              "confidence": 0.55,
+              "visibility": "private",
+              "contradicted": false,
+              "allowedToShare": true,
+              "learnedAt": {
+                "turn": 0,
+                "absoluteMinute": 0
+              },
+              "turn": 0
+            },
+            {
+              "id": "obs_0_ich_gehe_in_den_ger_teschuppen",
+              "eventId": "",
+              "text": "Ich gehe in den Geräteschuppen.",
+              "sourceType": "unknown",
+              "source": "unknown",
+              "sourceNpcId": "",
+              "sourceObservationId": "",
+              "originObservationId": "",
+              "originNpcId": "",
+              "reportedSourceType": "",
+              "deliveryActionId": "",
+              "deliveryEventId": "",
+              "deliveryLocationId": "",
+              "evidenceMode": "inference",
+              "confidence": 0.55,
+              "visibility": "private",
+              "contradicted": false,
+              "allowedToShare": true,
+              "learnedAt": {
+                "turn": 0,
+                "absoluteMinute": 0
+              },
+              "turn": 0
+            },
+            {
+              "id": "obs_0_ich_kehre_in_die_k_che_zur_ck",
+              "eventId": "",
+              "text": "Ich kehre in die Küche zurück.",
+              "sourceType": "unknown",
+              "source": "unknown",
+              "sourceNpcId": "",
+              "sourceObservationId": "",
+              "originObservationId": "",
+              "originNpcId": "",
+              "reportedSourceType": "",
+              "deliveryActionId": "",
+              "deliveryEventId": "",
+              "deliveryLocationId": "",
+              "evidenceMode": "inference",
+              "confidence": 0.55,
+              "visibility": "private",
+              "contradicted": false,
+              "allowedToShare": true,
+              "learnedAt": {
+                "turn": 0,
+                "absoluteMinute": 0
+              },
+              "turn": 0
+            }
+          ],
+          "goalStates": {},
+          "goalSelection": {
+            "turn": 790,
+            "selectedGoal": "",
+            "candidates": []
+          }
+        },
+        "obj_kuechentisch": {
+          "location": "loc_kueche",
+          "observations": [
+            {
+              "id": "obs_0_ich_nehme_die_tasse",
+              "eventId": "",
+              "text": "Ich nehme die Tasse.",
+              "sourceType": "unknown",
+              "source": "unknown",
+              "sourceNpcId": "",
+              "sourceObservationId": "",
+              "originObservationId": "",
+              "originNpcId": "",
+              "reportedSourceType": "",
+              "deliveryActionId": "",
+              "deliveryEventId": "",
+              "deliveryLocationId": "",
+              "evidenceMode": "inference",
+              "confidence": 0.55,
+              "visibility": "private",
+              "contradicted": false,
+              "allowedToShare": true,
+              "learnedAt": {
+                "turn": 0,
+                "absoluteMinute": 0
+              },
+              "turn": 0
+            },
+            {
+              "id": "obs_0_ich_bergebe_jonas_die_tasse",
+              "eventId": "",
+              "text": "Ich übergebe Jonas die Tasse.",
+              "sourceType": "unknown",
+              "source": "unknown",
+              "sourceNpcId": "",
+              "sourceObservationId": "",
+              "originObservationId": "",
+              "originNpcId": "",
+              "reportedSourceType": "",
+              "deliveryActionId": "",
+              "deliveryEventId": "",
+              "deliveryLocationId": "",
+              "evidenceMode": "inference",
+              "confidence": 0.55,
+              "visibility": "private",
+              "contradicted": false,
+              "allowedToShare": true,
+              "learnedAt": {
+                "turn": 0,
+                "absoluteMinute": 0
+              },
+              "turn": 0
+            },
+            {
+              "id": "obs_0_ich_bitte_jonas_mir_die_tasse_zur_ckzugeben",
+              "eventId": "",
+              "text": "Ich bitte Jonas, mir die Tasse zurückzugeben.",
+              "sourceType": "unknown",
+              "source": "unknown",
+              "sourceNpcId": "",
+              "sourceObservationId": "",
+              "originObservationId": "",
+              "originNpcId": "",
+              "reportedSourceType": "",
+              "deliveryActionId": "",
+              "deliveryEventId": "",
+              "deliveryLocationId": "",
+              "evidenceMode": "inference",
+              "confidence": 0.55,
+              "visibility": "private",
+              "contradicted": false,
+              "allowedToShare": true,
+              "learnedAt": {
+                "turn": 0,
+                "absoluteMinute": 0
+              },
+              "turn": 0
+            },
+            {
+              "id": "obs_0_ich_ffne_das_fenster",
+              "eventId": "",
+              "text": "Ich öffne das Fenster.",
+              "sourceType": "unknown",
+              "source": "unknown",
+              "sourceNpcId": "",
+              "sourceObservationId": "",
+              "originObservationId": "",
+              "originNpcId": "",
+              "reportedSourceType": "",
+              "deliveryActionId": "",
+              "deliveryEventId": "",
+              "deliveryLocationId": "",
+              "evidenceMode": "inference",
+              "confidence": 0.55,
+              "visibility": "private",
+              "contradicted": false,
+              "allowedToShare": true,
+              "learnedAt": {
+                "turn": 0,
+                "absoluteMinute": 0
+              },
+              "turn": 0
+            },
+            {
+              "id": "obs_0_ich_schlie_e_das_fenster",
+              "eventId": "",
+              "text": "Ich schließe das Fenster.",
+              "sourceType": "unknown",
+              "source": "unknown",
+              "sourceNpcId": "",
+              "sourceObservationId": "",
+              "originObservationId": "",
+              "originNpcId": "",
+              "reportedSourceType": "",
+              "deliveryActionId": "",
+              "deliveryEventId": "",
+              "deliveryLocationId": "",
+              "evidenceMode": "inference",
+              "confidence": 0.55,
+              "visibility": "private",
+              "contradicted": false,
+              "allowedToShare": true,
+              "learnedAt": {
+                "turn": 0,
+                "absoluteMinute": 0
+              },
+              "turn": 0
+            },
+            {
+              "id": "obs_0_ich_frage_jonas_wie_es_ihm_geht",
+              "eventId": "",
+              "text": "Ich frage Jonas, wie es ihm geht.",
+              "sourceType": "unknown",
+              "source": "unknown",
+              "sourceNpcId": "",
+              "sourceObservationId": "",
+              "originObservationId": "",
+              "originNpcId": "",
+              "reportedSourceType": "",
+              "deliveryActionId": "",
+              "deliveryEventId": "",
+              "deliveryLocationId": "",
+              "evidenceMode": "inference",
+              "confidence": 0.55,
+              "visibility": "private",
+              "contradicted": false,
+              "allowedToShare": true,
+              "learnedAt": {
+                "turn": 0,
+                "absoluteMinute": 0
+              },
+              "turn": 0
+            },
+            {
+              "id": "obs_0_ich_ffne_das_fenster",
+              "eventId": "",
+              "text": "Ich öffne das Fenster.",
+              "sourceType": "unknown",
+              "source": "unknown",
+              "sourceNpcId": "",
+              "sourceObservationId": "",
+              "originObservationId": "",
+              "originNpcId": "",
+              "reportedSourceType": "",
+              "deliveryActionId": "",
+              "deliveryEventId": "",
+              "deliveryLocationId": "",
+              "evidenceMode": "inference",
+              "confidence": 0.55,
+              "visibility": "private",
+              "contradicted": false,
+              "allowedToShare": true,
+              "learnedAt": {
+                "turn": 0,
+                "absoluteMinute": 0
+              },
+              "turn": 0
+            },
+            {
+              "id": "obs_0_ich_gehe_in_den_garten",
+              "eventId": "",
+              "text": "Ich gehe in den Garten.",
+              "sourceType": "unknown",
+              "source": "unknown",
+              "sourceNpcId": "",
+              "sourceObservationId": "",
+              "originObservationId": "",
+              "originNpcId": "",
+              "reportedSourceType": "",
+              "deliveryActionId": "",
+              "deliveryEventId": "",
+              "deliveryLocationId": "",
+              "evidenceMode": "inference",
+              "confidence": 0.55,
+              "visibility": "private",
+              "contradicted": false,
+              "allowedToShare": true,
+              "learnedAt": {
+                "turn": 0,
+                "absoluteMinute": 0
+              },
+              "turn": 0
+            }
+          ],
+          "goalStates": {},
+          "goalSelection": {
+            "turn": 790,
+            "selectedGoal": "",
+            "candidates": []
+          }
+        },
+        "player": {
+          "location": "loc_kueche",
+          "observations": []
+        },
+        "item_axt": {
+          "quantity": 0,
+          "location": "",
+          "observations": []
+        },
+        "item_tasse": {
+          "quantity": 0,
+          "location": "",
+          "observations": []
+        }
+      }
+    }
+  },
+  "model": "gemma4:31b-it-q4_K_M",
+  "modelConfiguration": {
+    "provider": "local",
+    "contextSize": 32768,
+    "maxTokens": 2048,
+    "intentTemperature": 0.1,
+    "pinNpcs": true
+  },
+  "source": "N:\\Horde Studio\\app\\scratch\\living_worlds_gameplay_repair_20261113\\Haus_am_Apfelbaum_Gameplay_Object_Test.horde_world",
+  "resumeFile": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\live_long_200_retry\\full_session_checkpoint_20.json"
+}

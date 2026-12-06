@@ -1,0 +1,663 @@
+{
+  "testId": "L150",
+  "pre": {
+    "playerLocation": "loc_garten",
+    "inventory": [],
+    "entityStates": {
+      "npc_mara": {
+        "location": "loc_garten",
+        "inventory": [
+          {
+            "id": "item_axt",
+            "name": "Axt",
+            "quantity": 1
+          }
+        ],
+        "quantity": null,
+        "containerId": "",
+        "interactableState": "",
+        "observations": 73
+      },
+      "npc_jonas": {
+        "location": "loc_garten",
+        "inventory": [
+          {
+            "id": "item_tasse",
+            "name": "Tasse",
+            "quantity": 1
+          }
+        ],
+        "quantity": null,
+        "containerId": "",
+        "interactableState": "",
+        "observations": 83
+      },
+      "npc_elif": {
+        "location": "loc_wohnzimmer",
+        "inventory": [],
+        "quantity": null,
+        "containerId": "",
+        "interactableState": "",
+        "observations": 0
+      },
+      "obj_fenster": {
+        "location": "loc_kueche",
+        "inventory": [],
+        "quantity": null,
+        "containerId": "",
+        "interactableState": "open",
+        "observations": 65
+      },
+      "obj_apfelbaum": {
+        "location": "loc_garten",
+        "inventory": [],
+        "quantity": null,
+        "containerId": "",
+        "interactableState": "",
+        "observations": 90
+      },
+      "obj_kuechentisch": {
+        "location": "loc_kueche",
+        "inventory": [],
+        "quantity": null,
+        "containerId": "",
+        "interactableState": "",
+        "observations": 63
+      },
+      "player": {
+        "location": "loc_garten",
+        "inventory": [],
+        "quantity": null,
+        "containerId": "",
+        "interactableState": "",
+        "observations": 0
+      },
+      "item_axt": {
+        "location": "",
+        "inventory": [],
+        "quantity": 0,
+        "containerId": "",
+        "interactableState": "",
+        "observations": 0
+      },
+      "item_tasse": {
+        "location": "",
+        "inventory": [],
+        "quantity": 0,
+        "containerId": "",
+        "interactableState": "",
+        "observations": 0
+      }
+    },
+    "locationStates": {
+      "loc_haus": {
+        "conditions": [],
+        "controlFactionId": "",
+        "danger": 0,
+        "prosperity": 50,
+        "resources": {},
+        "lastEnteredTurn": 2,
+        "lastExitedTurn": 2
+      },
+      "loc_flur": {
+        "conditions": [],
+        "controlFactionId": "",
+        "danger": 0,
+        "prosperity": 50,
+        "resources": {},
+        "lastExitedTurn": 2
+      },
+      "loc_wohnzimmer": {
+        "conditions": [],
+        "controlFactionId": "",
+        "danger": 0,
+        "prosperity": 50,
+        "resources": {}
+      },
+      "loc_kueche": {
+        "conditions": [],
+        "controlFactionId": "",
+        "danger": 0,
+        "prosperity": 50,
+        "resources": {},
+        "lastEnteredTurn": 141,
+        "lastExitedTurn": 145
+      },
+      "loc_zimmer_mara": {
+        "conditions": [],
+        "controlFactionId": "",
+        "danger": 0,
+        "prosperity": 50,
+        "resources": {}
+      },
+      "loc_zimmer_jonas": {
+        "conditions": [],
+        "controlFactionId": "",
+        "danger": 0,
+        "prosperity": 50,
+        "resources": {}
+      },
+      "loc_zimmer_elif": {
+        "conditions": [],
+        "controlFactionId": "",
+        "danger": 0,
+        "prosperity": 50,
+        "resources": {}
+      },
+      "loc_garten": {
+        "conditions": [],
+        "controlFactionId": "",
+        "danger": 0,
+        "prosperity": 50,
+        "resources": {},
+        "lastEnteredTurn": 150,
+        "lastExitedTurn": 148
+      },
+      "loc_schuppen": {
+        "conditions": [],
+        "controlFactionId": "",
+        "danger": 0,
+        "prosperity": 50,
+        "resources": {},
+        "lastEnteredTurn": 148,
+        "lastExitedTurn": 150
+      }
+    },
+    "unlockedExits": {},
+    "turnCount": 150,
+    "worldStateVersion": 149,
+    "historyLength": 298
+  },
+  "post": {
+    "playerLocation": "loc_kueche",
+    "inventory": [],
+    "entityStates": {
+      "npc_mara": {
+        "location": "loc_garten",
+        "inventory": [
+          {
+            "id": "item_axt",
+            "name": "Axt",
+            "quantity": 1
+          }
+        ],
+        "quantity": null,
+        "containerId": "",
+        "interactableState": "",
+        "observations": 74
+      },
+      "npc_jonas": {
+        "location": "loc_garten",
+        "inventory": [
+          {
+            "id": "item_tasse",
+            "name": "Tasse",
+            "quantity": 1
+          }
+        ],
+        "quantity": null,
+        "containerId": "",
+        "interactableState": "",
+        "observations": 85
+      },
+      "npc_elif": {
+        "location": "loc_wohnzimmer",
+        "inventory": [],
+        "quantity": null,
+        "containerId": "",
+        "interactableState": "",
+        "observations": 0
+      },
+      "obj_fenster": {
+        "location": "loc_kueche",
+        "inventory": [],
+        "quantity": null,
+        "containerId": "",
+        "interactableState": "open",
+        "observations": 65
+      },
+      "obj_apfelbaum": {
+        "location": "loc_garten",
+        "inventory": [],
+        "quantity": null,
+        "containerId": "",
+        "interactableState": "",
+        "observations": 91
+      },
+      "obj_kuechentisch": {
+        "location": "loc_kueche",
+        "inventory": [],
+        "quantity": null,
+        "containerId": "",
+        "interactableState": "",
+        "observations": 63
+      },
+      "player": {
+        "location": "loc_kueche",
+        "inventory": [],
+        "quantity": null,
+        "containerId": "",
+        "interactableState": "",
+        "observations": 0
+      },
+      "item_axt": {
+        "location": "",
+        "inventory": [],
+        "quantity": 0,
+        "containerId": "",
+        "interactableState": "",
+        "observations": 0
+      },
+      "item_tasse": {
+        "location": "",
+        "inventory": [],
+        "quantity": 0,
+        "containerId": "",
+        "interactableState": "",
+        "observations": 0
+      }
+    },
+    "locationStates": {
+      "loc_haus": {
+        "conditions": [],
+        "controlFactionId": "",
+        "danger": 0,
+        "prosperity": 50,
+        "resources": {},
+        "lastEnteredTurn": 2,
+        "lastExitedTurn": 2
+      },
+      "loc_flur": {
+        "conditions": [],
+        "controlFactionId": "",
+        "danger": 0,
+        "prosperity": 50,
+        "resources": {},
+        "lastExitedTurn": 2
+      },
+      "loc_wohnzimmer": {
+        "conditions": [],
+        "controlFactionId": "",
+        "danger": 0,
+        "prosperity": 50,
+        "resources": {}
+      },
+      "loc_kueche": {
+        "conditions": [],
+        "controlFactionId": "",
+        "danger": 0,
+        "prosperity": 50,
+        "resources": {},
+        "lastEnteredTurn": 151,
+        "lastExitedTurn": 145
+      },
+      "loc_zimmer_mara": {
+        "conditions": [],
+        "controlFactionId": "",
+        "danger": 0,
+        "prosperity": 50,
+        "resources": {}
+      },
+      "loc_zimmer_jonas": {
+        "conditions": [],
+        "controlFactionId": "",
+        "danger": 0,
+        "prosperity": 50,
+        "resources": {}
+      },
+      "loc_zimmer_elif": {
+        "conditions": [],
+        "controlFactionId": "",
+        "danger": 0,
+        "prosperity": 50,
+        "resources": {}
+      },
+      "loc_garten": {
+        "conditions": [],
+        "controlFactionId": "",
+        "danger": 0,
+        "prosperity": 50,
+        "resources": {},
+        "lastEnteredTurn": 150,
+        "lastExitedTurn": 151
+      },
+      "loc_schuppen": {
+        "conditions": [],
+        "controlFactionId": "",
+        "danger": 0,
+        "prosperity": 50,
+        "resources": {},
+        "lastEnteredTurn": 148,
+        "lastExitedTurn": 150
+      }
+    },
+    "unlockedExits": {},
+    "turnCount": 151,
+    "worldStateVersion": 150,
+    "historyLength": 300
+  },
+  "saved": {
+    "playerLocation": "loc_kueche",
+    "inventory": [],
+    "entityStates": {
+      "npc_mara": {
+        "location": "loc_garten",
+        "inventory": [
+          {
+            "id": "item_axt",
+            "name": "Axt",
+            "quantity": 1
+          }
+        ],
+        "quantity": null,
+        "containerId": "",
+        "interactableState": "",
+        "observations": 74
+      },
+      "npc_jonas": {
+        "location": "loc_garten",
+        "inventory": [
+          {
+            "id": "item_tasse",
+            "name": "Tasse",
+            "quantity": 1
+          }
+        ],
+        "quantity": null,
+        "containerId": "",
+        "interactableState": "",
+        "observations": 85
+      },
+      "npc_elif": {
+        "location": "loc_wohnzimmer",
+        "inventory": [],
+        "quantity": null,
+        "containerId": "",
+        "interactableState": "",
+        "observations": 0
+      },
+      "obj_fenster": {
+        "location": "loc_kueche",
+        "inventory": [],
+        "quantity": null,
+        "containerId": "",
+        "interactableState": "open",
+        "observations": 65
+      },
+      "obj_apfelbaum": {
+        "location": "loc_garten",
+        "inventory": [],
+        "quantity": null,
+        "containerId": "",
+        "interactableState": "",
+        "observations": 91
+      },
+      "obj_kuechentisch": {
+        "location": "loc_kueche",
+        "inventory": [],
+        "quantity": null,
+        "containerId": "",
+        "interactableState": "",
+        "observations": 63
+      },
+      "player": {
+        "location": "loc_kueche",
+        "inventory": [],
+        "quantity": null,
+        "containerId": "",
+        "interactableState": "",
+        "observations": 0
+      },
+      "item_axt": {
+        "location": "",
+        "inventory": [],
+        "quantity": 0,
+        "containerId": "",
+        "interactableState": "",
+        "observations": 0
+      },
+      "item_tasse": {
+        "location": "",
+        "inventory": [],
+        "quantity": 0,
+        "containerId": "",
+        "interactableState": "",
+        "observations": 0
+      }
+    },
+    "locationStates": {
+      "loc_haus": {
+        "conditions": [],
+        "controlFactionId": "",
+        "danger": 0,
+        "prosperity": 50,
+        "resources": {},
+        "lastEnteredTurn": 2,
+        "lastExitedTurn": 2
+      },
+      "loc_flur": {
+        "conditions": [],
+        "controlFactionId": "",
+        "danger": 0,
+        "prosperity": 50,
+        "resources": {},
+        "lastExitedTurn": 2
+      },
+      "loc_wohnzimmer": {
+        "conditions": [],
+        "controlFactionId": "",
+        "danger": 0,
+        "prosperity": 50,
+        "resources": {}
+      },
+      "loc_kueche": {
+        "conditions": [],
+        "controlFactionId": "",
+        "danger": 0,
+        "prosperity": 50,
+        "resources": {},
+        "lastEnteredTurn": 151,
+        "lastExitedTurn": 145
+      },
+      "loc_zimmer_mara": {
+        "conditions": [],
+        "controlFactionId": "",
+        "danger": 0,
+        "prosperity": 50,
+        "resources": {}
+      },
+      "loc_zimmer_jonas": {
+        "conditions": [],
+        "controlFactionId": "",
+        "danger": 0,
+        "prosperity": 50,
+        "resources": {}
+      },
+      "loc_zimmer_elif": {
+        "conditions": [],
+        "controlFactionId": "",
+        "danger": 0,
+        "prosperity": 50,
+        "resources": {}
+      },
+      "loc_garten": {
+        "conditions": [],
+        "controlFactionId": "",
+        "danger": 0,
+        "prosperity": 50,
+        "resources": {},
+        "lastEnteredTurn": 150,
+        "lastExitedTurn": 151
+      },
+      "loc_schuppen": {
+        "conditions": [],
+        "controlFactionId": "",
+        "danger": 0,
+        "prosperity": 50,
+        "resources": {},
+        "lastEnteredTurn": 148,
+        "lastExitedTurn": 150
+      }
+    },
+    "unlockedExits": {},
+    "turnCount": 151,
+    "worldStateVersion": 150,
+    "historyLength": 300
+  },
+  "savedMismatch": [],
+  "narrative": "Nach einem kurzen Weg führt dich die Hintertür zurück in die gemütliche Küche. \n\nDas vertraute Bild aus Holztisch, Teekanne und Tassen empfängt dich, während das Fenster noch immer offen steht und frische Luft hereinlässt. Auf der Anrichte wartet die Gießkanne.",
+  "error": "",
+  "callAudit": {
+    "main": 0,
+    "providerFallback": 0,
+    "receiptRepair": 0,
+    "narrativeFollowUp": 0,
+    "narrativeRescue": 0,
+    "chronicleClassifier": 0,
+    "metrics": {
+      "loreCharacters": 9810,
+      "mainPromptCharacters": 0,
+      "repairPromptCharacters": 0,
+      "firstTokenMs": 1,
+      "firstContentMs": 1,
+      "localValidationMs": 1,
+      "generationMs": 10894,
+      "outputCharacters": 916,
+      "estimatedInputTokens": 0,
+      "tokenEstimateMethod": "characters / 3.2",
+      "earlyAbortReason": null,
+      "intentPromptCharacters": 19179,
+      "intentEstimatedTokens": 5994,
+      "intentOutputReserve": 2000,
+      "intentContextLimit": 32768,
+      "contextSources": {
+        "lore": 9810,
+        "locationDescription": 42,
+        "npcPerspectives": 6390,
+        "ledgerAndArchive": 0,
+        "memoryMatrix": 1515,
+        "sourceLinkedRecall": 3684,
+        "recentHistory": 1408,
+        "schema": 36188,
+        "sceneGuidance": 12100
+      },
+      "syntheticScenePayloadCharacters": 100327,
+      "contextBudget": {
+        "basis": "estimated_from_characters",
+        "tokenDivisor": 3.2,
+        "parts": {
+          "lore": {
+            "characters": 9810,
+            "estimatedTokens": 3066
+          },
+          "locationDescription": {
+            "characters": 42,
+            "estimatedTokens": 14
+          },
+          "npcPerspectives": {
+            "characters": 6390,
+            "estimatedTokens": 1997
+          },
+          "ledgerAndArchive": {
+            "characters": 0,
+            "estimatedTokens": 0
+          },
+          "memoryMatrix": {
+            "characters": 1515,
+            "estimatedTokens": 474
+          },
+          "sourceLinkedRecall": {
+            "characters": 3684,
+            "estimatedTokens": 1152
+          },
+          "recentHistory": {
+            "characters": 1408,
+            "estimatedTokens": 440
+          },
+          "schema": {
+            "characters": 36188,
+            "estimatedTokens": 11309
+          },
+          "sceneGuidance": {
+            "characters": 12100,
+            "estimatedTokens": 3782
+          }
+        },
+        "estimatedTokens": 22234
+      },
+      "resolvedNarrationPromptCharacters": 14078,
+      "resolvedNarrationEstimatedTokens": 4640
+    },
+    "intentInterpretationCalls": 1,
+    "resolvedIntentValidation": {
+      "accepted": true,
+      "stepCount": 1,
+      "travelTargets": [
+        {
+          "sourceQuote": "Ich kehre in die Küche zurück.",
+          "targetId": "loc_kueche",
+          "stepIndex": 0
+        }
+      ],
+      "travelPreflight": [
+        {
+          "request": "Ich kehre in die Küche zurück.",
+          "targetId": "loc_kueche",
+          "fromId": "loc_garten",
+          "route": [
+            "loc_garten",
+            "loc_kueche"
+          ],
+          "status": "route_found"
+        }
+      ]
+    },
+    "resolvedIntentNarrationCalls": 1,
+    "resolvedIntentNarration": {
+      "accepted": true
+    },
+    "protocol": "scene_draft_v3",
+    "calls": [
+      {
+        "kind": "resolvedIntent",
+        "provider": "local",
+        "outcome": "ok",
+        "model": "gemma4:31b-it-q4_K_M",
+        "status": 200,
+        "durationMs": 4212,
+        "usage": {
+          "input": 1517,
+          "output": 43,
+          "total": 1560
+        },
+        "providerTiming": {
+          "promptTokens": null,
+          "outputTokens": null,
+          "loadMs": null,
+          "promptEvalMs": null,
+          "outputEvalMs": null
+        }
+      },
+      {
+        "kind": "resolvedIntentNarration",
+        "provider": "local",
+        "outcome": "ok",
+        "model": "gemma4:31b-it-q4_K_M",
+        "status": 200,
+        "durationMs": 6682,
+        "usage": {
+          "input": 3214,
+          "output": 69,
+          "total": 3283
+        },
+        "providerTiming": {
+          "promptTokens": null,
+          "outputTokens": null,
+          "loadMs": null,
+          "promptEvalMs": null,
+          "outputEvalMs": null
+        }
+      }
+    ]
+  }
+}

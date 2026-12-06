@@ -1,0 +1,2 @@
+PASS: scoped World saves, compacted history, and inactive bundled-world migration survive reload
+

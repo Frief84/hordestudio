@@ -39,7 +39,8 @@ async function main() {
         from_id: 'room', to_id: 'player' }] })], equipped, state.world);
     assert(opened.ok, JSON.stringify(opened.errors));
     assert.equal(opened.working.getEntity(gem).state.quantity, 0);
-    assert.equal(opened.working.getEntity(gem).state.containerId, undefined);
+    assert.equal(opened.working.getEntity(gem).state.containerId, '',
+        'removal explicitly overrides an authored container origin');
     assert.equal(opened.working.getSession('inventory').filter(item => item.id === gem).length, 1);
     const obstacle = run([action('remove', { interactable_transition: [{ target_id: 'shelf',
         to_state: 'removed' }] }), action('take', { item_transfer: [{ item_id: scroll,

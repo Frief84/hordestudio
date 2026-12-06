@@ -1,0 +1,1107 @@
+{
+  "worldFound": true,
+  "sessionFound": true,
+  "inventory": [],
+  "playerLocation": "loc_garten",
+  "entityStates": {
+    "npc_mara": {
+      "location": "loc_schuppen",
+      "observations": [
+        {
+          "id": "obs_gossip_news_goal_action_npc_jonas_0_620_npc_mara",
+          "eventId": "news_goal_action_npc_jonas_0_620",
+          "text": "Jonas Weber: take Gartenschlauch",
+          "sourceType": "told",
+          "source": "told",
+          "sourceNpcId": "npc_jonas",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "hearsay",
+          "confidence": 0.44109439999999994,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 9,
+            "absoluteMinute": 0
+          },
+          "turn": 9
+        },
+        {
+          "id": "obs_gossip_news_npc_conversation_npc_jonas_620_npc_mara",
+          "eventId": "news_npc_conversation_npc_jonas_620",
+          "text": "Jonas Weber spoke with Apfelbaum.",
+          "sourceType": "told",
+          "source": "told",
+          "sourceNpcId": "npc_jonas",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "hearsay",
+          "confidence": 0.656,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 9,
+            "absoluteMinute": 0
+          },
+          "turn": 9
+        },
+        {
+          "id": "obs_gossip_news_npc_conversation_npc_jonas_640_npc_mara",
+          "eventId": "news_npc_conversation_npc_jonas_640",
+          "text": "Jonas Weber spoke with Apfelbaum.",
+          "sourceType": "told",
+          "source": "told",
+          "sourceNpcId": "npc_jonas",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "hearsay",
+          "confidence": 0.656,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 9,
+            "absoluteMinute": 0
+          },
+          "turn": 9
+        },
+        {
+          "id": "obs_gossip_news_npc_conversation_obj_apfelbaum_650_npc_mara",
+          "eventId": "news_npc_conversation_obj_apfelbaum_650",
+          "text": "Apfelbaum spoke with Jonas Weber.",
+          "sourceType": "told",
+          "source": "told",
+          "sourceNpcId": "npc_jonas",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "hearsay",
+          "confidence": 0.656,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 9,
+            "absoluteMinute": 0
+          },
+          "turn": 9
+        },
+        {
+          "id": "obs_gossip_news_npc_conversation_obj_apfelbaum_660_npc_mara",
+          "eventId": "news_npc_conversation_obj_apfelbaum_660",
+          "text": "Apfelbaum spoke with Jonas Weber.",
+          "sourceType": "told",
+          "source": "told",
+          "sourceNpcId": "npc_jonas",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "hearsay",
+          "confidence": 0.656,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 9,
+            "absoluteMinute": 0
+          },
+          "turn": 9
+        },
+        {
+          "id": "obs_gossip_news_npc_conversation_obj_apfelbaum_630_npc_mara",
+          "eventId": "news_npc_conversation_obj_apfelbaum_630",
+          "text": "Apfelbaum spoke with Jonas Weber.",
+          "sourceType": "told",
+          "source": "told",
+          "sourceNpcId": "npc_jonas",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "hearsay",
+          "confidence": 0.656,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 10,
+            "absoluteMinute": 0
+          },
+          "turn": 10
+        },
+        {
+          "id": "obs_0_ich_gehe_in_den_garten_ich_sehe_mara_an_ich_fr",
+          "eventId": "",
+          "text": "Ich gehe in den Garten. Ich sehe Mara an. Ich frage Mara nach der Axt.",
+          "sourceType": "unknown",
+          "source": "unknown",
+          "sourceNpcId": "",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "inference",
+          "confidence": 0.55,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 0,
+            "absoluteMinute": 0
+          },
+          "turn": 0
+        },
+        {
+          "id": "obs_turn_222cecc62d473f783cdd8ac1_2_npc_mara",
+          "eventId": "turn_222cecc62d473f783cdd8ac1_2",
+          "text": "Ich frage Mara nach der Axt.",
+          "sourceType": "told",
+          "source": "told",
+          "sourceNpcId": "player",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "hearsay",
+          "confidence": 1,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 12,
+            "absoluteMinute": 700
+          },
+          "turn": 12
+        }
+      ],
+      "goal": "Bis Sonntagmittag die Gemüsebeete für einen gemeinsamen Pflanztag vorbereiten und von Jonas die noch ausstehende Schlauchreparatur bekommen.",
+      "goalProgress": 0,
+      "goalDifficulty": 20,
+      "goalAutonomy": "medium",
+      "goalStatus": "active",
+      "goalSteps": [
+        "Beete und Regentonne kontrollieren",
+        "Jonas nach dem Gartenschlauch fragen",
+        "Elif um Hilfe beim Beschriften der Beete bitten",
+        "Pflanztag vorbereiten"
+      ],
+      "goalStepIndex": 0,
+      "goalStepReported": -1,
+      "goalHistory": [],
+      "goalStates": {
+        "Bis Sonntagmittag die Gemüsebeete für einen gemeinsamen Pflanztag vorbereiten und von Jonas die noch ausstehende Schlauchreparatur bekommen.": {
+          "goal": "Bis Sonntagmittag die Gemüsebeete für einen gemeinsamen Pflanztag vorbereiten und von Jonas die noch ausstehende Schlauchreparatur bekommen.",
+          "goalStatus": "active",
+          "goalProgress": 0,
+          "goalDifficulty": 20,
+          "goalAutonomy": "medium",
+          "goalSteps": [
+            "Beete und Regentonne kontrollieren",
+            "Jonas nach dem Gartenschlauch fragen",
+            "Elif um Hilfe beim Beschriften der Beete bitten",
+            "Pflanztag vorbereiten"
+          ],
+          "goalStepIndex": 0,
+          "goalStepReported": -1,
+          "goalBlockedReason": "awaiting_goal_decision",
+          "goalWaitStatus": "awaiting_decision"
+        }
+      },
+      "goalSelection": {
+        "turn": 700,
+        "selectedGoal": "Bis Sonntagmittag die Gemüsebeete für einen gemeinsamen Pflanztag vorbereiten und von Jonas die noch ausstehende Schlauchreparatur bekommen.",
+        "candidates": [
+          {
+            "goal": "Bis Sonntagmittag die Gemüsebeete für einen gemeinsamen Pflanztag vorbereiten und von Jonas die noch ausstehende Schlauchreparatur bekommen.",
+            "score": 46,
+            "factors": {
+              "priority": 50,
+              "urgency": 0,
+              "deadlineBoost": 0,
+              "progress": 0,
+              "ruleScore": 0,
+              "matchedRules": [],
+              "currentBonus": 8,
+              "executable": false,
+              "blocked": false
+            }
+          }
+        ]
+      },
+      "goalBlockedReason": "awaiting_goal_decision",
+      "goalWaitStatus": "awaiting_decision",
+      "lastKnownLocation": "loc_garten",
+      "currentActivity": "Gartengeräte für den Pflanztag zusammensuchen"
+    },
+    "npc_jonas": {
+      "location": "loc_schuppen",
+      "observations": [
+        {
+          "id": "obs_npc_action_npc_goal_npc_jonas_620_0_event_npc_jonas",
+          "eventId": "npc_goal_npc_jonas_620_0_event",
+          "text": "Jonas Weber take Gartenschlauch",
+          "sourceType": "witnessed",
+          "source": "witnessed",
+          "sourceNpcId": "",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "direct",
+          "confidence": 1,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 4,
+            "absoluteMinute": 620
+          },
+          "sourceLocationId": "loc_garten",
+          "turn": 4
+        },
+        {
+          "id": "obs_report_npc_goal_obj_apfelbaum_630_0_npc_jonas",
+          "eventId": "npc_goal_npc_jonas_620_0_event",
+          "text": "Jonas Weber take Gartenschlauch",
+          "sourceType": "told",
+          "source": "told",
+          "sourceNpcId": "obj_apfelbaum",
+          "sourceObservationId": "obs_npc_action_npc_goal_npc_jonas_620_0_event_obj_apfelbaum",
+          "originObservationId": "obs_npc_action_npc_goal_npc_jonas_620_0_event_obj_apfelbaum",
+          "originNpcId": "obj_apfelbaum",
+          "reportedSourceType": "witnessed",
+          "deliveryActionId": "npc_goal_obj_apfelbaum_630_0",
+          "deliveryEventId": "npc_goal_obj_apfelbaum_630_0_event",
+          "deliveryLocationId": "loc_garten",
+          "evidenceMode": "hearsay",
+          "confidence": 0.82,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 5,
+            "absoluteMinute": 630
+          },
+          "sourceLocationId": "loc_garten",
+          "tags": [],
+          "turn": 5
+        },
+        {
+          "id": "obs_report_npc_goal_obj_apfelbaum_650_0_npc_jonas",
+          "eventId": "npc_goal_npc_jonas_620_0_event",
+          "text": "Jonas Weber take Gartenschlauch",
+          "sourceType": "told",
+          "source": "told",
+          "sourceNpcId": "obj_apfelbaum",
+          "sourceObservationId": "obs_report_npc_goal_npc_jonas_620_0_obj_apfelbaum",
+          "originObservationId": "obs_npc_action_npc_goal_npc_jonas_620_0_event_npc_jonas",
+          "originNpcId": "npc_jonas",
+          "reportedSourceType": "told",
+          "deliveryActionId": "npc_goal_obj_apfelbaum_650_0",
+          "deliveryEventId": "npc_goal_obj_apfelbaum_650_0_event",
+          "deliveryLocationId": "loc_garten",
+          "evidenceMode": "hearsay",
+          "confidence": 0.6723999999999999,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 7,
+            "absoluteMinute": 650
+          },
+          "sourceLocationId": "loc_garten",
+          "tags": [],
+          "turn": 7
+        },
+        {
+          "id": "obs_report_npc_goal_obj_apfelbaum_660_0_npc_jonas",
+          "eventId": "news_goal_action_npc_jonas_0_620",
+          "text": "Jonas Weber: take Gartenschlauch",
+          "sourceType": "told",
+          "source": "told",
+          "sourceNpcId": "obj_apfelbaum",
+          "sourceObservationId": "obs_gossip_news_goal_action_npc_jonas_0_620_obj_apfelbaum",
+          "originObservationId": "obs_gossip_news_goal_action_npc_jonas_0_620_obj_apfelbaum",
+          "originNpcId": "",
+          "reportedSourceType": "told",
+          "deliveryActionId": "npc_goal_obj_apfelbaum_660_0",
+          "deliveryEventId": "npc_goal_obj_apfelbaum_660_0_event",
+          "deliveryLocationId": "loc_garten",
+          "evidenceMode": "hearsay",
+          "confidence": 0.53792,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 8,
+            "absoluteMinute": 660
+          },
+          "tags": [],
+          "turn": 8
+        },
+        {
+          "id": "obs_report_npc_goal_npc_mara_680_0_npc_jonas",
+          "eventId": "news_npc_conversation_npc_jonas_620",
+          "text": "Jonas Weber spoke with Apfelbaum.",
+          "sourceType": "told",
+          "source": "told",
+          "sourceNpcId": "npc_mara",
+          "sourceObservationId": "obs_gossip_news_npc_conversation_npc_jonas_620_npc_mara",
+          "originObservationId": "obs_gossip_news_npc_conversation_npc_jonas_620_npc_mara",
+          "originNpcId": "",
+          "reportedSourceType": "told",
+          "deliveryActionId": "npc_goal_npc_mara_680_0",
+          "deliveryEventId": "npc_goal_npc_mara_680_0_event",
+          "deliveryLocationId": "loc_schuppen",
+          "evidenceMode": "hearsay",
+          "confidence": 0.53792,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 10,
+            "absoluteMinute": 680
+          },
+          "tags": [],
+          "turn": 10
+        },
+        {
+          "id": "obs_report_npc_goal_npc_mara_690_0_npc_jonas",
+          "eventId": "news_npc_conversation_npc_jonas_640",
+          "text": "Jonas Weber spoke with Apfelbaum.",
+          "sourceType": "told",
+          "source": "told",
+          "sourceNpcId": "npc_mara",
+          "sourceObservationId": "obs_gossip_news_npc_conversation_npc_jonas_640_npc_mara",
+          "originObservationId": "obs_gossip_news_npc_conversation_npc_jonas_640_npc_mara",
+          "originNpcId": "",
+          "reportedSourceType": "told",
+          "deliveryActionId": "npc_goal_npc_mara_690_0",
+          "deliveryEventId": "npc_goal_npc_mara_690_0_event",
+          "deliveryLocationId": "loc_schuppen",
+          "evidenceMode": "hearsay",
+          "confidence": 0.53792,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 11,
+            "absoluteMinute": 690
+          },
+          "tags": [],
+          "turn": 11
+        },
+        {
+          "id": "obs_0_ich_gehe_in_den_garten_ich_sehe_mara_an_ich_fr",
+          "eventId": "",
+          "text": "Ich gehe in den Garten. Ich sehe Mara an. Ich frage Mara nach der Axt.",
+          "sourceType": "unknown",
+          "source": "unknown",
+          "sourceNpcId": "",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "inference",
+          "confidence": 0.55,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 0,
+            "absoluteMinute": 0
+          },
+          "turn": 0
+        },
+        {
+          "id": "obs_turn_222cecc62d473f783cdd8ac1_3_npc_jonas",
+          "eventId": "turn_222cecc62d473f783cdd8ac1_3",
+          "text": "Ich frage Mara nach der Axt.",
+          "sourceType": "told",
+          "source": "told",
+          "sourceNpcId": "player",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "hearsay",
+          "confidence": 1,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 12,
+            "absoluteMinute": 700
+          },
+          "turn": 12
+        }
+      ],
+      "goal": "Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt.",
+      "goalProgress": 0,
+      "goalDifficulty": 15,
+      "goalAutonomy": "medium",
+      "goalStatus": "active",
+      "goalSteps": [
+        "Ersatzstück im Schuppen suchen",
+        "Schlauch reparieren",
+        "Mara gegenüber den Unfall zugeben",
+        "Reparatur gemeinsam prüfen"
+      ],
+      "goalStepIndex": 0,
+      "goalStepReported": -1,
+      "goalHistory": [],
+      "goalStates": {
+        "Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt.": {
+          "goal": "Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt.",
+          "goalStatus": "active",
+          "goalProgress": 0,
+          "goalDifficulty": 15,
+          "goalAutonomy": "medium",
+          "goalSteps": [
+            "Ersatzstück im Schuppen suchen",
+            "Schlauch reparieren",
+            "Mara gegenüber den Unfall zugeben",
+            "Reparatur gemeinsam prüfen"
+          ],
+          "goalStepIndex": 0,
+          "goalStepReported": -1,
+          "goalActionProposal": null,
+          "goalActionProgress": {
+            "npcId": "npc_jonas",
+            "goal": "Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt.",
+            "index": 0,
+            "effect": {
+              "type": "item_transfer",
+              "payload": {
+                "actor_id": "npc_jonas",
+                "item_id": "item_gartenschlauch",
+                "from_id": "loc_garten",
+                "to_id": "npc_jonas"
+              }
+            },
+            "actorId": "npc_jonas",
+            "targetId": "item_gartenschlauch",
+            "status": "executed",
+            "lastResult": "confirmed",
+            "blockedReason": "",
+            "lastCheckedTurn": 4,
+            "key": "{\"goal\":\"Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt.\",\"effect\":{\"type\":\"item_transfer\",\"payload\":{\"actor_id\":\"npc_jonas\",\"item_id\":\"item_gartenschlauch\",\"from_id\":\"loc_garten\",\"to_id\":\"npc_jonas\"}},\"location\":\"loc_garten\",\"target\":{},\"exit\":{\"text\":\"to Haus am Apfelbaum\",\"travelTime\":2,\"isOneWay\":false,\"doorId\":\"door:loc_garten::loc_haus\"},\"unlocked\":false}",
+            "eventId": "npc_goal_npc_jonas_620_0_event"
+          },
+          "goalBlockedReason": "awaiting_goal_decision",
+          "goalWaitStatus": "awaiting_decision",
+          "goalLastAction": {
+            "goal": "Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt.",
+            "turn": 4,
+            "effect": {
+              "type": "item_transfer",
+              "payload": {
+                "actor_id": "npc_jonas",
+                "item_id": "item_gartenschlauch",
+                "from_id": "loc_garten",
+                "to_id": "npc_jonas"
+              }
+            },
+            "source": "exact_named_target",
+            "reason": ""
+          }
+        }
+      },
+      "goalSelection": {
+        "turn": 700,
+        "selectedGoal": "Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt.",
+        "candidates": [
+          {
+            "goal": "Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt.",
+            "score": 46,
+            "factors": {
+              "priority": 50,
+              "urgency": 0,
+              "deadlineBoost": 0,
+              "progress": 0,
+              "ruleScore": 0,
+              "matchedRules": [],
+              "currentBonus": 8,
+              "executable": false,
+              "blocked": false
+            }
+          }
+        ]
+      },
+      "goalBlockedReason": "awaiting_goal_decision",
+      "lastKnownLocation": "loc_garten",
+      "currentActivity": "Reparaturmaterial suchen",
+      "goalActionProgress": {
+        "npcId": "npc_jonas",
+        "goal": "Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt.",
+        "index": 0,
+        "effect": {
+          "type": "item_transfer",
+          "payload": {
+            "actor_id": "npc_jonas",
+            "item_id": "item_gartenschlauch",
+            "from_id": "loc_garten",
+            "to_id": "npc_jonas"
+          }
+        },
+        "actorId": "npc_jonas",
+        "targetId": "item_gartenschlauch",
+        "status": "executed",
+        "lastResult": "confirmed",
+        "blockedReason": "",
+        "lastCheckedTurn": 4,
+        "key": "{\"goal\":\"Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt.\",\"effect\":{\"type\":\"item_transfer\",\"payload\":{\"actor_id\":\"npc_jonas\",\"item_id\":\"item_gartenschlauch\",\"from_id\":\"loc_garten\",\"to_id\":\"npc_jonas\"}},\"location\":\"loc_garten\",\"target\":{},\"exit\":{\"text\":\"to Haus am Apfelbaum\",\"travelTime\":2,\"isOneWay\":false,\"doorId\":\"door:loc_garten::loc_haus\"},\"unlocked\":false}",
+        "eventId": "npc_goal_npc_jonas_620_0_event"
+      },
+      "inventory": [
+        "Gartenschlauch"
+      ],
+      "goalActionProposal": null,
+      "goalLastAction": {
+        "goal": "Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt.",
+        "turn": 4,
+        "effect": {
+          "type": "item_transfer",
+          "payload": {
+            "actor_id": "npc_jonas",
+            "item_id": "item_gartenschlauch",
+            "from_id": "loc_garten",
+            "to_id": "npc_jonas"
+          }
+        },
+        "source": "exact_named_target",
+        "reason": ""
+      },
+      "goalWaitStatus": "awaiting_decision"
+    },
+    "npc_elif": {
+      "location": "loc_kueche",
+      "observations": [
+        {
+          "id": "obs_0_ich_frage_jonas_nach_dem_gartenschlauch",
+          "eventId": "",
+          "text": "Ich frage JONAS nach dem Gartenschlauch.",
+          "sourceType": "unknown",
+          "source": "unknown",
+          "sourceNpcId": "",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "inference",
+          "confidence": 0.55,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 0,
+            "absoluteMinute": 0
+          },
+          "turn": 0
+        },
+        {
+          "id": "obs_0_ich_gehe_ins_wohnzimmer",
+          "eventId": "",
+          "text": "Ich gehe ins Wohnzimmer.",
+          "sourceType": "unknown",
+          "source": "unknown",
+          "sourceNpcId": "",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "inference",
+          "confidence": 0.55,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 0,
+            "absoluteMinute": 0
+          },
+          "turn": 0
+        }
+      ],
+      "goal": "Ein kleines handgezeichnetes Pflanzenschild-Set für Maras Beete fertigstellen und die beiden anderen für ein gemeinsames Essen im Garten gewinnen.",
+      "goalProgress": 0,
+      "goalDifficulty": 15,
+      "goalAutonomy": "medium",
+      "goalStatus": "active",
+      "goalSteps": [
+        "Die Namen der Pflanzen bei Mara erfragen",
+        "Schilder zeichnen",
+        "Mit Jonas nach geeignetem Holz fragen",
+        "Schilder im Garten aufstellen"
+      ],
+      "goalStepIndex": 0,
+      "goalStepReported": -1,
+      "goalHistory": [],
+      "goalStates": {
+        "Ein kleines handgezeichnetes Pflanzenschild-Set für Maras Beete fertigstellen und die beiden anderen für ein gemeinsames Essen im Garten gewinnen.": {
+          "goal": "Ein kleines handgezeichnetes Pflanzenschild-Set für Maras Beete fertigstellen und die beiden anderen für ein gemeinsames Essen im Garten gewinnen.",
+          "goalStatus": "active",
+          "goalProgress": 0,
+          "goalDifficulty": 15,
+          "goalAutonomy": "medium",
+          "goalSteps": [
+            "Die Namen der Pflanzen bei Mara erfragen",
+            "Schilder zeichnen",
+            "Mit Jonas nach geeignetem Holz fragen",
+            "Schilder im Garten aufstellen"
+          ],
+          "goalStepIndex": 0,
+          "goalStepReported": -1,
+          "goalBlockedReason": "awaiting_goal_decision",
+          "goalWaitStatus": "awaiting_decision"
+        }
+      },
+      "goalSelection": {
+        "turn": 700,
+        "selectedGoal": "Ein kleines handgezeichnetes Pflanzenschild-Set für Maras Beete fertigstellen und die beiden anderen für ein gemeinsames Essen im Garten gewinnen.",
+        "candidates": [
+          {
+            "goal": "Ein kleines handgezeichnetes Pflanzenschild-Set für Maras Beete fertigstellen und die beiden anderen für ein gemeinsames Essen im Garten gewinnen.",
+            "score": 46,
+            "factors": {
+              "priority": 50,
+              "urgency": 0,
+              "deadlineBoost": 0,
+              "progress": 0,
+              "ruleScore": 0,
+              "matchedRules": [],
+              "currentBonus": 8,
+              "executable": false,
+              "blocked": false
+            }
+          }
+        ]
+      },
+      "goalBlockedReason": "awaiting_goal_decision",
+      "goalWaitStatus": "awaiting_decision",
+      "lastKnownLocation": "loc_wohnzimmer",
+      "currentActivity": "Tee kochen und mit anderen sprechen"
+    },
+    "obj_fenster": {
+      "location": "loc_kueche",
+      "observations": [
+        {
+          "id": "obs_0_ich_frage_jonas_wie_es_ihm_geht",
+          "eventId": "",
+          "text": "Ich frage Jonas, wie es ihm geht.",
+          "sourceType": "unknown",
+          "source": "unknown",
+          "sourceNpcId": "",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "inference",
+          "confidence": 0.55,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 0,
+            "absoluteMinute": 0
+          },
+          "turn": 0
+        },
+        {
+          "id": "obs_0_ich_frage_jonas_nach_dem_gartenschlauch",
+          "eventId": "",
+          "text": "Ich frage JONAS nach dem Gartenschlauch.",
+          "sourceType": "unknown",
+          "source": "unknown",
+          "sourceNpcId": "",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "inference",
+          "confidence": 0.55,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 0,
+            "absoluteMinute": 0
+          },
+          "turn": 0
+        },
+        {
+          "id": "obs_0_ich_gehe_ins_wohnzimmer",
+          "eventId": "",
+          "text": "Ich gehe ins Wohnzimmer.",
+          "sourceType": "unknown",
+          "source": "unknown",
+          "sourceNpcId": "",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "inference",
+          "confidence": 0.55,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 0,
+            "absoluteMinute": 0
+          },
+          "turn": 0
+        }
+      ],
+      "goalStates": {},
+      "goalSelection": {
+        "turn": 700,
+        "selectedGoal": "",
+        "candidates": []
+      }
+    },
+    "obj_apfelbaum": {
+      "location": "loc_garten",
+      "observations": [
+        {
+          "id": "obs_npc_action_npc_goal_npc_jonas_620_0_event_obj_apfelbaum",
+          "eventId": "npc_goal_npc_jonas_620_0_event",
+          "text": "Jonas Weber take Gartenschlauch",
+          "sourceType": "witnessed",
+          "source": "witnessed",
+          "sourceNpcId": "",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "direct",
+          "confidence": 1,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 4,
+            "absoluteMinute": 620
+          },
+          "sourceLocationId": "loc_garten",
+          "turn": 4
+        },
+        {
+          "id": "obs_report_npc_goal_npc_jonas_620_0_obj_apfelbaum",
+          "eventId": "npc_goal_npc_jonas_620_0_event",
+          "text": "Jonas Weber take Gartenschlauch",
+          "sourceType": "told",
+          "source": "told",
+          "sourceNpcId": "npc_jonas",
+          "sourceObservationId": "obs_npc_action_npc_goal_npc_jonas_620_0_event_npc_jonas",
+          "originObservationId": "obs_npc_action_npc_goal_npc_jonas_620_0_event_npc_jonas",
+          "originNpcId": "npc_jonas",
+          "reportedSourceType": "witnessed",
+          "deliveryActionId": "npc_goal_npc_jonas_620_0",
+          "deliveryEventId": "npc_goal_npc_jonas_620_0_event",
+          "deliveryLocationId": "loc_garten",
+          "evidenceMode": "hearsay",
+          "confidence": 0.82,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 4,
+            "absoluteMinute": 620
+          },
+          "sourceLocationId": "loc_garten",
+          "tags": [],
+          "turn": 4
+        },
+        {
+          "id": "obs_report_npc_goal_npc_jonas_640_0_obj_apfelbaum",
+          "eventId": "npc_goal_npc_jonas_620_0_event",
+          "text": "Jonas Weber take Gartenschlauch",
+          "sourceType": "told",
+          "source": "told",
+          "sourceNpcId": "npc_jonas",
+          "sourceObservationId": "obs_report_npc_goal_obj_apfelbaum_630_0_npc_jonas",
+          "originObservationId": "obs_npc_action_npc_goal_npc_jonas_620_0_event_obj_apfelbaum",
+          "originNpcId": "obj_apfelbaum",
+          "reportedSourceType": "told",
+          "deliveryActionId": "npc_goal_npc_jonas_640_0",
+          "deliveryEventId": "npc_goal_npc_jonas_640_0_event",
+          "deliveryLocationId": "loc_garten",
+          "evidenceMode": "hearsay",
+          "confidence": 0.6723999999999999,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 6,
+            "absoluteMinute": 640
+          },
+          "sourceLocationId": "loc_garten",
+          "tags": [],
+          "turn": 6
+        },
+        {
+          "id": "obs_gossip_news_goal_action_npc_jonas_0_620_obj_apfelbaum",
+          "eventId": "news_goal_action_npc_jonas_0_620",
+          "text": "Jonas Weber: take Gartenschlauch",
+          "sourceType": "told",
+          "source": "told",
+          "sourceNpcId": "npc_jonas",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "hearsay",
+          "confidence": 0.656,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 6,
+            "absoluteMinute": 0
+          },
+          "turn": 6
+        },
+        {
+          "id": "obs_0_ich_frage_mara_nach_dem_gartenschlauch",
+          "eventId": "",
+          "text": "Ich frage Mara nach dem Gartenschlauch.",
+          "sourceType": "unknown",
+          "source": "unknown",
+          "sourceNpcId": "",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "inference",
+          "confidence": 0.55,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 0,
+            "absoluteMinute": 0
+          },
+          "turn": 0
+        },
+        {
+          "id": "obs_0_ich_sehe_mara_ruhig_an_mara_du_machst_dir_sorg",
+          "eventId": "",
+          "text": "Ich sehe Mara ruhig an. „Mara, du machst dir Sorgen, dass du die Beete bis Sonntagnachmittag nicht fertig bekommst. Und dann ist da noch der kaputte Gartenschlauch, der dir die Arbeit zusätzlich erschwert. Stimmt das?“ Ich beobachte aufmerksam ihre Reaktion.",
+          "sourceType": "unknown",
+          "source": "unknown",
+          "sourceNpcId": "",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "inference",
+          "confidence": 0.55,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 0,
+            "absoluteMinute": 0
+          },
+          "turn": 0
+        },
+        {
+          "id": "obs_0_ich_winke_mara_zu_und_gehe_dann_zum_schuppen",
+          "eventId": "",
+          "text": "Ich winke Mara zu und gehe dann zum Schuppen.",
+          "sourceType": "unknown",
+          "source": "unknown",
+          "sourceNpcId": "",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "inference",
+          "confidence": 0.55,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 0,
+            "absoluteMinute": 0
+          },
+          "turn": 0
+        }
+      ],
+      "goalStates": {},
+      "goalSelection": {
+        "turn": 700,
+        "selectedGoal": "",
+        "candidates": []
+      }
+    },
+    "obj_kuechentisch": {
+      "location": "loc_kueche",
+      "observations": [
+        {
+          "id": "obs_0_ich_frage_jonas_wie_es_ihm_geht",
+          "eventId": "",
+          "text": "Ich frage Jonas, wie es ihm geht.",
+          "sourceType": "unknown",
+          "source": "unknown",
+          "sourceNpcId": "",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "inference",
+          "confidence": 0.55,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 0,
+            "absoluteMinute": 0
+          },
+          "turn": 0
+        },
+        {
+          "id": "obs_0_ich_frage_jonas_nach_dem_gartenschlauch",
+          "eventId": "",
+          "text": "Ich frage JONAS nach dem Gartenschlauch.",
+          "sourceType": "unknown",
+          "source": "unknown",
+          "sourceNpcId": "",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "inference",
+          "confidence": 0.55,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 0,
+            "absoluteMinute": 0
+          },
+          "turn": 0
+        },
+        {
+          "id": "obs_0_ich_gehe_ins_wohnzimmer",
+          "eventId": "",
+          "text": "Ich gehe ins Wohnzimmer.",
+          "sourceType": "unknown",
+          "source": "unknown",
+          "sourceNpcId": "",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "inference",
+          "confidence": 0.55,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 0,
+            "absoluteMinute": 0
+          },
+          "turn": 0
+        }
+      ],
+      "goalStates": {},
+      "goalSelection": {
+        "turn": 700,
+        "selectedGoal": "",
+        "candidates": []
+      }
+    },
+    "player": {
+      "location": "loc_garten",
+      "observations": []
+    },
+    "item_gartenschlauch": {
+      "quantity": 0,
+      "location": "",
+      "observations": []
+    }
+  },
+  "historyLength": 22
+}

@@ -1,0 +1,172 @@
+[
+  {
+    "name": "world_resolved_intent_contract_audit",
+    "exitCode": 0,
+    "durationMs": 370
+  },
+  {
+    "name": "world_intent_reliability_audit",
+    "exitCode": 0,
+    "durationMs": 383
+  },
+  {
+    "name": "world_linked_execution_audit",
+    "exitCode": 0,
+    "durationMs": 131
+  },
+  {
+    "name": "world_linked_contract_audit",
+    "exitCode": 0,
+    "durationMs": 154
+  },
+  {
+    "name": "world_linked_hardening_audit",
+    "exitCode": 0,
+    "durationMs": 212
+  },
+  {
+    "name": "worlds2_stacked_inventory_regression",
+    "exitCode": 0,
+    "durationMs": 506
+  },
+  {
+    "name": "worlds2_inventory_consequence_regression",
+    "exitCode": 0,
+    "durationMs": 342
+  },
+  {
+    "name": "world_physical_reachability_audit",
+    "exitCode": 0,
+    "durationMs": 173
+  },
+  {
+    "name": "world_npc_goal_actions_audit",
+    "exitCode": 0,
+    "durationMs": 144
+  },
+  {
+    "name": "world_npc_goal_progress_audit",
+    "exitCode": 0,
+    "durationMs": 117
+  },
+  {
+    "name": "movement_ledger_stress_test",
+    "exitCode": 0,
+    "durationMs": 220
+  },
+  {
+    "name": "world_turn_context_audit",
+    "exitCode": 0,
+    "durationMs": 96
+  },
+  {
+    "name": "world_long_memory_audit",
+    "exitCode": 0,
+    "durationMs": 112
+  },
+  {
+    "name": "world_general_turn_matrix_audit",
+    "exitCode": 0,
+    "durationMs": 819
+  },
+  {
+    "name": "world_generalized_response_audit",
+    "exitCode": 0,
+    "durationMs": 359
+  },
+  {
+    "name": "world_transaction_feedback_audit",
+    "exitCode": 0,
+    "durationMs": 327
+  },
+  {
+    "name": "world_turn_transaction_audit",
+    "exitCode": 0,
+    "durationMs": 296
+  },
+  {
+    "name": "world_action_resolution_audit",
+    "exitCode": 0,
+    "durationMs": 295
+  },
+  {
+    "name": "world_scene_draft_audit",
+    "exitCode": 0,
+    "durationMs": 103
+  },
+  {
+    "name": "world_scene_items_audit",
+    "exitCode": 0,
+    "durationMs": 139
+  },
+  {
+    "name": "world_session_boundary_audit",
+    "exitCode": 0,
+    "durationMs": 330
+  },
+  {
+    "name": "world_speech_contract_regression",
+    "exitCode": 0,
+    "durationMs": 164
+  },
+  {
+    "name": "world_communication_audit",
+    "exitCode": 0,
+    "durationMs": 170
+  },
+  {
+    "name": "world_direct_move_contract_regression",
+    "exitCode": 0,
+    "durationMs": 204
+  },
+  {
+    "name": "world_urgent_deadline_regression",
+    "exitCode": 0,
+    "durationMs": 560
+  },
+  {
+    "name": "worlds2_check_transaction_regression",
+    "exitCode": 0,
+    "durationMs": 296
+  },
+  {
+    "name": "worlds2_escort_handoff_regression",
+    "exitCode": 0,
+    "durationMs": 306
+  },
+  {
+    "name": "worlds2_route_escort_regression",
+    "exitCode": 0,
+    "durationMs": 372
+  },
+  {
+    "name": "living_worlds_gameplay_repair_20261113/p1_regression",
+    "exitCode": 0,
+    "durationMs": 102
+  },
+  {
+    "name": "living_worlds_gameplay_repair_20261113/inventory_identity_regression",
+    "exitCode": 0,
+    "durationMs": 131
+  },
+  {
+    "name": "living_worlds_gameplay_repair_20261113/container_intent_regression",
+    "exitCode": 0,
+    "durationMs": 90
+  },
+  {
+    "name": "living_worlds_gameplay_repair_20261113/object_engine_audit",
+    "exitCode": 0,
+    "durationMs": 212
+  },
+  {
+    "name": "living_worlds_core_consistency_20261113/core_consistency_regression",
+    "exitCode": 0,
+    "durationMs": 121
+  },
+  {
+    "name": "living_worlds_core_consistency_20261113/context_budget_regression",
+    "exitCode": 0,
+    "durationMs": 85
+  }
+]

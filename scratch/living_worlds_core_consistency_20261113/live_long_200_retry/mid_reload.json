@@ -1,0 +1,12 @@
+{
+  "before": {
+    "playerLocation": "loc_kueche",
+    "inventory": [],
+    "worldStateVersion": 100
+  },
+  "after": {
+    "playerLocation": "loc_kueche",
+    "inventory": [],
+    "worldStateVersion": 100
+  }
+}

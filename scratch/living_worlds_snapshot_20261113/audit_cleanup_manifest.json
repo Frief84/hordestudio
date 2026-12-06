@@ -1,0 +1,3608 @@
+{
+  "format": 1,
+  "scope": [
+    "scratch/living_worlds_gameplay_audit_20261112",
+    "scratch/living_worlds_gameplay_repair_20261113",
+    "scratch/living_worlds_core_consistency_20261113"
+  ],
+  "entries": [
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/build_report.py",
+      "bytes": 18995,
+      "sha256": "7edd9451c1609bfbdd816aadc38d6dd42fe362d8b92a095a89cdc168c7bb57db",
+      "content": "test or report source",
+      "dependencies": [
+        "retained runnable source"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/continuation_2/environment.json",
+      "bytes": 7497,
+      "sha256": "c08c01b74972fa87c2a0d39d79ddbf7107aa9358b879f6f32f8b24176071afee",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/continuation_2/final_state.json",
+      "bytes": 2407791,
+      "sha256": "82f60c9305762209abd583e4c07eb21b7c3c49d93a1ec4a7f983979f5096355f",
+      "content": "full historical test state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_audit_raw.zip",
+      "member": "continuation_2/final_state.json"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/continuation_2/model_responses.jsonl",
+      "bytes": 22725,
+      "sha256": "7c5b22ee55c46faa4ec8e32e1ba79b3d0b3e6c52bfe5b97b5e35a3571cb47033",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/continuation_2/model_traces.jsonl",
+      "bytes": 397913,
+      "sha256": "016bd75f8e6045f2cc5e3529a99c8c92e3bf0b3dfffa489114335998063c48c2",
+      "content": "raw local model requests and responses",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_audit_raw.zip",
+      "member": "continuation_2/model_traces.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/continuation_2/page_errors.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/continuation_2/state_diffs.jsonl",
+      "bytes": 664901,
+      "sha256": "d308db50cc90690bbe8c2423703dd4f77730749289f2f38511d85ec5c7bf1a1d",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/continuation_2/test_matrix.json",
+      "bytes": 588328,
+      "sha256": "1e509bc18ffedde01eb2e56a20d49a0d5df352877c84b63e84a21789b8823aad",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_audit_raw.zip",
+      "member": "continuation_2/test_matrix.json"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/continuation_2/turns.jsonl",
+      "bytes": 371732,
+      "sha256": "2514bba45e3001ed16eda3aab404c3ba759c77f900b9cdd454365a20e504b7da",
+      "content": "per-turn audit transcript and state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_audit_raw.zip",
+      "member": "continuation_2/turns.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/controlled.js",
+      "bytes": 5314,
+      "sha256": "27f0edf4379958c4c9041f64eff7c89caa4c343d8d5e8c4bfd55aa0a9ce1460d",
+      "content": "test or report source",
+      "dependencies": [
+        "retained runnable source"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/controlled_initial_40/controlled_matrix.json",
+      "bytes": 47234,
+      "sha256": "08effc83caf2b28e993519074fb33869a851285ddd6c30dfe01d63a07af250c4",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/controlled_initial_40/controlled_turns.jsonl",
+      "bytes": 32173,
+      "sha256": "86f2bad06048542d26e8d73502921b79b8da27d31e57af71cf33b7a98d98193b",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/controlled_matrix.json",
+      "bytes": 59362,
+      "sha256": "67847852433793a0d0bc8d7a54f70ab51926cec5c8c9aebd9593a19a162d0ddf",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/controlled_turns.jsonl",
+      "bytes": 40452,
+      "sha256": "f54957efb8a4eba81ea24176cbc30d68422e64b8bf14557a540d744d5db52293",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/coverage.md",
+      "bytes": 1524,
+      "sha256": "ba47edec2baffe20fc20111b2fc64178d474a0b4db66d692704837564484a156",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/failures.json",
+      "bytes": 1535810,
+      "sha256": "ae566fbf683f991ce8273a985c389f1197bceea445567e77cadfbefe0979e866",
+      "content": "failure evidence",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_audit_raw.zip",
+      "member": "failures.json"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/findings.md",
+      "bytes": 9185,
+      "sha256": "9102221c17e6ce78d880ab5125f0ec29ded88cb8ae8c99d14a62cc6d75123316",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/model_responses.jsonl",
+      "bytes": 73482,
+      "sha256": "0bbaa3fc8217441cd14866b914c51d7197a7edbd0dec46f4b672182b0133bffe",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/model_traces.jsonl",
+      "bytes": 1390850,
+      "sha256": "ac08157284516c4e68db5da28f706c36199c2c6f58a0999597c64c5cd06d6b90",
+      "content": "raw local model requests and responses",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_audit_raw.zip",
+      "member": "model_traces.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/pilot_bridge_blocked/environment.json",
+      "bytes": 7497,
+      "sha256": "7ff58b79c7678f8fb3baee4ab473576d043439d0e0e4af78e1a0a97d3b174ffb",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/pilot_bridge_blocked/model_responses.jsonl",
+      "bytes": 8781,
+      "sha256": "d5b2d2d7f4b4a164d9953e2b52e6cf52c00423ff30308afd7d90d7526c878344",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/pilot_bridge_blocked/model_traces.jsonl",
+      "bytes": 250420,
+      "sha256": "19b360828a9f78e66e990c283b133e50adbf064fe78c002721ca304bf4a682e1",
+      "content": "raw local model requests and responses",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_audit_raw.zip",
+      "member": "pilot_bridge_blocked/model_traces.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/pilot_bridge_blocked/state_diffs.jsonl",
+      "bytes": 13335,
+      "sha256": "7947c971d632567bbccb8ba89705b8042b1892dfbb05a75376c0e9cc960ef022",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/pilot_bridge_blocked/test_matrix.json",
+      "bytes": 117928,
+      "sha256": "5f150067689ae45ec805a0865c6a3d9e927a0364535e57c2eb7388df11dee325",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_audit_raw.zip",
+      "member": "pilot_bridge_blocked/test_matrix.json"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/pilot_bridge_blocked/turns.jsonl",
+      "bytes": 76934,
+      "sha256": "34d03b8d6309b30fae6e4d6dbc8659a3aa0c921ef2e2415184917571e6e8e1ba",
+      "content": "per-turn audit transcript and state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_audit_raw.zip",
+      "member": "pilot_bridge_blocked/turns.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/primary_40/environment.json",
+      "bytes": 7497,
+      "sha256": "f19dd4780a82e89a1348003a939d0aa0f3c664fbdcf85081360139b68dda5765",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/primary_40/final_state.json",
+      "bytes": 3392811,
+      "sha256": "c87ffaa5a49f8325ae8c7606ec604339450383972a8136e0594b734ccbd7db9f",
+      "content": "full historical test state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_audit_raw.zip",
+      "member": "primary_40/final_state.json"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/primary_40/model_responses.jsonl",
+      "bytes": 42625,
+      "sha256": "68713f07664eaf2252fff96978e3db6db0a22d443dbfca842560d6e0f7a93f01",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/primary_40/model_traces.jsonl",
+      "bytes": 769096,
+      "sha256": "a122ffc5e1927cc26257b03cd22afcc0e06ba5dfe8e31905482179b56dab2e73",
+      "content": "raw local model requests and responses",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_audit_raw.zip",
+      "member": "primary_40/model_traces.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/primary_40/page_errors.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/primary_40/state_diffs.jsonl",
+      "bytes": 942436,
+      "sha256": "e7f358e7415c7b1d53e1d3c692c6169aa2ef91bc0e666a35c3def08b15e93298",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/primary_40/test_matrix.json",
+      "bytes": 1279660,
+      "sha256": "f85dd36453789f22f7058482e89beb4e761ddfd4f1375e1cb40afa72e862765b",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_audit_raw.zip",
+      "member": "primary_40/test_matrix.json"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/primary_40/turns.jsonl",
+      "bytes": 802315,
+      "sha256": "f402ef3cbaef8b7848182ffcf845e803385dd1141ad72bfb06b6a04ffa71dc68",
+      "content": "per-turn audit transcript and state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_audit_raw.zip",
+      "member": "primary_40/turns.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/reproduction.json",
+      "bytes": 4517,
+      "sha256": "914a61b17e21aec32ec60832a249bbe191c7e0d69900c4a3f88e8180048e94cd",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/reproduction_3/environment.json",
+      "bytes": 7497,
+      "sha256": "577cc68c64f3935d37a38d7416b37ac4b49979dec93146de8df3b4cc0f3de9b7",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/reproduction_3/final_state.json",
+      "bytes": 529049,
+      "sha256": "5a8a68ca0a24cb02aeb6ee9e00714cfca2d70f305b6f424188cbbaee7cdc1242",
+      "content": "full historical test state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_audit_raw.zip",
+      "member": "reproduction_3/final_state.json"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/reproduction_3/model_responses.jsonl",
+      "bytes": 7825,
+      "sha256": "e42e57551b2c6465383505c0de5474b8811e31ecd12797427afdf24bf882b036",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/reproduction_3/model_traces.jsonl",
+      "bytes": 150443,
+      "sha256": "ee1f02db43c5513fd4b14df33998949ca25f8c8f9f27a40e1ab86076aa3c4768",
+      "content": "raw local model requests and responses",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_audit_raw.zip",
+      "member": "reproduction_3/model_traces.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/reproduction_3/page_errors.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/reproduction_3/reload_check.json",
+      "bytes": 199,
+      "sha256": "04788d735ec2d9c02d72f7f8847c79605a0e859df7ab878325f5c4fe40594148",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/reproduction_3/state_diffs.jsonl",
+      "bytes": 136413,
+      "sha256": "5f098d14bfc9abd01106da2fd07377a4aad0c48dcddc0c61f2d58c3ba36e984b",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/reproduction_3/test_matrix.json",
+      "bytes": 201874,
+      "sha256": "49eac2ae5504ca43d7b7c070969ea0f9d32079bd05765c41e12ea35f0b6c74b0",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_audit_raw.zip",
+      "member": "reproduction_3/test_matrix.json"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/reproduction_3/turns.jsonl",
+      "bytes": 129845,
+      "sha256": "93d1d44949a6d192b819a6ccaa22e9b869175114e39b0c4e0341457c15052b5d",
+      "content": "per-turn audit transcript and state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_audit_raw.zip",
+      "member": "reproduction_3/turns.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/run.js",
+      "bytes": 13602,
+      "sha256": "a07b0a4c1eb3cb14e88c998b944c6ed5cc015843ceb7b17dfecff44d45b911c3",
+      "content": "test or report source",
+      "dependencies": [
+        "retained runnable source"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/state_diffs.json",
+      "bytes": 3462389,
+      "sha256": "4bc21dd43788436cf02419704d57338a27d377cf2bdf9b2153cdf3170b4d07ca",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_audit_raw.zip",
+      "member": "state_diffs.json"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/summary.md",
+      "bytes": 2990,
+      "sha256": "f46fa440660b3c293e9bfece55397414a62cd0165f8d05986e0d7e4d5bf08082",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/test_matrix.json",
+      "bytes": 2257601,
+      "sha256": "183e0ef8bf766eddca2cc43eb9f2c5aba8c320ec7295b194d8fda2034d98a024",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_audit_raw.zip",
+      "member": "test_matrix.json"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/turns.jsonl",
+      "bytes": 1486032,
+      "sha256": "6e18070ae8b9267d519a8c4ccf942170d21faf3f618d425ebf9dbfba8f09c50c",
+      "content": "per-turn audit transcript and state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_audit_raw.zip",
+      "member": "turns.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_audit_20261112/world_baseline.json",
+      "bytes": 11483,
+      "sha256": "0573cfb87c04388d17fdc0f356fb6d7db4dd0a972061ed18de0074c8cdfc0384",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/audit_summary.json",
+      "bytes": 4630,
+      "sha256": "7d1755fda54248ad60ed5dc93ed1b9b9d8aceeaaa7f1800ff3827e28f4f4d306",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/browser_regression_results.json",
+      "bytes": 1897,
+      "sha256": "3281bbc63ccc9b01524e276f4e8395d0936c355256b7b9631fa1b39788f31844",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/build_object_world.js",
+      "bytes": 3823,
+      "sha256": "fe58afbc250ecc28fcc0ef9070b6dca60bd00afaf42ac705b9d2773cd568c365",
+      "content": "test or report source",
+      "dependencies": [
+        "retained runnable source"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/container_intent_regression.js",
+      "bytes": 2665,
+      "sha256": "32516cc75df52371568483bd66e616c0981ea01792154a6a172ecfd66bd79ef9",
+      "content": "test or report source",
+      "dependencies": [
+        "retained runnable source"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/failure_records.jsonl",
+      "bytes": 3791348,
+      "sha256": "1e3f1ca005aefa8a213965d000e6b20f3a8bd3148318bc0cf9c37183e0b73cdf",
+      "content": "failure evidence",
+      "dependencies": [
+        "retained failure evidence referenced by repair reports"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/Haus_am_Apfelbaum_Gameplay_Object_Test.horde_world",
+      "bytes": 26903,
+      "sha256": "3e946bf0737a701827563b563d39e4c7aa0aa08abcb971838c4489ec8fa825e5",
+      "content": "isolated reproduction world fixture",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/historical_intent_replay.js",
+      "bytes": 3551,
+      "sha256": "75e8968e4b561a26a1f4730790ce208fd46d26e27d223d2e5af4ca7817c9f5e6",
+      "content": "test or report source",
+      "dependencies": [
+        "retained runnable source"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/historical_intent_replay.jsonl",
+      "bytes": 118168,
+      "sha256": "220cfa124b8471ba2709e353589a04a607bbccfb8554aebd07b025962964029e",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/historical_intent_replay_summary.json",
+      "bytes": 9255,
+      "sha256": "563f7a2593b5b5873023cac67405e1e92734f89753e76765999d9d6bbd10415c",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/inventory_identity_regression.js",
+      "bytes": 3060,
+      "sha256": "4f7efb080ca0cbfef40c2ae08560009fab23a640c06225e4053b14d1f98ad9d9",
+      "content": "test or report source",
+      "dependencies": [
+        "retained runnable source"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_axe_handoff/environment.json",
+      "bytes": 3035,
+      "sha256": "081b351319a1f144e90959710d2898495b3d5dc29c276571dc56fa7f2bf26794",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_axe_handoff/model_traces.jsonl",
+      "bytes": 140230,
+      "sha256": "4964b32ac53652ed7052997b5d8ce3a02dfa55b671c5e3b1e5fdfdf818ae4bc4",
+      "content": "raw local model requests and responses",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_repair_raw.zip",
+      "member": "live_axe_handoff/model_traces.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_axe_handoff/reload.json",
+      "bytes": 11456,
+      "sha256": "963b0a779a527d7d92ea7461e4dfa7825ae28e3d4e140014d45cc242c8eb0ad3",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_axe_handoff/summary.json",
+      "bytes": 9657,
+      "sha256": "8e193f8343974a76d5b3fa0e5db772caee34402b86cdabf90baa2a15443b4747",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_axe_handoff/turns.jsonl",
+      "bytes": 280990,
+      "sha256": "713a5d924eaf94741844498c3ec127d371473aeb56002db2220b6ae60ea6f8a3",
+      "content": "per-turn audit transcript and state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_repair_raw.zip",
+      "member": "live_axe_handoff/turns.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_axe_handoff_corefix/environment.json",
+      "bytes": 3035,
+      "sha256": "879c7d9a1f793272ace97e96ccd617351e97bcbeee7b56b3fb07bbb3aafe9d1c",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_axe_handoff_corefix/model_traces.jsonl",
+      "bytes": 149221,
+      "sha256": "5e3500a975e694caaebea128b23448a492704a60143e8591222e1e369c7959b4",
+      "content": "raw local model requests and responses",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_repair_raw.zip",
+      "member": "live_axe_handoff_corefix/model_traces.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_axe_handoff_corefix/reload.json",
+      "bytes": 11456,
+      "sha256": "963b0a779a527d7d92ea7461e4dfa7825ae28e3d4e140014d45cc242c8eb0ad3",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_axe_handoff_corefix/summary.json",
+      "bytes": 10104,
+      "sha256": "662840fb591bbbd406aa7a2a83f59a28f54d01016b74611659a70690525db8b4",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_axe_handoff_corefix/turns.jsonl",
+      "bytes": 284213,
+      "sha256": "ec9a3c51dabcda4af6db946302204ff538ea87751bff7559a0b610f2a43340f7",
+      "content": "per-turn audit transcript and state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_repair_raw.zip",
+      "member": "live_axe_handoff_corefix/turns.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_chest/environment.json",
+      "bytes": 3029,
+      "sha256": "72ef54788af0dbc30478343bdf9dfe2eed9728d9112d63f20bedbeab98eff940",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_chest/model_traces.jsonl",
+      "bytes": 301811,
+      "sha256": "b9ac20e48946c3114b9b1d453aabb6a700b44a1434366c9de0df183d49fb1c8e",
+      "content": "raw local model requests and responses",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_repair_raw.zip",
+      "member": "live_chest/model_traces.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_chest/reload.json",
+      "bytes": 8967,
+      "sha256": "4558502fb7b4c91a3f877807f5e244d222f7f456b28dbda673b01d2b3b1a8b0e",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_chest/summary.json",
+      "bytes": 11944,
+      "sha256": "b748430df74f2d4c636aa7bbfbdb19df23793cb31687195187b6b22124f5892e",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_chest/turns.jsonl",
+      "bytes": 442872,
+      "sha256": "503987ba3dbb5c0acf46262a837c2c7c85246077a262253203788a33ccb10d67",
+      "content": "per-turn audit transcript and state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_repair_raw.zip",
+      "member": "live_chest/turns.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_chest_after/environment.json",
+      "bytes": 3029,
+      "sha256": "ddfb3eadb9780b8f7634e94f209b4ae0fe2f51585b351fa26603e904ee335f11",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_chest_after/model_traces.jsonl",
+      "bytes": 225849,
+      "sha256": "b416391eb2f84ab64a02e3d5afe7df5bce7852b2faac98c755bac4e200032e71",
+      "content": "raw local model requests and responses",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_repair_raw.zip",
+      "member": "live_chest_after/model_traces.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_chest_after/reload.json",
+      "bytes": 10124,
+      "sha256": "4e6886c7aa1513f19bd4d917eb1d52e5b6fe74fb484196268d35d2939237b20a",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_chest_after/summary.json",
+      "bytes": 13566,
+      "sha256": "641d12b1e0760a8f45339bacac17ad833d9ba191f82978d84286120c47a96389",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_chest_after/turns.jsonl",
+      "bytes": 459427,
+      "sha256": "4b9309fe2c8654cb400f45848406054a0a60ebb3b62d33b714dc42eaf2d37172",
+      "content": "per-turn audit transcript and state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_repair_raw.zip",
+      "member": "live_chest_after/turns.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_chest_after2/environment.json",
+      "bytes": 3029,
+      "sha256": "3cd016a4cf7070b74a42fdefc8a2c7fd8d654e160528515c37e6dc1536188fc3",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_chest_after2/model_traces.jsonl",
+      "bytes": 230241,
+      "sha256": "592e2090f1e147adabcc89bd1691b96256ecc5c555680384ebbcf69a6af1adf4",
+      "content": "raw local model requests and responses",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_repair_raw.zip",
+      "member": "live_chest_after2/model_traces.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_chest_after2/reload.json",
+      "bytes": 10110,
+      "sha256": "cfaaae0a57bd372db2cd143192d3553cbc4f3f3e00b55fb655de931b97368732",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_chest_after2/summary.json",
+      "bytes": 13432,
+      "sha256": "3197f2889d3b9bef8e30a2219833597e476f6be7f08fc0762f514347aa941d58",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_chest_after2/turns.jsonl",
+      "bytes": 478918,
+      "sha256": "b392c16eb6d61ece56e7b047b273f00696526b76100f4fd160411f940e1e9bc8",
+      "content": "per-turn audit transcript and state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_repair_raw.zip",
+      "member": "live_chest_after2/turns.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_cup/environment.json",
+      "bytes": 3027,
+      "sha256": "f9ec73e758858b3801f22418944eac22edd9e9bc1bd15c70e5f8f40e3338bb18",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_cup/model_traces.jsonl",
+      "bytes": 248862,
+      "sha256": "882c2a9897e613694d3d864f83b517bc4ad9ad800cec29c5b2d0d49fb7d6c6d4",
+      "content": "raw local model requests and responses",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_repair_raw.zip",
+      "member": "live_cup/model_traces.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_cup/reload.json",
+      "bytes": 23950,
+      "sha256": "8c0c0107cf64a00ded68e2e798479b03dfd8826bc1b0305867563a5e7e265083",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_cup/summary.json",
+      "bytes": 13151,
+      "sha256": "2777bcbccb30c23e7c65d1d49a3f4c442e552007f9361597cd71e4feb369e134",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_cup/turns.jsonl",
+      "bytes": 543693,
+      "sha256": "41020f7117ba2da74f85bf30a8a306439519d742c98b74ab5f99e7f9ce31d6fd",
+      "content": "per-turn audit transcript and state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_repair_raw.zip",
+      "member": "live_cup/turns.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_cup_corefix/environment.json",
+      "bytes": 3027,
+      "sha256": "3e18ede44e4b3c2cafed8ff25a15172400d660d8f96c19bbdf5d3f1fe10ba562",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_cup_corefix/model_traces.jsonl",
+      "bytes": 229866,
+      "sha256": "84a37bbffdd549ddb16960170ed1badec9cbcbfd00984a3b751242c1785e268d",
+      "content": "raw local model requests and responses",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_repair_raw.zip",
+      "member": "live_cup_corefix/model_traces.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_cup_corefix/reload.json",
+      "bytes": 20702,
+      "sha256": "1e3eb33fb1dba37ab05e67c026c799bed461b4640ab754b5bc988c369e5eb3ea",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_cup_corefix/summary.json",
+      "bytes": 12409,
+      "sha256": "023c7bdbbc162c5d71a8e39abaffcc50a6ea7fc17598685a92f2d2b501e001f5",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_cup_corefix/turns.jsonl",
+      "bytes": 512338,
+      "sha256": "4d173ab23ef00eac513d3556f682dcf77e866ab9264ac7212c634acfcd3611c6",
+      "content": "per-turn audit transcript and state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_repair_raw.zip",
+      "member": "live_cup_corefix/turns.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_inventory/environment.json",
+      "bytes": 3033,
+      "sha256": "0e42f8362bda8236a8f1b689162c535555f68598e1a19933064743d2847b4e78",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_inventory/model_traces.jsonl",
+      "bytes": 112938,
+      "sha256": "82c5bfd0ab5abb90330d1f743edc991d89a9b0a5a737a3a34e4e2223ae9d8214",
+      "content": "raw local model requests and responses",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_repair_raw.zip",
+      "member": "live_inventory/model_traces.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_inventory/reload.json",
+      "bytes": 9078,
+      "sha256": "719c780c98ad0e6c850ca94b3c7a45d03bb46862e4488d610147bd616ac8b4f5",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_inventory/summary.json",
+      "bytes": 8820,
+      "sha256": "934dc1a25780acb9fbb7d702bd2f3efd4c4ee3fe468e850a315b5dd5cb36f0c7",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_inventory/turns.jsonl",
+      "bytes": 226059,
+      "sha256": "73d709c3be9cb7c4c940dbc2d18ae0be77cf75f404bd7e52226d47209cb6959e",
+      "content": "per-turn audit transcript and state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_repair_raw.zip",
+      "member": "live_inventory/turns.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_move_use/environment.json",
+      "bytes": 3032,
+      "sha256": "147062e45fa2bf215bc3b26798074c0fe0ebb898bf917f8eb17015d8dd89924b",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_move_use/model_traces.jsonl",
+      "bytes": 103712,
+      "sha256": "9fa67af7c53156ad341db889071e707c7250dc7eb2052c55a82ccce945b96158",
+      "content": "raw local model requests and responses",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_repair_raw.zip",
+      "member": "live_move_use/model_traces.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_move_use/reload.json",
+      "bytes": 12268,
+      "sha256": "4ca054eca51ddd877cffc10cded831b4a1197b8fc12b0314b92b8c52c59d3024",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_move_use/summary.json",
+      "bytes": 9643,
+      "sha256": "85c67c4d3707680c7fd5aca1b975d51868b5616e2ad6556683280d79a35fe894",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_move_use/turns.jsonl",
+      "bytes": 200173,
+      "sha256": "2b5575f39f7d607dfb8e2ded1b697d9ff0ced7ce8fd4fe4dfeb5a03871cb9fbd",
+      "content": "per-turn audit transcript and state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_repair_raw.zip",
+      "member": "live_move_use/turns.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_move_use_corefix/environment.json",
+      "bytes": 3032,
+      "sha256": "72a410dffbd687afb0233029452998458f3334eaf4e4bc2502b7e020cd22e8c5",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_move_use_corefix/model_traces.jsonl",
+      "bytes": 100064,
+      "sha256": "5a3a482232bd0a02cb4c9f79d3e3aafbee953deffb314d6d6d384448a439a7f2",
+      "content": "raw local model requests and responses",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_repair_raw.zip",
+      "member": "live_move_use_corefix/model_traces.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_move_use_corefix/reload.json",
+      "bytes": 12268,
+      "sha256": "4ca054eca51ddd877cffc10cded831b4a1197b8fc12b0314b92b8c52c59d3024",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_move_use_corefix/summary.json",
+      "bytes": 10195,
+      "sha256": "49532d0330c66034a7e54ddd252a8c9bba530ecf87375cc4efb37592a1b60a20",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_move_use_corefix/turns.jsonl",
+      "bytes": 200030,
+      "sha256": "332d07c0e2a928b346e6f8167cff8bad1a368c72b1b53614897b1a6ff474a992",
+      "content": "per-turn audit transcript and state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_repair_raw.zip",
+      "member": "live_move_use_corefix/turns.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_object_audit.js",
+      "bytes": 18273,
+      "sha256": "c9f596395fffaefdcac14faada418fa2c21753ba7d2e6f1f1938cb9b92eeb52e",
+      "content": "test or report source",
+      "dependencies": [
+        "retained runnable source"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_objects/environment.json",
+      "bytes": 3010,
+      "sha256": "0a99e0568ca2fac48f38c90866a36a2230ca2a53712cfb0064330e83a76dc8a1",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_objects/model_traces.jsonl",
+      "bytes": 638257,
+      "sha256": "fc1942f0489d8b3a14f48c43569efdc0457bf4ead1fe73759a75fcbf1a5b0d38",
+      "content": "raw local model requests and responses",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_repair_raw.zip",
+      "member": "live_objects/model_traces.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_objects/reload.json",
+      "bytes": 44919,
+      "sha256": "ba37bdd312e65888566f6fdb99f2a5495ea970fed6d052a11682c25594b8a8a5",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_objects/summary.json",
+      "bytes": 25818,
+      "sha256": "89486f8634045f81ea6aebef6ceed2816266dd63bff11dbf684904efac1b3e2e",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_objects/turns.jsonl",
+      "bytes": 2738394,
+      "sha256": "8a8083b07d7a6436f6d1e2e4f9513df111583435db026264047c063c97a4444d",
+      "content": "per-turn audit transcript and state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_repair_raw.zip",
+      "member": "live_objects/turns.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_objects_after/environment.json",
+      "bytes": 3010,
+      "sha256": "29dda5f056c2e952eb32601ef62f32f04ef5b32f0dc9ae04b214b2f41d806563",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_objects_after/model_traces.jsonl",
+      "bytes": 299071,
+      "sha256": "0be0a7ddd308dd1a2e02fea7b73f720fcd3133dd0fa3b90d3f888f28ec2aec12",
+      "content": "raw local model requests and responses",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_repair_raw.zip",
+      "member": "live_objects_after/model_traces.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_objects_after/reload.json",
+      "bytes": 33756,
+      "sha256": "91a0005be88ae80a847eccee786245c9dc548cf8e14953f5f9b2dedbbec156f9",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_objects_after/summary.json",
+      "bytes": 18382,
+      "sha256": "7366abe6f947c214cfc8fdbe50d0d2f646698f75baa64d4f7f339af6c301c2dc",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_objects_after/turns.jsonl",
+      "bytes": 852948,
+      "sha256": "d3ba8a9e38bd87ae2147ff08c76bfb1081739712d4bb87263c8c929cf7413ed4",
+      "content": "per-turn audit transcript and state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_repair_raw.zip",
+      "member": "live_objects_after/turns.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_objects_context_corefix/environment.json",
+      "bytes": 3031,
+      "sha256": "6027565501a1334700ebf068e40e468dadae60b234c33c197bd90e33561a985b",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_objects_context_corefix/model_traces.jsonl",
+      "bytes": 730774,
+      "sha256": "5ff76998fa4556343b75e3b8d73e78fe36ef2029d8e3d8c58541d67f06ce5977",
+      "content": "raw local model requests and responses",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_repair_raw.zip",
+      "member": "live_objects_context_corefix/model_traces.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_objects_context_corefix/reload.json",
+      "bytes": 36810,
+      "sha256": "8c63fa93295bcd3cc0d3c81bbbbcc108c19f3a3a279bc88ed4c35bd66a1e8980",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_objects_context_corefix/summary.json",
+      "bytes": 30546,
+      "sha256": "f920f7435e93ee1510ac7e77f36a2ef79424bea123e37fcd027da0cea1b12048",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_objects_context_corefix/turns.jsonl",
+      "bytes": 2066517,
+      "sha256": "ae3eca45bea35a00c50151f2c2d3cae1c6ee533a1445f2dc96c5d9bd3120614c",
+      "content": "per-turn audit transcript and state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_repair_raw.zip",
+      "member": "live_objects_context_corefix/turns.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_p1/environment.json",
+      "bytes": 3005,
+      "sha256": "daacbc0a773ad3c9ac62555daafaae53cf3ee180c40189df011ec42d5622241b",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_p1/model_traces.jsonl",
+      "bytes": 286216,
+      "sha256": "64a9a5302032f85651bed6b141e17052eeb3839c0523ae25a426ed680d01dcd8",
+      "content": "raw local model requests and responses",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_repair_raw.zip",
+      "member": "live_p1/model_traces.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_p1/reload.json",
+      "bytes": 39569,
+      "sha256": "f1b95efe4b279cf063b16bce88103ce44a9efde0b397dd1a701fadc95ef5bfad",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_p1/summary.json",
+      "bytes": 19488,
+      "sha256": "ffe8cbec81aa3492d030942f102e3b03ecc21c1d9dd2921300d378a0aaf22123",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_p1/turns.jsonl",
+      "bytes": 882381,
+      "sha256": "c0c8ca375a55e3a30247b8d1310a0f7b4263d6dc1de08cbe64e9f037ddc823d6",
+      "content": "per-turn audit transcript and state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_repair_raw.zip",
+      "member": "live_p1/turns.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_window/environment.json",
+      "bytes": 3030,
+      "sha256": "9cbf343fbd1865eb7b39f893e45c63bc903b8356b3bd2e06f86ecf362e6f4f8c",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_window/model_traces.jsonl",
+      "bytes": 376554,
+      "sha256": "d5fe548037a7c47a1f8d92a0a5974649ebbf29b60205c581c74e99109ea20723",
+      "content": "raw local model requests and responses",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_repair_raw.zip",
+      "member": "live_window/model_traces.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_window/reload.json",
+      "bytes": 36917,
+      "sha256": "e4a03b6c24f85ce034e7715f0f3af1b40fdbfc9934ded4eaae058efcf27e8ca1",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_window/summary.json",
+      "bytes": 18365,
+      "sha256": "032b3394bcb24d18c315ec14046cc408318002c8828eb6b3cc6538a7f311054d",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_window/turns.jsonl",
+      "bytes": 942619,
+      "sha256": "52b18720691ff2e3956fe7433c3b9d3fe5d3df35974bb6cac0f20adb74b62e65",
+      "content": "per-turn audit transcript and state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_repair_raw.zip",
+      "member": "live_window/turns.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_window_after/environment.json",
+      "bytes": 3030,
+      "sha256": "0f516f5c199cc4dfd745552ea38ce70e763d469cdea30de4fc3ee8cbf5372b67",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_window_after/model_traces.jsonl",
+      "bytes": 213552,
+      "sha256": "840235657742d53df190ae022fbe7588cd1d7c0a6a72f9e7c6c04758fd5c1c23",
+      "content": "raw local model requests and responses",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_repair_raw.zip",
+      "member": "live_window_after/model_traces.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_window_after/reload.json",
+      "bytes": 23965,
+      "sha256": "0e278382513b7b1facd6b01558806ef6a5c8af501640fdb77bea0f44e250ee42",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_window_after/summary.json",
+      "bytes": 12730,
+      "sha256": "0306bc3e4156092fed0dc9e7600649ee172704086bb487e779c62bdf28be6f56",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_window_after/turns.jsonl",
+      "bytes": 418317,
+      "sha256": "59f8398413fcf37914c025c319274244b7f51edbd04a8ec20d02d8ee49c305a0",
+      "content": "per-turn audit transcript and state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_repair_raw.zip",
+      "member": "live_window_after/turns.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_window_condition_success/environment.json",
+      "bytes": 3048,
+      "sha256": "af48df671ff4bd1054a998bfba1a9352ae850532e8722f703e87f0afd6cf62fd",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_window_condition_success/model_traces.jsonl",
+      "bytes": 80315,
+      "sha256": "a14e7958f44c36474464206263242920da4cf3289467af69eaf2e193a26cd694",
+      "content": "raw local model requests and responses",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_repair_raw.zip",
+      "member": "live_window_condition_success/model_traces.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_window_condition_success/reload.json",
+      "bytes": 13982,
+      "sha256": "7a0148bbc69be63fd927e40c1b7c4da7ddc588e8193aa27ed255f099e30ba859",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_window_condition_success/summary.json",
+      "bytes": 7503,
+      "sha256": "5c2af1ccfae1f651001f67555a77a6fbeabb9999384a052ce285ddaaf5547811",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_window_condition_success/turns.jsonl",
+      "bytes": 151889,
+      "sha256": "fa2df279d47ff76a83208f8b49ca94c199bd57bb8eca544af2f45c5c8452699e",
+      "content": "per-turn audit transcript and state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_repair_raw.zip",
+      "member": "live_window_condition_success/turns.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_window_corefix/environment.json",
+      "bytes": 3030,
+      "sha256": "84a1107aad8d848c972a9662c491372b5b30753cd20e127d04ee3b3efbf2a24f",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_window_corefix/model_traces.jsonl",
+      "bytes": 394857,
+      "sha256": "0cfe65fe048582f1d4a0e25a5616b6b2f9e9f61a63f0522f435f57ea250b3028",
+      "content": "raw local model requests and responses",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_repair_raw.zip",
+      "member": "live_window_corefix/model_traces.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_window_corefix/reload.json",
+      "bytes": 36084,
+      "sha256": "a160f684418a02c07fd56173b69d0588b0aeeca10e8efe1b943adadcf9b1c61f",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_window_corefix/summary.json",
+      "bytes": 19116,
+      "sha256": "72488d918f06055122993bee46ab5f2ad3733135dafdc7d4ea4acc6d2dc47ad5",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_window_corefix/turns.jsonl",
+      "bytes": 931100,
+      "sha256": "f238f7f312b6b1f02f97e3dda6ef7850af9d1444933f781bd2504283943354c9",
+      "content": "per-turn audit transcript and state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_repair_raw.zip",
+      "member": "live_window_corefix/turns.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_window_portal_recheck/environment.json",
+      "bytes": 3030,
+      "sha256": "aded6c28ea12ce50e2097538f21c787fe4c5c53c49a33c7e5a9bc00931df4bba",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_window_portal_recheck/model_traces.jsonl",
+      "bytes": 20422,
+      "sha256": "4775feb129ec52769dd4dde385bc5d71f1de2f4f6fed74d777c0fb783df20c0d",
+      "content": "raw local model requests and responses",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_repair_raw.zip",
+      "member": "live_window_portal_recheck/model_traces.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_window_portal_recheck/reload.json",
+      "bytes": 2318,
+      "sha256": "ca8e681804d1c7ff16df93869b45ec0083c94ca1e3b0db7983109e86e86886bb",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_window_portal_recheck/summary.json",
+      "bytes": 2908,
+      "sha256": "815bce6ff112bc244627f337f27e61268a3ee4e092fe96dbb9c16c78d77d85ff",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/live_window_portal_recheck/turns.jsonl",
+      "bytes": 29928,
+      "sha256": "e3c92a2e34c5c2b502769b93cf2e781639ec66ab646d3da51fffc74cce67f823",
+      "content": "per-turn audit transcript and state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "gameplay_repair_raw.zip",
+      "member": "live_window_portal_recheck/turns.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/living_world_repair_unit_20261112.log",
+      "bytes": 157,
+      "sha256": "1bf083bbe1c8be433c6b4a27908b50ff8f1d57649ea978d734347eea21b5d0e5",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/living_worlds_gameplay_repair_20261113.zip",
+      "bytes": 1426767,
+      "sha256": "60a78934858777461c995b83d7359e6729419fcc0f5927b982931df3bc1ca162",
+      "content": "existing audit archive",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/living_worlds_gameplay_repair_20261113_container_intent_regression.log",
+      "bytes": 90,
+      "sha256": "0e330701c31ed9e23eff2499ae84e83c905d510a61c13efd6a42ae1623c0f3e4",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/living_worlds_gameplay_repair_20261113_inventory_identity_regression.log",
+      "bytes": 118,
+      "sha256": "eedd7b37cbb8468dc22900fe13a53ea75f0487ba73d670be05e1b57d8655ba22",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/living_worlds_gameplay_repair_20261113_object_engine_audit.log",
+      "bytes": 38,
+      "sha256": "e389acfe5bd0083808ffd85a8d6892df3c45aad175c0c80b9380e6b3ca905a77",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/living_worlds_gameplay_repair_20261113_p1_regression.log",
+      "bytes": 94,
+      "sha256": "a1e7d17d39d0b5ec36d237e5cfac9545c833c6dcd93cf446844e1893a40e93c8",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/model_responses.jsonl",
+      "bytes": 158158,
+      "sha256": "0255807fc7354163cfc9cfabdb1d7aa296e940e85e621d0aff3c2f9cca714f43",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/movement_ledger_stress_test.log",
+      "bytes": 1035,
+      "sha256": "f42fba8499df168a3ff90841baf4f198d247587473a922c03d36733d1b576e84",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/npc_raw_replay.js",
+      "bytes": 2219,
+      "sha256": "ef69443fb9074b8bb66cbaaa2b3d3ae8e1271b739b42eb0cc93e0ef3a60fc153",
+      "content": "test or report source",
+      "dependencies": [
+        "retained runnable source"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/npc_raw_replay.json",
+      "bytes": 3526,
+      "sha256": "d015a28d9b74dea9fc97ed2a7dd6fa4c4e09a8d4a6278fdfa2bd3e8d66ae4623",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/object_engine_audit.js",
+      "bytes": 6838,
+      "sha256": "0f9b410a4345dddf8fde82815e3f2936d5f1ea234d67d36e37c8b7bf1d572cbb",
+      "content": "test or report source",
+      "dependencies": [
+        "retained runnable source"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/object_engine_summary.json",
+      "bytes": 1576,
+      "sha256": "12044066ffe7f041c34bc4f18e0e57a4ada45822d144a605204366c4d8b5ff53",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/object_engine_turns.jsonl",
+      "bytes": 62341,
+      "sha256": "609f7be8ba2d138126b045f30aa82681cf98fd080b2043728985c2a3d3b89116",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/p1_regression.js",
+      "bytes": 6881,
+      "sha256": "bebe956ae2402e04db1692278829c36bf210520c4158c0abf4d1a08fc09bea26",
+      "content": "test or report source",
+      "dependencies": [
+        "retained runnable source"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/regression_results.json",
+      "bytes": 3849,
+      "sha256": "4a662e8028d96aa91041dd2ad4afc8dfe4016216d36f0241bb7e82052f9430ad",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/run_browser_regressions.ps1",
+      "bytes": 1333,
+      "sha256": "856a72eb387ee02057ca4dda8cb52f5ee9d7ff1428a32deedaadecb172c3a01a",
+      "content": "test or report source",
+      "dependencies": [
+        "retained runnable source"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/run_regressions.ps1",
+      "bytes": 1648,
+      "sha256": "21b4dd8944fd5a26a3d1139d289d7d3d09bc2a75ee1403cc1db85983f7e36db3",
+      "content": "test or report source",
+      "dependencies": [
+        "retained runnable source"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/state_diffs.jsonl",
+      "bytes": 326167,
+      "sha256": "49f6f811fc83bb16623e968f19d824bc221fe6f679df4ce16017cf5188ae7d93",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/summarize_audit.js",
+      "bytes": 7806,
+      "sha256": "4b8671118ce456acdc0d9dc2383ab15a3c692d5ffa846381b40b7e5bd3d41edd",
+      "content": "test or report source",
+      "dependencies": [
+        "retained runnable source"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/test_matrix.json",
+      "bytes": 30877,
+      "sha256": "2da0859f54ad68a6228eb785b05ebc5910f43a1b461b73b5dc19bd6b5d4f7b0e",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/world_intent_reliability_audit.log",
+      "bytes": 1390,
+      "sha256": "7af782cf226af8da19a08b51209707e6c7e685eeaccabc12d6a63484fcf8417a",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/world_linked_chain_browser_audit.log",
+      "bytes": 1722,
+      "sha256": "502598548aeff6cc20510ca8d99c63a1c87bf70b067ead660d768bf76ae195b9",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/world_linked_contract_audit.log",
+      "bytes": 49,
+      "sha256": "4eb704a1ade0a74e8a6a1d3136f1a96a36820577c53be3ca9ffe3bc083cc0a46",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/world_linked_execution_audit.log",
+      "bytes": 75,
+      "sha256": "9a7071855ef889a52d0432cf2f2a5cb9aa0577b76f45afe5b19e29bd146307e6",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/world_linked_hardening_audit.log",
+      "bytes": 89,
+      "sha256": "3590466e8c86ef6fa4ca85f3d4880485be7c7323827301f81d5cab58d0e8dd1a",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/world_manifest.json",
+      "bytes": 812,
+      "sha256": "c8aedf34789ee389206f278dc1b02bf160bfa9ffda829b8890f812ef340a6aac",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/world_npc_free_goal_browser_audit.log",
+      "bytes": 118,
+      "sha256": "161f456302c929dad05e64449563bd4ac1b3db376645d06fb4630eedff06ec82",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/world_npc_goal_actions_audit.log",
+      "bytes": 88,
+      "sha256": "84bc4659047596ddf80322c51bf1f22d4f125d1e92c6f4ce7dd26f54de5bd81e",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/world_npc_goal_progress_audit.log",
+      "bytes": 120,
+      "sha256": "d92c8f57ffc17e74eeae5024e4e469249ba37dadb5eed38df343bd9a4512cfb0",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/world_npc_goal_tick_browser_audit.log",
+      "bytes": 101,
+      "sha256": "617167cc5052160777d4e051a292be45e52edce09a6986d7a3cfb20ed45e92ff",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/world_npc_reactions_browser_audit.log",
+      "bytes": 128,
+      "sha256": "6c330f9205327c66b074f28c5dfd46fd4dca06ef528a8765ba487043bb47427e",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/world_physical_reachability_audit.log",
+      "bytes": 94,
+      "sha256": "833d2280190e1b18ab0128abf7525fd9b1ea8fc2effa6d37d3fb7381acd1ea91",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/world_resolved_intent_browser_audit.log",
+      "bytes": 1328,
+      "sha256": "a4c705fd7d354f649fbb1699ec17a40e89e584da24fe4ddac955df59667010ee",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/world_resolved_intent_contract_audit.log",
+      "bytes": 97,
+      "sha256": "868250869d00ae616f4c7868e74a133eeb903fa90e0be78a29e2571c8c19bed4",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/worlds2_atomic_turn_persistence_browser_audit.log",
+      "bytes": 96,
+      "sha256": "10240a4204ada14fe1fb2fc8abd63c06ddd6af6dcc7b522e59fa12e8cea3fa0d",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/worlds2_inventory_consequence_regression.log",
+      "bytes": 103,
+      "sha256": "62c029b6a98f0617b908fbe8bf9bb33dfde4e9648ee21758b075f42d70801d80",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/worlds2_negated_movement_receipt_browser_audit.log",
+      "bytes": 105,
+      "sha256": "fcfd7912b7ac1cac5340faaa42038bea955288aa5d48ef93d5b9e482a932ca56",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/worlds2_persistence_browser_audit.log",
+      "bytes": 100,
+      "sha256": "07057fa6addbfe3c7c9ba84582cc0888ea75b17529bafb8d91bf13fbbcef5c11",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_gameplay_repair_20261113/worlds2_stacked_inventory_regression.log",
+      "bytes": 541,
+      "sha256": "5953698a547290f849764cdd1a11d647008711b80079c9fb12dbb422ae3ca8c4",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/browser_regression_results.json",
+      "bytes": 2164,
+      "sha256": "fb6512513ec585acabcb29d7a227216398293deaa076ff1c40d59dd3cab9aa69",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/calibration_audit.log",
+      "bytes": 4748,
+      "sha256": "0c59504b93b2937e364ef3d9399fecc1c3041e084f29d4993cc992d022c43c36",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/collect_failure_records.js",
+      "bytes": 6481,
+      "sha256": "97f4289c310b61a60937ed40c9188e64a68b9a6f577d239acff5a3587c8ff438",
+      "content": "test or report source",
+      "dependencies": [
+        "retained runnable source"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/context_budget_regression.js",
+      "bytes": 1915,
+      "sha256": "9c9c05079fe9ac35fd0cb5b98d137b42df903e7c59ba8f0238ae02bca47a051d",
+      "content": "test or report source",
+      "dependencies": [
+        "retained runnable source"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/core_consistency_regression.js",
+      "bytes": 11426,
+      "sha256": "2103bcb66ca8ba78090ca628f6e27469d3515679de88ed920a113e609bc78f8c",
+      "content": "test or report source",
+      "dependencies": [
+        "retained runnable source"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/failure_records.jsonl",
+      "bytes": 1473665,
+      "sha256": "d1e56c551d56ce26a7a8bb3a6cb3e47ef584d3eecc3492dfc3e91abe89cf3754",
+      "content": "failure evidence",
+      "dependencies": [
+        "retained failure evidence referenced by repair reports"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_axe_return_final/environment.json",
+      "bytes": 3035,
+      "sha256": "9d3c66077186e90e868977595f80e0dd44541dd0262b2785d6b4e4db032db4bb",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_axe_return_final/model_traces.jsonl",
+      "bytes": 109513,
+      "sha256": "bc71b51d748a5c0e04b406f14596b2dab72fcd1a7ce5f15e48a421f9b45dbe93",
+      "content": "raw local model requests and responses",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "core_consistency_raw.zip",
+      "member": "live_axe_return_final/model_traces.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_axe_return_final/reload.json",
+      "bytes": 18076,
+      "sha256": "6969c6e2f651d9e8ab30203d0db1a86d7c738c80c3594468fef57486110e4ccb",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_axe_return_final/summary.json",
+      "bytes": 6517,
+      "sha256": "4e5d81f2e5c6a1fa825aaaf01e19acda6c943ba4bb125b2d54cdf95d4efadce0",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_axe_return_final/turns.jsonl",
+      "bytes": 139209,
+      "sha256": "827c91e311798ab60a9b8657fbad8ae648ff69aa1417eaa541657c4eb2833f79",
+      "content": "per-turn audit transcript and state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "core_consistency_raw.zip",
+      "member": "live_axe_return_final/turns.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_axe_return_pinned/environment.json",
+      "bytes": 3034,
+      "sha256": "47b653a5cc9a0795315b8abdeaf84efb184759c7f9c8cd15b550e908991aca19",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_axe_return_pinned/model_traces.jsonl",
+      "bytes": 99732,
+      "sha256": "7492dcf7ad4b3d375a4531c9aa861788a7cf5361d206ea47a6bd6bf547a2ee71",
+      "content": "raw local model requests and responses",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "core_consistency_raw.zip",
+      "member": "live_axe_return_pinned/model_traces.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_axe_return_pinned/reload.json",
+      "bytes": 11455,
+      "sha256": "6352388f451717d2458a5a195f3314450439d4f681b5cb732cf6ffc92b854361",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_axe_return_pinned/summary.json",
+      "bytes": 6032,
+      "sha256": "694f6c6da3d4e7bea6cf21bc6140c99b6e2fadabd49bc093fa27c5c605b9c41f",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_axe_return_pinned/turns.jsonl",
+      "bytes": 134822,
+      "sha256": "be51a7c43cca67aa12dd3c54827207b188b91f7a6cbd33e4d6f48b0993ca1ca2",
+      "content": "per-turn audit transcript and state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "core_consistency_raw.zip",
+      "member": "live_axe_return_pinned/turns.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_contact_chain_corefix/environment.json",
+      "bytes": 3037,
+      "sha256": "618c9fbf9ebe09a6e7355243a30f83ebd92076d495a145f84e1545265aec2570",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_contact_chain_corefix/model_traces.jsonl",
+      "bytes": 135497,
+      "sha256": "03d58a4c859ba52b53511060ce1875375fdd43c6f97e15b8b9521e6ecc4a68d5",
+      "content": "raw local model requests and responses",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "core_consistency_raw.zip",
+      "member": "live_contact_chain_corefix/model_traces.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_contact_chain_corefix/reload.json",
+      "bytes": 15187,
+      "sha256": "b89eda23ac4d2639b1a04c9c0a9ff08e4278ba7ee40de1cc9d4cd93e6901fdf5",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_contact_chain_corefix/summary.json",
+      "bytes": 5985,
+      "sha256": "c5a8133ba1f73f9cdbbf447b956b50432c8dd912050d4754f30573cd8844694c",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_contact_chain_corefix/turns.jsonl",
+      "bytes": 161966,
+      "sha256": "712804767ef34caa16ed000527da3f0aba3255a9070838df59ab1374436edc91",
+      "content": "per-turn audit transcript and state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "core_consistency_raw.zip",
+      "member": "live_contact_chain_corefix/turns.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_late_memory_after_200_compact/environment.json",
+      "bytes": 507756,
+      "sha256": "0223d6447700349c7d994a5288c6a4b9fe38430a88da8425cc4e80b506c577f3",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_late_memory_after_200_compact/model_traces.jsonl",
+      "bytes": 34014,
+      "sha256": "d490101cb1a57699e1605fa1549fbef2ee1f6feaf5595dc0b90f8ebc4e106f26",
+      "content": "raw local model requests and responses",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "core_consistency_raw.zip",
+      "member": "live_late_memory_after_200_compact/model_traces.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_late_memory_after_200_compact/reload.json",
+      "bytes": 454253,
+      "sha256": "f62cf57b82de003f2b939e8a0684923e384338960aa7de19295a0f6a49c6b85c",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_late_memory_after_200_compact/summary.json",
+      "bytes": 507809,
+      "sha256": "71f01827d708e9e0b5c527fdfa1445fff2fb71034ed856e2de97a186a6f92921",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_late_memory_after_200_compact/turns.jsonl",
+      "bytes": 33089,
+      "sha256": "fef6f4024634199a7d474f45b598bb6abdec6bb7a24d500ebf07336de1751671",
+      "content": "per-turn audit transcript and state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "core_consistency_raw.zip",
+      "member": "live_late_memory_after_200_compact/turns.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_200/checkpoint_20.json",
+      "bytes": 16311,
+      "sha256": "4aa8ced0bc54f430fc625cc24325d10b8a8d8a829ed68d108a4201554ff5c768",
+      "content": "full historical test state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "core_consistency_raw.zip",
+      "member": "live_long_200/checkpoint_20.json"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_200/checkpoint_50.json",
+      "bytes": 16393,
+      "sha256": "1a3af4e799bbd751720f28f68c2cb753ae56dcd3f830b602504d6ed3bcf39146",
+      "content": "full historical test state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "core_consistency_raw.zip",
+      "member": "live_long_200/checkpoint_50.json"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_200/environment.json",
+      "bytes": 3028,
+      "sha256": "88627cf395ddf553aa137b92797bba4d19850410599800b81880fb96d3f64ea2",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "core_consistency_raw.zip",
+      "member": "live_long_200/environment.json"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_200/model_traces.jsonl",
+      "bytes": 2975816,
+      "sha256": "484015c7b647f1160d2055f2f53c34aa77e27b38b9dda4a5768fdd523b5d8a0c",
+      "content": "raw local model requests and responses",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "core_consistency_raw.zip",
+      "member": "live_long_200/model_traces.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_200/turns.jsonl",
+      "bytes": 2949482,
+      "sha256": "bcd3b141e50737cecdf9b1cff39a68206570b1671c6e2ff81edd5282539d1a8e",
+      "content": "per-turn audit transcript and state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "core_consistency_raw.zip",
+      "member": "live_long_200/turns.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_200_retry/checkpoint_100.json",
+      "bytes": 16448,
+      "sha256": "b608d17e6566726d359a863032ceb5438468dcdd7683ef48bf204bf4d2f28b99",
+      "content": "full historical test state",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_200_retry/checkpoint_150.json",
+      "bytes": 16427,
+      "sha256": "5212ef63787eda7d36f5bceed5fb90a504337b1d3527cd7acfe551b99d827de7",
+      "content": "full historical test state",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_200_retry/checkpoint_20.json",
+      "bytes": 16398,
+      "sha256": "8cb1c5f2a49c0684bc4a54761cc21932ccd6a62b3c19a6436fbe70bfe3487e90",
+      "content": "full historical test state",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_200_retry/checkpoint_200.json",
+      "bytes": 16370,
+      "sha256": "ef2e18948c5c85d5a6fd3c76fef48583ac30c5128ab2fb64d3130bb43c4f3b18",
+      "content": "full historical test state",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_200_retry/checkpoint_50.json",
+      "bytes": 16370,
+      "sha256": "adfc78c03968d4ac6e5ddfa48164d3ef0af4ca64ff9d1bb52ffd9dd4a20a9cb4",
+      "content": "full historical test state",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_200_retry/compact_resume_after_200.json",
+      "bytes": 2097374,
+      "sha256": "b5457ee27f9951415bf3f5592b308aa1f2d1abb3cd3011cee0b9fca8bab830eb",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_200_retry/environment.json",
+      "bytes": 3028,
+      "sha256": "c70b3fea5e091504c6f85bf1dda25bf3862f963b47185d9fbe8e86826ce8c829",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_200_retry/full_session_checkpoint_100.json",
+      "bytes": 35641184,
+      "sha256": "fda8ef798b25e28a806c4b270c365576ab96036c0636684d364f01b388bda5aa",
+      "content": "full historical test state",
+      "dependencies": [
+        "world_snapshot_delta_regression.js",
+        "living_worlds_snapshot_measure.py",
+        "baseline size comparison"
+      ],
+      "action": "gzip_fixture",
+      "fixture": "baseline_session_100.json.gz"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_200_retry/full_session_checkpoint_150.json",
+      "bytes": 82621757,
+      "sha256": "3929fb0f96ca5fe643d1bf6fb1cd8b9ca5ce241ca6a5920ded67ccc46fd39946",
+      "content": "full historical test state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "core_consistency_raw.zip",
+      "member": "live_long_200_retry/full_session_checkpoint_150.json"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_200_retry/full_session_checkpoint_20.json",
+      "bytes": 2606857,
+      "sha256": "1ffceaf0e856a57a4d46e1509bb0f4e0ad8de92b2e86017e9873a60300b29e9e",
+      "content": "full historical test state",
+      "dependencies": [
+        "world_snapshot_delta_regression.js",
+        "living_worlds_snapshot_measure.py",
+        "baseline size comparison"
+      ],
+      "action": "gzip_fixture",
+      "fixture": "baseline_session_20.json.gz"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_200_retry/full_session_checkpoint_200.json",
+      "bytes": 154470791,
+      "sha256": "7da0e9f4fa18f8d362caa1c042267766766152f7980d65377011894e1386ddf0",
+      "content": "full historical test state",
+      "dependencies": [
+        "world_snapshot_delta_regression.js",
+        "living_worlds_snapshot_measure.py",
+        "make_compact_resume.js"
+      ],
+      "action": "gzip_fixture",
+      "fixture": "baseline_session_200.json.gz"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_200_retry/full_session_checkpoint_50.json",
+      "bytes": 10863616,
+      "sha256": "27f0862aabcd91be7b7c88436465015e3ecf66ee70d5e9bbecc3da87de6449a5",
+      "content": "full historical test state",
+      "dependencies": [
+        "world_snapshot_delta_regression.js",
+        "living_worlds_snapshot_measure.py",
+        "baseline size comparison"
+      ],
+      "action": "gzip_fixture",
+      "fixture": "baseline_session_50.json.gz"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_200_retry/mid_reload.json",
+      "bytes": 211,
+      "sha256": "01a5838a071eaae37d537fec2ee8a67fcdfa65287323a1f9f82de4a566e2b79c",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_200_retry/model_traces.jsonl",
+      "bytes": 6916566,
+      "sha256": "b406a1ed47c2d57bc3e27cb8a6aacd29a92c04de3a88597b5f985c36e967c080",
+      "content": "raw local model requests and responses",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "core_consistency_raw.zip",
+      "member": "live_long_200_retry/model_traces.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_200_retry/reload.json",
+      "bytes": 451626,
+      "sha256": "e9dcc93679419e28f6a717efb37ab4d0cf9bcf89de6d2e225f29d4aba4e7008a",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_200_retry/summary.json",
+      "bytes": 114045,
+      "sha256": "43cd77e191ed6715f489b05491c5d3094d17e3c82cb45abb904393ce36d2bf9d",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_200_retry/turns.jsonl",
+      "bytes": 6630940,
+      "sha256": "f5699eb2b2d39e730678ceb0505842c11b2562bced519497002da12314a019e3",
+      "content": "per-turn audit transcript and state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "core_consistency_raw.zip",
+      "member": "live_long_200_retry/turns.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_resume_probe_21/environment.json",
+      "bytes": 45199,
+      "sha256": "389a2d80219c470db18e1cff67f1673dbb18fae068c629a7900a3565b711f20f",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_resume_probe_21/model_traces.jsonl",
+      "bytes": 39647,
+      "sha256": "3675b8061c39162cb2d3a56a83b0ccb7ea12a918fccd06db1e481a160c861fb2",
+      "content": "raw local model requests and responses",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "core_consistency_raw.zip",
+      "member": "live_long_resume_probe_21/model_traces.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_resume_probe_21/reload.json",
+      "bytes": 41930,
+      "sha256": "5cc70cd2c12177f78dc2e400782e27b734b9ba422dbb142ad3a25517040e1f0f",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_resume_probe_21/summary.json",
+      "bytes": 45305,
+      "sha256": "1130b4a324f93172988b02dd4987223719dd94c879bc282281e19bef91ffa196",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_resume_probe_21/turns.jsonl",
+      "bytes": 33039,
+      "sha256": "b76534970080c063a025a37abd87b76bc47a22fdbeb2801f0edc8169f90cfc4b",
+      "content": "per-turn audit transcript and state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "core_consistency_raw.zip",
+      "member": "live_long_resume_probe_21/turns.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_small_context/environment.json",
+      "bytes": 3027,
+      "sha256": "2e13a2cb54f75316aab99ccc6857166ba5faff6380949bdd45d761d900491e83",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_small_context/model_traces.jsonl",
+      "bytes": 29,
+      "sha256": "51c8ea30d357d27809a280b36646f4552213b2c7fd80ccca64fc282d91c96bde",
+      "content": "raw local model requests and responses",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "core_consistency_raw.zip",
+      "member": "live_long_small_context/model_traces.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_small_context/reload.json",
+      "bytes": 2318,
+      "sha256": "ca8e681804d1c7ff16df93869b45ec0083c94ca1e3b0db7983109e86e86886bb",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_small_context/summary.json",
+      "bytes": 2869,
+      "sha256": "448f5aebdc5d78708025871a979f3b3fe1f8d88171123686e1d4773410283678",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_small_context/turns.jsonl",
+      "bytes": 22033,
+      "sha256": "e38eabebe0679e296ba37545bc42f3358640968a69e6a365714dda8cb2c5c0ff",
+      "content": "per-turn audit transcript and state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "core_consistency_raw.zip",
+      "member": "live_long_small_context/turns.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_small_context_final/environment.json",
+      "bytes": 3028,
+      "sha256": "0efbbf439b6d143ac0dc6017daa146a0920f1b9351813718ae5b8475b2e2ef24",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_small_context_final/model_traces.jsonl",
+      "bytes": 29,
+      "sha256": "51c8ea30d357d27809a280b36646f4552213b2c7fd80ccca64fc282d91c96bde",
+      "content": "raw local model requests and responses",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "core_consistency_raw.zip",
+      "member": "live_long_small_context_final/model_traces.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_small_context_final/reload.json",
+      "bytes": 2318,
+      "sha256": "ca8e681804d1c7ff16df93869b45ec0083c94ca1e3b0db7983109e86e86886bb",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_small_context_final/summary.json",
+      "bytes": 2869,
+      "sha256": "ddfd7024b58d8a13c889c518def5e7ba088bba542fe1416792d19f9acdf3fd8b",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_small_context_final/turns.jsonl",
+      "bytes": 22030,
+      "sha256": "e2c46b7652c583d40cf7a1fbcb9338b043f7cddb859019f884d7615e3f5e1e25",
+      "content": "per-turn audit transcript and state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "core_consistency_raw.zip",
+      "member": "live_long_small_context_final/turns.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_snapshot_200_v6/environment.json",
+      "bytes": 3049,
+      "sha256": "e4d7e01626c505b52ff552a467dda3cfa90637f8c6dd8b0fc7072a5ecdf31b69",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep_current_run"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_snapshot_200_v6/model_traces.jsonl",
+      "bytes": 136959,
+      "sha256": "d37f01cf5b9fab402003a93f5b58feddc0964bc24429b9e01b8b7e6bd6222ec3",
+      "content": "raw local model requests and responses",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep_current_run"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_snapshot_200_v6/turns.jsonl",
+      "bytes": 170476,
+      "sha256": "c81c4ef17945e3dbdf3a6faa520e22009df7be24788b837c555a68b3029eca85",
+      "content": "per-turn audit transcript and state",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep_current_run"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_snapshot_live_v6/checkpoint_20.json",
+      "bytes": 22199,
+      "sha256": "35e9f755de632eefd15bab1a9d25cd2a23a54151f3a851900550fafc5ddeceda",
+      "content": "full historical test state",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep_current_run"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_snapshot_live_v6/environment.json",
+      "bytes": 3049,
+      "sha256": "25258463772e62ecad82ff7f772b88adb34bbb7a0883ee955799d7a7422b83b8",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep_current_run"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_snapshot_live_v6/full_session_checkpoint_20.json",
+      "bytes": 1802087,
+      "sha256": "c46c844098223e88236d972c5dd357c3c08e49d933043a8d5a39e5dcfd41535b",
+      "content": "full historical test state",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep_current_run"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_snapshot_live_v6/mid_reload.json",
+      "bytes": 3841,
+      "sha256": "bc88e789c78e52bc11d6c0cca95f5916bf24cd5ee1134706a64ba53460ebbfcd",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep_current_run"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_snapshot_live_v6/model_traces.jsonl",
+      "bytes": 626071,
+      "sha256": "b4cbca84d0717ee50ef135cddd203640f5ab25f2af13310d14eae5807b25962e",
+      "content": "raw local model requests and responses",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep_current_run"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_snapshot_live_v6/reload.json",
+      "bytes": 97013,
+      "sha256": "f95c0508d2c97965d1eb18e9c8da3405c1f1753e1e1a255332dc4955a240819c",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep_current_run"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_snapshot_live_v6/summary.json",
+      "bytes": 18247,
+      "sha256": "9f1c0388aec3b6cfff9b39c496f233f1a2f0634d1b9987f024d5ab0c86bebd88",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep_current_run"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_snapshot_live_v6/turns.jsonl",
+      "bytes": 710321,
+      "sha256": "308a0f7337e67d0c7b64249cab02db07704c37bf1350e752ae392e362bc021c5",
+      "content": "per-turn audit transcript and state",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep_current_run"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_snapshot_smoke/checkpoint_20.json",
+      "bytes": 22197,
+      "sha256": "16bd3f61b46781271d0139bbc71036c3abe2d45e6f6910f18fb6da58415f2ad1",
+      "content": "full historical test state",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_snapshot_smoke/environment.json",
+      "bytes": 3049,
+      "sha256": "b0068516564e82b25cb9e7700337e59ac4c9152d66ef48a6dd1bb270616c21be",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_snapshot_smoke/full_session_checkpoint_20.json",
+      "bytes": 4056045,
+      "sha256": "b35f1275947776093e5066832170dd2052f2c652053b5eb3a885b9e89afb3adc",
+      "content": "full historical test state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "core_consistency_raw.zip",
+      "member": "live_long_snapshot_smoke/full_session_checkpoint_20.json"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_snapshot_smoke/mid_reload.json",
+      "bytes": 3841,
+      "sha256": "bc88e789c78e52bc11d6c0cca95f5916bf24cd5ee1134706a64ba53460ebbfcd",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_snapshot_smoke/model_traces.jsonl",
+      "bytes": 626564,
+      "sha256": "c122cc12302bd85127c57a4624ed16cc53f0309aae05e54398de28a5c24acfcc",
+      "content": "raw local model requests and responses",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "core_consistency_raw.zip",
+      "member": "live_long_snapshot_smoke/model_traces.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_snapshot_smoke/reload.json",
+      "bytes": 96096,
+      "sha256": "e08dd552861bcc95471d6c68f5c8b14dc87f48b57989aba7c8d20c68c99150ab",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_snapshot_smoke/summary.json",
+      "bytes": 18384,
+      "sha256": "6034775c9f046d320d0e6100ac74a1975a9b0c701ee029255c7989b65edfe7be",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_snapshot_smoke/turns.jsonl",
+      "bytes": 710961,
+      "sha256": "6ad0d8274a9a0a0562cb21d2a3470a7654354d96ae1fa23b63812defb4c8b8fa",
+      "content": "per-turn audit transcript and state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "core_consistency_raw.zip",
+      "member": "live_long_snapshot_smoke/turns.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_move_use_final/environment.json",
+      "bytes": 3033,
+      "sha256": "3bd1af85ce21d80f27c14ba6a073cf7de5ab8d87c02a29a9f5cfc8c8c46d14db",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_move_use_final/model_traces.jsonl",
+      "bytes": 101007,
+      "sha256": "58666a4f612791e3408a938ab1ff6fc57830facab1b4d6988ec02ed69541eabd",
+      "content": "raw local model requests and responses",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "core_consistency_raw.zip",
+      "member": "live_move_use_final/model_traces.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_move_use_final/reload.json",
+      "bytes": 19337,
+      "sha256": "db75f053a3cd2584d08458ab56d218ef06f3fbb27cbce7dd38ac7f7378e523dc",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_move_use_final/summary.json",
+      "bytes": 7514,
+      "sha256": "e4be514b90da6c365e34ceb6d382c6bc658fd9f3bafa2c8d8e3c78886f5a7afe",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_move_use_final/turns.jsonl",
+      "bytes": 140536,
+      "sha256": "0f97696710cff1b568e493d92897ed406c6faba06dd62b6968ae55921975a617",
+      "content": "per-turn audit transcript and state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "core_consistency_raw.zip",
+      "member": "live_move_use_final/turns.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_pickup_reload_corefix/environment.json",
+      "bytes": 3037,
+      "sha256": "36adc6d9845c90dbad1c4c2e0b1b74363cb8460a54b50c5e8a0ca41de83e6f99",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_pickup_reload_corefix/model_traces.jsonl",
+      "bytes": 27594,
+      "sha256": "d2a9d4ab356ed797735b619d0db48612583890f7a6c6b80487cce4d55c912ef6",
+      "content": "raw local model requests and responses",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "core_consistency_raw.zip",
+      "member": "live_pickup_reload_corefix/model_traces.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_pickup_reload_corefix/reload.json",
+      "bytes": 7902,
+      "sha256": "c7be14b9e1090334e9dcf316e352f56e07cb32fdf0d523bfe3bef88e398f94a2",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_pickup_reload_corefix/summary.json",
+      "bytes": 3726,
+      "sha256": "197a716ac710219a82b314bce952dc8b9feecad73f09dc52bd74557c7d8ad9df",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_pickup_reload_corefix/turns.jsonl",
+      "bytes": 34930,
+      "sha256": "7d51e3c1b1b5f04a74b8ff61530587cf1d7768826aed952233c6bfda083e99f7",
+      "content": "per-turn audit transcript and state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "core_consistency_raw.zip",
+      "member": "live_pickup_reload_corefix/turns.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_return_request_corefix/environment.json",
+      "bytes": 3038,
+      "sha256": "910cecb6f94b02962d646e71bee3c538f081740b9d44ccb9283a58e1cecb8af5",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_return_request_corefix/model_traces.jsonl",
+      "bytes": 104363,
+      "sha256": "c67b9a99f51feddf9ea93c807869b56a4ff73be138f958d397ab98fa9020382c",
+      "content": "raw local model requests and responses",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "core_consistency_raw.zip",
+      "member": "live_return_request_corefix/model_traces.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_return_request_corefix/reload.json",
+      "bytes": 16186,
+      "sha256": "c7884f5c2f097dddcd828437439470bb09ba5340a04e96a66e0c9a3e18776440",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_return_request_corefix/summary.json",
+      "bytes": 5139,
+      "sha256": "4100b8f8af5b30e212353b9363dd4f4aa79174e67ae268d738b45bad2f067c1b",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_return_request_corefix/turns.jsonl",
+      "bytes": 128826,
+      "sha256": "1595946dfb00709f3fec8ae8416e46cfe4a80bde6702cb89b7c7f48c57a4ba88",
+      "content": "per-turn audit transcript and state",
+      "dependencies": [
+        "archived with exact member path and SHA-256; extract for old audit report reproduction"
+      ],
+      "action": "archive_zip",
+      "archive": "core_consistency_raw.zip",
+      "member": "live_return_request_corefix/turns.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/living_worlds_core_consistency_20261113_context_budget_regression.log",
+      "bytes": 262,
+      "sha256": "9219f80cb5c90e991fc89e9e82ef8bb6ba86c05f04b25e2c6040b16d1785c233",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/living_worlds_core_consistency_20261113_core_consistency_regression.log",
+      "bytes": 112,
+      "sha256": "ac10839cdfa83d84f703f09547e178cb5184ffc1745632e54de5b0db229c8e07",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/living_worlds_gameplay_repair_20261113_container_intent_regression.log",
+      "bytes": 90,
+      "sha256": "0e330701c31ed9e23eff2499ae84e83c905d510a61c13efd6a42ae1623c0f3e4",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/living_worlds_gameplay_repair_20261113_inventory_identity_regression.log",
+      "bytes": 118,
+      "sha256": "eedd7b37cbb8468dc22900fe13a53ea75f0487ba73d670be05e1b57d8655ba22",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/living_worlds_gameplay_repair_20261113_object_engine_audit.log",
+      "bytes": 38,
+      "sha256": "e389acfe5bd0083808ffd85a8d6892df3c45aad175c0c80b9380e6b3ca905a77",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/living_worlds_gameplay_repair_20261113_p1_regression.log",
+      "bytes": 94,
+      "sha256": "a1e7d17d39d0b5ec36d237e5cfac9545c833c6dcd93cf446844e1893a40e93c8",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/living_worlds_rpg_modes_browser_regression.log",
+      "bytes": 75,
+      "sha256": "9fd69e4f83cc973daa513ca76dc89275572ec3b7df37688b183349474bac7896",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/long_session_audit.js",
+      "bytes": 23364,
+      "sha256": "e6d2321306d32a094c738cf5362867777b84ef6f76fb057e9d49a9df15cf05ec",
+      "content": "test or report source",
+      "dependencies": [
+        "retained runnable source"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/make_compact_resume.js",
+      "bytes": 1176,
+      "sha256": "957c5e5b96fef4f86dd20c96ad73c8ce7755a656181527e0b48f71f01273a656",
+      "content": "test or report source",
+      "dependencies": [
+        "retained runnable source"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/movement_ledger_stress_test.log",
+      "bytes": 1035,
+      "sha256": "f42fba8499df168a3ff90841baf4f198d247587473a922c03d36733d1b576e84",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/regression_results.json",
+      "bytes": 8011,
+      "sha256": "66aaed0b282093ed46f4e7685bc6cf8d01e79dee7579e95f1d5cbefc3e5bba20",
+      "content": "audit summary, fixture or metadata",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/run_browser_regressions.ps1",
+      "bytes": 1250,
+      "sha256": "5c022cc5f642c47b6932e498c57aad9006665fd4594fe59d6512b8af73dd3e2b",
+      "content": "test or report source",
+      "dependencies": [
+        "retained runnable source"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/run_regressions.ps1",
+      "bytes": 2342,
+      "sha256": "404c724ad25d19ee9cd267ce0b5e8affdfbc5bbd6ee0b97a76920aaa3f72127d",
+      "content": "test or report source",
+      "dependencies": [
+        "retained runnable source"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/world_action_resolution_audit.log",
+      "bytes": 85,
+      "sha256": "1cbbb4ef776d000ad7baac5de8448db3d41445245c1ecb1e4b2fa3fbf0154918",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/world_communication_audit.log",
+      "bytes": 115,
+      "sha256": "a3894a3c221a2be0cfbc4e85f28272a24c3f1ba0f0c68007807579cc2bb77dab",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/world_direct_move_contract_regression.log",
+      "bytes": 69,
+      "sha256": "437ed869e273fb29a1b0902a5460067a08a58ad7f74cf4416b3369b1485a436e",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/world_general_turn_matrix_audit.log",
+      "bytes": 81,
+      "sha256": "473b6d86d08d3c126b1a8bf1c0b511e6fe6dd5c3537d871710be7cf70120a8b6",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/world_generalized_response_audit.log",
+      "bytes": 127,
+      "sha256": "849f1b09006de6370e24b94dc6f5b0b78403315fc4637a8a727c9629ee93093b",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/world_intent_reliability_audit.log",
+      "bytes": 1390,
+      "sha256": "7af782cf226af8da19a08b51209707e6c7e685eeaccabc12d6a63484fcf8417a",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/world_linked_chain_browser_audit.log",
+      "bytes": 1598,
+      "sha256": "1399e19f7af303e5869976f66cfa4688ec21c4aac94ee832f7ca1969595b7b05",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/world_linked_contract_audit.log",
+      "bytes": 49,
+      "sha256": "4eb704a1ade0a74e8a6a1d3136f1a96a36820577c53be3ca9ffe3bc083cc0a46",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/world_linked_execution_audit.log",
+      "bytes": 75,
+      "sha256": "9a7071855ef889a52d0432cf2f2a5cb9aa0577b76f45afe5b19e29bd146307e6",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/world_linked_hardening_audit.log",
+      "bytes": 89,
+      "sha256": "3590466e8c86ef6fa4ca85f3d4880485be7c7323827301f81d5cab58d0e8dd1a",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/world_long_memory_audit.log",
+      "bytes": 136,
+      "sha256": "410d6444fa6a788fc30de17cc2855ed9416bf55158179d2164859417f089b117",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/world_npc_goal_actions_audit.log",
+      "bytes": 88,
+      "sha256": "84bc4659047596ddf80322c51bf1f22d4f125d1e92c6f4ce7dd26f54de5bd81e",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/world_npc_goal_progress_audit.log",
+      "bytes": 120,
+      "sha256": "d92c8f57ffc17e74eeae5024e4e469249ba37dadb5eed38df343bd9a4512cfb0",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/world_npc_goal_tick_browser_audit.log",
+      "bytes": 101,
+      "sha256": "617167cc5052160777d4e051a292be45e52edce09a6986d7a3cfb20ed45e92ff",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/world_npc_reactions_browser_audit.log",
+      "bytes": 128,
+      "sha256": "6c330f9205327c66b074f28c5dfd46fd4dca06ef528a8765ba487043bb47427e",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/world_physical_reachability_audit.log",
+      "bytes": 94,
+      "sha256": "833d2280190e1b18ab0128abf7525fd9b1ea8fc2effa6d37d3fb7381acd1ea91",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/world_resolved_intent_browser_audit.log",
+      "bytes": 1328,
+      "sha256": "a4c705fd7d354f649fbb1699ec17a40e89e584da24fe4ddac955df59667010ee",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/world_resolved_intent_contract_audit.log",
+      "bytes": 97,
+      "sha256": "868250869d00ae616f4c7868e74a133eeb903fa90e0be78a29e2571c8c19bed4",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/world_scene_draft_audit.log",
+      "bytes": 106,
+      "sha256": "13f7206b9899eff731931c82ea010942450f8aa2b5279c14586fca13e9ed98de",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/world_scene_items_audit.log",
+      "bytes": 102,
+      "sha256": "1a6893847ab0ffee1708eee651d0bff4e5da7765f7b0343e3d394fb121409547",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/world_session_boundary_audit.log",
+      "bytes": 397,
+      "sha256": "64a5378bb2f5324e1140141a385bbab6475665d328fc67f7eede97f43332b5b8",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/world_speech_contract_regression.log",
+      "bytes": 80,
+      "sha256": "96d2cdc1c012e173d2917a395a604a623d989d59086db2d8cd2945c348f66ac2",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/world_transaction_feedback_audit.log",
+      "bytes": 94,
+      "sha256": "b00cfbfc46ee2100440e7a99c088aa679f0938843ef8325db7f31fb516abc0c5",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/world_turn_context_audit.log",
+      "bytes": 76,
+      "sha256": "cf89f4c649dad71947bfb68434b9b0a9a7b1c13bda0c631b05652711f4de42ef",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/world_turn_transaction_audit.log",
+      "bytes": 76,
+      "sha256": "6928bc6c3aac606fa06449945b7cc3a322189e494f44693b1e8bec58444f402d",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/world_urgent_deadline_regression.log",
+      "bytes": 114,
+      "sha256": "ce5b30a1c51843783d9d2a3ee39658b387fd35bc281e87c8b79fde76246b9a99",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/worlds2_atomic_turn_persistence_browser_audit.log",
+      "bytes": 96,
+      "sha256": "10240a4204ada14fe1fb2fc8abd63c06ddd6af6dcc7b522e59fa12e8cea3fa0d",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/worlds2_check_transaction_regression.log",
+      "bytes": 90,
+      "sha256": "2582b768db8f334ee6046480fc96a712fe5053f20b0604f1ff3ad2c1824b0d50",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/worlds2_escort_handoff_regression.log",
+      "bytes": 113,
+      "sha256": "28e19aed36a07fbe83e16afafb9005f5017b65bd86e436ebc31404d0fb41887e",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/worlds2_inventory_consequence_regression.log",
+      "bytes": 103,
+      "sha256": "62c029b6a98f0617b908fbe8bf9bb33dfde4e9648ee21758b075f42d70801d80",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/worlds2_negated_movement_receipt_browser_audit.log",
+      "bytes": 105,
+      "sha256": "fcfd7912b7ac1cac5340faaa42038bea955288aa5d48ef93d5b9e482a932ca56",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/worlds2_persistence_browser_audit.log",
+      "bytes": 100,
+      "sha256": "07057fa6addbfe3c7c9ba84582cc0888ea75b17529bafb8d91bf13fbbcef5c11",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/worlds2_receipt_boundary_browser_audit.log",
+      "bytes": 101,
+      "sha256": "b9b3688e30f859f03cb223dcd9e3b4987d28f8560f0756294bcd0f373fa4defa",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/worlds2_route_escort_regression.log",
+      "bytes": 74,
+      "sha256": "f7ab675dca9189c4b7d7afb2049c56a27253c845e5b7dd1fbd74eea1894c8eee",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/worlds2_stacked_inventory_regression.log",
+      "bytes": 541,
+      "sha256": "5953698a547290f849764cdd1a11d647008711b80079c9fb12dbb422ae3ca8c4",
+      "content": "regression output",
+      "dependencies": [
+        "retained in active audit workspace"
+      ],
+      "action": "keep"
+    }
+  ],
+  "totals": {
+    "keep": {
+      "files": 235,
+      "bytes": 15144121
+    },
+    "archive_zip": {
+      "files": 89,
+      "bytes": 148150207
+    },
+    "gzip_fixture": {
+      "files": 4,
+      "bytes": 203582448
+    },
+    "keep_current_run": {
+      "files": 11,
+      "bytes": 3593312
+    }
+  }
+}

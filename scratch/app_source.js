@@ -32,6 +32,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 
 const app = fs.readFileSync(path.join(__dirname, '..', 'virtual_humans/engine/vh-simulation-core.js'), 'utf8') + '\n'
     + fs.readFileSync(path.join(__dirname, '..', 'virtual_humans/engine/vh-life-schema.js'), 'utf8') + '\n'
@@ -214,7 +215,12 @@ const declarations = (() => {
         const start = match.index;
         try {
             const params = matchSpan(start, '(', ')', `params of ${name}`);
-            add(name, 'function', start, matchSpan(start, '{', '}', `function ${name}`, start + params.length));
+            const source = matchSpan(start, '{', '}', `function ${name}`, start + params.length);
+            // The lightweight lexer can overrun a function when it meets a
+            // regex/template combination it does not understand. Never offer
+            // such a span to offline audits as an unrelated dependency.
+            new vm.Script(source);
+            add(name, 'function', start, source);
         } catch (error) { /* an unparsable declaration simply is not offered */ }
     }
 

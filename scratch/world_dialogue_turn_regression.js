@@ -182,6 +182,7 @@ const liveModel = String(process.env.HORDE_DIALOGUE_LIVE_MODEL || '').trim();
                     bindingRepairs: session.lastTurnAudit?.binding?.repairs || [],
                     error: document.getElementById('world-turn-error')?.classList.contains('hidden')
                         ? '' : document.getElementById('world-turn-error-text')?.textContent || '',
+                    diagnostic: session.worldCallDiagnostics?.at(-1) || null,
                     calls: calls.slice(start), queued: queue.map(item => item.kind),
                     beforeVersion: version, afterVersion: session.worldStateVersion || 0,
                     failures: worldDebugEntries(world, session)[0]?.failures || [],
@@ -440,6 +441,42 @@ const liveModel = String(process.env.HORDE_DIALOGUE_LIVE_MODEL || '').trim();
                 source_quote: wedgeInput, kind: 'transfer',
                 item_id: 'Holzkeil', operation: 'take' }]),
                 null, [], false, wedgeAssessment);
+            const jarInput = 'I look at the bench and take the glass jar if it is there.';
+            const jar = await turn(jarInput, intent(jarInput, [
+                { source_quote: 'I look at the bench', kind: 'observation' },
+                { source_quote: 'and take the glass jar if it is there.',
+                    kind: 'transfer', item_id: 'glass jar', operation: 'take' }
+            ]), null, [], false, {
+                source_quote: 'and take the glass jar if it is there.',
+                name: 'glass jar', concept_key: 'glass jar',
+                classification: 'established', kind: 'item', place_fit: 'strong',
+                technology_level: 1, supernatural: false, special: false,
+                operation: 'take', desired_state: '',
+                evidence_id: 'author_location_garden',
+                evidence_quote: 'A glass jar rests on the bench.',
+                evidence_relation: 'direct', evidence_term: 'glass jar',
+                rule_id: '', existing_id: '', response: 'You take the glass jar.'
+            });
+            const originalRules = structuredClone(world.gameRules);
+            world.gameRules.modules.inventory = false;
+            normalizeWorldGameRules(world);
+            const stoneInput = 'I inspect the bench and take the small stone if one is present.';
+            const disabledStone = await turn(stoneInput, intent(stoneInput, [
+                { source_quote: 'I inspect the bench', kind: 'observation' },
+                { source_quote: 'and take the small stone if one is present.',
+                    kind: 'transfer', item_id: 'small stone', operation: 'take' }
+            ]), null, [], false, {
+                source_quote: 'and take the small stone if one is present.',
+                name: 'small stone', concept_key: 'small stone',
+                classification: 'established', kind: 'item', place_fit: 'strong',
+                technology_level: 0, supernatural: false, special: false,
+                operation: 'take', desired_state: '',
+                evidence_id: 'author_location_garden',
+                evidence_quote: 'A small stone lies nearby.',
+                evidence_relation: 'direct', evidence_term: 'small stone',
+                rule_id: '', existing_id: '', response: 'You take the small stone.'
+            });
+            world.gameRules = originalRules;
             const wedgeId = wedge.contextualObjects.find(item =>
                 item.name === 'Holzkeil')?.id;
             const dropInput = 'Ich lege den Holzkeil auf den Boden.';
@@ -591,7 +628,7 @@ const liveModel = String(process.env.HORDE_DIALOGUE_LIVE_MODEL || '').trim();
                 firstJonas, placeJonas, itemJonas, multiJonas, mappedJonas, proseJonas,
                 splitProseJonas, gesturedQuotedJonas, maraQuestion, water,
                 waterFollowup, hoseObservation,
-                reopen, wedge, wedgeDrop, cup,
+                reopen, wedge, jar, disabledStone, wedgeDrop, cup,
                 repairedJonas, missingJonas,
                 continuity, contradictory, addressed,
                 repairedSpeech, heldAtTurn, nextDeparture, departureState, arrival,
@@ -739,6 +776,18 @@ const liveModel = String(process.env.HORDE_DIALOGUE_LIVE_MODEL || '').trim();
         assert.equal(result.wedge.delta, 1, JSON.stringify(result.wedge));
         assert(result.wedge.inventory.some(item => item.name === 'Holzkeil'),
             JSON.stringify(result.wedge));
+        assert.equal(result.jar.delta, 1, JSON.stringify(result.jar));
+        assert.deepEqual(result.jar.receipt?.action_results?.map(item => item.outcome),
+            ['succeeded', 'succeeded'], JSON.stringify(result.jar));
+        assert(result.jar.inventory.some(item => item.name === 'glass jar'),
+            JSON.stringify(result.jar));
+        assert.equal(result.disabledStone.delta, 1, JSON.stringify({
+            error: result.disabledStone.error, diagnostic: result.disabledStone.diagnostic,
+            calls: result.disabledStone.calls, queued: result.disabledStone.queued }));
+        assert.deepEqual(result.disabledStone.receipt?.action_results?.map(item => item.outcome),
+            ['succeeded', 'blocked'], JSON.stringify(result.disabledStone));
+        assert(!result.disabledStone.inventory.some(item => item.name === 'small stone'));
+        assert(!result.disabledStone.contextualObjects.some(item => item.name === 'small stone'));
         assert.equal(result.wedgeDrop?.delta, 1, JSON.stringify(result.wedgeDrop));
         assert.equal(result.wedgeDrop.contextualObjects.find(item =>
             item.name === 'Holzkeil')?.state.location, 'garden');

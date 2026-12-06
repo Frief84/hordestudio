@@ -1,0 +1,21 @@
+{
+  "clickError": "",
+  "geometry": {
+    "tab": {
+      "x": 230,
+      "y": 384.15625,
+      "width": 179,
+      "height": 30
+    },
+    "hit": {
+      "tag": "BUTTON",
+      "id": "",
+      "text": "✨ AI Builder"
+    },
+    "badge": "Unknown",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    }
+  }
+}

@@ -1,0 +1,248 @@
+{
+  "setup": {
+    "worldId": "world_haus_am_apfelbaum_test",
+    "timelineId": "wsess_audit_1794520214371",
+    "initialSession": {
+      "id": "wsess_audit_1794520214371",
+      "name": "LW Automated Gameplay Audit 2026-11-12",
+      "playerLocation": "loc_flur",
+      "inventory": [],
+      "ledger": "",
+      "ledgerRevision": 0,
+      "ledgerManualRevision": 0,
+      "ledgerManualOverrideText": "",
+      "ledgerDiagnostics": {
+        "turn": 0,
+        "status": "not_checked",
+        "source": "none"
+      },
+      "entityStates": {
+        "npc_mara": {
+          "location": "loc_garten",
+          "observations": [],
+          "goal": "Bis Sonntagmittag die Gemüsebeete für einen gemeinsamen Pflanztag vorbereiten und von Jonas die noch ausstehende Schlauchreparatur bekommen.",
+          "goalProgress": 0,
+          "goalDifficulty": 20,
+          "goalAutonomy": "medium",
+          "goalStatus": "active",
+          "goalSteps": [
+            "Beete und Regentonne kontrollieren",
+            "Jonas nach dem Gartenschlauch fragen",
+            "Elif um Hilfe beim Beschriften der Beete bitten",
+            "Pflanztag vorbereiten"
+          ],
+          "goalStepIndex": 0,
+          "goalStepReported": -1,
+          "goalHistory": []
+        },
+        "npc_jonas": {
+          "location": "loc_kueche",
+          "observations": [],
+          "goal": "Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt.",
+          "goalProgress": 0,
+          "goalDifficulty": 15,
+          "goalAutonomy": "medium",
+          "goalStatus": "active",
+          "goalSteps": [
+            "Ersatzstück im Schuppen suchen",
+            "Schlauch reparieren",
+            "Mara gegenüber den Unfall zugeben",
+            "Reparatur gemeinsam prüfen"
+          ],
+          "goalStepIndex": 0,
+          "goalStepReported": -1,
+          "goalHistory": []
+        },
+        "npc_elif": {
+          "location": "loc_wohnzimmer",
+          "observations": [],
+          "goal": "Ein kleines handgezeichnetes Pflanzenschild-Set für Maras Beete fertigstellen und die beiden anderen für ein gemeinsames Essen im Garten gewinnen.",
+          "goalProgress": 0,
+          "goalDifficulty": 15,
+          "goalAutonomy": "medium",
+          "goalStatus": "active",
+          "goalSteps": [
+            "Die Namen der Pflanzen bei Mara erfragen",
+            "Schilder zeichnen",
+            "Mit Jonas nach geeignetem Holz fragen",
+            "Schilder im Garten aufstellen"
+          ],
+          "goalStepIndex": 0,
+          "goalStepReported": -1,
+          "goalHistory": []
+        }
+      },
+      "history": [],
+      "playerStats": {},
+      "playerState": {
+        "status": "active",
+        "defeatCount": 0,
+        "lastDefeatTurn": null,
+        "lastDefeatCause": "",
+        "conditions": []
+      },
+      "checkHistory": [],
+      "quests": [],
+      "turnEvents": [],
+      "worldTurnReceipts": [],
+      "worldStateVersion": 0,
+      "pendingChecks": [],
+      "pendingCheck": null,
+      "lastTurnAudit": null,
+      "playerSceneConditions": [],
+      "playerActivity": "",
+      "factions": [],
+      "npcRelationships": {
+        "npc_jonas|npc_mara": {
+          "score": 35,
+          "label": "gute Freunde, gelegentlich genervt von unabgesprochenen Reparaturen",
+          "reason": "Sie wohnen lange zusammen und schätzen einander, diskutieren aber oft über den Garten.",
+          "lastChangedTurn": 0,
+          "autoManaged": false
+        },
+        "npc_elif|npc_mara": {
+          "score": 65,
+          "label": "enge Freundinnen, unterstützen sich kreativ",
+          "reason": "Elif hilft Mara gerne, und Mara respektiert Elifs Arbeit.",
+          "lastChangedTurn": 0,
+          "autoManaged": false
+        },
+        "npc_elif|npc_jonas": {
+          "score": 40,
+          "label": "freundliche Mitbewohner und gelegentliche Projektpartner",
+          "reason": "Jonas hilft beim Bauen, Elif bei Entwürfen; beide vertrauen einander.",
+          "lastChangedTurn": 0,
+          "autoManaged": false
+        }
+      },
+      "locationStates": {
+        "loc_haus": {
+          "conditions": [],
+          "controlFactionId": "",
+          "danger": 0,
+          "prosperity": 55,
+          "resources": {}
+        },
+        "loc_flur": {
+          "conditions": [],
+          "controlFactionId": "",
+          "danger": 0,
+          "prosperity": 55,
+          "resources": {}
+        },
+        "loc_wohnzimmer": {
+          "conditions": [],
+          "controlFactionId": "",
+          "danger": 0,
+          "prosperity": 55,
+          "resources": {}
+        },
+        "loc_kueche": {
+          "conditions": [],
+          "controlFactionId": "",
+          "danger": 0,
+          "prosperity": 55,
+          "resources": {}
+        },
+        "loc_zimmer_mara": {
+          "conditions": [],
+          "controlFactionId": "",
+          "danger": 0,
+          "prosperity": 55,
+          "resources": {}
+        },
+        "loc_zimmer_jonas": {
+          "conditions": [],
+          "controlFactionId": "",
+          "danger": 0,
+          "prosperity": 55,
+          "resources": {}
+        },
+        "loc_zimmer_elif": {
+          "conditions": [],
+          "controlFactionId": "",
+          "danger": 0,
+          "prosperity": 55,
+          "resources": {}
+        },
+        "loc_garten": {
+          "conditions": [],
+          "controlFactionId": "",
+          "danger": 0,
+          "prosperity": 55,
+          "resources": {}
+        },
+        "loc_schuppen": {
+          "conditions": [],
+          "controlFactionId": "",
+          "danger": 0,
+          "prosperity": 55,
+          "resources": {}
+        }
+      },
+      "scheduledEvents": [],
+      "playerMovementSerial": 0,
+      "npcScheduleOverrides": {},
+      "dynamicExits": {},
+      "unlockedExits": {},
+      "economy": {
+        "currency": "coin",
+        "markets": {}
+      },
+      "playstyle": {
+        "turnsObserved": 0,
+        "signals": {},
+        "preferences": {},
+        "dominant": [],
+        "summary": "No clear playstyle pattern yet."
+      },
+      "worldNews": [],
+      "consequences": [],
+      "society": {
+        "version": 1,
+        "season": "Spring",
+        "year": 1,
+        "settlements": {},
+        "conflicts": [],
+        "developments": [],
+        "lastTickTurn": 0
+      },
+      "turnCount": 1,
+      "worldClock": {
+        "absoluteMinutes": 590,
+        "turnCount": 1,
+        "bonusTimeMinutes": 0
+      },
+      "playerIdentity": {},
+      "legalStanding": {},
+      "lastLivingWorldTick": 0,
+      "lastLivingWorldMinute": 0,
+      "lastNpcSimulationMinute": 0,
+      "lastWorldAgentTurn": 0,
+      "livingWorldActivity": {
+        "turn": 0,
+        "events": 0,
+        "goals": 0,
+        "factions": 0,
+        "markets": 0,
+        "scheduleMoves": 0,
+        "activeSchedules": 0
+      },
+      "equipment": {
+        "head": null,
+        "body": null,
+        "main-hand": null,
+        "off-hand": null,
+        "accessory": null
+      },
+      "setupComplete": true
+    },
+    "sourceVersion": 2,
+    "worldName": "Haus am Apfelbaum – NPC-Testwelt"
+  },
+  "model": "gemma4:31b-it-q4_K_M",
+  "commit": "ef5c62242f0f41ea072ae29d4921d14bc4b0c1a9",
+  "source": "C:/Users/Frieder/Downloads/Haus_am_Apfelbaum.horde_world",
+  "sourceSha256": "d85f589822f85b04217f580114ce90311d3e19185220df861a32191b4a87b72d",
+  "pageErrors": []
+}

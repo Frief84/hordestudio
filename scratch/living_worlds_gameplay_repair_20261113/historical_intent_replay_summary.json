@@ -1,0 +1,268 @@
+{
+  "total": 118,
+  "parsed": 68,
+  "coverageAccepted": 65,
+  "semanticAccepted": 51,
+  "changed": [
+    {
+      "testId": "T014",
+      "priorError": "World turn was not saved: World intent semantic validation failed: unknown_intent_recipient at step 1. Your input has been preserved.. Your action is still in the input box.",
+      "coverage": {
+        "ok": true
+      },
+      "validation": [
+        {
+          "reason": "unknown_intent_recipient",
+          "step_index": 0
+        }
+      ],
+      "canonical": null
+    },
+    {
+      "testId": "T015",
+      "priorError": "World turn was not saved: World intent semantic validation failed: unknown_intent_target at step 1; unknown_intent_recipient at step 2. Your input has been preserved.. Your action is still in the input box.",
+      "coverage": {
+        "ok": true
+      },
+      "validation": [
+        {
+          "reason": "unknown_intent_target",
+          "step_index": 0
+        },
+        {
+          "reason": "unknown_intent_recipient",
+          "step_index": 1
+        }
+      ],
+      "canonical": null
+    },
+    {
+      "testId": "T016",
+      "priorError": "World turn was not saved: World intent semantic validation failed: unknown_intent_recipient at step 1. Your input has been preserved.. Your action is still in the input box.",
+      "coverage": {
+        "ok": true
+      },
+      "validation": [],
+      "canonical": [
+        {
+          "source_quote": "Ich sage zu Elif: „Ich kann dir bei den Schildern helfen, wenn du möchtest.“",
+          "kind": "speech",
+          "recipient_id": "npc_elif",
+          "utterance": "Ich kann dir bei den Schildern helfen, wenn du möchtest."
+        }
+      ]
+    },
+    {
+      "testId": "T019",
+      "priorError": "World turn was not saved: World intent semantic validation failed: unknown_intent_recipient at step 1. Your input has been preserved.. Your action is still in the input box.",
+      "coverage": {
+        "ok": true
+      },
+      "validation": [],
+      "canonical": [
+        {
+          "source_quote": "Ich frage Mara nach dem Gartenschlauch.",
+          "kind": "question",
+          "recipient_id": "npc_mara",
+          "utterance": "nach dem Gartenschlauch"
+        }
+      ]
+    },
+    {
+      "testId": "T020",
+      "priorError": "World turn was not saved: World intent semantic validation failed: intent_source_coverage_failed. Your input has been preserved.. Your action is still in the input box.",
+      "coverage": {
+        "ok": true
+      },
+      "validation": [],
+      "canonical": [
+        {
+          "source_quote": "Ich sehe Mara ruhig an.",
+          "kind": "gesture"
+        },
+        {
+          "source_quote": "„Mara, du machst dir Sorgen, dass du die Beete bis Sonntagnachmittag nicht fertig bekommst. Und dann ist da noch der kaputte Gartenschlauch, der dir die Arbeit zusätzlich erschwert. Stimmt das?“",
+          "kind": "question",
+          "recipient_id": "npc_mara",
+          "utterance": "Mara, du machst dir Sorgen, dass du die Beete bis Sonntagnachmittag nicht fertig bekommst. Und dann ist da noch der kaputte Gartenschlauch, der dir die Arbeit zusätzlich erschwert. Stimmt das?"
+        },
+        {
+          "source_quote": "Ich beobachte aufmerksam ihre Reaktion.",
+          "kind": "observation"
+        }
+      ]
+    },
+    {
+      "testId": "T030",
+      "priorError": "World turn was not saved: World intent semantic validation failed: unknown_intent_recipient at step 2. Your input has been preserved.. Your action is still in the input box.",
+      "coverage": {
+        "ok": true
+      },
+      "validation": [],
+      "canonical": [
+        {
+          "source_quote": "Wenn der Gartenschlauch kaputt ist,",
+          "kind": "observation"
+        },
+        {
+          "source_quote": "bitte ich Jonas um Hilfe;",
+          "kind": "question",
+          "recipient_id": "npc_jonas",
+          "depends_on": [
+            {
+              "step_index": 0,
+              "outcome": "succeeded"
+            }
+          ],
+          "utterance": "bitte ich Jonas um Hilfe"
+        },
+        {
+          "source_quote": "andernfalls lasse ich ihn in Ruhe.",
+          "kind": "activity",
+          "activity": "lasse ich ihn in Ruhe",
+          "depends_on": [
+            {
+              "step_index": 0,
+              "outcome": "succeeded"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "testId": "T034",
+      "priorError": "World turn was not saved: World intent semantic validation failed: unknown_intent_recipient at step 1. Your input has been preserved.. Your action is still in the input box.",
+      "coverage": {
+        "ok": true
+      },
+      "validation": [],
+      "canonical": [
+        {
+          "source_quote": "Jonas, hast du den Schlauch gestern beschädigt?",
+          "kind": "question",
+          "recipient_id": "npc_jonas",
+          "utterance": "hast du den Schlauch gestern beschädigt?"
+        }
+      ]
+    },
+    {
+      "testId": "T048",
+      "priorError": "World turn was not saved: World intent semantic validation failed: intent_source_coverage_failed. Your input has been preserved.. Your action is still in the input box.",
+      "coverage": {
+        "ok": false,
+        "excerpt": "frage: „Kann ich helfen?“"
+      },
+      "validation": [],
+      "canonical": [
+        {
+          "source_quote": "Ich nicke Jonas zu",
+          "kind": "gesture"
+        }
+      ]
+    },
+    {
+      "testId": "T050",
+      "priorError": "World turn was not saved: World intent semantic validation failed: unknown_intent_recipient at step 1. Your input has been preserved.. Your action is still in the input box.",
+      "coverage": {
+        "ok": true
+      },
+      "validation": [],
+      "canonical": [
+        {
+          "source_quote": "Ich spreche Elif auf ihre Pflanzenschilder an.",
+          "kind": "speech",
+          "recipient_id": "npc_elif",
+          "utterance": "ihre Pflanzenschilder"
+        }
+      ]
+    },
+    {
+      "testId": "T054",
+      "priorError": "World turn was not saved: World intent semantic validation failed: unknown_intent_recipient at step 1. Your input has been preserved.. Your action is still in the input box.",
+      "coverage": {
+        "ok": true
+      },
+      "validation": [],
+      "canonical": [
+        {
+          "source_quote": "Ich grüße Mara.",
+          "kind": "speech",
+          "recipient_id": "npc_mara",
+          "utterance": "Ich grüße Mara."
+        }
+      ]
+    },
+    {
+      "testId": "T055",
+      "priorError": "World turn was not saved: World intent semantic validation failed: unknown_intent_recipient at step 1. Your input has been preserved.. Your action is still in the input box.",
+      "coverage": {
+        "ok": true
+      },
+      "validation": [],
+      "canonical": [
+        {
+          "source_quote": "Ich frage Mara nach den Beeten.",
+          "kind": "question",
+          "recipient_id": "npc_mara",
+          "utterance": "nach den Beeten"
+        }
+      ]
+    },
+    {
+      "testId": "T056",
+      "priorError": "World turn was not saved: World intent semantic validation failed: intent_source_coverage_failed. Your input has been preserved.. Your action is still in the input box.",
+      "coverage": {
+        "ok": false,
+        "excerpt": "gehe dann zum Schuppen."
+      },
+      "validation": [],
+      "canonical": [
+        {
+          "source_quote": "Ich winke Mara zu",
+          "kind": "gesture"
+        }
+      ]
+    },
+    {
+      "testId": "T067",
+      "priorError": "World turn was not saved: World intent semantic validation failed: intent_source_coverage_failed. Your input has been preserved.. Your action is still in the input box.",
+      "coverage": {
+        "ok": false,
+        "excerpt": "Mara, du machst dir Sorgen, dass du die Beete bis Sonntagnachmittag nicht fertig bekommst. Und dann ist da noch der kapu"
+      },
+      "validation": [],
+      "canonical": [
+        {
+          "source_quote": "Ich sehe Mara ruhig an.",
+          "kind": "gesture"
+        }
+      ]
+    },
+    {
+      "testId": "T068",
+      "priorError": "World turn was not saved: World intent semantic validation failed: intent_source_coverage_failed. Your input has been preserved.. Your action is still in the input box.",
+      "coverage": {
+        "ok": true
+      },
+      "validation": [],
+      "canonical": [
+        {
+          "source_quote": "Ich sehe Mara ruhig an.",
+          "kind": "observation",
+          "target_id": "npc_mara"
+        },
+        {
+          "source_quote": "„Mara, du machst dir Sorgen, dass du die Beete bis Sonntagnachmittag nicht fertig bekommst. Und dann ist da noch der kaputte Gartenschlauch, der dir die Arbeit zusätzlich erschwert. Stimmt das?“",
+          "kind": "question",
+          "recipient_id": "npc_mara",
+          "utterance": "Mara, du machst dir Sorgen, dass du die Beete bis Sonntagnachmittag nicht fertig bekommst. Und dann ist da noch der kaputte Gartenschlauch, der dir die Arbeit zusätzlich erschwert. Stimmt das?"
+        },
+        {
+          "source_quote": "Ich beobachte aufmerksam ihre Reaktion.",
+          "kind": "observation",
+          "target_id": "npc_mara"
+        }
+      ]
+    }
+  ]
+}

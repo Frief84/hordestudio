@@ -392,6 +392,26 @@ const root = path.resolve(__dirname, '..');
             const disabledLinkedInventory = HordeLinkedWorldActions.executeLinkedActions(
                 transferPlan, disabledInventoryWorld, clone(transferStart),
                 { worldActionIds: ['give'], requireEffectWitnesses: true });
+            const disabledLinkedInventoryRecoverable = HordeLinkedWorldActions.executeLinkedActions(
+                transferPlan, disabledInventoryWorld, clone(transferStart),
+                { worldActionIds: ['give'], requireEffectWitnesses: true,
+                    allowPartialRecovery: true });
+            const independentAfterBlock = { action_id: 'observe', kind: 'observation',
+                status: 'resolved', response_id: 'observe_p', action_effects: {} };
+            const mixedDisabledPlan = { actions: [transferPlan.actions[0], independentAfterBlock],
+                events: transferPlan.events, narrative: [...transferPlan.narrative,
+                    { id: 'observe_p', action_id: 'observe', text: 'The room is still visible.' }] };
+            const mixedDisabled = HordeLinkedWorldActions.executeLinkedActions(
+                mixedDisabledPlan, disabledInventoryWorld, clone(transferStart),
+                { worldActionIds: ['give', 'observe'], requireEffectWitnesses: true,
+                    allowPartialRecovery: true });
+            const dependentDisabledPlan = clone(mixedDisabledPlan);
+            dependentDisabledPlan.actions[1].depends_on = [{ action_id: 'give',
+                outcome: 'succeeded' }];
+            const dependentDisabled = HordeLinkedWorldActions.executeLinkedActions(
+                dependentDisabledPlan, disabledInventoryWorld, clone(transferStart),
+                { worldActionIds: ['give', 'observe'], requireEffectWitnesses: true,
+                    allowPartialRecovery: true });
             const validTransfer = HordeLinkedWorldActions.executeLinkedActions(transferPlan,
                 world, clone(transferStart), { worldActionIds: ['give'],
                     requireEffectWitnesses: true });
@@ -720,6 +740,16 @@ const root = path.resolve(__dirname, '..');
                 disabledStructuredInventoryRejections: disabledStructuredInventory.moduleRejections,
                 disabledLinkedInventoryOk: disabledLinkedInventory.ok,
                 disabledLinkedInventoryErrors: disabledLinkedInventory.errors,
+                disabledLinkedInventoryRecoverable: {
+                    ok: disabledLinkedInventoryRecoverable.ok,
+                    outcomes: [...disabledLinkedInventoryRecoverable.outcomes],
+                    inventory: disabledLinkedInventoryRecoverable.ok
+                        ? disabledLinkedInventoryRecoverable.working.getSession('inventory') : null,
+                    confirmedEffects: disabledLinkedInventoryRecoverable.confirmedEffects
+                },
+                mixedDisabled: { ok: mixedDisabled.ok, outcomes: [...mixedDisabled.outcomes] },
+                dependentDisabled: { ok: dependentDisabled.ok,
+                    outcomes: [...dependentDisabled.outcomes] },
                 validTransferOk: validTransfer.ok, validTransferErrors: validTransfer.errors,
                 validTransferInventory: validTransfer.ok
                     && validTransfer.working.getEntity('m').state.inventory,
@@ -880,6 +910,16 @@ const root = path.resolve(__dirname, '..');
             item.reason === 'module_disabled'));
         assert.equal(result.disabledLinkedInventoryOk, false);
         assert.equal(result.disabledLinkedInventoryErrors[0].reason, 'module_disabled');
+        assert.equal(result.disabledLinkedInventoryRecoverable.ok, true);
+        assert.deepEqual(result.disabledLinkedInventoryRecoverable.outcomes, [['give', 'blocked']]);
+        assert.deepEqual(result.disabledLinkedInventoryRecoverable.inventory, ['token']);
+        assert.deepEqual(result.disabledLinkedInventoryRecoverable.confirmedEffects, []);
+        assert.equal(result.mixedDisabled.ok, true);
+        assert.deepEqual(result.mixedDisabled.outcomes,
+            [['give', 'blocked'], ['observe', 'succeeded']]);
+        assert.equal(result.dependentDisabled.ok, true);
+        assert.deepEqual(result.dependentDisabled.outcomes,
+            [['give', 'blocked'], ['observe', 'skipped']]);
         assert.equal(result.validTransferOk, true, JSON.stringify(result.validTransferErrors));
         assert.deepEqual(result.validTransferInventory, ['token']);
         assert.equal(result.wrongEndpointOk, false);

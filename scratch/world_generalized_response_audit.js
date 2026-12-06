@@ -38,7 +38,7 @@ for (const kind of intent.kinds) assert(branches.some(branch => branch.propertie
 const transferSchema = branches.find(branch => branch.properties.kind.const === 'transfer');
 assert(transferSchema.required.includes('operation') && transferSchema.required.includes('item_id'));
 assert.deepEqual(branches.filter(branch => branch.properties.kind.const === 'transfer')
-    .map(branch => branch.properties.operation.const), ['take', 'drop', 'give', 'consume']);
+    .map(branch => branch.properties.operation.const), ['take', 'drop', 'give', 'consume', 'move']);
 assert.equal(transferSchema.properties.recipient_id, undefined);
 assert(branches.find(branch => branch.properties.operation?.const === 'give').required.includes('recipient_id'));
 assert.equal(transferSchema.properties.to_state, undefined);

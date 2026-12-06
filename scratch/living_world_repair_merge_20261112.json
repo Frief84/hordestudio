@@ -1,0 +1,45 @@
+{
+  "generated": {
+    "count": 2,
+    "warnings": [],
+    "readiness": 69,
+    "broken": []
+  },
+  "merge": {
+    "id": "world_1794518412407",
+    "locations": [
+      "old",
+      "a",
+      "b"
+    ],
+    "name": "Original",
+    "npcStart": "old",
+    "npcHome": "old",
+    "broken": [],
+    "stored": true
+  },
+  "overwrite": {
+    "id": "world_1794518412407",
+    "name": "Generated Vale",
+    "locations": [
+      "a",
+      "b"
+    ],
+    "hasOld": false,
+    "stored": "Generated Vale"
+  },
+  "reload": {
+    "world": "Generated Vale",
+    "locations": 2
+  },
+  "invalid": {
+    "recoveryVisible": true,
+    "buttonEnabled": true
+  },
+  "httpError": {
+    "buttonEnabled": true,
+    "output": "\n\n[ERROR]: audit simulated outage"
+  },
+  "calls": 4,
+  "pageErrors": []
+}

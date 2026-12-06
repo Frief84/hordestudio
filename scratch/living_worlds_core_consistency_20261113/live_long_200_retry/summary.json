@@ -1,0 +1,4215 @@
+{
+  "setup": {
+    "worldId": "world_haus_am_apfelbaum_gameplay_object_test_20261113",
+    "timelineId": "wsess_object_long_1794562647013",
+    "initialState": {
+      "playerLocation": "loc_flur",
+      "inventory": [],
+      "entityStates": {
+        "npc_mara": {
+          "location": "loc_garten",
+          "observations": [],
+          "goal": "Bis Sonntagmittag die Gemüsebeete für einen gemeinsamen Pflanztag vorbereiten und von Jonas die noch ausstehende Schlauchreparatur bekommen.",
+          "goalProgress": 0,
+          "goalDifficulty": 20,
+          "goalAutonomy": "medium",
+          "goalStatus": "active",
+          "goalSteps": [
+            "Beete und Regentonne kontrollieren",
+            "Jonas nach dem Gartenschlauch fragen",
+            "Elif um Hilfe beim Beschriften der Beete bitten",
+            "Pflanztag vorbereiten"
+          ],
+          "goalStepIndex": 0,
+          "goalStepReported": -1,
+          "goalHistory": []
+        },
+        "npc_jonas": {
+          "location": "loc_kueche",
+          "observations": [],
+          "goal": "Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt.",
+          "goalProgress": 0,
+          "goalDifficulty": 15,
+          "goalAutonomy": "medium",
+          "goalStatus": "active",
+          "goalSteps": [
+            "Ersatzstück im Schuppen suchen",
+            "Schlauch reparieren",
+            "Mara gegenüber den Unfall zugeben",
+            "Reparatur gemeinsam prüfen"
+          ],
+          "goalStepIndex": 0,
+          "goalStepReported": -1,
+          "goalHistory": []
+        },
+        "npc_elif": {
+          "location": "loc_wohnzimmer",
+          "observations": [],
+          "goal": "Ein kleines handgezeichnetes Pflanzenschild-Set für Maras Beete fertigstellen und die beiden anderen für ein gemeinsames Essen im Garten gewinnen.",
+          "goalProgress": 0,
+          "goalDifficulty": 15,
+          "goalAutonomy": "medium",
+          "goalStatus": "active",
+          "goalSteps": [
+            "Die Namen der Pflanzen bei Mara erfragen",
+            "Schilder zeichnen",
+            "Mit Jonas nach geeignetem Holz fragen",
+            "Schilder im Garten aufstellen"
+          ],
+          "goalStepIndex": 0,
+          "goalStepReported": -1,
+          "goalHistory": []
+        },
+        "obj_fenster": {
+          "location": "loc_kueche",
+          "observations": []
+        },
+        "obj_apfelbaum": {
+          "location": "loc_garten",
+          "observations": []
+        },
+        "obj_kuechentisch": {
+          "location": "loc_kueche",
+          "observations": []
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "testId": "L001",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_78ddad43c93a6981f811fa38_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_jonas.observations",
+        "entityStates.player",
+        "locationStates.loc_haus.lastEnteredTurn",
+        "locationStates.loc_haus.lastExitedTurn",
+        "locationStates.loc_flur.prosperity",
+        "locationStates.loc_flur.lastExitedTurn",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "locationStates.loc_garten.lastExitedTurn",
+        "locationStates.loc_schuppen.lastEnteredTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L002",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_9cc78639e56ee3529e98603b_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "inventory.0",
+        "entityStates.item_axt",
+        "locationStates.loc_wohnzimmer.prosperity",
+        "locationStates.loc_zimmer_jonas.prosperity",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L003",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_5d0b68c35e7788219ddfa9ff_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "inventory.0.schemaVersion",
+        "inventory.0.type",
+        "inventory.0.subtype",
+        "inventory.0.description",
+        "inventory.0.tags",
+        "inventory.0.slot",
+        "inventory.0.equipped",
+        "inventory.0.weight",
+        "inventory.0.value",
+        "inventory.0.rarity",
+        "inventory.0.damage",
+        "inventory.0.damageType",
+        "inventory.0.armor",
+        "inventory.0.range",
+        "inventory.0.charges",
+        "inventory.0.maxCharges",
+        "inventory.0.durability",
+        "inventory.0.maxDurability",
+        "inventory.0.requirements",
+        "inventory.0.modifiers",
+        "inventory.0.useEffects",
+        "entityStates.player.location",
+        "locationStates.loc_flur.prosperity",
+        "locationStates.loc_zimmer_elif.prosperity",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "locationStates.loc_schuppen.lastExitedTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L004",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_d2a579b7b76c3bc18350bef3_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "inventory.0",
+        "entityStates.npc_mara.inventory.0",
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "locationStates.loc_flur.prosperity",
+        "locationStates.loc_wohnzimmer.prosperity",
+        "locationStates.loc_garten.prosperity",
+        "locationStates.loc_schuppen.prosperity",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L005",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_953297c950b0ba9e361c93a4_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "locationStates.loc_wohnzimmer.prosperity",
+        "locationStates.loc_garten.prosperity",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L006",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_c8f74f860baa499c07896d64_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_kueche.lastEnteredTurn",
+        "locationStates.loc_garten.lastExitedTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L007",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_048b82643237e3fd4805402f_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "inventory.0",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "entityStates.item_tasse",
+        "locationStates.loc_wohnzimmer.prosperity",
+        "locationStates.loc_kueche.prosperity",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L008",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_ce6df1ce776c03bc9cb6b356_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "inventory.0",
+        "entityStates.npc_jonas.inventory.0",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "locationStates.loc_flur.prosperity",
+        "locationStates.loc_garten.prosperity",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L009",
+      "errorCode": "",
+      "modelCalls": 1,
+      "executedActions": [
+        {
+          "action_id": "turn_6621ef1ddeb4a7e136bdd792_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "locationStates.loc_wohnzimmer.prosperity",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L010",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_7171b6cb32d17913133e3cf2_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.interactableState",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "locationStates.loc_flur.prosperity",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L011",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_8777088efc7a3c690f6d4efc_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.interactableState",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "locationStates.loc_zimmer_jonas.prosperity",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L012",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_60ad3db63423dcf0ddf5d309_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "locationStates.loc_zimmer_jonas.prosperity",
+        "locationStates.loc_zimmer_elif.prosperity",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L013",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_033fef515072fe1a3ab37e13_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.interactableState",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "locationStates.loc_haus.prosperity",
+        "locationStates.loc_schuppen.prosperity",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L014",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_60e29d6bc9575a524592f13f_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "entityStates.player.location",
+        "locationStates.loc_haus.prosperity",
+        "locationStates.loc_kueche.lastExitedTurn",
+        "locationStates.loc_zimmer_mara.prosperity",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L015",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_eab5a3181e31d170c52c6e3e_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "locationStates.loc_kueche.prosperity",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L016",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_481183a262ffe53687d75448_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "locationStates.loc_haus.prosperity",
+        "locationStates.loc_zimmer_jonas.prosperity",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L017",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_2a158ed3ea4ab891fcbd3bb0_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_haus.prosperity",
+        "locationStates.loc_garten.prosperity",
+        "locationStates.loc_garten.lastExitedTurn",
+        "locationStates.loc_schuppen.prosperity",
+        "locationStates.loc_schuppen.lastEnteredTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L018",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_1974a34365c5201ce1876de4_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "locationStates.loc_zimmer_jonas.prosperity",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L019",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_692c0aeb4f4743927d6de5ec_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.player.location",
+        "locationStates.loc_kueche.prosperity",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "locationStates.loc_schuppen.prosperity",
+        "locationStates.loc_schuppen.lastExitedTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L020",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_8da452dccdf4fcbe3c5d3424_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_kueche.lastEnteredTurn",
+        "locationStates.loc_zimmer_mara.prosperity",
+        "locationStates.loc_zimmer_elif.prosperity",
+        "locationStates.loc_garten.prosperity",
+        "locationStates.loc_garten.lastExitedTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L021",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_e0e682b83cfe0a8eac6d2ac9_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.interactableState",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "locationStates.loc_kueche.prosperity",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L022",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_a1e387487f4b88e81820bcc2_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "locationStates.loc_zimmer_mara.prosperity",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L023",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_6a3af98c1613d476819b8e4f_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.interactableState",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "locationStates.loc_zimmer_mara.prosperity",
+        "locationStates.loc_zimmer_elif.prosperity",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L024",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_462292055a0ce0a672949503_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "entityStates.player.location",
+        "locationStates.loc_kueche.lastExitedTurn",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L025",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_8775f160232d000fbad21d0c_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "locationStates.loc_zimmer_mara.prosperity",
+        "locationStates.loc_zimmer_elif.prosperity",
+        "locationStates.loc_schuppen.prosperity",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L026",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_478724f590b2e8326401515b_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L027",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_dad51b1c173c81cb4bbf76d5_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_garten.lastExitedTurn",
+        "locationStates.loc_schuppen.lastEnteredTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L028",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_798b8fa58c7ba94d899c7121_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "locationStates.loc_kueche.prosperity",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L029",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_4984b18ee4dd8ab81607b1e7_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.player.location",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "locationStates.loc_schuppen.lastExitedTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L030",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_19bbfd9ae72f74f66e0402a7_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_haus.prosperity",
+        "locationStates.loc_kueche.lastEnteredTurn",
+        "locationStates.loc_garten.lastExitedTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L031",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_47828b3f4661773ada6fb17e_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.interactableState",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L032",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_c559683ce015d85452bb9e4c_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L033",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_29c59cabfac4b52b640feb16_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.interactableState",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L034",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_f3a3f5c56c1856edf478458a_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "entityStates.player.location",
+        "locationStates.loc_kueche.lastExitedTurn",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L035",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_cd49f147417b0b8e86aea829_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L036",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_f32e44ff1a715580bcfacd4f_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L037",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_c1571eb5f5227ed74d8f966f_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_garten.lastExitedTurn",
+        "locationStates.loc_schuppen.lastEnteredTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L038",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_018d66879b565b596afa1127_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L039",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_908e8959386e0561b073007d_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.player.location",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "locationStates.loc_schuppen.lastExitedTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L040",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_2bbd2dcfea1ce2c3a533e9f2_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_kueche.lastEnteredTurn",
+        "locationStates.loc_garten.lastExitedTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L041",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_bd601ffbb1b7819ab2f7d419_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.interactableState",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L042",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_b5dcd4a5072d25fdfcc01a76_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L043",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_e6d7d7c2803d5a2c00c4bf6d_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.interactableState",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L044",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_92033532cfec4b93f1259f13_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "entityStates.player.location",
+        "locationStates.loc_kueche.lastExitedTurn",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L045",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_71a678203e9c17dc71caa0ac_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L046",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_7f10a26db8bc616801e6534f_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L047",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_5ff766a76f381506fbdfc8bc_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_garten.lastExitedTurn",
+        "locationStates.loc_schuppen.lastEnteredTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L048",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_d8bc06a113cc50145c99d0ef_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L049",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_cb836222d2c040ccfd6a0acb_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.player.location",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "locationStates.loc_schuppen.lastExitedTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L050",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_5898343f71964933a7bf690d_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_kueche.lastEnteredTurn",
+        "locationStates.loc_garten.lastExitedTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L051",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_af8bef97fb3d9948822c30e7_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.interactableState",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L052",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_516e0d820cbe048008172b5e_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L053",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_e569e44f63b0d343130c15bc_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.interactableState",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L054",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_daf4d6da5fc91ea469e95fc7_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "entityStates.player.location",
+        "locationStates.loc_kueche.lastExitedTurn",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L055",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_7eb0a644a3684a1d82915a29_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L056",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_942ca68ded84f64aaddb57bf_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L057",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_44574ce3d32a06c4234b2e20_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_garten.lastExitedTurn",
+        "locationStates.loc_schuppen.lastEnteredTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L058",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_ded9df2c6c7437ff477853ec_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L059",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_7c6c19c0af4cfd14b08622c3_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.player.location",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "locationStates.loc_schuppen.lastExitedTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L060",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_6ec1c540fb6450b362031bb8_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_kueche.lastEnteredTurn",
+        "locationStates.loc_garten.lastExitedTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L061",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_681edf0e0e5c5febdfeaebd7_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.interactableState",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L062",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_2b1b8d34829495d1c2e38422_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L063",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_bdb0fa3c2527ffb2176c8921_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.interactableState",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L064",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_d24e0ec4868aeb0873b7a6a4_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "entityStates.player.location",
+        "locationStates.loc_kueche.lastExitedTurn",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L065",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_7a33ac661e830369e469664c_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L066",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_8f86913d73e3c6b74c7e658a_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L067",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_a9feb943baea4a7f07557416_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_garten.lastExitedTurn",
+        "locationStates.loc_schuppen.lastEnteredTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L068",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_91d2d4c25f548b1c5ed423aa_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L069",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_7171ad97336def9629ba584e_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.player.location",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "locationStates.loc_schuppen.lastExitedTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L070",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_6cba1cadea6140faa441bd44_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_kueche.lastEnteredTurn",
+        "locationStates.loc_garten.lastExitedTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L071",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_a348e17b9b7f7231f2c9cce1_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.interactableState",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L072",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_c6fe13e0623dcf82ec63ccfb_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L073",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_f37b3b7ca834d05cb85fc563_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.interactableState",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L074",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_b3453eed873da833a6821910_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "entityStates.player.location",
+        "locationStates.loc_kueche.lastExitedTurn",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L075",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_f80e34878032796368145119_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L076",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_4c1265ce338e0841658da091_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L077",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_5e441448bfac8b1c5be1c3b8_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_garten.lastExitedTurn",
+        "locationStates.loc_schuppen.lastEnteredTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L078",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_134106d7eb8e45ce5c0c19f5_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L079",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_ca39cc8b3795c20164a60d76_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.player.location",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "locationStates.loc_schuppen.lastExitedTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L080",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_19647bfa1a0432061a9eca3e_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_kueche.lastEnteredTurn",
+        "locationStates.loc_garten.lastExitedTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L081",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_94779adb49188065a710ab23_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.interactableState",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L082",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_c3b6b7ca6e948ea0178fecdb_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L083",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_5ce6f0948756a59cf8e7085d_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.interactableState",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L084",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_96789ec6fbc24d4e68457d83_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "entityStates.player.location",
+        "locationStates.loc_kueche.lastExitedTurn",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L085",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_ac11c7d337168d7567a14dc1_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L086",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_31c0625c4a0042ea02da4532_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L087",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_a45d5dee6a4f357a9fac820f_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_garten.lastExitedTurn",
+        "locationStates.loc_schuppen.lastEnteredTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L088",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_651ee81c64387a139a87db97_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L089",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_25353ac38fab6e4b4feb066e_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.player.location",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "locationStates.loc_schuppen.lastExitedTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L090",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_dd149a9597fcd562f1a1aa8a_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_kueche.lastEnteredTurn",
+        "locationStates.loc_garten.lastExitedTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L091",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_eec3c2cc2b3064adcb0f1ffb_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.interactableState",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L092",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_182d13a19b3895b5a74e6fa0_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L093",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_84e41e9da1f6669af68f6d8e_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.interactableState",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L094",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_a7a0851024a9fdb3ffabb289_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "entityStates.player.location",
+        "locationStates.loc_kueche.lastExitedTurn",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L095",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_fd5135c66ab845ccab4dc9de_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L096",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_1b3b3b0f7c10937968aa3c8e_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L097",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_c90e3db373296527e394e4b0_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_garten.lastExitedTurn",
+        "locationStates.loc_schuppen.lastEnteredTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L098",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_fc305f5f43b747935da14c57_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L099",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_81ebd1f380287507a5ae56ae_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.player.location",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "locationStates.loc_schuppen.lastExitedTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L100",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_c7c920a3c809db37d0945e43_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_kueche.lastEnteredTurn",
+        "locationStates.loc_garten.lastExitedTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L101",
+      "errorCode": "",
+      "modelCalls": 3,
+      "executedActions": [
+        {
+          "action_id": "turn_4ed063a078e4d9e0afb277c4_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.location",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.interactableState",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "locationStates.loc_kueche.lastExitedTurn",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L102",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_665226fcc13f9c92b54768bb_action_0",
+          "outcome": "blocked"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L103",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_13e35526376302807a265675_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.obj_fenster.interactableState",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L104",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_3819ac94274382a1934b6a54_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "entityStates.player.location",
+        "locationStates.loc_kueche.lastExitedTurn",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L105",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_24b7ed073f6de31e48dfd966_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L106",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_7e1e2bd5080e52497a431f88_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L107",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_9ce56c8ac68ad7473ee050cc_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "entityStates.player.location",
+        "locationStates.loc_garten.lastExitedTurn",
+        "locationStates.loc_schuppen.lastEnteredTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L108",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_a3a48301909eafbf55136a87_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L109",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_f8749e6c53c4354e5d38e492_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "locationStates.loc_schuppen.lastExitedTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L110",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_f8c582491c2a8df77c927eea_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_kueche.lastEnteredTurn",
+        "locationStates.loc_garten.lastExitedTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L111",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_737fafa3ac5fcca1cb1b202f_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_fenster.interactableState",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L112",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_d6aa4324e2a1aba2d8311607_action_0",
+          "outcome": "blocked"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L113",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_d67868ec716840d8c2d982d5_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.obj_fenster.interactableState",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L114",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_786a290d5c24c5010bb20c54_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "entityStates.player.location",
+        "locationStates.loc_kueche.lastExitedTurn",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L115",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_27b56bd19d8632399b102fd5_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L116",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_09c8e72076f7d0d651ecb1eb_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L117",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_a5d5b08106a3090a73e3732a_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_garten.lastExitedTurn",
+        "locationStates.loc_schuppen.lastEnteredTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L118",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_c873ed2ebc91e49b34ad8261_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L119",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_9b0803ab097e8124a4878fcd_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "locationStates.loc_schuppen.lastExitedTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L120",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_a89f1dd78c3eec0f6baa3dbf_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_kueche.lastEnteredTurn",
+        "locationStates.loc_garten.lastExitedTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L121",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_09b3e2b9c5c6cf00a9eb25b7_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_fenster.interactableState",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L122",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_81f21365b53ae22081553360_action_0",
+          "outcome": "blocked"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L123",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_1c799aa0709650b149f0b745_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.obj_fenster.interactableState",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L124",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_eff9ee32b77292cae760ca93_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "entityStates.player.location",
+        "locationStates.loc_kueche.lastExitedTurn",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L125",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_df6babe768d989e46f8b8e3d_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L126",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_2b9b3cc1c41ed2af98c313b6_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L127",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_69a50c6e059c4d3ba1b9a6bb_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_garten.lastExitedTurn",
+        "locationStates.loc_schuppen.lastEnteredTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L128",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_db1597ae8385f4995b9efc5a_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L129",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_6d5bf29f082c331bb8b0b263_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "locationStates.loc_schuppen.lastExitedTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L130",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_7ba5eecd6b41fc0ea3f1cb1d_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_kueche.lastEnteredTurn",
+        "locationStates.loc_garten.lastExitedTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L131",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_d06614a71044f728bc289bbe_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_fenster.interactableState",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L132",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_fd9914635052044f0ad77087_action_0",
+          "outcome": "blocked"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L133",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_01e7dbc7b25ae8cac2edc28f_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.interactableState",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L134",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_c4191e1f2f45991bfa75d112_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "entityStates.player.location",
+        "locationStates.loc_kueche.lastExitedTurn",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L135",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_842346995b46818c96ae4db5_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L136",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_881e3484b2f8bae752a3c338_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L137",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_a3a94a9cd914bef8ccc6e0a7_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_garten.lastExitedTurn",
+        "locationStates.loc_schuppen.lastEnteredTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L138",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_5db17c095af036903c0ec9a6_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L139",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_887ee8e19a1324e50194e7c2_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "locationStates.loc_schuppen.lastExitedTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L140",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_b2adea8a59948b564830643d_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_kueche.lastEnteredTurn",
+        "locationStates.loc_garten.lastExitedTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L141",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_924c09168d91ed4e509fd6f6_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_fenster.interactableState",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L142",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_a4a678b8de750791ce6befa3_action_0",
+          "outcome": "blocked"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L143",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_19012dc0b4835088e2bddc21_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.interactableState",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L144",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_1de68aba4115f2e18e6ad08c_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "entityStates.player.location",
+        "locationStates.loc_kueche.lastExitedTurn",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L145",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_a0e5fa5a355c60f3ed110028_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L146",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_7d5b5295f272e02a0dd0e7a1_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L147",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_ab670af35f4a7066d67da83c_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_garten.lastExitedTurn",
+        "locationStates.loc_schuppen.lastEnteredTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L148",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_0d3cf8e6ee36f5a5a5e04964_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L149",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_bbaf516e92bddb0c7d5618df_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "locationStates.loc_schuppen.lastExitedTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L150",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_227a3ffa2ae83b8271253d13_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_kueche.lastEnteredTurn",
+        "locationStates.loc_garten.lastExitedTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L151",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_37c800407743b4a8a8d0aeac_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_fenster.interactableState",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L152",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_51315ca4a2a1860975949fa2_action_0",
+          "outcome": "blocked"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L153",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_17f289a774dec36c2f8dd839_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.interactableState",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L154",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_89cb3f7393af3ebcb9a4b0ad_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "entityStates.player.location",
+        "locationStates.loc_kueche.lastExitedTurn",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L155",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_663e5eea941b7fd49b703c43_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L156",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_d79e6ef3c98ccf1f59ba9ced_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L157",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_595ac9f83002dc33f2c4a7d3_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_garten.lastExitedTurn",
+        "locationStates.loc_schuppen.lastEnteredTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L158",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_49fe694b09d225e5aefac9b3_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L159",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_86b8acade513a8e521457a01_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "locationStates.loc_schuppen.lastExitedTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L160",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_583ee58732f79c5b54435352_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_kueche.lastEnteredTurn",
+        "locationStates.loc_garten.lastExitedTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L161",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_2b061f7d74500c22d6ff357b_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_fenster.interactableState",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L162",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_ce7e475e727501cb6437365a_action_0",
+          "outcome": "blocked"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L163",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_73ae525b924a2cb95116caac_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.interactableState",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L164",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_b466c52a601dc2bafec60a48_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "entityStates.player.location",
+        "locationStates.loc_kueche.lastExitedTurn",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L165",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_a3a25174836aea2b2ac84360_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L166",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_c3e46d2f1dc8e686c8f8c39d_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L167",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_1fc642416c919b053d85c850_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_garten.lastExitedTurn",
+        "locationStates.loc_schuppen.lastEnteredTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L168",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_ec96c29b4a2b46ce3eca2101_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L169",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_5e2a44a0f4930c3a9dfcfa55_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "locationStates.loc_schuppen.lastExitedTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L170",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_61b0aa64a676321e5bd1d27d_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_kueche.lastEnteredTurn",
+        "locationStates.loc_garten.lastExitedTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L171",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_243957ed0d40a3700166f5e8_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_fenster.interactableState",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L172",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_2971205f5a8ac793599cf0d0_action_0",
+          "outcome": "blocked"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L173",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_39b27b25c3fb87b87387ce23_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.obj_fenster.interactableState",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L174",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_92d6d54b32aab020a6981c28_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "entityStates.player.location",
+        "locationStates.loc_kueche.lastExitedTurn",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L175",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_3655424adc22d0871024d414_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L176",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_fa455ffbc5c335387e209d19_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L177",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_0beadcfd793e37598915506f_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_garten.lastExitedTurn",
+        "locationStates.loc_schuppen.lastEnteredTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L178",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_b782468d7eabaf8b26b3a2b7_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L179",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_fb0d9fe9fd415a4e0eaaceea_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "locationStates.loc_schuppen.lastExitedTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L180",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_8af12d9286f5e4f0fe86cb57_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_kueche.lastEnteredTurn",
+        "locationStates.loc_garten.lastExitedTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L181",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_185c43172ec80dadd4b469e4_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_fenster.interactableState",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L182",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_7f7bc2d436de5cbea81da829_action_0",
+          "outcome": "blocked"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L183",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_310e98ab2e34678d7b6717f7_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.interactableState",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L184",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_fc1e52299d4321c06685614a_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "entityStates.player.location",
+        "locationStates.loc_kueche.lastExitedTurn",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L185",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_b892ac82d46b1d7bfa6fa6b0_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L186",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_3440f02395d873b253e6b5f8_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L187",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_d04f37b22ef66a600acdf0dc_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_garten.lastExitedTurn",
+        "locationStates.loc_schuppen.lastEnteredTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L188",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_70f65f0f1af0911ed4173f61_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L189",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_4f6c78b6a79c48e4c404e1bf_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "locationStates.loc_schuppen.lastExitedTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L190",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_f4e5f91ca0df3aa22978b782_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_kueche.lastEnteredTurn",
+        "locationStates.loc_garten.lastExitedTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L191",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_e9424f53886d7028ae83b2a2_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.obj_fenster.interactableState",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L192",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_7b7961ed88131f34d860e80d_action_0",
+          "outcome": "blocked"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L193",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_cec7a404434b41e838bd0e31_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.obj_fenster.interactableState",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L194",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_18331ea713c6e4b4c46ae540_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_fenster.observations",
+        "entityStates.obj_kuechentisch.observations",
+        "entityStates.player.location",
+        "locationStates.loc_kueche.lastExitedTurn",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L195",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_81bcd44350634bce3d6c6ecc_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L196",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_2c4fd7cb20cadda12517f879_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L197",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_f10cef6744b2e70eb90de16e_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_garten.lastExitedTurn",
+        "locationStates.loc_schuppen.lastEnteredTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L198",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_1aaaaf33e85f2fd7eeb70630_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L199",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_9df5b928d0f54eabf42b4428_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_garten.lastEnteredTurn",
+        "locationStates.loc_schuppen.lastExitedTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    },
+    {
+      "testId": "L200",
+      "errorCode": "",
+      "modelCalls": 2,
+      "executedActions": [
+        {
+          "action_id": "turn_cb62da6b80835753e78cd698_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "changed": [
+        "playerLocation",
+        "entityStates.npc_mara.observations",
+        "entityStates.npc_jonas.observations",
+        "entityStates.obj_apfelbaum.observations",
+        "entityStates.player.location",
+        "locationStates.loc_kueche.lastEnteredTurn",
+        "locationStates.loc_garten.lastExitedTurn",
+        "turnCount",
+        "worldStateVersion",
+        "historyLength"
+      ]
+    }
+  ],
+  "pageErrors": []
+}

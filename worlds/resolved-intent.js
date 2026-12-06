@@ -11,7 +11,8 @@ const operations = ['move', 'take', 'drop', 'give', 'consume', 'open', 'close', 
 const fieldsByKind = {
     travel: ['actor_id', 'destination_id', 'exit_index'],
     interaction: ['actor_id', 'target_id', 'operation', 'to_state'],
-    transfer: ['actor_id', 'item_id', 'operation', 'recipient_id', 'container_id', 'quantity'],
+    transfer: ['actor_id', 'item_id', 'operation', 'recipient_id', 'container_id',
+        'anchor_id', 'from_anchor_id', 'relation', 'quantity'],
     speech: ['actor_id', 'target_ids', 'recipient_id', 'utterance', 'social_purpose'],
     question: ['actor_id', 'target_ids', 'recipient_id', 'utterance', 'social_purpose'],
     observation: ['actor_id', 'target_id', 'target_ids'],
@@ -471,6 +472,9 @@ function schema() {
                 item_id: { type: 'string', maxLength: 160 },
                 recipient_id: { type: 'string', maxLength: 120 },
                 container_id: { type: 'string', maxLength: 120 },
+                anchor_id: { type: 'string', maxLength: 120 },
+                from_anchor_id: { type: 'string', maxLength: 120 },
+                relation: { type: 'string', enum: ['on', 'under', 'near'] },
                 quantity: { type: 'integer', minimum: 1, maximum: 100 },
                 minutes: { anyOf: [{ type: 'integer', minimum: 1, maximum: 10080 }, { type: 'null' }],
                     description: 'Only an explicitly requested duration. Omit for waiting for a person or event without a duration.' },
@@ -505,17 +509,25 @@ function schema() {
             ...(kind === 'context' ? [] : ['depends_on'])].map(key => [key,
             key === 'kind' ? { type: 'string', const: kind }
                 : key === 'operation' ? { type: 'string', enum: kind === 'transfer'
-                    ? ['take', 'drop', 'give', 'consume'] : ['open', 'close', 'lock', 'unlock', 'use', 'interact'] }
+                    ? ['take', 'drop', 'give', 'consume', 'move'] : ['open', 'close', 'lock', 'unlock', 'use', 'interact'] }
                     : properties[key]]))
     })) };
     contract.properties.steps.items.anyOf = contract.properties.steps.items.anyOf.flatMap(branch => {
         if (branch.properties.kind.const !== 'transfer') return [branch];
-        return ['take', 'drop', 'give', 'consume'].map(operation => {
+        return ['take', 'drop', 'give', 'consume', 'move'].map(operation => {
             const properties = { ...branch.properties, operation: { type: 'string', const: operation } };
             if (operation !== 'give') delete properties.recipient_id;
             if (operation !== 'drop') delete properties.container_id;
+            if (!['take', 'drop', 'move'].includes(operation)) {
+                delete properties.anchor_id; delete properties.from_anchor_id;
+                delete properties.relation;
+            }
+            if (operation === 'take') { delete properties.anchor_id;
+                delete properties.relation; }
+            if (operation === 'drop') delete properties.from_anchor_id;
             return { ...branch, properties, required: [...branch.required,
-                ...(operation === 'give' ? ['recipient_id'] : [])] };
+                ...(operation === 'give' ? ['recipient_id'] : []),
+                ...(operation === 'move' ? ['anchor_id'] : [])] };
         });
     });
     return contract;
@@ -575,13 +587,16 @@ function validate(intent, context = {}) {
     }
     const resolvedItemIds = new Map();
     const resolvedContainerIds = new Map();
+    const resolvedAnchorIds = new Map();
+    const resolvedSourceAnchorIds = new Map();
     const resolvedRecipients = new Map();
     const resolvedTargets = new Map();
     const resolvedTargetLists = new Map();
     references.add('player');
     for (const [index, step] of intent.steps.entries()) {
         const allowed = new Set(['source_quote', 'kind', 'actor_id', 'target_ids', 'destination_id',
-            'operation', 'target_id', 'item_id', 'recipient_id', 'container_id', 'quantity', 'minutes',
+            'operation', 'target_id', 'item_id', 'recipient_id', 'container_id',
+            'anchor_id', 'from_anchor_id', 'relation', 'quantity', 'minutes',
             'to_state', 'outfit', 'activity', 'utterance', 'social_purpose', 'exit_index', 'depends_on']);
         if (!object(step) || Object.keys(step).some(key => !allowed.has(key))
             || !kinds.includes(step.kind) || typeof step.source_quote !== 'string'
@@ -655,6 +670,15 @@ function validate(intent, context = {}) {
                     : 'unknown_intent_container', index);
             else resolvedContainerIds.set(index, ids[0]);
         }
+        for (const [field, destination] of [['anchor_id', resolvedAnchorIds],
+            ['from_anchor_id', resolvedSourceAnchorIds]]) if (step[field] !== undefined) {
+            const anchor = uniqueReference(step[field], referenceEntries.filter(entry =>
+                entry.type !== 'location' && entry.kind !== 'location'
+                && entry.type !== 'npc' && entry.type !== 'item'));
+            if (!anchor.id) fail(anchor.ambiguous ? 'ambiguous_intent_anchor'
+                : 'unknown_intent_anchor', index);
+            else destination.set(index, anchor.id);
+        }
         if (step.operation !== undefined && !operations.includes(step.operation))
             fail('unknown_intent_operation', index);
         if (step.social_purpose !== undefined && (!['speech', 'question'].includes(step.kind)
@@ -669,9 +693,16 @@ function validate(intent, context = {}) {
             && /\bif\s+(?:that|this|it)\s+(?:succeeds|works|is successful)\b|\bwenn\s+das\s+(?:gelingt|klappt|funktioniert)\b/iu
                 .test(step.source_quote)
             && !step.depends_on?.length) fail('conditional_dependency_required', index);
-        if (step.kind === 'transfer' && (!['take', 'drop', 'give', 'consume'].includes(step.operation)
-            || !step.item_id || step.operation === 'give' && !step.recipient_id))
+        if (step.kind === 'transfer' && (!['take', 'drop', 'give', 'consume', 'move'].includes(step.operation)
+            || !step.item_id || step.operation === 'give' && !step.recipient_id
+            || step.operation === 'move' && !step.anchor_id))
             fail('invalid_transfer_intent', index);
+        if (step.anchor_id && !['drop', 'move'].includes(step.operation)
+            || step.from_anchor_id && !['take', 'move'].includes(step.operation)
+            || step.relation && !step.anchor_id)
+            fail('invalid_transfer_placement', index);
+        if (step.relation && !['on', 'under', 'near'].includes(step.relation))
+            fail('invalid_intent_relation', index);
         if (step.kind === 'interaction' && (!['open', 'close', 'lock', 'unlock', 'use', 'interact']
             .includes(step.operation) || !step.target_id))
             fail('invalid_interaction_intent', index);
@@ -769,6 +800,10 @@ function validate(intent, context = {}) {
             ...(step.item_id ? { item_id: resolvedItemIds.get(index) || step.item_id } : {}),
             ...(step.recipient_id ? { recipient_id: resolvedRecipients.get(index) || step.recipient_id } : {}),
             ...(step.container_id ? { container_id: resolvedContainerIds.get(index) || step.container_id } : {}),
+            ...(step.anchor_id ? { anchor_id: resolvedAnchorIds.get(index) || step.anchor_id } : {}),
+            ...(step.from_anchor_id ? { from_anchor_id: resolvedSourceAnchorIds.get(index)
+                || step.from_anchor_id } : {}),
+            ...(step.relation ? { relation: step.relation } : {}),
             ...(step.quantity ? { quantity: step.quantity } : {}),
             ...(step.minutes ? { minutes: step.minutes } : {}),
             ...(step.to_state ? { to_state: step.to_state } : {}),

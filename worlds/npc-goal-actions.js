@@ -255,6 +255,36 @@ function npcGoalOptions(npc, world, session, context = {}) {
                 { actor_id: actor, target_id: exit.doorId, to_state: 'open' },
                 exit.doorId, ['adjacent_door', 'required_item', 'access']);
     }
+    const held = (state.inventory || []).map(entry => {
+        const key = typeof entry === 'string' ? entry : entry?.id || entry?.name;
+        return (world.entities || []).find(item => item.type === 'item'
+            && (item.id === key || item.name === key));
+    }).filter(Boolean).filter((item, index, all) => all.findIndex(other =>
+        other.id === item.id) === index);
+    const localAnchors = (world.entities || []).filter(item => item.type !== 'item'
+        && item.type !== 'npc' && item.id && (session.entityStates?.[item.id]?.location
+            || item.locationId || item.location || item.startLocation) === place
+        && session.entityStates?.[item.id]?.reachable !== false
+        && item.properties?.reachable !== false).slice(0, 4);
+    const presentActors = (world.entities || []).filter(item => item.type === 'npc'
+        && item.id !== actor && session.entityStates?.[item.id]?.location === place)
+        .slice(0, 4);
+    if (session.playerLocation === place) presentActors.push({ id: 'player', name: 'player' });
+    for (const item of held.slice(0, 4)) {
+        add(`put down ${item.name || item.id}`, 'item_transfer',
+            { actor_id: actor, item_id: item.id, from_id: actor, to_id: place },
+            item.id, ['owned', 'reachable']);
+        for (const anchor of localAnchors)
+            add(`place ${item.name || item.id} on ${anchor.name || anchor.id}`,
+                'item_transfer', { actor_id: actor, item_id: item.id,
+                    from_id: actor, to_id: place, anchor_id: anchor.id,
+                    relation: 'on' }, anchor.id, ['owned', 'local_anchor']);
+        for (const recipient of presentActors)
+            add(`give ${item.name || item.id} to ${recipient.name || recipient.id}`,
+                'item_transfer', { actor_id: actor, item_id: item.id,
+                    from_id: actor, to_id: recipient.id }, recipient.id,
+                ['owned', 'recipient_present']);
+    }
     for (const item of world.entities || []) {
         if (item.type !== 'item') continue;
         const itemState = session.entityStates?.[item.id];
@@ -274,6 +304,12 @@ function npcGoalOptions(npc, world, session, context = {}) {
         add(`take ${item.name || item.id}`, 'item_transfer',
             { actor_id: actor, item_id: item.id, from_id: place, to_id: actor },
             item.id, ['observed_local_item', 'reachable', 'unowned']);
+        for (const anchor of localAnchors) if (anchor.id !== (itemState?.anchorId
+            || item.properties?.anchorId))
+            add(`move ${item.name || item.id} onto ${anchor.name || anchor.id}`,
+                'item_transfer', { actor_id: actor, item_id: item.id,
+                    from_id: place, to_id: place, anchor_id: anchor.id,
+                    relation: 'on' }, anchor.id, ['observed_local_item', 'local_anchor']);
     }
     // Optional NPC metadata belongs to the registered effect. A provider must
     // supply local candidates and a matching event witness; the linked reducer
@@ -497,7 +533,7 @@ function executeNpcGoalStep(npc, step, world, session, context = {}) {
             || !!registry.technicalEffects.get(effect.type)?.npcAction?.event))
         return { ok: false, reason: 'invalid_goal_action' };
     if (effect.type === 'item_transfer'
-        && (payload.from_id !== location || payload.to_id !== actor))
+        && payload.from_id !== location && payload.from_id !== actor)
         return { ok: false, reason: 'invalid_goal_transfer' };
     if (effect.type === 'actor_move'
         && (payload.mode || payload.companion_ids?.length || !payload.to_location_id))
@@ -511,7 +547,8 @@ function executeNpcGoalStep(npc, step, world, session, context = {}) {
     const event = { id: `${actionId}_event`, action_id: actionId,
         passage_id: passageId, actor_id: actor, status: 'completed' };
     if (effect.type === 'item_transfer') Object.assign(event,
-        { type: 'inventory', action: 'pickup', item: payload.item_id });
+        { type: 'inventory', action: payload.to_id === actor ? 'pickup'
+            : payload.to_id === location ? 'place' : 'give', item: payload.item_id });
     if (effect.type === 'interactable_transition') Object.assign(event,
         { type: 'environment', target_id: payload.target_id, action: payload.to_state });
     if (effect.type === 'actor_move') Object.assign(event,

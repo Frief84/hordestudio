@@ -1,0 +1,50 @@
+[
+  {
+    "name": "world_resolved_intent_browser_audit",
+    "exitCode": 0,
+    "durationMs": 5826,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_gameplay_repair_20261113\\world_resolved_intent_browser_audit.log"
+  },
+  {
+    "name": "worlds2_persistence_browser_audit",
+    "exitCode": 0,
+    "durationMs": 6879,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_gameplay_repair_20261113\\worlds2_persistence_browser_audit.log"
+  },
+  {
+    "name": "worlds2_atomic_turn_persistence_browser_audit",
+    "exitCode": 0,
+    "durationMs": 3669,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_gameplay_repair_20261113\\worlds2_atomic_turn_persistence_browser_audit.log"
+  },
+  {
+    "name": "worlds2_negated_movement_receipt_browser_audit",
+    "exitCode": 0,
+    "durationMs": 2662,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_gameplay_repair_20261113\\worlds2_negated_movement_receipt_browser_audit.log"
+  },
+  {
+    "name": "world_npc_goal_tick_browser_audit",
+    "exitCode": 0,
+    "durationMs": 2440,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_gameplay_repair_20261113\\world_npc_goal_tick_browser_audit.log"
+  },
+  {
+    "name": "world_npc_reactions_browser_audit",
+    "exitCode": 0,
+    "durationMs": 2113,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_gameplay_repair_20261113\\world_npc_reactions_browser_audit.log"
+  },
+  {
+    "name": "world_npc_free_goal_browser_audit",
+    "exitCode": 0,
+    "durationMs": 2290,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_gameplay_repair_20261113\\world_npc_free_goal_browser_audit.log"
+  },
+  {
+    "name": "world_linked_chain_browser_audit",
+    "exitCode": 1,
+    "durationMs": 2560,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_gameplay_repair_20261113\\world_linked_chain_browser_audit.log"
+  }
+]

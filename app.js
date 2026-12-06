@@ -26086,7 +26086,7 @@ function worldDebugActivity(world, sess, kind, detail = {}, options = {}) {
     const saved = !active ? [...(sess.worldTurnReceipts || [])].reverse().find(item =>
         Number(item.turn ?? item.audit?.turn) === Number(turn)) : null;
     const turnId = options.turnId || active?.turnId || saved?.receipt?.turn_id
-        || saved?.audit?.receipt_id || null;
+        || saved?.audit?.receipt_id || (active || turn == null ? null : `${sess.id}_${turn}`);
     const serialized = JSON.stringify(detail ?? {});
     const data = serialized.length <= 32000 ? JSON.parse(serialized)
         : { truncated: true, originalLength: serialized.length, preview: serialized.slice(0, 32000) };
@@ -26160,12 +26160,19 @@ function recordWorldDebugTurn(world, sess, entry) {
             activities: worldDebugActiveTrace?.worldId === world.id
                 && worldDebugActiveTrace.sessionId === sess.id
                 && !worldDebugActiveTrace.flushed
-                ? worldDebugActiveTrace.events.slice() : [] };
+                ? worldDebugActiveTrace.events.map(activity => ({ ...activity,
+                    // This is the same attempt trace being finalized here;
+                    // older stored traces without a turn ID are untouched.
+                    turnId: activity.turnId || entry.turnId || null,
+                    persistenceStatus: entry.commitStatus === 'committed'
+                        ? 'saved' : 'discarded' })) : [] };
         const previous = worldDebugEntries(world, sess);
         const earlyBackground = previous.filter(item => item.commitStatus === 'background'
             && item.turnId && item.turnId === record.turnId);
         if (earlyBackground.length) record.activities = [
-            ...earlyBackground.flatMap(item => item.activities || []),
+            ...earlyBackground.flatMap(item => (item.activities || []).map(activity => ({
+                ...activity, persistenceStatus: entry.commitStatus === 'committed'
+                    ? 'saved' : 'discarded' }))),
             ...record.activities
         ].sort((a, b) => String(a.at || '').localeCompare(String(b.at || '')))
             .slice(0, WORLD_DEBUG_ACTIVITY_LIMIT);
@@ -33379,7 +33386,9 @@ function buildWorldResolvedIntentDraft(world, session, input, rawIntent, bound =
     const references = [
         ...(view.locations || []).map(item => ({ id: item.id, name: item.name,
             type: 'location' })),
-        ...(view.entities || []).map(item => ({ id: item.id })),
+        ...(view.entities || []).map(item => ({ id: item.id, name: item.name,
+            aliases: item.aliases, type: item.type,
+            interactable: !!item.interactable })),
         ...itemReferences,
         ...(view.locations || []).flatMap(location => (location.exits || [])
             .filter(exit => typeof exit === 'object' && exit.doorId)
@@ -33505,10 +33514,18 @@ function buildWorldResolvedIntentDraft(world, session, input, rawIntent, bound =
             if (!itemId) return null;
             const quantity = step.quantity || 1;
             if (step.operation === 'take') effect.item_transfer = [{ item_id: itemId,
-                from_id: currentLocation, to_id: 'player', quantity }];
+                from_id: currentLocation, to_id: 'player', quantity,
+                ...(step.from_anchor_id ? { from_anchor_id: step.from_anchor_id } : {}) }];
             else if (step.operation === 'drop') effect.item_transfer = [{ item_id: itemId,
                 from_id: 'player', to_id: currentLocation, quantity,
-                ...(step.container_id ? { container_id: step.container_id } : {}) }];
+                ...(step.container_id ? { container_id: step.container_id } : {}),
+                ...(step.anchor_id ? { anchor_id: step.anchor_id,
+                    relation: step.relation || 'on' } : {}) }];
+            else if (step.operation === 'move' && step.anchor_id)
+                effect.item_transfer = [{ item_id: itemId, from_id: currentLocation,
+                    to_id: currentLocation, quantity, anchor_id: step.anchor_id,
+                    relation: step.relation || 'on',
+                    ...(step.from_anchor_id ? { from_anchor_id: step.from_anchor_id } : {}) }];
             else if (step.operation === 'give' && step.recipient_id)
                 effect.item_transfer = [{ item_id: itemId, from_id: 'player',
                     to_id: step.recipient_id, quantity }];
@@ -33651,6 +33668,8 @@ function worldResolvedIntentPeople(world, beforeSession, afterSession, input, ex
                 && Array.isArray(message.witnesses) && message.witnesses.includes(npc.id))
                 .slice(-6).map(message => ({ role: message.role,
                     text: String(message.text || '').slice(0, 600) }));
+            const knowledgeQuery = [input, npcState.goal,
+                npcState.goalSteps?.[npcState.goalStepIndex || 0]].filter(Boolean).join(' ');
             return { id: npc.id, name: npc.name,
                 visible: npcState.visible !== false && npc.visible !== false
                     && npcState.hidden !== true,
@@ -33659,7 +33678,7 @@ function worldResolvedIntentPeople(world, beforeSession, afterSession, input, ex
                 activity: npcState.currentActivity ?? npcState.activity ?? null,
                 goal: npcState.goal || npc.goal || '',
                 relationship: npcState.relationshipToPlayer || '',
-                knowledge: selectWorldNpcKnowledge(observations, input, 8), conversation };
+                knowledge: selectWorldNpcKnowledge(observations, knowledgeQuery, 8), conversation };
         });
 }
 
@@ -33723,6 +33742,22 @@ function worldNarrativeClaimsEmptyAnswer(narrative, intent) {
         .test(String(narrative || '').trim());
 }
 
+function worldFallbackSourceSteps(input, steps) {
+    const source = String(input || '');
+    if (!Array.isArray(steps) || !steps.length) return [{ source_quote: source }];
+    const result = [];
+    let cursor = 0;
+    for (const step of steps) {
+        const quote = String(step?.source_quote || step?.request || '');
+        const at = quote ? source.indexOf(quote, cursor) : -1;
+        if (at < 0) return [{ source_quote: source }];
+        result.push({ ...step, source_quote: source.slice(cursor, at + quote.length) });
+        cursor = at + quote.length;
+    }
+    if (cursor < source.length) result[result.length - 1].source_quote += source.slice(cursor);
+    return result;
+}
+
 function buildWorldResolvedIntentFailureDraft(input, world, bound = false, failure = null, proposal = null) {
     const reason = String(failure?.message || failure || '');
     const unknownTarget = /unknown_intent_(?:target|item|container)/u.test(reason);
@@ -33738,22 +33773,30 @@ function buildWorldResolvedIntentFailureDraft(input, world, bound = false, failu
             : unknownPlace
                 ? 'You look for the described route, but cannot identify an accessible way from here. You remain where you are.'
                 : 'You pause for a moment. Your intention does not establish a clear action here; nothing in the world changes.';
-    const actionId = 'ri_interpretation_unresolved';
-    const passageId = 'ri_interpretation_unresolved_passage';
-    const draft = bound ? { protocol: 'scene_draft_v3', actions: [{
-        request: String(input || ''), kind: 'other', status: 'needs_clarification',
-        response: [{ text }], effects: {} }] }
+    const sourceSteps = proposal?.steps?.length
+        ? worldFallbackSourceSteps(input, proposal.steps)
+        : [{ source_quote: String(input || ''), kind: 'other' }];
+    const actions = sourceSteps.map((step, index) => {
+        const actionId = `ri_interpretation_unresolved_${index}`;
+        const passageId = `${actionId}_passage`;
+        return { actionId, passageId, request: step.source_quote };
+    });
+    const draft = bound ? { protocol: 'scene_draft_v3', actions: actions.map(action => ({
+        request: action.request, kind: 'other', status: 'needs_clarification',
+        response: [{ text }], effects: {} })) }
         : { protocol: 'scene_draft_v3',
-        narrative: [{ id: passageId, action_id: actionId, text }],
-        actions: [{ action_id: actionId, request: String(input || ''), kind: 'other',
-            status: 'needs_clarification', response_id: passageId, action_effects: {} }],
+        narrative: actions.map(action => ({ id: action.passageId,
+            action_id: action.actionId, text })),
+        actions: actions.map(action => ({ action_id: action.actionId,
+            request: action.request, kind: 'other', status: 'needs_clarification',
+            response_id: action.passageId, action_effects: {} })),
         events: [], speech: [], effects: {}, commitments: [] };
     return { draft, travelTargets: {}, failure: {
         reason: String(failure?.code || 'unresolved_intent'),
         detail: reason.slice(0, 300),
         proposal: proposal ? JSON.stringify(proposal).slice(0, 4000) : '' },
-        intent: { protocol: 'resolved_intent_v1', steps: [{ source_quote: String(input || ''),
-            kind: 'other' }] }, safeFallback: true };
+        intent: { protocol: 'resolved_intent_v1', steps: sourceSteps.map(step => ({
+            source_quote: step.source_quote, kind: step.kind || 'other' })) }, safeFallback: true };
 }
 
 async function executeWorldTurn(commandOrReroll = null) {
@@ -34044,7 +34087,13 @@ async function executeWorldTurn(commandOrReroll = null) {
             const itemState = canonicalSess.entityStates?.[entity.id] || {};
             return { ownerId, locationId: ownerId ? '' : itemState.location
                 || entity.locationId || entity.location || entity.startLocation || '',
-                containerId: itemState.containerId || entity.properties?.containerId || '' };
+                containerId: Object.hasOwn(itemState, 'containerId') ? itemState.containerId
+                    : entity.properties?.containerId || '',
+                anchorId: Object.hasOwn(itemState, 'anchorId') ? itemState.anchorId
+                    : entity.properties?.anchorId || '',
+                relation: Object.hasOwn(itemState, 'spatialRelation') ? itemState.spatialRelation
+                    : entity.properties?.spatialRelation || '',
+                quantity: Number(itemState.quantity ?? entity.quantity ?? 1) };
         };
         const references = {
             currentLocation: { id: current.id, name: current.name,
@@ -34081,15 +34130,22 @@ async function executeWorldTurn(commandOrReroll = null) {
             interactables: (view.entities || []).filter(entity => entity.interactable
                 || entity.type === 'interactable').map(entity => ({ id: entity.id,
                 name: entity.name, state: canonicalSess.entityStates?.[entity.id]?.interactableState
-                    || entity.interactable?.initialState || '' })).slice(0, 60)
+                    || entity.interactable?.initialState || '' })).slice(0, 60),
+            anchors: (view.entities || []).filter(entity => entity.id
+                && entity.type !== 'item' && entity.type !== 'npc'
+                && (canonicalSess.entityStates?.[entity.id]?.location
+                    || entity.locationId || entity.location || entity.startLocation) === current.id)
+                .map(entity => ({ id: entity.id, name: entity.name,
+                    aliases: Array.isArray(entity.aliases) ? entity.aliases : [] })).slice(0, 60)
         };
         const body = { model: canonicalWorld.model || state.globalSettings.defaultModel,
             stream: false, max_tokens: Math.min(2400, Math.max(900, String(input || '').length * 2)), temperature: 0.1,
             response_format: { type: 'json_schema', json_schema: {
                 name: 'resolved_intent_v1', schema: HordeResolvedIntent.schema() } },
             messages: [
-                { role: 'system', content: `Interpret the player's complete message as ordered resolved_intent_v1 steps. Understand German, English, and mixed-language actions, questions, direct and indirect speech equally. Schema keys and enum values remain canonical English identifiers regardless of input language. Preserve names, source text, dialogue meaning, and intentional language switching; never translate source_quote or utterance. Map references by meaning to supplied canonical IDs, never invent translated IDs. Return only schema-matching JSON. Emit one step for each requested action, including attempted, blocked, redundant, and conditional actions. Use exact, non-overlapping source_quote spans in input order; preserve all meaningful text, assigning non-action clauses to context steps. Never split a single source span into duplicate or overlapping actions. For an explicit condition, set depends_on to the earlier action step_index with outcome succeeded; never predict whether it succeeds. Otherwise omit depends_on or use an empty array []. Step zero never has depends_on; no step may depend on itself. Resolve IDs only from WORLD REFERENCES. WORLD REFERENCES.npcs lists known NPCs and their current locations; present is true only at the player's current location. Use the exact npc.id for recipient_id and NPC targets, including when the NPC is elsewhere. Do not infer presence from a name alone. Use travel with destination_id for player movement by any route; doors are travel unless the player explicitly opens, closes, locks, unlocks, uses, or operates them, which is interaction with operation and target_id. Use transfer with REQUIRED fields operation (exactly take, drop, give, or consume) and canonical item_id. Do not place an operation in activity or to_state. Give additionally requires recipient_id. Use observation for looking or reading, speech for spoken words, question for a question addressed to someone, wait with minutes only when the player explicitly specifies a duration. For waiting for a reply or event, omit minutes or set minutes:null; never guess a default duration, gesture for a momentary gesture, appearance for a requested clothing change with the exact outfit phrase, and activity for a requested lasting activity or posture. For speech or questions, include only words explicitly supplied as spoken content; never invent or elaborate a quotation. If the player asks someone about a topic without specifying exact words, use the exact request phrase as utterance. Preserve only canonical listeners. Use other only for an action that has no supported type. Include only fields relevant to each step; do not add empty or unrelated fields. The World Engine chooses routes and decides all access, resource, item, door, movement, and action outcomes. Never narrate or claim results.` },
+                { role: 'system', content: `Interpret the player's complete message as ordered resolved_intent_v1 steps. Understand German, English, and mixed-language actions, questions, direct and indirect speech equally. Schema keys and enum values remain canonical English identifiers regardless of input language. Preserve names, source text, dialogue meaning, and intentional language switching; never translate source_quote or utterance. Map references by meaning to supplied canonical IDs, never invent translated IDs. Return only schema-matching JSON. Emit one step for each requested action, including attempted, blocked, redundant, and conditional actions. Use exact, non-overlapping source_quote spans in input order; preserve all meaningful text, assigning non-action clauses to context steps. Never split a single source span into duplicate or overlapping actions. For an explicit condition, set depends_on to the earlier action step_index with outcome succeeded; never predict whether it succeeds. Otherwise omit depends_on or use an empty array []. Step zero never has depends_on; no step may depend on itself. Resolve IDs only from WORLD REFERENCES. WORLD REFERENCES.npcs lists known NPCs and their current locations; present is true only at the player's current location. Use the exact npc.id for recipient_id and NPC targets, including when the NPC is elsewhere. Do not infer presence from a name alone. Use travel with destination_id for player movement by any route; doors are travel unless the player explicitly opens, closes, locks, unlocks, uses, or operates them, which is interaction with operation and target_id. Use transfer with REQUIRED fields operation (take, drop, give, consume, or move) and canonical item_id. Do not place an operation in activity or to_state. Give additionally requires recipient_id. Use observation for looking or reading, speech for spoken words, question for a question addressed to someone, wait with minutes only when the player explicitly specifies a duration. For waiting for a reply or event, omit minutes or set minutes:null; never guess a default duration, gesture for a momentary gesture, appearance for a requested clothing change with the exact outfit phrase, and activity for a requested lasting activity or posture. For speech or questions, include only words explicitly supplied as spoken content; never invent or elaborate a quotation. If the player asks someone about a topic without specifying exact words, use the exact request phrase as utterance. Preserve only canonical listeners. Use other only for an action that has no supported type. Include only fields relevant to each step; do not add empty or unrelated fields. The World Engine chooses routes and decides all access, resource, item, door, movement, and action outcomes. Never narrate or claim results.` },
                 { role: 'system', content: 'When the player puts a held item inside a registered open container, use transfer operation drop with item_id and container_id. The container_id is the exact registered interactable ID. Do not use give or recipient_id for a container. Ordinary drop without a container omits container_id. The engine checks whether the container is open and reachable. For speech or question to an NPC, set social_purpose:action_request only if the player asks that NPC to perform a concrete action in the world. Use social_purpose:conversation for information exchange, greetings, or feelings. This classifies the player request only; it never asserts NPC agreement or success.' },
+                { role: 'system', content: 'Spatial item placement is a fifth transfer operation: move. Use move with anchor_id and relation for directly moving a loose item to a local surface. Use drop with anchor_id and relation when the player already holds it. Use take, then drop for an explicit pickup followed by placement. For take, from_anchor_id may identify the current surface; omit anchor_id. Resolve each anchor from registered local entities and keep the canonical item ID. The engine validates all positions.' },
                 { role: 'system', content: 'A single greeting or question to two named NPCs is one speech or question step with both canonical IDs in target_ids. Keep the full address and quoted words in its one source_quote. If the player first observes, gestures, or addresses another NPC, preserve those earlier actions as separate ordered steps.' },
                 { role: 'user', content: `WORLD REFERENCES (IDs are canonical; facts do not grant permission):\n${JSON.stringify(references)}\n\nPLAYER MESSAGE:\n${String(input || '').slice(0, 5000)}` }
             ] };
@@ -34113,6 +34169,7 @@ async function executeWorldTurn(commandOrReroll = null) {
             const error = new Error(`World intent ${stage} validation failed: ${reason}. Your input has been preserved.`);
             error.code = stage === 'schema' ? 'WORLD_INTENT_SCHEMA_ERROR' : 'WORLD_INTENT_SEMANTIC_ERROR';
             error.stage = stage;
+            error.reason = reason;
             throw error;
         };
         let intentStage = 'transport';
@@ -34265,6 +34322,26 @@ async function executeWorldTurn(commandOrReroll = null) {
                 const unresolved = unknownSteps[0];
                 const target = unresolved.kind === 'transfer' ? unresolved.item_id
                     : unresolved.target_id || unresolved.source_quote;
+                const resolvedStepIndex = normalizedProposal.steps.indexOf(unresolved);
+                const semanticDraft = selected => {
+                    const sourceSteps = worldFallbackSourceSteps(input, normalizedProposal.steps);
+                    if (sourceSteps.length !== normalizedProposal.steps.length) return null;
+                    const german = worldOutputLanguage(canonicalWorld) === 'de';
+                    return { protocol: 'scene_draft_v3', actions: sourceSteps.map((step, index) => ({
+                        request: step.source_quote,
+                        ...(index === resolvedStepIndex ? selected : step.kind === 'observation'
+                            ? { kind: 'observation', status: 'resolved', effects: [],
+                                response: [{ text: german
+                                    ? 'Du schaust dir die Umgebung aufmerksam an.'
+                                    : 'You look carefully at your surroundings.' }] }
+                            : { kind: 'other', status: 'needs_clarification', effects: [],
+                                response: [{ text: german
+                                    ? 'Der beschriebene Zusammenhang bleibt offen.'
+                                    : 'The described context remains unresolved.' }] }),
+                        ...(step.depends_on?.length ? { depends_on: step.depends_on.map(item => ({
+                            action_index: item.step_index, outcome: item.outcome })) } : {})
+                    })) };
+                };
                 const objective = HordeContextualObjectResolution.evidence(view,
                     canonicalSess, current.id);
                 const semanticBody = { model: canonicalWorld.model || state.globalSettings.defaultModel,
@@ -34349,11 +34426,9 @@ async function executeWorldTurn(commandOrReroll = null) {
                                         : `You can make out ${decision.name} nearby.`);
                                 turnCallAudit.resolvedIntentObservation =
                                     'semantic_contextual_observation';
-                                return { draft: { protocol: 'scene_draft_v3', actions: [{
-                                    request: input, kind: 'observation', status: 'resolved',
-                                    response: [{ text }], effects: [] }] },
-                                    intent: { protocol: 'resolved_intent_v1', steps: [{
-                                        source_quote: input, kind: 'other' }] },
+                                return { draft: semanticDraft({ kind: 'observation',
+                                    status: 'resolved', response: [{ text }], effects: [] }),
+                                    intent: normalizedProposal,
                                     travelTargets: {}, contextualObject: 'ephemeral' };
                             }
                             const family = ['open', 'closed'].includes(decision.desiredState)
@@ -34389,13 +34464,11 @@ async function executeWorldTurn(commandOrReroll = null) {
                                         : `You interact with ${decision.name}; its new state is visible.`;
                                 contextualObjectAuthorizations.set(decision.objectId, {
                                     proposal, input, target, locationId: current.id });
-                                return { draft: { protocol: 'scene_draft_v3', actions: [{
-                                    request: input, kind: decision.operation === 'search'
+                                return { draft: semanticDraft({ kind: decision.operation === 'search'
                                         || decision.operation === 'observe' ? 'observation' : 'physical',
                                     status: 'resolved', effects,
-                                    response: [{ text: response, events }] }] },
-                                    intent: { protocol: 'resolved_intent_v1', steps: [{
-                                        source_quote: input, kind: 'other' }] },
+                                    response: [{ text: response, events }] }),
+                                    intent: normalizedProposal,
                                     travelTargets: {}, contextualObject: decision.status };
                             }
                         }
@@ -34410,11 +34483,9 @@ async function executeWorldTurn(commandOrReroll = null) {
                                     : 'Several objects could fit. Which one do you mean?'
                                 : language === 'de' ? `Du suchst nach ${namedTarget}, findest hier aber keinen verlässlichen Anhaltspunkt dafür. Die Umgebung bleibt unverändert.`
                                     : `You look for ${namedTarget}, but find no reliable sign of it here. The surroundings remain unchanged.`;
-                            return { draft: { protocol: 'scene_draft_v3', actions: [{
-                                request: input, kind: 'other', status: 'needs_clarification',
-                                response: [{ text }], effects: [] }] },
-                                intent: { protocol: 'resolved_intent_v1', steps: [{
-                                    source_quote: input, kind: 'other' }] },
+                            return { draft: semanticDraft({ kind: 'other',
+                                status: 'needs_clarification', response: [{ text }], effects: [] }),
+                                intent: normalizedProposal,
                                 travelTargets: {}, safeFallback: true,
                                 contextualObject: decision.status };
                         }
@@ -34530,7 +34601,12 @@ async function executeWorldTurn(commandOrReroll = null) {
             if (controller.signal.aborted) throw error;
             if (['WORLD_MODEL_TIMEOUT', 'WORLD_MODEL_NETWORK_ERROR',
                 'WORLD_MODEL_SERVER_UNREACHABLE', 'WORLD_MODEL_UNAVAILABLE',
-                'WORLD_MODEL_PROVIDER_ERROR'].includes(error?.code)) throw error;
+                'WORLD_MODEL_PROVIDER_ERROR', 'WORLD_MODEL_INVALID_JSON',
+                'WORLD_MODEL_INVALID_COMPLETION', 'WORLD_MODEL_EMPTY_COMPLETION',
+                'WORLD_INTENT_INVALID_JSON', 'WORLD_INTENT_TRUNCATED',
+                'WORLD_INTENT_EMPTY_RESPONSE', 'WORLD_INTENT_SCHEMA_ERROR']
+                .includes(error?.code)) throw error;
+            if (error?.reason === 'intent_source_coverage_failed') throw error;
             if (error instanceof SyntaxError) error.code = 'WORLD_INTENT_INVALID_JSON';
             if (!error.code && intentStage !== 'transport') {
                 error.code = 'WORLD_INTENT_SCHEMA_ERROR';
@@ -34543,11 +34619,15 @@ async function executeWorldTurn(commandOrReroll = null) {
             // A malformed interpretation has no write authority. Give the
             // original request a validated, effect-free world response while
             // keeping the exact model failure in diagnostics.
+            // A compound unresolved object reference still has an existing
+            // scene-draft resolution path. Keep every interpreted source span
+            // for that path and its eventual safety fallback.
+            const compoundObjectResolution = rawIntentProposal?.steps?.length > 1
+                && /unknown_intent_(?:target|item|container)/u.test(error?.reason || '');
             return { ...buildWorldResolvedIntentFailureDraft(input, canonicalWorld,
                 linkedWorldTurn && normalizeWorldKernelConfig(canonicalWorld).serverBindings,
                 error, rawIntentProposal),
-                sceneFallback: !['WORLD_INTENT_INVALID_JSON',
-                    'WORLD_INTENT_SCHEMA_ERROR'].includes(error?.code) };
+                sceneFallback: compoundObjectResolution };
         }
     };
     const narrateConfirmedMovement = async (preflight, input, fallback,
@@ -34676,8 +34756,13 @@ async function executeWorldTurn(commandOrReroll = null) {
                 owner_id: owner || null,
                 location_id: owner ? null : afterSession.entityStates?.[entity.id]?.location
                     || entity.locationId || entity.location || entity.startLocation || null,
-                container_id: afterSession.entityStates?.[entity.id]?.containerId
-                    || entity.properties?.containerId || null };
+                anchor_id: Object.hasOwn(afterSession.entityStates?.[entity.id] || {}, 'anchorId')
+                    ? afterSession.entityStates[entity.id].anchorId || null
+                    : entity.properties?.anchorId || null,
+                relation: afterSession.entityStates?.[entity.id]?.spatialRelation || null,
+                container_id: Object.hasOwn(afterSession.entityStates?.[entity.id] || {}, 'containerId')
+                    ? afterSession.entityStates[entity.id].containerId || null
+                    : entity.properties?.containerId || null };
         });
         const confirmedToPlayer = new Set((linked.confirmedEffects || []).filter(effect =>
             effect.type === 'item_transfer' && effect.result === 'changed'
@@ -34769,6 +34854,12 @@ async function executeWorldTurn(commandOrReroll = null) {
             presentPeople: worldResolvedIntentPeople(canonicalWorld, beforeSession, afterSession, input,
                 isReroll ? canonicalSess.history.at(-1)?.id : null)
         };
+        worldDebugActivity(canonicalWorld, canonicalSess, 'npc_narration_context', {
+            people: evidence.presentPeople.map(person => ({ npcId: person.id,
+                observationIds: person.knowledge.map(item => item.id || null),
+                witnessedConversationTurns: person.conversation.length,
+                goal: person.goal || null }))
+        });
         const body = { model: canonicalWorld.model || state.globalSettings.defaultModel,
             stream: false, max_tokens: 400, temperature: 0.72,
             messages: [
@@ -35329,9 +35420,15 @@ async function executeWorldTurn(commandOrReroll = null) {
                         && (item.locationId || item.location || item.startLocation))) === loc.id)
                 .map(item => ({ name: item.name, quantity: Number(
                     sess.entityStates?.[item.id]?.quantity ?? item.quantity ?? 1), id: item.id,
-                    ...(sess.entityStates?.[item.id]?.containerId
-                        || item.properties?.containerId ? { container_id:
-                            sess.entityStates?.[item.id]?.containerId || item.properties?.containerId } : {}),
+                    ...((Object.hasOwn(sess.entityStates?.[item.id] || {}, 'containerId')
+                        ? sess.entityStates[item.id].containerId : item.properties?.containerId)
+                        ? { container_id: Object.hasOwn(sess.entityStates?.[item.id] || {}, 'containerId')
+                            ? sess.entityStates[item.id].containerId : item.properties.containerId } : {}),
+                    ...((Object.hasOwn(sess.entityStates?.[item.id] || {}, 'anchorId')
+                        ? sess.entityStates[item.id].anchorId : item.properties?.anchorId)
+                        ? { anchor_id: Object.hasOwn(sess.entityStates?.[item.id] || {}, 'anchorId')
+                            ? sess.entityStates[item.id].anchorId : item.properties.anchorId,
+                            relation: sess.entityStates?.[item.id]?.spatialRelation || 'on' } : {}),
                     ...(sess.entityStates?.[item.id]?.blockedBy
                         || item.properties?.blockedBy ? { blocked_by:
                             sess.entityStates?.[item.id]?.blockedBy || item.properties?.blockedBy } : {}),
@@ -35490,14 +35587,20 @@ async function executeWorldTurn(commandOrReroll = null) {
             boundaryStr = `\nKNOWLEDGE BOUNDARY — ${npc.name} missed ${unwitnessedCount} recent scene(s)${wasAsleep ? ' and was asleep during part of the story' : ''}. Do not transfer unseen events or unknown place names into this NPC's knowledge. They learn only by a visit or a verified telling.`;
         }
 
-        const groundedKnowledge = selectWorldNpcKnowledge(obs.filter(o =>
-            String(o.text || '').trim() !== String(submittedInput || userInput).trim()), userInput)
-            .map(o => {
+        const selectedObservations = selectWorldNpcKnowledge(obs.filter(o =>
+            String(o.text || '').trim() !== String(submittedInput || userInput).trim()),
+        [userInput, entState.goal, goalStep].filter(Boolean).join(' '));
+        const groundedKnowledge = selectedObservations.map(o => {
             const source = o.sourceType || o.source || 'unknown';
             const certainty = Math.round(livingClamp(o.confidence == null ? 0.5 : o.confidence, 0, 1) * 100);
             const qualifier = o.contradicted ? 'CONTRADICTED' : `${source}, ${certainty}% confidence`;
             return `${o.text} [${qualifier}]`;
             });
+        worldDebugActivity(world, sess, 'npc_context_selected', {
+            npcId: npc.id, observationIds: selectedObservations.map(item => item.id || null),
+            observationCount: obs.length, goal: entState.goal || npc.goal || null,
+            goalStatus: entState.goalStatus || null, locationId: sess.playerLocation
+        });
         const discussedAbsentees = knowledgeProtectedTargets.filter(other => other.id !== npc.id);
         const absentKnowledge = discussedAbsentees.length
             ? `\nAbsent people relevant to this scene: ${discussedAbsentees.map(other => other.name).join(', ')}. Their actual location, captivity, survival and private actions in the DM's world data are NOT ${npc.name}'s knowledge. A clue about a direction or a key is not evidence of a particular room or fate. Speak from this NPC's own authored knowledge, witnessed scene, and what the player actually says; distinguish a guess from a fact.`
@@ -37567,6 +37670,12 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                                         ? 'blocked_action' : 'unresolved_action',
                                         '', canonicalWorld),
                             worldModules: ruleModules,
+                            requiredItemEffects: (turnPreflight?.intent?.steps || [])
+                                .filter(step => step.kind === 'transfer'
+                                    && String(step.source_quote || '').trim())
+                                .map(step => ({ request: step.source_quote,
+                                    type: step.operation === 'consume'
+                                        ? 'item_consume' : 'item_transfer' })),
                             capability: worldEffectCapability, legacyEffectKeys,
                             applyLegacyEffect, requestPendingCheck,
                             turnId: serverBinding?.turnId || compiled.receipt.turn_id,
@@ -39029,15 +39138,25 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
             if (!paragraphs.length) paragraphs.push({ text: language === 'de'
                 ? 'Du setzt die Handlung an, doch es ergibt sich kein überprüfbares Ergebnis. Die Umgebung bleibt unverändert.'
                 : 'You attempt the action, but see no reliable result. The surroundings remain unchanged.' });
-            const primaryKind = addressed.length ? 'question'
-                : turnPreflight?.intent?.steps?.some(step => step.kind === 'travel') ? 'travel'
-                    : 'physical';
-            const safeDraft = { protocol: 'scene_draft_v3', actions: [{
-                request: latestActionText, kind: primaryKind,
-                status: addressed.length && replies.length ? 'answered'
-                    : addressed.length ? 'resolved'
-                        : primaryKind === 'travel' ? 'blocked' : 'attempted',
-                response: paragraphs, effects: [] }] };
+            const intentSteps = turnPreflight?.intent?.steps?.length > 1
+                ? turnPreflight.intent.steps : firstRejectedActionProposal?.actions?.length > 1
+                    ? firstRejectedActionProposal.actions : turnPreflight?.intent?.steps;
+            const sourceSteps = worldFallbackSourceSteps(latestActionText, intentSteps);
+            const replyStep = sourceSteps.findLastIndex(step =>
+                ['speech', 'question'].includes(step.kind));
+            const safeDraft = { protocol: 'scene_draft_v3', actions: sourceSteps.map((step, index) => {
+                const kind = ['travel', 'speech', 'question', 'observation', 'wait', 'gesture']
+                    .includes(step.kind) ? step.kind : 'physical';
+                const response = addressed.length && index === replyStep
+                    ? paragraphs : [{ text: language === 'de'
+                        ? 'Für diesen Teil der Handlung ist kein überprüfbares Ergebnis bestätigt.'
+                        : 'No verifiable result is confirmed for this part of the action.' }];
+                return { request: step.source_quote, kind,
+                    status: index === replyStep && addressed.length
+                        ? replies.length ? 'answered' : 'resolved'
+                        : kind === 'travel' ? 'blocked' : 'attempted',
+                    response, effects: [] };
+            }) };
             const candidate = await commitReceiptCandidate(safeDraft, 'safe_world_fallback');
             turnCallAudit.safeWorldFallback = { accepted: candidate.accepted,
                 reason: receiptValidationFeedback[0]?.reason || '',
@@ -39957,8 +40076,10 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
         if (command !== 'init' && !isReroll && !controller.signal.aborted
             && shouldRunWorldAgent(world, sess) && hasApiCredentials()) {
             const agentTurn = Number(sess.turnCount) || 0;
-            const agentTurnId = [...(sess.worldTurnReceipts || [])].reverse().find(item =>
-                Number(item.turn ?? item.audit?.turn) === agentTurn)?.receipt?.turn_id || null;
+            const agentReceipt = [...(sess.worldTurnReceipts || [])].reverse().find(item =>
+                Number(item.turn ?? item.audit?.turn) === agentTurn);
+            const agentTurnId = agentReceipt?.receipt?.turn_id
+                || agentReceipt?.audit?.receipt_id || `${sess.id}_${agentTurn}`;
             runWorldAgent(world, sess).then(result => {
                 if (state.activeWorldId === world.id) renderWorldPlayState();
             }).catch(agentError => {
@@ -46371,8 +46492,10 @@ function applyWorldAgentProposals(world, sess, actions, relationshipEvents, turn
 async function runWorldAgent(world, sess) {
     const config = normalizeWorldAgentConfig(world);
     const turn = Math.max(1, parseInt(sess.turnCount) || 1);
-    const turnId = [...(sess.worldTurnReceipts || [])].reverse().find(item =>
-        Number(item.turn ?? item.audit?.turn) === turn)?.receipt?.turn_id || null;
+    const turnReceipt = [...(sess.worldTurnReceipts || [])].reverse().find(item =>
+        Number(item.turn ?? item.audit?.turn) === turn);
+    const turnId = turnReceipt?.receipt?.turn_id
+        || turnReceipt?.audit?.receipt_id || `${sess.id}_${turn}`;
     const startEpoch = Number(sess._worldEpoch) || 0;
     sess.lastWorldAgentTurn = turn;   // set first: a failure must not retry every turn
 

@@ -1,0 +1,161 @@
+[
+  {
+    "name": "clean",
+    "score": 100,
+    "issues": [],
+    "lint": [],
+    "pathways": [],
+    "broken": [],
+    "calibration": []
+  },
+  {
+    "name": "missing start",
+    "score": 100,
+    "issues": [],
+    "lint": [
+      "\"Square\" is unreachable — no chain of exits leads there from the start location.",
+      "\"Shop\" is unreachable — no chain of exits leads there from the start location."
+    ],
+    "pathways": [],
+    "broken": [],
+    "calibration": [
+      "set_start_location",
+      "report_orphan",
+      "report_orphan"
+    ]
+  },
+  {
+    "name": "dangling exit",
+    "score": 89,
+    "issues": [
+      "Travel: connections lack a valid target, mode or positive travel time"
+    ],
+    "lint": [
+      "\"Shop\" leads to \"Square\", but \"Square\" has no way back — the connection works in one direction only. Add the return exit, or tick 1-Way if that is intended.",
+      "\"Shop\" is unreachable — no chain of exits leads there from the start location."
+    ],
+    "pathways": [
+      "Location \"Square\" exits to non-existent \"to Shop\"",
+      "Uni-directional path: \"Shop\" exits to \"Square\", but \"Square\" has no way back."
+    ],
+    "broken": [
+      {
+        "ref": "missing",
+        "source": "Location Square Exit"
+      }
+    ],
+    "calibration": [
+      "add_reciprocal_exit",
+      "report_orphan",
+      "report_directory_gap"
+    ]
+  },
+  {
+    "name": "missing reciprocal",
+    "score": 100,
+    "issues": [],
+    "lint": [
+      "\"Square\" leads to \"Shop\", but \"Shop\" has no way back — the connection works in one direction only. Add the return exit, or tick 1-Way if that is intended.",
+      "\"Shop\" has no exits — a dead end the player can never leave (or unreachable scenery)."
+    ],
+    "pathways": [
+      "Uni-directional path: \"Square\" exits to \"Shop\", but \"Shop\" has no way back."
+    ],
+    "broken": [],
+    "calibration": [
+      "add_reciprocal_exit"
+    ]
+  },
+  {
+    "name": "orphan",
+    "score": 100,
+    "issues": [],
+    "lint": [
+      "\"Cave\" has no exits — a dead end the player can never leave (or unreachable scenery).",
+      "\"Cave\" is unreachable — no chain of exits leads there from the start location."
+    ],
+    "pathways": [],
+    "broken": [],
+    "calibration": [
+      "report_orphan"
+    ]
+  },
+  {
+    "name": "bad parent",
+    "score": 89,
+    "issues": [
+      "Hierarchy: have a missing, self-referential or cross-region parent location"
+    ],
+    "lint": [],
+    "pathways": [],
+    "broken": [],
+    "calibration": [
+      "report_directory_gap"
+    ]
+  },
+  {
+    "name": "thin optional descriptions",
+    "score": 89,
+    "issues": [
+      "Locations: missing a player-facing description or search tags"
+    ],
+    "lint": [
+      "\"Square\" has an empty visible description."
+    ],
+    "pathways": [],
+    "broken": [],
+    "calibration": [
+      "report_directory_gap"
+    ]
+  },
+  {
+    "name": "bad npc location",
+    "score": 100,
+    "issues": [],
+    "lint": [],
+    "pathways": [],
+    "broken": [
+      {
+        "ref": "missing",
+        "source": "NPC Mara Start"
+      }
+    ],
+    "calibration": []
+  },
+  {
+    "name": "bad item location",
+    "score": 100,
+    "issues": [],
+    "lint": [],
+    "pathways": [],
+    "broken": [
+      {
+        "ref": "missing",
+        "source": "NPC Key Start"
+      }
+    ],
+    "calibration": []
+  },
+  {
+    "name": "bad lore",
+    "score": 100,
+    "issues": [],
+    "lint": [
+      "Lore entry #1 has no keyword — it can never trigger."
+    ],
+    "pathways": [],
+    "broken": [],
+    "calibration": []
+  },
+  {
+    "name": "bad lock description",
+    "score": 100,
+    "issues": [],
+    "lint": [
+      "\"Square\" has an exit described as locked, but no required item or check unlock is set. It remains traversable. Configure the exit gate in Locations."
+    ],
+    "pathways": [],
+    "broken": [],
+    "calibration": []
+  }
+]

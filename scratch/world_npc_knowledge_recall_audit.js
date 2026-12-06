@@ -28,6 +28,17 @@ assert(recalled.some(item => item.text.includes('meeting 15')),
     'the latest shared conversation remains available');
 assert(recalled.length <= 10, 'recall respects the NPC prompt budget');
 assert.equal(restored.length, observations.length, 'recall does not rewrite canonical observations');
+const goalMemories = Array.from({ length: 24 }, (_, index) => ({
+    id: `memory_${index}`, text: `Routine observation number ${index} about the path.`
+}));
+goalMemories[8] = { id: 'goal_message',
+    text: 'Mira was asked to tell her neighbors that supper moved indoors.' };
+assert(!select(goalMemories, 'The weather has changed.', 8)
+    .some(item => item.id === 'goal_message'),
+    'the unrelated request alone does not retrieve the older task');
+assert(select(goalMemories, 'The weather has changed. Tell neighbors supper indoors.', 8)
+    .some(item => item.id === 'goal_message'),
+    'an active NPC goal can retrieve its own earlier message without creating a new memory');
 const confirmed = { action_results: [{ action_id: 'act', outcome: 'succeeded' }],
     confirmed_effects: [{ action_id: 'act', type: 'condition_change', result: 'changed',
         payload: { target_id: 'actor' }, event_indices: [0] }],

@@ -21,7 +21,10 @@ async function main() {
         from_id: 'room', to_id: 'player' }] })]);
     assert(result.ok, JSON.stringify(result.errors));
     const id = result.working.getSession('inventory')[0].id;
-    assert.equal(result.working.getEntity(id).state.quantity, 2);
+    const stockId = result.working.getEntity(id).definition.splitFromId;
+    assert(stockId && stockId !== id);
+    assert.equal(result.working.getEntity(stockId).state.quantity, 2);
+    assert.equal(result.working.getEntity(id).state.quantity, 0);
     assert.equal(result.working.getSession('inventory')[0].quantity, 1);
     assert.equal(result.working.getEntitiesByFilter(item => item.definition?.name === 'Book').length, 1);
     let saved;
@@ -29,13 +32,14 @@ async function main() {
         world: candidate.world, session: candidate.session }); });
     assert.equal(session.inventory[0].id, id);
     const replay = structuredClone(saved);
-    result = run([action('take_again', { item_transfer: [{ item_id: id,
+    result = run([action('take_again', { item_transfer: [{ item_id: stockId,
         from_id: 'room', to_id: 'player' }] })], replay.session, replay.world);
     assert(result.ok, JSON.stringify(result.errors));
-    assert.equal(result.working.getEntity(id).state.quantity, 1);
+    assert.equal(result.working.getEntity(stockId).state.quantity, 1);
     assert.equal(result.working.getSession('inventory').reduce((n, item) =>
-        n + (item.id === id ? item.quantity : 0), 0), 2);
-    assert.equal(result.working.getEntitiesByFilter(item => item.definition?.sceneOrigin === 'room').length, 1);
+        n + (item.name === 'Pair of handcuffs' ? item.quantity : 0), 0), 2);
+    assert.equal(new Set(result.working.getSession('inventory').map(item => item.id)).size, 2);
+    assert.equal(result.working.getEntitiesByFilter(item => item.definition?.sceneOrigin === 'room').length, 3);
     let secondSave;
     await result.working.commit(async candidate => { secondSave = structuredClone({
         world: candidate.world, session: candidate.session }); });
@@ -46,14 +50,14 @@ async function main() {
     const dropped = run([action('drop', { item_transfer: [{ item_id: id,
         from_id: 'player', to_id: 'room' }] })], secondSave.session, secondSave.world);
     assert(dropped.ok, JSON.stringify(dropped.errors));
-    assert.equal(dropped.working.getEntity(id).state.quantity, 2);
+    assert.equal(dropped.working.getEntity(id).state.quantity, 1);
     assert.equal(dropped.working.getSession('inventory').reduce((n, item) =>
-        n + (item.id === id ? item.quantity : 0), 0), 1);
+        n + (item.name === 'Pair of handcuffs' ? item.quantity : 0), 0), 1);
     const consumed = run([action('consume', { item_consume: [{ item_id: id,
         actor_id: 'player' }] })], secondSave.session, secondSave.world);
     assert(consumed.ok, JSON.stringify(consumed.errors));
     assert.equal(consumed.working.getSession('inventory').reduce((n, item) =>
-        n + (item.id === id ? item.quantity : 0), 0), 1);
+        n + (item.id === id ? item.quantity : 0), 0), 0);
     const travel = (target, id) => ({ action_id: id, kind: 'travel', status: 'resolved',
         action_effects: { actor_move: [{ actor_id: 'player', to_location_id: target }] } });
     const away = run([travel('hall', 'leave')], secondSave.session, secondSave.world);
@@ -61,19 +65,19 @@ async function main() {
     const awayState = away.working.prepare();
     const back = run([travel('room', 'return')], awayState.session, awayState.world);
     assert(back.ok, JSON.stringify(back.errors));
-    assert.equal(back.working.getEntity(id).state.quantity, 1);
-    assert.equal(back.working.getEntitiesByFilter(item => item.definition?.sceneOrigin === 'room').length, 1);
-    const bad = run([action('remote', { item_transfer: [{ item_id: id,
+    assert.equal(back.working.getEntity(stockId).state.quantity, 1);
+    assert.equal(back.working.getEntitiesByFilter(item => item.definition?.sceneOrigin === 'room').length, 3);
+    const bad = run([action('remote', { item_transfer: [{ item_id: stockId,
         from_id: 'room', to_id: 'keeper' }] })], {
         ...structuredClone(saved.session), entityStates: { ...saved.session.entityStates,
             keeper: { location: 'hall', inventory: [] } } }, saved.world);
     assert(!bad.ok);
     assert.equal(saved.world.entities.filter(item => item.id === id).length, 1);
-    assert.equal(saved.session.entityStates[id].quantity, 2);
-    const invalid = run([action('impossible', { item_transfer: [{ item_id: id,
+    assert.equal(saved.session.entityStates[stockId].quantity, 2);
+    const invalid = run([action('impossible', { item_transfer: [{ item_id: stockId,
         from_id: 'room', to_id: 'player', quantity: 3 }] })], saved.session, saved.world);
     assert(!invalid.ok);
-    assert.equal(saved.session.entityStates[id].quantity, 2);
+    assert.equal(saved.session.entityStates[stockId].quantity, 2);
     const decorative = { id: 'decor', entities: [], locations: [{ id: 'room',
         name: 'Room', description: 'A painted key hangs on the wall.' }] };
     const empty = { id: 'save_b', playerLocation: 'room', inventory: [], entityStates: {},
@@ -256,7 +260,7 @@ async function main() {
     assert(failedSave.ok);
     await assert.rejects(failedSave.working.commit(async () => { throw Error('disk failure'); }), /disk failure/);
     assert.equal(saved.session.inventory.length, 1);
-    assert.equal(saved.session.entityStates[id].quantity, 2);
+    assert.equal(saved.session.entityStates[stockId].quantity, 2);
     let createdSave;
     await staff.working.commit(async candidate => {
         createdSave = structuredClone({ world: candidate.world, session: candidate.session });

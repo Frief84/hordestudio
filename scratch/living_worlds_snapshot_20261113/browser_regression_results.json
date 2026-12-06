@@ -1,0 +1,47 @@
+[
+  {
+    "name": "world_resolved_intent_browser_audit",
+    "exitCode": 0,
+    "durationMs": 5869
+  },
+  {
+    "name": "worlds2_atomic_turn_persistence_browser_audit",
+    "exitCode": 0,
+    "durationMs": 4287
+  },
+  {
+    "name": "worlds2_persistence_browser_audit",
+    "exitCode": 0,
+    "durationMs": 8160
+  },
+  {
+    "name": "worlds2_negated_movement_receipt_browser_audit",
+    "exitCode": 0,
+    "durationMs": 2909
+  },
+  {
+    "name": "worlds2_receipt_boundary_browser_audit",
+    "exitCode": 0,
+    "durationMs": 3180
+  },
+  {
+    "name": "world_npc_reactions_browser_audit",
+    "exitCode": 0,
+    "durationMs": 2314
+  },
+  {
+    "name": "world_npc_goal_tick_browser_audit",
+    "exitCode": 0,
+    "durationMs": 2549
+  },
+  {
+    "name": "living_worlds_rpg_modes_browser_regression",
+    "exitCode": 0,
+    "durationMs": 4263
+  },
+  {
+    "name": "world_linked_chain_browser_audit",
+    "exitCode": 0,
+    "durationMs": 3439
+  }
+]

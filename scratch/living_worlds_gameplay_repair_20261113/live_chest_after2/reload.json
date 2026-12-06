@@ -1,0 +1,305 @@
+{
+  "worldFound": true,
+  "sessionFound": true,
+  "inventory": [
+    {
+      "schemaVersion": 1,
+      "id": "item_schnur",
+      "name": "Schnur",
+      "type": "custom",
+      "subtype": "",
+      "quantity": 1,
+      "description": "",
+      "tags": [],
+      "slot": "",
+      "equipped": false,
+      "weight": 0,
+      "value": 0,
+      "rarity": "common",
+      "damage": "",
+      "damageType": "",
+      "armor": 0,
+      "range": "",
+      "charges": 0,
+      "maxCharges": 0,
+      "durability": 0,
+      "maxDurability": 0,
+      "requirements": {
+        "level": 0,
+        "attributes": {},
+        "skills": {},
+        "text": ""
+      },
+      "modifiers": {
+        "checks": 0,
+        "damage": 0,
+        "armor": 0,
+        "attributes": {},
+        "skills": {},
+        "stats": {},
+        "defenses": {},
+        "resources": {}
+      },
+      "useEffects": []
+    },
+    "Verbindungsstück"
+  ],
+  "playerLocation": "loc_schuppen",
+  "entityStates": {
+    "npc_mara": {
+      "location": "loc_garten",
+      "observations": [],
+      "goal": "Bis Sonntagmittag die Gemüsebeete für einen gemeinsamen Pflanztag vorbereiten und von Jonas die noch ausstehende Schlauchreparatur bekommen.",
+      "goalProgress": 0,
+      "goalDifficulty": 20,
+      "goalAutonomy": "medium",
+      "goalStatus": "active",
+      "goalSteps": [
+        "Beete und Regentonne kontrollieren",
+        "Jonas nach dem Gartenschlauch fragen",
+        "Elif um Hilfe beim Beschriften der Beete bitten",
+        "Pflanztag vorbereiten"
+      ],
+      "goalStepIndex": 0,
+      "goalStepReported": -1,
+      "goalHistory": [],
+      "goalStates": {
+        "Bis Sonntagmittag die Gemüsebeete für einen gemeinsamen Pflanztag vorbereiten und von Jonas die noch ausstehende Schlauchreparatur bekommen.": {
+          "goal": "Bis Sonntagmittag die Gemüsebeete für einen gemeinsamen Pflanztag vorbereiten und von Jonas die noch ausstehende Schlauchreparatur bekommen.",
+          "goalStatus": "active",
+          "goalProgress": 0,
+          "goalDifficulty": 20,
+          "goalAutonomy": "medium",
+          "goalSteps": [
+            "Beete und Regentonne kontrollieren",
+            "Jonas nach dem Gartenschlauch fragen",
+            "Elif um Hilfe beim Beschriften der Beete bitten",
+            "Pflanztag vorbereiten"
+          ],
+          "goalStepIndex": 0,
+          "goalStepReported": -1,
+          "goalBlockedReason": "awaiting_goal_decision",
+          "goalWaitStatus": "awaiting_decision"
+        }
+      },
+      "goalSelection": {
+        "turn": 690,
+        "selectedGoal": "Bis Sonntagmittag die Gemüsebeete für einen gemeinsamen Pflanztag vorbereiten und von Jonas die noch ausstehende Schlauchreparatur bekommen.",
+        "candidates": [
+          {
+            "goal": "Bis Sonntagmittag die Gemüsebeete für einen gemeinsamen Pflanztag vorbereiten und von Jonas die noch ausstehende Schlauchreparatur bekommen.",
+            "score": 46,
+            "factors": {
+              "priority": 50,
+              "urgency": 0,
+              "deadlineBoost": 0,
+              "progress": 0,
+              "ruleScore": 0,
+              "matchedRules": [],
+              "currentBonus": 8,
+              "executable": false,
+              "blocked": false
+            }
+          }
+        ]
+      },
+      "goalBlockedReason": "awaiting_goal_decision",
+      "goalWaitStatus": "awaiting_decision"
+    },
+    "npc_jonas": {
+      "location": "loc_kueche",
+      "observations": [],
+      "goal": "Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt.",
+      "goalProgress": 0,
+      "goalDifficulty": 15,
+      "goalAutonomy": "medium",
+      "goalStatus": "active",
+      "goalSteps": [
+        "Ersatzstück im Schuppen suchen",
+        "Schlauch reparieren",
+        "Mara gegenüber den Unfall zugeben",
+        "Reparatur gemeinsam prüfen"
+      ],
+      "goalStepIndex": 0,
+      "goalStepReported": -1,
+      "goalHistory": [],
+      "goalStates": {
+        "Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt.": {
+          "goal": "Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt.",
+          "goalStatus": "active",
+          "goalProgress": 0,
+          "goalDifficulty": 15,
+          "goalAutonomy": "medium",
+          "goalSteps": [
+            "Ersatzstück im Schuppen suchen",
+            "Schlauch reparieren",
+            "Mara gegenüber den Unfall zugeben",
+            "Reparatur gemeinsam prüfen"
+          ],
+          "goalStepIndex": 0,
+          "goalStepReported": -1,
+          "goalBlockedReason": "awaiting_goal_decision",
+          "goalWaitStatus": "awaiting_decision"
+        }
+      },
+      "goalSelection": {
+        "turn": 690,
+        "selectedGoal": "Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt.",
+        "candidates": [
+          {
+            "goal": "Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt.",
+            "score": 46,
+            "factors": {
+              "priority": 50,
+              "urgency": 0,
+              "deadlineBoost": 0,
+              "progress": 0,
+              "ruleScore": 0,
+              "matchedRules": [],
+              "currentBonus": 8,
+              "executable": false,
+              "blocked": false
+            }
+          }
+        ]
+      },
+      "goalBlockedReason": "awaiting_goal_decision",
+      "goalWaitStatus": "awaiting_decision"
+    },
+    "npc_elif": {
+      "location": "loc_wohnzimmer",
+      "observations": [],
+      "goal": "Ein kleines handgezeichnetes Pflanzenschild-Set für Maras Beete fertigstellen und die beiden anderen für ein gemeinsames Essen im Garten gewinnen.",
+      "goalProgress": 0,
+      "goalDifficulty": 15,
+      "goalAutonomy": "medium",
+      "goalStatus": "active",
+      "goalSteps": [
+        "Die Namen der Pflanzen bei Mara erfragen",
+        "Schilder zeichnen",
+        "Mit Jonas nach geeignetem Holz fragen",
+        "Schilder im Garten aufstellen"
+      ],
+      "goalStepIndex": 0,
+      "goalStepReported": -1,
+      "goalHistory": [],
+      "goalStates": {
+        "Ein kleines handgezeichnetes Pflanzenschild-Set für Maras Beete fertigstellen und die beiden anderen für ein gemeinsames Essen im Garten gewinnen.": {
+          "goal": "Ein kleines handgezeichnetes Pflanzenschild-Set für Maras Beete fertigstellen und die beiden anderen für ein gemeinsames Essen im Garten gewinnen.",
+          "goalStatus": "active",
+          "goalProgress": 0,
+          "goalDifficulty": 15,
+          "goalAutonomy": "medium",
+          "goalSteps": [
+            "Die Namen der Pflanzen bei Mara erfragen",
+            "Schilder zeichnen",
+            "Mit Jonas nach geeignetem Holz fragen",
+            "Schilder im Garten aufstellen"
+          ],
+          "goalStepIndex": 0,
+          "goalStepReported": -1,
+          "goalBlockedReason": "awaiting_goal_decision",
+          "goalWaitStatus": "awaiting_decision"
+        }
+      },
+      "goalSelection": {
+        "turn": 690,
+        "selectedGoal": "Ein kleines handgezeichnetes Pflanzenschild-Set für Maras Beete fertigstellen und die beiden anderen für ein gemeinsames Essen im Garten gewinnen.",
+        "candidates": [
+          {
+            "goal": "Ein kleines handgezeichnetes Pflanzenschild-Set für Maras Beete fertigstellen und die beiden anderen für ein gemeinsames Essen im Garten gewinnen.",
+            "score": 46,
+            "factors": {
+              "priority": 50,
+              "urgency": 0,
+              "deadlineBoost": 0,
+              "progress": 0,
+              "ruleScore": 0,
+              "matchedRules": [],
+              "currentBonus": 8,
+              "executable": false,
+              "blocked": false
+            }
+          }
+        ]
+      },
+      "goalBlockedReason": "awaiting_goal_decision",
+      "goalWaitStatus": "awaiting_decision"
+    },
+    "obj_fenster": {
+      "location": "loc_kueche",
+      "observations": [],
+      "goalStates": {},
+      "goalSelection": {
+        "turn": 690,
+        "selectedGoal": "",
+        "candidates": []
+      }
+    },
+    "obj_apfelbaum": {
+      "location": "loc_garten",
+      "observations": [],
+      "goalStates": {},
+      "goalSelection": {
+        "turn": 690,
+        "selectedGoal": "",
+        "candidates": []
+      }
+    },
+    "obj_kuechentisch": {
+      "location": "loc_kueche",
+      "observations": [
+        {
+          "id": "obs_gossip_news_rel_npc_jonas|obj_fenster_2_obj_kuechentisch",
+          "eventId": "news_rel_npc_jonas|obj_fenster_2",
+          "text": "Relations between Jonas Weber and Fenster have soured.",
+          "sourceType": "told",
+          "source": "told",
+          "sourceNpcId": "npc_jonas",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "hearsay",
+          "confidence": 0.656,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 2,
+            "absoluteMinute": 0
+          },
+          "turn": 2
+        }
+      ],
+      "goalStates": {},
+      "goalSelection": {
+        "turn": 690,
+        "selectedGoal": "",
+        "candidates": []
+      }
+    },
+    "player": {
+      "location": "loc_schuppen",
+      "observations": []
+    },
+    "item_truhe": {
+      "interactableState": "open",
+      "observations": []
+    },
+    "item_verbindungsstueck": {
+      "quantity": 0,
+      "location": "",
+      "observations": []
+    },
+    "item_schnur": {
+      "quantity": 0,
+      "location": "",
+      "observations": []
+    }
+  },
+  "historyLength": 20
+}

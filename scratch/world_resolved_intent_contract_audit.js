@@ -228,6 +228,7 @@ assert.equal(intent.validate({ protocol: 'resolved_intent_v1', steps: [
 const failureBuilder = vm.runInNewContext(`(${functionSource('buildWorldResolvedIntentFailureDraft')})`, {
     worldOutputLanguage: () => 'de'
 });
+const sourceSteps = vm.runInNewContext(`(${functionSource('worldFallbackSourceSteps')})`);
 const fixture = JSON.parse(require('./world-chair-c-engine-2026-11-01-r5.json')[0]
     .bindingResponses[0].request);
 const failedInput = 'Take the north road, then ask Mara about the bell.';
@@ -265,5 +266,28 @@ const compiledUnboundFallback = scene.compile(unboundFallback.draft, { input: fa
     locations: fixture.context.references.filter(ref => ref.type === 'location').map(ref => ref.name),
     now: fixture.context.now, linkedRequired: true, contract: fixture.canonical });
 assert(compiledUnboundFallback.ok, JSON.stringify(compiledUnboundFallback.errors));
+
+const compoundFailureBuilder = vm.runInNewContext(
+    `(${functionSource('buildWorldResolvedIntentFailureDraft')})`, {
+        worldOutputLanguage: () => 'de', worldFallbackSourceSteps: sourceSteps
+    });
+const compoundFallback = compoundFailureBuilder(failedInput, {}, true,
+    new Error('unknown_intent_item'), { steps: [
+        { source_quote: 'Take the north road', kind: 'travel' },
+        { source_quote: 'ask Mara about the bell.', kind: 'question' }
+    ] });
+assert.equal(compoundFallback.draft.actions.length, 2);
+assert.equal(compoundFallback.draft.actions.map(action => action.request).join(''), failedInput);
+assert(compoundFallback.draft.actions.every(action => !Object.keys(action.effects).length));
+const boundCompoundFallback = binding.bind(compoundFallback.draft, { ...fixture.context,
+    input: failedInput, turnId: 'resolved_intent_compound_fallback', playerName: '',
+    prepareCertainEffects: true }, fixture.canonical);
+assert(boundCompoundFallback.ok, JSON.stringify(boundCompoundFallback.errors));
+const compiledCompoundFallback = scene.compile(boundCompoundFallback.draft, { input: failedInput,
+    location: fixture.context.playerLocation, playerStart: fixture.context.playerLocation,
+    present: fixture.context.presentCharacterIds || [],
+    locations: fixture.context.references.filter(ref => ref.type === 'location').map(ref => ref.name),
+    now: fixture.context.now, linkedRequired: true, contract: fixture.canonical });
+assert(compiledCompoundFallback.ok, JSON.stringify(compiledCompoundFallback.errors));
 
 console.log(`PASS ResolvedIntent contract across ${cases.length} language/compound variants and invalid-reference guards`);

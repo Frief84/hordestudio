@@ -162,10 +162,13 @@ const language = process.env.HORDE_CHAIN_LANGUAGE === 'en' ? 'en' : 'de';
             const secondState = { location: active().playerLocation, outfit: active().outfit };
             const versionBeforeInvalid = active().worldStateVersion;
             const historyBeforeInvalid = active().history.length;
+            const receiptsBeforeInvalid = active().worldTurnReceipts.length;
             document.getElementById('world-user-input').value = 'I inspect the seal.';
             await executeWorldTurn();
             const invalid = { diagnostic: structuredClone(active().worldCallDiagnostics?.at(-1) || null),
                 version: active().worldStateVersion, history: active().history.length,
+                receipts: active().worldTurnReceipts.length,
+                inputValue: document.getElementById('world-user-input').value,
                 location: active().playerLocation,
                 text: active().history.at(-1)?.text || '',
                 receipt: structuredClone(active().worldTurnReceipts.at(-1)?.receipt || null),
@@ -178,6 +181,7 @@ const language = process.env.HORDE_CHAIN_LANGUAGE === 'en' ? 'en' : 'de';
             const saved = (await HordeDB.get(`worldInstance:${world.id}`))?.sessions
                 ?.find(item => item.id === active().id);
             return { calls, intentCalls, firstState, secondState, versionBeforeInvalid, historyBeforeInvalid,
+                receiptsBeforeInvalid,
                 invalid, recovered, location: active().playerLocation, guide: active().entityStates.guide_1?.location,
                 inventory: active().inventory, gate: active().unlockedExits?.archive_gate,
                 savedLocation: saved?.playerLocation, savedGuide: saved?.entityStates?.guide_1?.location,
@@ -208,23 +212,17 @@ const language = process.env.HORDE_CHAIN_LANGUAGE === 'en' ? 'en' : 'de';
             ['succeeded', 'blocked'], JSON.stringify(result));
         assert.equal(result.secondState.location, 'archive', JSON.stringify(result));
         assert.equal(result.secondState.outfit, 'blue coat', JSON.stringify(result));
-        assert.equal(result.invalid.diagnostic, null, JSON.stringify(result.invalid));
-        assert.equal(result.invalid.intentReason, 'WORLD_INTENT_INVALID_JSON',
+        assert.equal(result.invalid.diagnostic?.errorCode, 'WORLD_INTENT_INVALID_JSON',
             JSON.stringify(result.invalid));
-        assert(result.invalid.text.includes(language === 'de'
-            ? 'in der Welt verändert sich nichts' : 'nothing in the world changes'),
-            JSON.stringify(result.invalid));
-        assert.equal(result.invalid.receipt?.action_resolution?.status,
-            'needs_clarification', JSON.stringify(result.invalid));
-        assert.equal(result.invalid.receipt?.confirmed_effects?.length, 0,
-            JSON.stringify(result.invalid));
-        assert.equal(result.invalid.version, result.versionBeforeInvalid + 1, JSON.stringify(result));
-        assert.equal(result.invalid.history, result.historyBeforeInvalid + 2, JSON.stringify(result));
+        assert.equal(result.invalid.inputValue, 'I inspect the seal.', JSON.stringify(result.invalid));
+        assert.equal(result.invalid.version, result.versionBeforeInvalid, JSON.stringify(result));
+        assert.equal(result.invalid.history, result.historyBeforeInvalid, JSON.stringify(result));
+        assert.equal(result.invalid.receipts, result.receiptsBeforeInvalid, JSON.stringify(result));
         assert.equal(result.invalid.location, 'archive', JSON.stringify(result));
         assert(result.recovered?.turnResolution?.status, JSON.stringify(result));
         assert.equal(result.outfit, 'blue coat', JSON.stringify(result));
         assert.equal(result.savedOutfit, 'blue coat', JSON.stringify(result));
         assert.equal(result.savedVersion, result.recovered.world_state_version, JSON.stringify(result));
-        console.log(`PASS linked chain (${language}), partial failure, invalid JSON safe turn, retry and durable save`);
+        console.log(`PASS linked chain (${language}), partial failure, invalid JSON rollback, retry and durable save`);
     } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

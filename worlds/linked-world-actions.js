@@ -99,17 +99,19 @@ function seedAuthoredSceneItems(working, locationId, sessionId) {
         if (!name || name.length > 160 || !Number.isInteger(quantity)
             || quantity < 1 || quantity > 100) continue;
         const containerId = typeof raw === 'object' ? raw.containerId || raw.container_id : undefined;
+        const anchorId = typeof raw === 'object' ? raw.anchorId || raw.anchor_id : undefined;
         const blockedBy = typeof raw === 'object' ? raw.blockedBy || raw.blocked_by : undefined;
-        const key = JSON.stringify([itemKey(name), containerId || '', blockedBy || '']);
+        const key = JSON.stringify([itemKey(name), containerId || '', blockedBy || '', anchorId || '']);
         const prior = grouped.get(key);
         grouped.set(key, { name, quantity: (prior?.quantity || 0) + quantity,
             description: typeof raw === 'object' ? raw.description : '',
             reachable: prior?.reachable === false || typeof raw === 'object'
                 && raw?.reachable === false ? false : true,
-            containerId, blockedBy });
+            containerId, blockedBy, anchorId });
     }
     const used = new Set(working.entityIds());
-    for (const { name, quantity, description, reachable, containerId, blockedBy } of grouped.values()) {
+    for (const { name, quantity, description, reachable, containerId, blockedBy,
+        anchorId } of grouped.values()) {
         if (quantity > 100) continue;
         const existing = working.getEntitiesByFilter(entity => entity.definition?.type === 'item'
             && (!entity.definition.sessionOrigin || entity.definition.sessionOrigin === sessionId)
@@ -118,6 +120,8 @@ function seedAuthoredSceneItems(working, locationId, sessionId) {
                 === (containerId || '')
             && (entity.state?.blockedBy || entity.definition?.properties?.blockedBy || '')
                 === (blockedBy || '')
+            && (entity.state?.anchorId || entity.definition?.properties?.anchorId || '')
+                === (anchorId || '')
             && (entity.state?.location === locationId
                 || [entity.definition.locationId, entity.definition.location,
                     entity.definition.startLocation].includes(locationId)));
@@ -135,6 +139,7 @@ function seedAuthoredSceneItems(working, locationId, sessionId) {
                 ...(reachable === false ? { properties: { reachable: false } } : {}) };
             entity.state = { location: locationId, quantity,
                 ...(safeId(containerId) ? { containerId } : {}),
+                ...(safeId(anchorId) ? { anchorId, spatialRelation: 'on' } : {}),
                 ...(safeId(blockedBy) ? { blockedBy } : {}) };
         });
     }
@@ -196,7 +201,8 @@ function createWorldEffectRegistry(legacyEffectKeys = [], capability = null) {
         const guardedReduce = (payload, working, context) => {
             const policy = registryApi.moduleVerdict(name,
                 context.worldModules || working.getWorld('gameRules')?.modules);
-            if (!policy.ok) throw new Error(policy.reason);
+            if (!policy.ok) throw context.allowPartialRecovery === true
+                ? new BlockedAction(policy.reason) : new Error(policy.reason);
             return reduce(payload, working, context);
         };
         registryApi.bindTechnicalOperation(name, validate, guardedReduce);
@@ -504,10 +510,16 @@ function createWorldEffectRegistry(legacyEffectKeys = [], capability = null) {
         && ids(value?.from_id, value?.to_id)
         && (value.actor_id === undefined || safeId(value.actor_id))
         && (value.container_id === undefined || safeId(value.container_id))
+        && (value.anchor_id === undefined || safeId(value.anchor_id))
+        && (value.from_anchor_id === undefined || safeId(value.from_anchor_id))
+        && (value.relation === undefined || ['on', 'under', 'near'].includes(value.relation))
         && (value.quantity === undefined || Number.isInteger(value.quantity)
             && value.quantity > 0 && value.quantity <= 100), (value, working) => {
         const quantity = value.quantity || 1;
-        if (value.from_id === value.to_id) throw new BlockedAction('same_transfer_endpoint');
+        if (value.relation && !value.anchor_id)
+            throw new BlockedAction('invalid_item_placement');
+        if (value.from_id === value.to_id && !value.anchor_id)
+            throw new BlockedAction('same_transfer_endpoint');
         const sourceEntity = working.getEntity(value.from_id).definition;
         const destinationEntity = working.getEntity(value.to_id).definition;
         const sourceIsActor = value.from_id === 'player' || sourceEntity?.type === 'npc';
@@ -576,8 +588,12 @@ function createWorldEffectRegistry(legacyEffectKeys = [], capability = null) {
         const looseItem = itemEntity.definition?.type === 'item'
             && placement(itemEntity) === value.from_id;
         const destinationIsLocation = !!working.getLocation(value.to_id).definition;
-        const itemContainer = itemEntity.state?.containerId
-            || itemEntity.definition?.properties?.containerId;
+        const itemContainer = own(itemEntity.state, 'containerId')
+            ? itemEntity.state.containerId : itemEntity.definition?.properties?.containerId;
+        const currentAnchor = own(itemEntity.state, 'anchorId')
+            ? itemEntity.state.anchorId : itemEntity.definition?.properties?.anchorId || '';
+        if (value.from_anchor_id && currentAnchor !== value.from_anchor_id)
+            throw new BlockedAction('item_source_relation_mismatch');
         const barrierId = itemEntity.state?.blockedBy
             || itemEntity.definition?.properties?.blockedBy;
         const passable = id => {
@@ -600,6 +616,52 @@ function createWorldEffectRegistry(legacyEffectKeys = [], capability = null) {
                 || container.definition.locationId || container.definition.location
                 || container.definition.startLocation) !== value.to_id || !passable(value.container_id))
                 throw new BlockedAction('container_unavailable');
+        }
+        if (value.anchor_id) {
+            const anchor = working.getEntity(value.anchor_id);
+            const anchorPlace = anchor.state?.location || anchor.definition?.locationId
+                || anchor.definition?.location || anchor.definition?.startLocation;
+            if (!destinationIsLocation || value.container_id || !anchor.definition
+                || anchorPlace !== actionPlace || anchorPlace !== value.to_id
+                || anchor.state?.reachable === false
+                || anchor.definition?.properties?.reachable === false
+                || value.anchor_id === resolvedId)
+                throw new BlockedAction('item_anchor_unavailable');
+        }
+        if (sourceIsLocation && destinationIsLocation) {
+            if (value.from_id !== value.to_id || value.from_id !== actionPlace
+                || !looseItem || itemContainer || !value.anchor_id)
+                throw new BlockedAction('invalid_spatial_transfer');
+            if (currentAnchor === value.anchor_id
+                && (itemEntity.state?.spatialRelation || 'on') === (value.relation || 'on'))
+                throw new BlockedAction('item_already_placed');
+            const available = Number(itemEntity.state?.quantity
+                ?? itemEntity.definition?.quantity ?? 1);
+            if (!Number.isInteger(available) || available < quantity)
+                throw new BlockedAction('item_not_held_or_present');
+            let movedId = resolvedId;
+            if (available > quantity) {
+                let suffix = 2;
+                while (working.getEntity(`${resolvedId}_${suffix}`).definition) suffix++;
+                movedId = `${resolvedId}_${suffix}`;
+                if (!safeId(movedId)) throw new BlockedAction('item_instance_id_exhausted');
+                working.writeEntity(resolvedId, entity => {
+                    entity.state ||= {}; entity.state.quantity = available - quantity;
+                });
+                working.writeEntity(movedId, entity => {
+                    entity.definition = { ...copy(itemEntity.definition), id: movedId,
+                        splitFromId: resolvedId };
+                    entity.state = { ...copy(itemEntity.state || {}), quantity: 0, location: '' };
+                });
+            }
+            working.writeEntity(movedId, entity => {
+                entity.state ||= {}; entity.state.location = value.to_id;
+                entity.state.quantity = quantity;
+                entity.state.anchorId = value.anchor_id;
+                entity.state.spatialRelation = value.relation || 'on';
+                delete entity.state.containerId;
+            });
+            return;
         }
         if (destinationIsLocation && itemEntity.definition?.type === 'item'
             && Number(itemEntity.state?.quantity || 0) > 0
@@ -638,6 +700,23 @@ function createWorldEffectRegistry(legacyEffectKeys = [], capability = null) {
         if (looseItem && sourceBefore < quantity) throw new BlockedAction('item_not_held_or_present');
         if (!looseItem && inventoryUnits(sourceInventory, sourceReference) < quantity)
             throw new BlockedAction('item_not_held_or_present');
+        // A registered stock record can represent several identical units.
+        // Moving one unit must not put its ID both at the source and in a hand.
+        let movedId = resolvedId;
+        if (looseItem && sourceBefore > quantity && !destinationIsLocation) {
+            let suffix = 2;
+            while (working.getEntity(`${resolvedId}_${suffix}`).definition) suffix++;
+            movedId = `${resolvedId}_${suffix}`;
+            if (!safeId(movedId)) throw new BlockedAction('item_instance_id_exhausted');
+            working.writeEntity(movedId, entity => {
+                entity.definition = { ...copy(itemEntity.definition), id: movedId,
+                    splitFromId: resolvedId };
+                entity.state = { ...copy(itemEntity.state || {}), location: '', quantity: 0 };
+                entity.state.containerId = '';
+                entity.state.anchorId = '';
+                entity.state.spatialRelation = '';
+            });
+        }
         if (value.from_id === 'player') working.writeSession('inventory', field => {
             const inventory = field.value || [];
             removeInventoryUnits(inventory, sourceReference, quantity);
@@ -652,19 +731,26 @@ function createWorldEffectRegistry(legacyEffectKeys = [], capability = null) {
                 entity.state.location = value.to_id;
                 entity.state.quantity = Number(entity.state.quantity || 0) + quantity;
                 if (value.container_id) entity.state.containerId = value.container_id;
-                else delete entity.state.containerId;
+                else entity.state.containerId = '';
+                if (value.anchor_id) {
+                    entity.state.anchorId = value.anchor_id;
+                    entity.state.spatialRelation = value.relation || 'on';
+                } else {
+                    entity.state.anchorId = '';
+                    entity.state.spatialRelation = '';
+                }
             });
             else throw new Error('unregistered_loose_item');
         } else if (value.to_id === 'player') working.writeSession('inventory', field => {
             field.value ||= [];
             if (itemEntity.definition?.type === 'item')
-                field.value.push({ id: resolvedId, name: transferName, quantity });
+                field.value.push({ id: movedId, name: transferName, quantity });
             else for (let count = 0; count < quantity; count++) field.value.push(transferName);
         });
         else if (working.getEntity(value.to_id).definition) working.writeEntity(value.to_id, entity => {
             entity.state ||= {}; entity.state.inventory ||= [];
             if (itemEntity.definition?.type === 'item')
-                entity.state.inventory.push({ id: resolvedId, name: transferName, quantity });
+                entity.state.inventory.push({ id: movedId, name: transferName, quantity });
             else for (let count = 0; count < quantity; count++)
                 entity.state.inventory.push(transferName);
         });
@@ -673,7 +759,11 @@ function createWorldEffectRegistry(legacyEffectKeys = [], capability = null) {
             entity.state ||= {};
             entity.state.quantity = sourceBefore - quantity;
             entity.state.location = entity.state.quantity ? value.from_id : '';
-            if (!entity.state.quantity) delete entity.state.containerId;
+            if (!entity.state.quantity) entity.state.containerId = '';
+            if (!entity.state.quantity) {
+                entity.state.anchorId = '';
+                entity.state.spatialRelation = '';
+            }
         });
         const sourceAfter = looseItem ? Number(working.getEntity(resolvedId).state?.quantity || 0)
             : inventoryUnits(value.from_id === 'player' ? working.getSession('inventory')
@@ -1432,6 +1522,8 @@ function executeLinkedActions(plan, world, session, context = {}) {
         let appliedOperations = [];
         let executedOperations = [];
         let actionMoves = [];
+        let itemEffectBefore = null;
+        let itemEffectAfter = null;
         try {
             if ((action.state_conditions || []).some(condition => !facts.test(condition, working)))
                 throw new BlockedAction('state_condition_not_met');
@@ -1706,6 +1798,8 @@ function executeLinkedActions(plan, world, session, context = {}) {
                 throw error;
             }
             applyCheckCosts();
+            if (operations.some(operation => operation.type === 'item_transfer'))
+                itemEffectBefore = working.prepare();
             const applied = effects.run(operations, working, { ...context, capability, turnTimeBudget,
                 dynamicDiscovery,
                 actionOperations: operations,
@@ -1723,6 +1817,7 @@ function executeLinkedActions(plan, world, session, context = {}) {
                     if (causes.length !== 1) throw new Error('unwitnessed_event_rule_cause');
                     return applyAuthoredRules(causes[0], state, action.action_id);
                 } : context.onEvent });
+            if (itemEffectBefore) itemEffectAfter = working.prepare();
             executedOperations = applied.applied.map((operation, index) => ({
                 ...copy(operation), origin: index < operations.length ? 'proposal' : 'reducer',
                 result: applied.changes[index] ? 'changed' : 'no_change',
@@ -1765,6 +1860,11 @@ function executeLinkedActions(plan, world, session, context = {}) {
                     'event_emit', 'time_advance', 'time_skip_minutes', 'ledger_update',
                     'memory_write', 'npc_observations', 'world_events'
                 ].includes(effect.type));
+                const requiredItemEffects = (context.requiredItemEffects || []).filter(item =>
+                    item.request && String(action.request || '').includes(item.request));
+                if (requiredItemEffects.some(item => !executedOperations.some(effect =>
+                    effect.type === item.type && effect.result === 'changed')))
+                    throw new Error('unverified_item_effect');
                 const completed = plan.events.filter(event => event.action_id === action.action_id
                     && event.status === 'completed');
                 const responseLinked = (!!String(action.request || '').trim()
@@ -1777,6 +1877,8 @@ function executeLinkedActions(plan, world, session, context = {}) {
                     && !!String(passage.text || '').trim());
                 const witnessedInteraction = responseLinked && completed.some(event =>
                     event.type === 'interaction' && event.actor_id === 'player'
+                    && !['continue', 'look', 'init'].includes(
+                        String(action.request || '').trim().toLowerCase())
                     && (context.allowPartialRecovery !== true
                         || !!String(event.action || '').trim())
                     && witnessedPassage(event));
@@ -1950,25 +2052,53 @@ function executeLinkedActions(plan, world, session, context = {}) {
         if (actual === 'succeeded') verifiedEvents.push(...plan.events
             .filter(event => event.action_id === action.action_id && event.status === 'completed')
             .map(copy));
+        const actionEvents = plan.events.filter(event => event.action_id === action.action_id);
         if (actual === 'succeeded') for (const operation of executedOperations) {
+            const itemCandidates = operation.type === 'item_transfer' && itemEffectBefore
+                ? (itemEffectBefore.world.entities || []).filter(entity => entity.type === 'item'
+                    && (entity.id === operation.payload.item_id
+                        || itemKey(entity.name) === itemKey(operation.payload.item_id))
+                    && (entity.id === operation.payload.item_id
+                        || (itemEffectBefore.session.entityStates?.[entity.id]?.location
+                            || entity.locationId || entity.startLocation) === operation.payload.from_id))
+                : [];
+            const resolvedItemId = itemCandidates.length === 1 ? itemCandidates[0].id : null;
             const eventIndices = events.flatMap((event, index) => event.action_id === action.action_id
                 && (operation.origin !== 'reducer' || event.id === operation.proof_event_id)
                 && witnessed(operation, [event], actionMoves) ? [index] : []);
             confirmedEffects.push({ action_id: action.action_id,
-                source: (context.worldActionIds || []).includes(action.action_id) ? 'reaction' : 'player',
+                source: (context.worldActionIds || []).includes(action.action_id) ? 'reaction'
+                    : operation.payload?.actor_id && operation.payload.actor_id !== 'player'
+                        ? 'npc' : 'player',
+                actor_id: operation.payload?.actor_id || actionEvents[0]?.actor_id || 'player',
                 type: operation.type, payload: copy(operation.payload), origin: operation.origin,
                 result: operation.result, event_indices: eventIndices,
+                ...(resolvedItemId && itemEffectAfter
+                    ? { resolved_item_id: resolvedItemId,
+                        item_state_before: copy(itemEffectBefore.session.entityStates?.[
+                            resolvedItemId] || null),
+                        item_state_after: copy(itemEffectAfter.session.entityStates?.[
+                            resolvedItemId] || null),
+                        split_instances: (itemEffectAfter.world.entities || []).filter(entity =>
+                            entity.splitFromId === resolvedItemId
+                            && !(itemEffectBefore.world.entities || []).some(before =>
+                                before.id === entity.id)).map(entity => ({ id: entity.id,
+                                state: copy(itemEffectAfter.session.entityStates?.[entity.id] || null) })) }
+                    : {}),
                 ...(operation.cause_event_id ? { cause_event_id: operation.cause_event_id } : {}) });
         }
         if (actual === 'succeeded' && appliedOperations.length) {
-            const actionEvents = plan.events.filter(event => event.action_id === action.action_id);
             const supported = appliedOperations.filter(operation => witnessed(operation, actionEvents,
                 actionMoves));
             if (supported.length) {
                 try {
                     workingApi.assertWorldModelInvariants(world, session, working.prepare());
                     verifiedEffects.push({ action_id: action.action_id,
-                        source: (context.worldActionIds || []).includes(action.action_id) ? 'reaction' : 'player',
+                        source: (context.worldActionIds || []).includes(action.action_id) ? 'reaction'
+                            : supported.some(effect => effect.payload?.actor_id
+                                && effect.payload.actor_id !== 'player') ? 'npc' : 'player',
+                        actor_id: supported.find(effect => effect.payload?.actor_id)?.payload.actor_id
+                            || actionEvents[0]?.actor_id || 'player',
                         request: action.request, kind: action.kind,
                         effects: supported.map(copy) });
                 } catch (error) {

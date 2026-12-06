@@ -1,0 +1,176 @@
+{
+  "status": 200,
+  "elapsedMs": 139678,
+  "brief": "Create a small playable fantasy village named Bellford. Include exactly five places: Village Square, Inn, Inn Kitchen (a room inside Inn), Smithy, and River Gate. Connect all places with bidirectional walk exits; make Village Square the start. Add exactly five NPCs: innkeeper Mara at Inn, cook Tomas at Inn Kitchen, smith Ivo at Smithy, guard Lea at River Gate, and trader Nia at Village Square. Give each a valid start and home location, a goal, and a daily schedule. Add one brass key item at Inn Kitchen and one lore entry about the old bridge. Do not invent more places or people.",
+  "content": "{\n  \"name\": \"Bellford\",\n  \"description\": \"A quaint, bustling village nestled along a river, Bellford is a place of warmth and commerce where travelers and locals alike find solace and trade.\",\n  \"dmPrompt\": \"Narrate the village of Bellford with a vivid, sensory-rich style. Emphasize the daily life and routines of villagers, and the interactions between NPCs and players. Ensure all locations are fully described and accessible, with clear pathways between them.\",\n  \"authorNote\": \"Focus on the charm and simplicity of Bellford. NPCs should be engaging and have distinct personalities, but avoid overly complex backstories or quests. Keep the village atmosphere cozy and welcoming.\",\n  \"locations\": [\n    {\n      \"id\": \"village_square\",\n      \"name\": \"Village Square\",\n      \"mapType\": \"area\",\n      \"description\": \"The heart of Bellford, the village square is a lively place filled with the sounds of chatter and the aroma of freshly baked bread. A large oak tree provides shade for those seeking rest.\",\n      \"appearance\": \"A central gathering place with a well, a few benches, and a small market stall.\",\n      \"items\": [],\n      \"access\": {\"default\":\"open\"},\n      \"exits\": [{\"targetLocationId\":\"inn\",\"text\":\"to Inn\",\"travelTime\":2,\"mode\":\"walk\",\"isOneWay\":false,\"lockState\":\"unlocked\"}]\n    },\n    {\n      \"id\": \"inn\",\n      \"name\": \"The Bellford Inn\",\n      \"mapType\": \"building\",\n      \"description\": \"A cozy inn with a warm fireplace and inviting scent of pine. Innkeeper Mara greets visitors with a friendly smile.\",\n      \"appearance\": \"A small building with a wooden sign hanging above the door and a few lanterns glowing in the windows.\",\n      \"items\": [],\n      \"access\": {\"default\":\"open\"},\n      \"exits\": [{\"targetLocationId\":\"village_square\",\"text\":\"to Village Square\",\"travelTime\":2,\"mode\":\"walk\",\"isOneWay\":false,\"lockState\":\"unlocked\"},{\"targetLocationId\":\"inn_kitchen\",\"text\":\"to Inn Kitchen\",\"travelTime\":1,\"mode\":\"walk\",\"isOneWay\":false,\"lockState\":\"unlocked\"}]\n    },\n    {\n      \"id\": \"inn_kitchen\",\n      \"name\": \"Inn Kitchen\",\n      \"parentLocationId\": \"inn\",\n      \"mapType\": \"room\",\n      \"description\": \"The kitchen of the Bellford Inn, filled with the mouthwatering smells of baking bread and simmering stews.\",\n      \"appearance\": \"A small, busy room with a large stove and a variety of pots and pans.\",\n      \"items\": [\"brass_key\"],\n      \"access\": {\"default\":\"deny\",\"npcs\":{\"innkeeper_mara\":\"allow\"}},\n      \"exits\": [{\"targetLocationId\":\"inn\",\"text\":\"to Inn\",\"travelTime\":1,\"mode\":\"walk\",\"isOneWay\":false,\"lockState\":\"unlocked\"}]\n    },\n    {\n      \"id\": \"smithy\",\n      \"name\": \"Smithy\",\n      \"mapType\": \"building\",\n      \"description\": \"The smithy of Bellford is where the village's blacksmith, Ivo, works his magic, forging tools and weapons.\",\n      \"appearance\": \"A sturdy building with smoke billowing from the chimney and the sound of hammering metal echoing inside.\",\n      \"items\": [],\n      \"access\": {\"default\":\"open\"},\n      \"exits\": [{\"targetLocationId\":\"village_square\",\"text\":\"to Village Square\",\"travelTime\":3,\"mode\":\"walk\",\"isOneWay\":false,\"lockState\":\"unlocked\"}]\n    },\n    {\n      \"id\": \"river_gate\",\n      \"name\": \"River Gate\",\n      \"mapType\": \"transit\",\n      \"description\": \"The river gate is the sole entry point to Bellford from the south, guarded by the vigilant Lea.\",\n      \"appearance\": \"A sturdy wooden gate with a guardhouse beside it and the sound of rushing water nearby.\",\n      \"items\": [],\n      \"access\": {\"default\":\"allow\"},\n      \"exits\": [{\"targetLocationId\":\"village_square\",\"text\":\"to Village Square\",\"travelTime\":4,\"mode\":\"walk\",\"isOneWay\":false,\"lockState\":\"unlocked\"}]\n    }\n  ],\n  \"entities\": [\n    {\n      \"id\": \"innkeeper_mara\",\n      \"name\": \"Mara\",\n      \"type\": \"npc\",\n      \"locationId\": \"inn\",\n      \"description\": \"Mara, the innkeeper, is a cheerful woman with a warm smile. She is always ready to serve a drink or a meal to weary travelers.\"\n    },\n    {\n      \"id\": \"cook_tomas\",\n      \"name\": \"Tomas\",\n      \"type\": \"npc\",\n      \"locationId\": \"inn_kitchen\",\n      \"description\": \"Tomas is the cook at the Bellford Inn, a short, stout man with a passion for cooking. He can often be found preparing meals in the kitchen.\"\n    },\n    {\n      \"id\": \"smith_ivo\",\n      \"name\": \"Ivo\",\n      \"type\": \"npc\",\n      \"locationId\": \"smithy\",\n      \"description\": \"Ivo is the blacksmith of Bellford, a burly man with calloused hands and a steady eye for detail. He is skilled in crafting weapons and tools.\"\n    },\n    {\n      \"id\": \"guard_lea\",\n      \"name\": \"Lea\",\n      \"type\": \"npc\",\n      \"locationId\": \"river_gate\",\n      \"description\": \"Lea is the guard at the river gate, a vigilant and serious woman who ensures only those with permission enter Bellford from the south.\"\n    },\n    {\n      \"id\": \"trader_nia\",\n      \"name\": \"Nia\",\n      \"type\": \"npc\",\n      \"locationId\": \"village_square\",\n      \"description\": \"Nia is a trader who often sets up her stall in the village square, selling various goods and wares to the villagers and travelers.\"\n    }\n  ],\n  \"lorebook\": [\n    {\n      \"keyword\": \"Old Bridge\",\n      \"text\": \"Legend has it that long ago, there was an old wooden bridge that connected Bellford to the other side of the river. The bridge has since fallen into disrepair, but some say it still stands as a crumbling testament to the village's history.\"\n    }\n  ]\n}",
+  "world": {
+    "name": "Bellford",
+    "description": "A quaint, bustling village nestled along a river, Bellford is a place of warmth and commerce where travelers and locals alike find solace and trade.",
+    "dmPrompt": "Narrate the village of Bellford with a vivid, sensory-rich style. Emphasize the daily life and routines of villagers, and the interactions between NPCs and players. Ensure all locations are fully described and accessible, with clear pathways between them.",
+    "authorNote": "Focus on the charm and simplicity of Bellford. NPCs should be engaging and have distinct personalities, but avoid overly complex backstories or quests. Keep the village atmosphere cozy and welcoming.",
+    "locations": [
+      {
+        "id": "village_square",
+        "name": "Village Square",
+        "mapType": "area",
+        "description": "The heart of Bellford, the village square is a lively place filled with the sounds of chatter and the aroma of freshly baked bread. A large oak tree provides shade for those seeking rest.",
+        "appearance": "A central gathering place with a well, a few benches, and a small market stall.",
+        "items": [],
+        "access": {
+          "default": "open"
+        },
+        "exits": [
+          {
+            "targetLocationId": "inn",
+            "text": "to Inn",
+            "travelTime": 2,
+            "mode": "walk",
+            "isOneWay": false,
+            "lockState": "unlocked"
+          }
+        ]
+      },
+      {
+        "id": "inn",
+        "name": "The Bellford Inn",
+        "mapType": "building",
+        "description": "A cozy inn with a warm fireplace and inviting scent of pine. Innkeeper Mara greets visitors with a friendly smile.",
+        "appearance": "A small building with a wooden sign hanging above the door and a few lanterns glowing in the windows.",
+        "items": [],
+        "access": {
+          "default": "open"
+        },
+        "exits": [
+          {
+            "targetLocationId": "village_square",
+            "text": "to Village Square",
+            "travelTime": 2,
+            "mode": "walk",
+            "isOneWay": false,
+            "lockState": "unlocked"
+          },
+          {
+            "targetLocationId": "inn_kitchen",
+            "text": "to Inn Kitchen",
+            "travelTime": 1,
+            "mode": "walk",
+            "isOneWay": false,
+            "lockState": "unlocked"
+          }
+        ]
+      },
+      {
+        "id": "inn_kitchen",
+        "name": "Inn Kitchen",
+        "parentLocationId": "inn",
+        "mapType": "room",
+        "description": "The kitchen of the Bellford Inn, filled with the mouthwatering smells of baking bread and simmering stews.",
+        "appearance": "A small, busy room with a large stove and a variety of pots and pans.",
+        "items": [
+          "brass_key"
+        ],
+        "access": {
+          "default": "deny",
+          "npcs": {
+            "innkeeper_mara": "allow"
+          }
+        },
+        "exits": [
+          {
+            "targetLocationId": "inn",
+            "text": "to Inn",
+            "travelTime": 1,
+            "mode": "walk",
+            "isOneWay": false,
+            "lockState": "unlocked"
+          }
+        ]
+      },
+      {
+        "id": "smithy",
+        "name": "Smithy",
+        "mapType": "building",
+        "description": "The smithy of Bellford is where the village's blacksmith, Ivo, works his magic, forging tools and weapons.",
+        "appearance": "A sturdy building with smoke billowing from the chimney and the sound of hammering metal echoing inside.",
+        "items": [],
+        "access": {
+          "default": "open"
+        },
+        "exits": [
+          {
+            "targetLocationId": "village_square",
+            "text": "to Village Square",
+            "travelTime": 3,
+            "mode": "walk",
+            "isOneWay": false,
+            "lockState": "unlocked"
+          }
+        ]
+      },
+      {
+        "id": "river_gate",
+        "name": "River Gate",
+        "mapType": "transit",
+        "description": "The river gate is the sole entry point to Bellford from the south, guarded by the vigilant Lea.",
+        "appearance": "A sturdy wooden gate with a guardhouse beside it and the sound of rushing water nearby.",
+        "items": [],
+        "access": {
+          "default": "allow"
+        },
+        "exits": [
+          {
+            "targetLocationId": "village_square",
+            "text": "to Village Square",
+            "travelTime": 4,
+            "mode": "walk",
+            "isOneWay": false,
+            "lockState": "unlocked"
+          }
+        ]
+      }
+    ],
+    "entities": [
+      {
+        "id": "innkeeper_mara",
+        "name": "Mara",
+        "type": "npc",
+        "locationId": "inn",
+        "description": "Mara, the innkeeper, is a cheerful woman with a warm smile. She is always ready to serve a drink or a meal to weary travelers."
+      },
+      {
+        "id": "cook_tomas",
+        "name": "Tomas",
+        "type": "npc",
+        "locationId": "inn_kitchen",
+        "description": "Tomas is the cook at the Bellford Inn, a short, stout man with a passion for cooking. He can often be found preparing meals in the kitchen."
+      },
+      {
+        "id": "smith_ivo",
+        "name": "Ivo",
+        "type": "npc",
+        "locationId": "smithy",
+        "description": "Ivo is the blacksmith of Bellford, a burly man with calloused hands and a steady eye for detail. He is skilled in crafting weapons and tools."
+      },
+      {
+        "id": "guard_lea",
+        "name": "Lea",
+        "type": "npc",
+        "locationId": "river_gate",
+        "description": "Lea is the guard at the river gate, a vigilant and serious woman who ensures only those with permission enter Bellford from the south."
+      },
+      {
+        "id": "trader_nia",
+        "name": "Nia",
+        "type": "npc",
+        "locationId": "village_square",
+        "description": "Nia is a trader who often sets up her stall in the village square, selling various goods and wares to the villagers and travelers."
+      }
+    ],
+    "lorebook": [
+      {
+        "keyword": "Old Bridge",
+        "text": "Legend has it that long ago, there was an old wooden bridge that connected Bellford to the other side of the river. The bridge has since fallen into disrepair, but some say it still stands as a crumbling testament to the village's history."
+      }
+    ]
+  }
+}

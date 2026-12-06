@@ -1,0 +1,204 @@
+[
+  {
+    "testId": "T014",
+    "input": "Ich frage Elif nach ihren Zeichnungen.",
+    "rawReferences": [
+      {
+        "recipient_id": "person_elif"
+      }
+    ],
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": false,
+      "errors": [
+        {
+          "reason": "unknown_intent_recipient",
+          "step_index": 0
+        }
+      ]
+    },
+    "canonical": null
+  },
+  {
+    "testId": "T015",
+    "input": "Ich sehe Elif an und sage: „Die Pflanzenschilder gefallen mir.“",
+    "rawReferences": [
+      {
+        "target_id": "person:elif"
+      },
+      {
+        "recipient_id": "person:elif"
+      }
+    ],
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": false,
+      "errors": [
+        {
+          "reason": "unknown_intent_target",
+          "step_index": 0
+        },
+        {
+          "reason": "unknown_intent_recipient",
+          "step_index": 1
+        }
+      ]
+    },
+    "canonical": null
+  },
+  {
+    "testId": "T016",
+    "input": "Ich sage zu Elif: „Ich kann dir bei den Schildern helfen, wenn du möchtest.“",
+    "rawReferences": [
+      {
+        "recipient_id": "elif"
+      }
+    ],
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": true,
+      "errors": []
+    },
+    "canonical": [
+      {
+        "recipient_id": "npc_elif"
+      }
+    ]
+  },
+  {
+    "testId": "T019",
+    "input": "Ich frage Mara nach dem Gartenschlauch.",
+    "rawReferences": [
+      {
+        "recipient_id": "mara"
+      }
+    ],
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": true,
+      "errors": []
+    },
+    "canonical": [
+      {
+        "recipient_id": "npc_mara"
+      }
+    ]
+  },
+  {
+    "testId": "T030",
+    "input": "Wenn der Gartenschlauch kaputt ist, bitte ich Jonas um Hilfe; andernfalls lasse ich ihn in Ruhe.",
+    "rawReferences": [
+      {},
+      {
+        "recipient_id": "jonas"
+      },
+      {}
+    ],
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": true,
+      "errors": []
+    },
+    "canonical": [
+      {},
+      {
+        "recipient_id": "npc_jonas"
+      },
+      {}
+    ]
+  },
+  {
+    "testId": "T034",
+    "input": "Jonas, hast du den Schlauch gestern beschädigt?",
+    "rawReferences": [
+      {
+        "recipient_id": "jonas"
+      }
+    ],
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": true,
+      "errors": []
+    },
+    "canonical": [
+      {
+        "recipient_id": "npc_jonas"
+      }
+    ]
+  },
+  {
+    "testId": "T050",
+    "input": "Ich spreche Elif auf ihre Pflanzenschilder an.",
+    "rawReferences": [
+      {
+        "recipient_id": "elif"
+      }
+    ],
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": true,
+      "errors": []
+    },
+    "canonical": [
+      {
+        "recipient_id": "npc_elif"
+      }
+    ]
+  },
+  {
+    "testId": "T054",
+    "input": "Ich grüße Mara.",
+    "rawReferences": [
+      {
+        "recipient_id": "mara"
+      }
+    ],
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": true,
+      "errors": []
+    },
+    "canonical": [
+      {
+        "recipient_id": "npc_mara"
+      }
+    ]
+  },
+  {
+    "testId": "T055",
+    "input": "Ich frage Mara nach den Beeten.",
+    "rawReferences": [
+      {
+        "recipient_id": "mara"
+      }
+    ],
+    "coverage": {
+      "ok": true
+    },
+    "validation": {
+      "ok": true,
+      "errors": []
+    },
+    "canonical": [
+      {
+        "recipient_id": "npc_mara"
+      }
+    ]
+  }
+]

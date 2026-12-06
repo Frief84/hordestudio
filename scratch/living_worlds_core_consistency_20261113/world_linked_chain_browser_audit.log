@@ -1,0 +1,40 @@
+AssertionError [ERR_ASSERTION]: {"at":"2026-11-13T13:59:36.915Z","reason":"The model provider returned invalid JSON. Retry this turn or choose another model.","turnId":"433675eb-16cc-43ca-ba49-27e95feb8ca2","diagnosticId":"wsess_1794578376831_1794578376915_failed","status":"failed","errorCode":"WORLD_MODEL_INVALID_JSON","model":"fixture/model","originalFailure":null,"failures":[],"repairResults":[],"discarded":null,"durationMs":21,"correctionReasons":[],"calls":[{"kind":"resolvedIntent","provider":"local","outcome":"invalid_json","model":"fixture/model","status":200,"durationMs":5,"usage":null}]}
++ actual - expected
+
++ {
++   at: '2026-11-13T13:59:36.915Z',
++   calls: [
++     {
++       durationMs: 5,
++       kind: 'resolvedIntent',
++       model: 'fixture/model',
++       outcome: 'invalid_json',
++       provider: 'local',
++       status: 200,
++       usage: null
++     }
++   ],
++   correctionReasons: [],
++   diagnosticId: 'wsess_1794578376831_1794578376915_failed',
++   discarded: null,
++   durationMs: 21,
++   errorCode: 'WORLD_MODEL_INVALID_JSON',
++   failures: [],
++   model: 'fixture/model',
++   originalFailure: null,
++   reason: 'The model provider returned invalid JSON. Retry this turn or choose another model.',
++   repairResults: [],
++   status: 'failed',
++   turnId: '433675eb-16cc-43ca-ba49-27e95feb8ca2'
++ }
+- null
+
+    at N:\Horde Studio\app\scratch\world_linked_chain_browser_audit.js:154:16 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: [Object],
+  expected: null,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+

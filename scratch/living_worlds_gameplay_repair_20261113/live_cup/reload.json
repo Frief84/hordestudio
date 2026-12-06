@@ -1,0 +1,739 @@
+{
+  "worldFound": true,
+  "sessionFound": true,
+  "inventory": [],
+  "playerLocation": "loc_kueche",
+  "entityStates": {
+    "npc_mara": {
+      "location": "loc_garten",
+      "observations": [],
+      "goal": "Bis Sonntagmittag die Gemüsebeete für einen gemeinsamen Pflanztag vorbereiten und von Jonas die noch ausstehende Schlauchreparatur bekommen.",
+      "goalProgress": 0,
+      "goalDifficulty": 20,
+      "goalAutonomy": "medium",
+      "goalStatus": "active",
+      "goalSteps": [
+        "Beete und Regentonne kontrollieren",
+        "Jonas nach dem Gartenschlauch fragen",
+        "Elif um Hilfe beim Beschriften der Beete bitten",
+        "Pflanztag vorbereiten"
+      ],
+      "goalStepIndex": 0,
+      "goalStepReported": -1,
+      "goalHistory": [],
+      "goalStates": {
+        "Bis Sonntagmittag die Gemüsebeete für einen gemeinsamen Pflanztag vorbereiten und von Jonas die noch ausstehende Schlauchreparatur bekommen.": {
+          "goal": "Bis Sonntagmittag die Gemüsebeete für einen gemeinsamen Pflanztag vorbereiten und von Jonas die noch ausstehende Schlauchreparatur bekommen.",
+          "goalStatus": "active",
+          "goalProgress": 0,
+          "goalDifficulty": 20,
+          "goalAutonomy": "medium",
+          "goalSteps": [
+            "Beete und Regentonne kontrollieren",
+            "Jonas nach dem Gartenschlauch fragen",
+            "Elif um Hilfe beim Beschriften der Beete bitten",
+            "Pflanztag vorbereiten"
+          ],
+          "goalStepIndex": 0,
+          "goalStepReported": -1,
+          "goalBlockedReason": "awaiting_goal_decision",
+          "goalWaitStatus": "awaiting_decision"
+        }
+      },
+      "goalSelection": {
+        "turn": 670,
+        "selectedGoal": "Bis Sonntagmittag die Gemüsebeete für einen gemeinsamen Pflanztag vorbereiten und von Jonas die noch ausstehende Schlauchreparatur bekommen.",
+        "candidates": [
+          {
+            "goal": "Bis Sonntagmittag die Gemüsebeete für einen gemeinsamen Pflanztag vorbereiten und von Jonas die noch ausstehende Schlauchreparatur bekommen.",
+            "score": 46,
+            "factors": {
+              "priority": 50,
+              "urgency": 0,
+              "deadlineBoost": 0,
+              "progress": 0,
+              "ruleScore": 0,
+              "matchedRules": [],
+              "currentBonus": 8,
+              "executable": false,
+              "blocked": false
+            }
+          }
+        ]
+      },
+      "goalBlockedReason": "awaiting_goal_decision",
+      "goalWaitStatus": "awaiting_decision"
+    },
+    "npc_jonas": {
+      "location": "loc_kueche",
+      "observations": [
+        {
+          "id": "obs_0_ich_nehme_die_tasse",
+          "eventId": "",
+          "text": "Ich nehme die Tasse.",
+          "sourceType": "unknown",
+          "source": "unknown",
+          "sourceNpcId": "",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "inference",
+          "confidence": 0.55,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 0,
+            "absoluteMinute": 0
+          },
+          "turn": 0
+        },
+        {
+          "id": "obs_0_ich_stelle_die_tasse_auf_den_k_chentisch",
+          "eventId": "",
+          "text": "Ich stelle die Tasse auf den Küchentisch.",
+          "sourceType": "unknown",
+          "source": "unknown",
+          "sourceNpcId": "",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "inference",
+          "confidence": 0.55,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 0,
+            "absoluteMinute": 0
+          },
+          "turn": 0
+        },
+        {
+          "id": "obs_0_ich_gehe_ins_wohnzimmer",
+          "eventId": "",
+          "text": "Ich gehe ins Wohnzimmer.",
+          "sourceType": "unknown",
+          "source": "unknown",
+          "sourceNpcId": "",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "inference",
+          "confidence": 0.55,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 0,
+            "absoluteMinute": 0
+          },
+          "turn": 0
+        },
+        {
+          "id": "obs_0_ich_nehme_die_tasse_erneut",
+          "eventId": "",
+          "text": "Ich nehme die Tasse erneut.",
+          "sourceType": "unknown",
+          "source": "unknown",
+          "sourceNpcId": "",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "inference",
+          "confidence": 0.55,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 0,
+            "absoluteMinute": 0
+          },
+          "turn": 0
+        },
+        {
+          "id": "obs_0_ich_bergebe_jonas_die_tasse",
+          "eventId": "",
+          "text": "Ich übergebe Jonas die Tasse.",
+          "sourceType": "unknown",
+          "source": "unknown",
+          "sourceNpcId": "",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "inference",
+          "confidence": 0.55,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 0,
+            "absoluteMinute": 0
+          },
+          "turn": 0
+        },
+        {
+          "id": "obs_0_ich_bitte_jonas_mir_die_tasse_zur_ckzugeben",
+          "eventId": "",
+          "text": "Ich bitte Jonas, mir die Tasse zurückzugeben.",
+          "sourceType": "unknown",
+          "source": "unknown",
+          "sourceNpcId": "",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "inference",
+          "confidence": 0.55,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 0,
+            "absoluteMinute": 0
+          },
+          "turn": 0
+        }
+      ],
+      "goal": "Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt.",
+      "goalProgress": 0,
+      "goalDifficulty": 15,
+      "goalAutonomy": "medium",
+      "goalStatus": "active",
+      "goalSteps": [
+        "Ersatzstück im Schuppen suchen",
+        "Schlauch reparieren",
+        "Mara gegenüber den Unfall zugeben",
+        "Reparatur gemeinsam prüfen"
+      ],
+      "goalStepIndex": 0,
+      "goalStepReported": -1,
+      "goalHistory": [],
+      "goalStates": {
+        "Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt.": {
+          "goal": "Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt.",
+          "goalStatus": "active",
+          "goalProgress": 0,
+          "goalDifficulty": 15,
+          "goalAutonomy": "medium",
+          "goalSteps": [
+            "Ersatzstück im Schuppen suchen",
+            "Schlauch reparieren",
+            "Mara gegenüber den Unfall zugeben",
+            "Reparatur gemeinsam prüfen"
+          ],
+          "goalStepIndex": 0,
+          "goalStepReported": -1,
+          "goalBlockedReason": "awaiting_goal_decision",
+          "goalWaitStatus": "awaiting_decision"
+        }
+      },
+      "goalSelection": {
+        "turn": 670,
+        "selectedGoal": "Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt.",
+        "candidates": [
+          {
+            "goal": "Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt.",
+            "score": 46,
+            "factors": {
+              "priority": 50,
+              "urgency": 0,
+              "deadlineBoost": 0,
+              "progress": 0,
+              "ruleScore": 0,
+              "matchedRules": [],
+              "currentBonus": 8,
+              "executable": false,
+              "blocked": false
+            }
+          }
+        ]
+      },
+      "goalBlockedReason": "awaiting_goal_decision",
+      "goalWaitStatus": "awaiting_decision",
+      "inventory": [
+        {
+          "id": "item_tasse",
+          "name": "Tasse",
+          "quantity": 1
+        }
+      ]
+    },
+    "npc_elif": {
+      "location": "loc_wohnzimmer",
+      "observations": [
+        {
+          "id": "obs_0_ich_kehre_in_die_k_che_zur_ck",
+          "eventId": "",
+          "text": "Ich kehre in die Küche zurück.",
+          "sourceType": "unknown",
+          "source": "unknown",
+          "sourceNpcId": "",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "inference",
+          "confidence": 0.55,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 0,
+            "absoluteMinute": 0
+          },
+          "turn": 0
+        }
+      ],
+      "goal": "Ein kleines handgezeichnetes Pflanzenschild-Set für Maras Beete fertigstellen und die beiden anderen für ein gemeinsames Essen im Garten gewinnen.",
+      "goalProgress": 0,
+      "goalDifficulty": 15,
+      "goalAutonomy": "medium",
+      "goalStatus": "active",
+      "goalSteps": [
+        "Die Namen der Pflanzen bei Mara erfragen",
+        "Schilder zeichnen",
+        "Mit Jonas nach geeignetem Holz fragen",
+        "Schilder im Garten aufstellen"
+      ],
+      "goalStepIndex": 0,
+      "goalStepReported": -1,
+      "goalHistory": [],
+      "goalStates": {
+        "Ein kleines handgezeichnetes Pflanzenschild-Set für Maras Beete fertigstellen und die beiden anderen für ein gemeinsames Essen im Garten gewinnen.": {
+          "goal": "Ein kleines handgezeichnetes Pflanzenschild-Set für Maras Beete fertigstellen und die beiden anderen für ein gemeinsames Essen im Garten gewinnen.",
+          "goalStatus": "active",
+          "goalProgress": 0,
+          "goalDifficulty": 15,
+          "goalAutonomy": "medium",
+          "goalSteps": [
+            "Die Namen der Pflanzen bei Mara erfragen",
+            "Schilder zeichnen",
+            "Mit Jonas nach geeignetem Holz fragen",
+            "Schilder im Garten aufstellen"
+          ],
+          "goalStepIndex": 0,
+          "goalStepReported": -1,
+          "goalBlockedReason": "awaiting_goal_decision",
+          "goalWaitStatus": "awaiting_decision"
+        }
+      },
+      "goalSelection": {
+        "turn": 670,
+        "selectedGoal": "Ein kleines handgezeichnetes Pflanzenschild-Set für Maras Beete fertigstellen und die beiden anderen für ein gemeinsames Essen im Garten gewinnen.",
+        "candidates": [
+          {
+            "goal": "Ein kleines handgezeichnetes Pflanzenschild-Set für Maras Beete fertigstellen und die beiden anderen für ein gemeinsames Essen im Garten gewinnen.",
+            "score": 46,
+            "factors": {
+              "priority": 50,
+              "urgency": 0,
+              "deadlineBoost": 0,
+              "progress": 0,
+              "ruleScore": 0,
+              "matchedRules": [],
+              "currentBonus": 8,
+              "executable": false,
+              "blocked": false
+            }
+          }
+        ]
+      },
+      "goalBlockedReason": "awaiting_goal_decision",
+      "goalWaitStatus": "awaiting_decision"
+    },
+    "obj_fenster": {
+      "location": "loc_kueche",
+      "observations": [
+        {
+          "id": "obs_0_ich_nehme_die_tasse",
+          "eventId": "",
+          "text": "Ich nehme die Tasse.",
+          "sourceType": "unknown",
+          "source": "unknown",
+          "sourceNpcId": "",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "inference",
+          "confidence": 0.55,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 0,
+            "absoluteMinute": 0
+          },
+          "turn": 0
+        },
+        {
+          "id": "obs_0_ich_stelle_die_tasse_auf_den_k_chentisch",
+          "eventId": "",
+          "text": "Ich stelle die Tasse auf den Küchentisch.",
+          "sourceType": "unknown",
+          "source": "unknown",
+          "sourceNpcId": "",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "inference",
+          "confidence": 0.55,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 0,
+            "absoluteMinute": 0
+          },
+          "turn": 0
+        },
+        {
+          "id": "obs_0_ich_gehe_ins_wohnzimmer",
+          "eventId": "",
+          "text": "Ich gehe ins Wohnzimmer.",
+          "sourceType": "unknown",
+          "source": "unknown",
+          "sourceNpcId": "",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "inference",
+          "confidence": 0.55,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 0,
+            "absoluteMinute": 0
+          },
+          "turn": 0
+        },
+        {
+          "id": "obs_0_ich_nehme_die_tasse_erneut",
+          "eventId": "",
+          "text": "Ich nehme die Tasse erneut.",
+          "sourceType": "unknown",
+          "source": "unknown",
+          "sourceNpcId": "",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "inference",
+          "confidence": 0.55,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 0,
+            "absoluteMinute": 0
+          },
+          "turn": 0
+        },
+        {
+          "id": "obs_0_ich_bergebe_jonas_die_tasse",
+          "eventId": "",
+          "text": "Ich übergebe Jonas die Tasse.",
+          "sourceType": "unknown",
+          "source": "unknown",
+          "sourceNpcId": "",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "inference",
+          "confidence": 0.55,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 0,
+            "absoluteMinute": 0
+          },
+          "turn": 0
+        },
+        {
+          "id": "obs_0_ich_bitte_jonas_mir_die_tasse_zur_ckzugeben",
+          "eventId": "",
+          "text": "Ich bitte Jonas, mir die Tasse zurückzugeben.",
+          "sourceType": "unknown",
+          "source": "unknown",
+          "sourceNpcId": "",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "inference",
+          "confidence": 0.55,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 0,
+            "absoluteMinute": 0
+          },
+          "turn": 0
+        }
+      ],
+      "goalStates": {},
+      "goalSelection": {
+        "turn": 670,
+        "selectedGoal": "",
+        "candidates": []
+      }
+    },
+    "obj_apfelbaum": {
+      "location": "loc_garten",
+      "observations": [],
+      "goalStates": {},
+      "goalSelection": {
+        "turn": 670,
+        "selectedGoal": "",
+        "candidates": []
+      }
+    },
+    "obj_kuechentisch": {
+      "location": "loc_kueche",
+      "observations": [
+        {
+          "id": "obs_0_ich_nehme_die_tasse",
+          "eventId": "",
+          "text": "Ich nehme die Tasse.",
+          "sourceType": "unknown",
+          "source": "unknown",
+          "sourceNpcId": "",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "inference",
+          "confidence": 0.55,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 0,
+            "absoluteMinute": 0
+          },
+          "turn": 0
+        },
+        {
+          "id": "obs_0_ich_stelle_die_tasse_auf_den_k_chentisch",
+          "eventId": "",
+          "text": "Ich stelle die Tasse auf den Küchentisch.",
+          "sourceType": "unknown",
+          "source": "unknown",
+          "sourceNpcId": "",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "inference",
+          "confidence": 0.55,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 0,
+            "absoluteMinute": 0
+          },
+          "turn": 0
+        },
+        {
+          "id": "obs_0_ich_gehe_ins_wohnzimmer",
+          "eventId": "",
+          "text": "Ich gehe ins Wohnzimmer.",
+          "sourceType": "unknown",
+          "source": "unknown",
+          "sourceNpcId": "",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "inference",
+          "confidence": 0.55,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 0,
+            "absoluteMinute": 0
+          },
+          "turn": 0
+        },
+        {
+          "id": "obs_0_ich_nehme_die_tasse_erneut",
+          "eventId": "",
+          "text": "Ich nehme die Tasse erneut.",
+          "sourceType": "unknown",
+          "source": "unknown",
+          "sourceNpcId": "",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "inference",
+          "confidence": 0.55,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 0,
+            "absoluteMinute": 0
+          },
+          "turn": 0
+        },
+        {
+          "id": "obs_gossip_news_rel_npc_jonas|obj_fenster_6_obj_kuechentisch",
+          "eventId": "news_rel_npc_jonas|obj_fenster_6",
+          "text": "Relations between Jonas Weber and Fenster have soured.",
+          "sourceType": "told",
+          "source": "told",
+          "sourceNpcId": "npc_jonas",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "hearsay",
+          "confidence": 0.656,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 7,
+            "absoluteMinute": 0
+          },
+          "turn": 7
+        },
+        {
+          "id": "obs_0_ich_bergebe_jonas_die_tasse",
+          "eventId": "",
+          "text": "Ich übergebe Jonas die Tasse.",
+          "sourceType": "unknown",
+          "source": "unknown",
+          "sourceNpcId": "",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "inference",
+          "confidence": 0.55,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 0,
+            "absoluteMinute": 0
+          },
+          "turn": 0
+        },
+        {
+          "id": "obs_0_ich_bitte_jonas_mir_die_tasse_zur_ckzugeben",
+          "eventId": "",
+          "text": "Ich bitte Jonas, mir die Tasse zurückzugeben.",
+          "sourceType": "unknown",
+          "source": "unknown",
+          "sourceNpcId": "",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "inference",
+          "confidence": 0.55,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 0,
+            "absoluteMinute": 0
+          },
+          "turn": 0
+        }
+      ],
+      "goalStates": {},
+      "goalSelection": {
+        "turn": 670,
+        "selectedGoal": "",
+        "candidates": []
+      }
+    },
+    "player": {
+      "location": "loc_kueche",
+      "observations": []
+    },
+    "item_tasse": {
+      "quantity": 0,
+      "location": "",
+      "observations": []
+    }
+  },
+  "historyLength": 16
+}

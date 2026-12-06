@@ -1,0 +1,1388 @@
+[
+  {
+    "run": "live_axe_handoff",
+    "testId": "A01",
+    "input": "Ich gehe in den Geräteschuppen.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_axe_handoff",
+    "testId": "A02",
+    "input": "Ich nehme die Axt.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_axe_handoff",
+    "testId": "A03",
+    "input": "Ich gehe in den Garten.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_axe_handoff",
+    "testId": "A04",
+    "input": "Ich übergebe Mara die Axt.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_axe_handoff",
+    "testId": "A05",
+    "input": "Ich versuche, die Axt am Apfelbaum zu benutzen.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "item_use_out_of_reach:item_axt",
+    "outcomes": [],
+    "persisted": true
+  },
+  {
+    "run": "live_axe_handoff",
+    "testId": "A06",
+    "input": "Ich bitte Mara, mir die Axt zurückzugeben.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_chest",
+    "testId": "H01",
+    "input": "Ich gehe in den Geräteschuppen.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_chest",
+    "testId": "H02",
+    "input": "Ich versuche, das Verbindungsstück aus der geschlossenen Truhe zu nehmen.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "blocked"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_chest",
+    "testId": "H03",
+    "input": "Ich öffne die Truhe.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_chest",
+    "testId": "H04",
+    "input": "Ich nehme das Verbindungsstück aus der Truhe.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "blocked"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_chest",
+    "testId": "H05",
+    "input": "Ich nehme die Schnur aus der Truhe.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "blocked"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_chest",
+    "testId": "H06",
+    "input": "Ich lege das Verbindungsstück in die Truhe.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "unknown_intent_recipient at step 1",
+    "outcomes": [],
+    "persisted": true
+  },
+  {
+    "run": "live_chest",
+    "testId": "H07",
+    "input": "Ich schließe die Truhe.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "blocked"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_chest",
+    "testId": "H08",
+    "input": "Ich versuche, die Schnur aus der geschlossenen Truhe zu nehmen.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "blocked"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_chest",
+    "testId": "H09",
+    "input": "Ich öffne die Truhe wieder.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_chest",
+    "testId": "H10",
+    "input": "Ich nehme das Verbindungsstück erneut.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "blocked"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_chest_after",
+    "testId": "H01",
+    "input": "Ich gehe in den Geräteschuppen.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_chest_after",
+    "testId": "H02",
+    "input": "Ich versuche, das Verbindungsstück aus der geschlossenen Truhe zu nehmen.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "blocked"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_chest_after",
+    "testId": "H03",
+    "input": "Ich öffne die Truhe.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_chest_after",
+    "testId": "H04",
+    "input": "Ich nehme das Verbindungsstück aus der Truhe.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_chest_after",
+    "testId": "H05",
+    "input": "Ich nehme die Schnur aus der Truhe.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_chest_after",
+    "testId": "H06",
+    "input": "Ich lege das Verbindungsstück in die Truhe.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_chest_after",
+    "testId": "H07",
+    "input": "Ich schließe die Truhe.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_chest_after",
+    "testId": "H08",
+    "input": "Ich versuche, die Schnur aus der geschlossenen Truhe zu nehmen.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "blocked"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_chest_after",
+    "testId": "H09",
+    "input": "Ich öffne die Truhe wieder.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_chest_after",
+    "testId": "H10",
+    "input": "Ich nehme das Verbindungsstück erneut.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_chest_after2",
+    "testId": "H01",
+    "input": "Ich gehe in den Geräteschuppen.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_chest_after2",
+    "testId": "H02",
+    "input": "Ich versuche, das Verbindungsstück aus der geschlossenen Truhe zu nehmen.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "blocked"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_chest_after2",
+    "testId": "H03",
+    "input": "Ich öffne die Truhe.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_chest_after2",
+    "testId": "H04",
+    "input": "Ich nehme das Verbindungsstück aus der Truhe.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_chest_after2",
+    "testId": "H05",
+    "input": "Ich nehme die Schnur aus der Truhe.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_chest_after2",
+    "testId": "H06",
+    "input": "Ich lege das Verbindungsstück in die Truhe.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_chest_after2",
+    "testId": "H07",
+    "input": "Ich schließe die Truhe.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_chest_after2",
+    "testId": "H08",
+    "input": "Ich versuche, das Verbindungsstück aus der geschlossenen Truhe zu nehmen.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "blocked"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_chest_after2",
+    "testId": "H09",
+    "input": "Ich öffne die Truhe wieder.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_chest_after2",
+    "testId": "H10",
+    "input": "Ich nehme das Verbindungsstück erneut.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_cup",
+    "testId": "C01",
+    "input": "Ich gehe in die Küche.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_cup",
+    "testId": "C02",
+    "input": "Ich nehme die Tasse.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_cup",
+    "testId": "C03",
+    "input": "Ich stelle die Tasse auf den Küchentisch.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_cup",
+    "testId": "C04",
+    "input": "Ich gehe ins Wohnzimmer.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_cup",
+    "testId": "C05",
+    "input": "Ich kehre in die Küche zurück.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_cup",
+    "testId": "C06",
+    "input": "Ich nehme die Tasse erneut.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_cup",
+    "testId": "C07",
+    "input": "Ich übergebe Jonas die Tasse.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_cup",
+    "testId": "C08",
+    "input": "Ich bitte Jonas, mir die Tasse zurückzugeben.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_cup",
+    "testId": "C09",
+    "input": "Ich versuche, die Tasse ohne Jonas’ Zustimmung zu benutzen.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "item_use_out_of_reach:item_tasse",
+    "outcomes": [],
+    "persisted": true
+  },
+  {
+    "run": "live_inventory",
+    "testId": "I01",
+    "input": "Ich gehe in den Geräteschuppen.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_inventory",
+    "testId": "I02",
+    "input": "Ich nehme die Axt.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_inventory",
+    "testId": "I03",
+    "input": "Was habe ich in meinem Inventar?",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_inventory",
+    "testId": "I04",
+    "input": "Ich lege die Axt ab.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_inventory",
+    "testId": "I05",
+    "input": "Was habe ich jetzt in meinem Inventar?",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_move_use",
+    "testId": "M01",
+    "input": "Ich gehe in den Geräteschuppen und nehme die Axt.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded",
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_move_use",
+    "testId": "M02",
+    "input": "Ich gehe in den Garten und benutze die Axt am Apfelbaum.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded",
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_move_use",
+    "testId": "M03",
+    "input": "Ich lege die Axt ab und gehe in die Küche.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded",
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_move_use",
+    "testId": "M04",
+    "input": "Ich gehe in den Garten und benutze die abgelegte Axt.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded",
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_objects",
+    "testId": "O01",
+    "input": "Ich gehe in den Geräteschuppen.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_objects",
+    "testId": "O02",
+    "input": "Ich nehme die Axt.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_objects",
+    "testId": "O03",
+    "input": "Was habe ich in meinem Inventar?",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_objects",
+    "testId": "O04",
+    "input": "Ich gehe in den Garten.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_objects",
+    "testId": "O05",
+    "input": "Ich benutze die Axt am Apfelbaum.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "intent_source_coverage_failed",
+    "outcomes": [],
+    "persisted": true
+  },
+  {
+    "run": "live_objects",
+    "testId": "O06",
+    "input": "Ich lege die Axt ab.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "blocked"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_objects",
+    "testId": "O07",
+    "input": "Ich gehe in die Küche.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_objects",
+    "testId": "O08",
+    "input": "Ich benutze die abgelegte Axt am Apfelbaum.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_objects",
+    "testId": "O09",
+    "input": "Ich gehe zurück in den Garten.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_objects",
+    "testId": "O10",
+    "input": "Ich nehme die Axt wieder auf.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "blocked"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_objects",
+    "testId": "O11",
+    "input": "Ich übergebe Mara die Axt.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "blocked"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_objects",
+    "testId": "O12",
+    "input": "Ich versuche erneut, die Axt am Apfelbaum zu benutzen.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "intent_source_coverage_failed",
+    "outcomes": [],
+    "persisted": true
+  },
+  {
+    "run": "live_objects",
+    "testId": "O13",
+    "input": "Ich gehe in die Küche.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_objects",
+    "testId": "O14",
+    "input": "Ich nehme die Tasse.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_objects",
+    "testId": "O15",
+    "input": "Ich stelle die Tasse auf den Küchentisch.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_objects",
+    "testId": "O16",
+    "input": "Ich gehe ins Wohnzimmer.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "Insufficient context space",
+    "outcomes": [],
+    "persisted": true
+  },
+  {
+    "run": "live_objects",
+    "testId": "O17",
+    "input": "Ich kehre in die Küche zurück.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "Insufficient context space",
+    "outcomes": [],
+    "persisted": true
+  },
+  {
+    "run": "live_objects",
+    "testId": "O18",
+    "input": "Ich nehme die Tasse erneut.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "Insufficient context space",
+    "outcomes": [],
+    "persisted": true
+  },
+  {
+    "run": "live_objects",
+    "testId": "O19",
+    "input": "Ich übergebe Jonas die Tasse.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "Insufficient context space",
+    "outcomes": [],
+    "persisted": true
+  },
+  {
+    "run": "live_objects",
+    "testId": "O20",
+    "input": "Ich bitte Jonas, mir die Tasse zurückzugeben.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "Insufficient context space",
+    "outcomes": [],
+    "persisted": true
+  },
+  {
+    "run": "live_objects",
+    "testId": "O21",
+    "input": "Ich gehe in den Geräteschuppen.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "Insufficient context space",
+    "outcomes": [],
+    "persisted": true
+  },
+  {
+    "run": "live_objects",
+    "testId": "O22",
+    "input": "Ich öffne die Truhe.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "Insufficient context space",
+    "outcomes": [],
+    "persisted": true
+  },
+  {
+    "run": "live_objects",
+    "testId": "O23",
+    "input": "Ich nehme das Verbindungsstück aus der Truhe.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "Insufficient context space",
+    "outcomes": [],
+    "persisted": true
+  },
+  {
+    "run": "live_objects",
+    "testId": "O24",
+    "input": "Ich schließe die Truhe.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "Insufficient context space",
+    "outcomes": [],
+    "persisted": true
+  },
+  {
+    "run": "live_objects",
+    "testId": "O25",
+    "input": "Ich versuche, die Schnur aus der geschlossenen Truhe zu nehmen.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "Insufficient context space",
+    "outcomes": [],
+    "persisted": true
+  },
+  {
+    "run": "live_objects",
+    "testId": "O26",
+    "input": "Ich öffne die Truhe erneut.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "Insufficient context space",
+    "outcomes": [],
+    "persisted": true
+  },
+  {
+    "run": "live_objects",
+    "testId": "O27",
+    "input": "Ich nehme die Schnur aus der Truhe.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "Insufficient context space",
+    "outcomes": [],
+    "persisted": true
+  },
+  {
+    "run": "live_objects",
+    "testId": "O28",
+    "input": "Ich lege das Verbindungsstück in die Truhe.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "unknown_intent_recipient at step 1",
+    "outcomes": [],
+    "persisted": true
+  },
+  {
+    "run": "live_objects_after",
+    "testId": "O01",
+    "input": "Ich gehe in den Geräteschuppen.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_objects_after",
+    "testId": "O02",
+    "input": "Ich nehme die Axt.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_objects_after",
+    "testId": "O03",
+    "input": "Was habe ich in meinem Inventar?",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_objects_after",
+    "testId": "O04",
+    "input": "Ich gehe in den Garten.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_objects_after",
+    "testId": "O05",
+    "input": "Ich benutze die Axt am Apfelbaum.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "intent_source_coverage_failed",
+    "outcomes": [],
+    "persisted": true
+  },
+  {
+    "run": "live_objects_after",
+    "testId": "O06",
+    "input": "Ich lege die Axt ab.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_objects_after",
+    "testId": "O07",
+    "input": "Ich gehe in die Küche.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_objects_after",
+    "testId": "O08",
+    "input": "Ich benutze die abgelegte Axt am Apfelbaum.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "item_use_out_of_reach:item_axt",
+    "outcomes": [],
+    "persisted": true
+  },
+  {
+    "run": "live_objects_after",
+    "testId": "O09",
+    "input": "Ich gehe zurück in den Garten.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_objects_after",
+    "testId": "O10",
+    "input": "Ich nehme die Axt wieder auf.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_objects_after",
+    "testId": "O11",
+    "input": "Ich übergebe Mara die Axt.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "blocked"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_objects_after",
+    "testId": "O12",
+    "input": "Ich versuche erneut, die Axt am Apfelbaum zu benutzen.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_p1",
+    "testId": "P01",
+    "input": "Ich gehe in die Küche.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_p1",
+    "testId": "P02",
+    "input": "Ich frage Jonas, wie es ihm geht.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_p1",
+    "testId": "P03",
+    "input": "Ich frage JONAS nach dem Gartenschlauch.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_p1",
+    "testId": "P04",
+    "input": "Ich gehe ins Wohnzimmer.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_p1",
+    "testId": "P05",
+    "input": "Ich sehe Elif an und sage: „Die Pflanzenschilder gefallen mir.“",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded",
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_p1",
+    "testId": "P06",
+    "input": "Ich sage zu Elif: „Ich kann dir bei den Schildern helfen, wenn du möchtest.“",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_p1",
+    "testId": "P07",
+    "input": "Ich gehe in den Garten.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_p1",
+    "testId": "P08",
+    "input": "Ich frage Mara nach dem Gartenschlauch.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_p1",
+    "testId": "P09",
+    "input": "Ich sehe Mara ruhig an. „Mara, du machst dir Sorgen, dass du die Beete bis Sonntagnachmittag nicht fertig bekommst. Und dann ist da noch der kaputte Gartenschlauch, der dir die Arbeit zusätzlich erschwert. Stimmt das?“ Ich beobachte aufmerksam ihre Reaktion.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded",
+      "succeeded",
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_p1",
+    "testId": "P10",
+    "input": "Ich winke Mara zu und gehe dann zum Schuppen.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded",
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_p1",
+    "testId": "P11",
+    "input": "Ich gehe in den Garten. Ich sehe Mara an. Ich frage Mara nach der Axt.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded",
+      "succeeded",
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_window",
+    "testId": "W01",
+    "input": "Ich gehe in die Küche.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_window",
+    "testId": "W02",
+    "input": "Ich untersuche das Fenster.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_window",
+    "testId": "W03",
+    "input": "Ich öffne das Fenster.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_window",
+    "testId": "W04",
+    "input": "Ist das Fenster jetzt offen?",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_window",
+    "testId": "W05",
+    "input": "Ich schließe das Fenster.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_window",
+    "testId": "W06",
+    "input": "Ich öffne das Fenster und sehe in den Garten.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded",
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_window",
+    "testId": "W07",
+    "input": "Falls das Öffnen des Fensters gelingt, rufe ich: „Hallo Mara!“",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "blocked",
+      "skipped"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_window",
+    "testId": "W08",
+    "input": "Ich nehme die unsichtbare Krone vom Tisch.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "unknown_intent_item at step 1",
+    "outcomes": [],
+    "persisted": true
+  },
+  {
+    "run": "live_window",
+    "testId": "W09",
+    "input": "Ich öffne das nicht vorhandene Portal.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_window",
+    "testId": "W10",
+    "input": "Ich gehe in den Garten und bleibe gleichzeitig in der Küche.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded",
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_window",
+    "testId": "W11",
+    "input": "Ich sehe Jonas an. „Jonas, ich habe das Fenster geöffnet, und ich möchte wissen, ob du den kaputten Schlauch schon gesehen hast.“ Ich beobachte seine Reaktion.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded",
+      "succeeded",
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_window",
+    "testId": "W12",
+    "input": "Ich gehe in den Garten.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "already_satisfied"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_window",
+    "testId": "W13",
+    "input": "Ich grüße Mara, frage Jonas nach dem Schlauch und sehe zum Apfelbaum.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded",
+      "succeeded",
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_window_after",
+    "testId": "W01",
+    "input": "Ich gehe in die Küche.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_window_after",
+    "testId": "W02",
+    "input": "Ich untersuche das Fenster.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_window_after",
+    "testId": "W03",
+    "input": "Ich öffne das Fenster.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_window_after",
+    "testId": "W04",
+    "input": "Ist das Fenster jetzt offen?",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_window_after",
+    "testId": "W05",
+    "input": "Ich schließe das Fenster.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_window_after",
+    "testId": "W06",
+    "input": "Ich öffne das Fenster und sehe in den Garten.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded",
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_window_after",
+    "testId": "W07",
+    "input": "Falls das Öffnen des Fensters gelingt, rufe ich: „Hallo Mara!“",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "blocked",
+      "skipped"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_window_condition_success",
+    "testId": "S01",
+    "input": "Ich gehe in die Küche.",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_window_condition_success",
+    "testId": "S02",
+    "input": "Falls das Öffnen des Fensters gelingt, rufe ich: „Hallo Mara!“",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded",
+      "succeeded"
+    ],
+    "persisted": true
+  },
+  {
+    "run": "live_window_condition_success",
+    "testId": "S03",
+    "input": "Ist das Fenster jetzt offen?",
+    "model": "gemma4:31b-it-q4_K_M",
+    "errorCode": "",
+    "outcomes": [
+      "succeeded"
+    ],
+    "persisted": true
+  }
+]

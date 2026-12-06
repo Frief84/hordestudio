@@ -1,0 +1,2 @@
+PASS bounded 20/50/100/200-turn history selection and small-window failure [{"turns":20,"messages":11,"characters":3439},{"turns":50,"messages":11,"characters":3439},{"turns":100,"messages":11,"characters":3439},{"turns":200,"messages":11,"characters":3484}]
+

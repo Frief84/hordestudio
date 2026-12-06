@@ -1,0 +1,78 @@
+✓ a bare world produces findings across every structural category
+✓ the one-way trap is caught in both directions of the graph
+✓ applying the reciprocal exit actually makes the room escapable
+✓ applying a finding twice does not duplicate the exit
+✓ calibration is idempotent — a repaired world reports nothing further
+✓ a deliberate one-way exit is respected, not "repaired"
+✓ containment counts as the way back
+✓ an unreachable place is reported and a connected one is not
+✓ an orphan carries no automatic repair — connecting it needs judgement
+✓ context size is sized to the world, not to a constant
+✓ an enabled preset counts toward the context estimate
+✓ colliding location names are reported
+✓ an already-healthy world is left alone
+✓ malformed worlds do not throw
+✓ the pass prompt lists the world and never invents vocabulary
+✓ containment, role and floor become reviewable findings
+✓ existing regions with blank descriptions can be filled without replacing authored text
+✓ narrator-only defaults do not create noise in the place structure pass
+✓ explicitly unknown routes receive a reviewable unlocked state unless text says locked
+✓ a scheduled NPC is proposed to know the place where their schedule sends them
+✓ a scheduled route gets reviewable individual knowledge for unknown intermediate places
+✓ the batched structure pass includes local door and scheduled-route fixes without another model edit
+✓ the structure prompt identifies schedule pairs missing physical routes
+✓ applying containment makes the room enterable
+✓ authored values are never overwritten
+✓ a containment loop is refused
+✓ an unconnected place is connected in both directions
+✓ a disconnected component can be connected even when the place already has an exit
+✓ travel time is proposed only for connections that lack one
+✓ applying travel time preserves the exit and its direction
+✓ the pass is idempotent — a second run proposes nothing
+✓ nonsense from the model is discarded, not applied
+✓ the calibration reply parser tolerates every shape a model returns
+✓ a reasoning model's reply is parsed, not defeated by its thinking
+✓ the pass is shaped the way real providers actually need
+✓ the prompt forbids thinking out loud and offers a place for reasoning
+✓ the people prompt describes cast and places, and forbids invention
+✓ a full proposal becomes one finding per concern
+✓ applying an agenda brings its beats, pool, autonomy and difficulty with it
+✓ a schedule is sorted and only applied when every block is usable
+✓ every person can receive a persona regardless of simulation depth
+✓ items are enriched in their own pass without human fields
+✓ authored values are never overwritten
+✓ beats are offered for an existing agenda that has none
+✓ the pass is idempotent and refuses nonsense
+✓ both passes are offered, and the parser accepts a people reply
+✓ the fallback chain never leaves the model empty
+✗ every structured caller routes through the chosen model
+  runWorldAgent does not use the audit model
+✓ the offered models come from the live catalog, never a hand-written list
+✓ only models that can actually do the job are offered
+✓ a free model is labelled as free rather than $0.000
+✓ a model that reports no modality at all is still offered
+✓ an unreachable catalog degrades to typing an id, not to dead options
+✓ a model the author typed survives the list being refreshed
+✓ the list can be refetched without reloading the app
+✓ a complete Society reply is actually accepted by the parser
+✓ every pass's reply shape is recognised
+✓ a reply cut off mid-flight keeps every entry the model finished
+✓ a salvaged reply is flagged, so the author is told
+✓ a truncated reply with nothing complete in it is not guessed at
+✓ salvage never invents a field or reorders what survived
+✓ a large world is cut into batches instead of sent in one call
+✓ batching covers every unit exactly once
+✓ a small world still runs in a single call
+✓ each batch asks for an answer that fits in one reply
+✓ a society batch carries only its own slice of the work
+✓ the runner keeps going when one batch fails
+✓ a partial result says so rather than passing itself off as complete
+✓ a reply that began as JSON is not blamed on the model reasoning
+✓ the budget leaves room for a whole batch
+✓ a model that cannot write enough to finish a batch is not offered
+✓ capability outranks cheapness
+✓ the author can see the output ceiling, since that is what was failing
+✓ a model that states no output ceiling is still offered
+
+1 calibration check(s) failed.
+

@@ -1,0 +1,56 @@
+[
+  {
+    "name": "world_resolved_intent_browser_audit",
+    "exitCode": 0,
+    "durationMs": 6198,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\world_resolved_intent_browser_audit.log"
+  },
+  {
+    "name": "worlds2_atomic_turn_persistence_browser_audit",
+    "exitCode": 0,
+    "durationMs": 3734,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\worlds2_atomic_turn_persistence_browser_audit.log"
+  },
+  {
+    "name": "worlds2_persistence_browser_audit",
+    "exitCode": 0,
+    "durationMs": 7262,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\worlds2_persistence_browser_audit.log"
+  },
+  {
+    "name": "worlds2_negated_movement_receipt_browser_audit",
+    "exitCode": 0,
+    "durationMs": 3002,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\worlds2_negated_movement_receipt_browser_audit.log"
+  },
+  {
+    "name": "worlds2_receipt_boundary_browser_audit",
+    "exitCode": 0,
+    "durationMs": 2865,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\worlds2_receipt_boundary_browser_audit.log"
+  },
+  {
+    "name": "world_npc_reactions_browser_audit",
+    "exitCode": 0,
+    "durationMs": 2138,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\world_npc_reactions_browser_audit.log"
+  },
+  {
+    "name": "world_npc_goal_tick_browser_audit",
+    "exitCode": 0,
+    "durationMs": 2384,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\world_npc_goal_tick_browser_audit.log"
+  },
+  {
+    "name": "living_worlds_rpg_modes_browser_regression",
+    "exitCode": 0,
+    "durationMs": 4429,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\living_worlds_rpg_modes_browser_regression.log"
+  },
+  {
+    "name": "world_linked_chain_browser_audit",
+    "exitCode": 1,
+    "durationMs": 2648,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\world_linked_chain_browser_audit.log"
+  }
+]

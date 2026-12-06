@@ -1,0 +1,530 @@
+{
+  "worldFound": true,
+  "sessionFound": true,
+  "inventory": [],
+  "playerLocation": "loc_garten",
+  "entityStates": {
+    "npc_mara": {
+      "location": "loc_schuppen",
+      "observations": [],
+      "goal": "Bis Sonntagmittag die Gemüsebeete für einen gemeinsamen Pflanztag vorbereiten und von Jonas die noch ausstehende Schlauchreparatur bekommen.",
+      "goalProgress": 0,
+      "goalDifficulty": 20,
+      "goalAutonomy": "medium",
+      "goalStatus": "active",
+      "goalSteps": [
+        "Beete und Regentonne kontrollieren",
+        "Jonas nach dem Gartenschlauch fragen",
+        "Elif um Hilfe beim Beschriften der Beete bitten",
+        "Pflanztag vorbereiten"
+      ],
+      "goalStepIndex": 0,
+      "goalStepReported": -1,
+      "goalHistory": [],
+      "goalStates": {
+        "Bis Sonntagmittag die Gemüsebeete für einen gemeinsamen Pflanztag vorbereiten und von Jonas die noch ausstehende Schlauchreparatur bekommen.": {
+          "goal": "Bis Sonntagmittag die Gemüsebeete für einen gemeinsamen Pflanztag vorbereiten und von Jonas die noch ausstehende Schlauchreparatur bekommen.",
+          "goalStatus": "active",
+          "goalProgress": 0,
+          "goalDifficulty": 20,
+          "goalAutonomy": "medium",
+          "goalSteps": [
+            "Beete und Regentonne kontrollieren",
+            "Jonas nach dem Gartenschlauch fragen",
+            "Elif um Hilfe beim Beschriften der Beete bitten",
+            "Pflanztag vorbereiten"
+          ],
+          "goalStepIndex": 0,
+          "goalStepReported": -1,
+          "goalBlockedReason": "awaiting_goal_decision",
+          "goalWaitStatus": "awaiting_decision"
+        }
+      },
+      "goalSelection": {
+        "turn": 630,
+        "selectedGoal": "Bis Sonntagmittag die Gemüsebeete für einen gemeinsamen Pflanztag vorbereiten und von Jonas die noch ausstehende Schlauchreparatur bekommen.",
+        "candidates": [
+          {
+            "goal": "Bis Sonntagmittag die Gemüsebeete für einen gemeinsamen Pflanztag vorbereiten und von Jonas die noch ausstehende Schlauchreparatur bekommen.",
+            "score": 46,
+            "factors": {
+              "priority": 50,
+              "urgency": 0,
+              "deadlineBoost": 0,
+              "progress": 0,
+              "ruleScore": 0,
+              "matchedRules": [],
+              "currentBonus": 8,
+              "executable": false,
+              "blocked": false
+            }
+          }
+        ]
+      },
+      "goalBlockedReason": "awaiting_goal_decision",
+      "goalWaitStatus": "awaiting_decision",
+      "lastKnownLocation": "loc_garten",
+      "currentActivity": "Gartengeräte für den Pflanztag zusammensuchen"
+    },
+    "npc_jonas": {
+      "location": "loc_garten",
+      "observations": [
+        {
+          "id": "obs_0_ich_lege_die_axt_ab_und_gehe_in_die_k_che",
+          "eventId": "",
+          "text": "Ich lege die Axt ab und gehe in die Küche.",
+          "sourceType": "unknown",
+          "source": "unknown",
+          "sourceNpcId": "",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "inference",
+          "confidence": 0.55,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 0,
+            "absoluteMinute": 0
+          },
+          "turn": 0
+        },
+        {
+          "id": "obs_npc_action_npc_goal_npc_jonas_620_0_event_npc_jonas",
+          "eventId": "npc_goal_npc_jonas_620_0_event",
+          "text": "Jonas Weber take Gartenschlauch",
+          "sourceType": "witnessed",
+          "source": "witnessed",
+          "sourceNpcId": "",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "direct",
+          "confidence": 1,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 4,
+            "absoluteMinute": 620
+          },
+          "sourceLocationId": "loc_garten",
+          "turn": 4
+        }
+      ],
+      "goal": "Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt.",
+      "goalProgress": 0,
+      "goalDifficulty": 15,
+      "goalAutonomy": "medium",
+      "goalStatus": "active",
+      "goalSteps": [
+        "Ersatzstück im Schuppen suchen",
+        "Schlauch reparieren",
+        "Mara gegenüber den Unfall zugeben",
+        "Reparatur gemeinsam prüfen"
+      ],
+      "goalStepIndex": 0,
+      "goalStepReported": -1,
+      "goalHistory": [],
+      "goalStates": {
+        "Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt.": {
+          "goal": "Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt.",
+          "goalStatus": "active",
+          "goalProgress": 0,
+          "goalDifficulty": 15,
+          "goalAutonomy": "medium",
+          "goalSteps": [
+            "Ersatzstück im Schuppen suchen",
+            "Schlauch reparieren",
+            "Mara gegenüber den Unfall zugeben",
+            "Reparatur gemeinsam prüfen"
+          ],
+          "goalStepIndex": 0,
+          "goalStepReported": -1,
+          "goalActionProposal": null,
+          "goalActionProgress": {
+            "npcId": "npc_jonas",
+            "goal": "Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt.",
+            "index": 0,
+            "effect": {
+              "type": "item_transfer",
+              "payload": {
+                "actor_id": "npc_jonas",
+                "item_id": "item_gartenschlauch",
+                "from_id": "loc_garten",
+                "to_id": "npc_jonas"
+              }
+            },
+            "actorId": "npc_jonas",
+            "targetId": "item_gartenschlauch",
+            "status": "executed",
+            "lastResult": "confirmed",
+            "blockedReason": "",
+            "lastCheckedTurn": 4,
+            "key": "{\"goal\":\"Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt.\",\"effect\":{\"type\":\"item_transfer\",\"payload\":{\"actor_id\":\"npc_jonas\",\"item_id\":\"item_gartenschlauch\",\"from_id\":\"loc_garten\",\"to_id\":\"npc_jonas\"}},\"location\":\"loc_garten\",\"target\":{},\"exit\":{\"text\":\"to Haus am Apfelbaum\",\"travelTime\":2,\"isOneWay\":false,\"doorId\":\"door:loc_garten::loc_haus\"},\"unlocked\":false}",
+            "eventId": "npc_goal_npc_jonas_620_0_event"
+          },
+          "goalBlockedReason": "",
+          "goalLastAction": {
+            "goal": "Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt.",
+            "turn": 4,
+            "effect": {
+              "type": "item_transfer",
+              "payload": {
+                "actor_id": "npc_jonas",
+                "item_id": "item_gartenschlauch",
+                "from_id": "loc_garten",
+                "to_id": "npc_jonas"
+              }
+            },
+            "source": "exact_named_target",
+            "reason": ""
+          }
+        }
+      },
+      "goalSelection": {
+        "turn": 630,
+        "selectedGoal": "Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt.",
+        "candidates": [
+          {
+            "goal": "Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt.",
+            "score": 46,
+            "factors": {
+              "priority": 50,
+              "urgency": 0,
+              "deadlineBoost": 0,
+              "progress": 0,
+              "ruleScore": 0,
+              "matchedRules": [],
+              "currentBonus": 8,
+              "executable": false,
+              "blocked": false
+            }
+          }
+        ]
+      },
+      "goalBlockedReason": "awaiting_goal_decision",
+      "lastKnownLocation": "loc_kueche",
+      "currentActivity": "Schlauchanschluss prüfen",
+      "goalActionProgress": {
+        "npcId": "npc_jonas",
+        "goal": "Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt.",
+        "index": 0,
+        "effect": {
+          "type": "item_transfer",
+          "payload": {
+            "actor_id": "npc_jonas",
+            "item_id": "item_gartenschlauch",
+            "from_id": "loc_garten",
+            "to_id": "npc_jonas"
+          }
+        },
+        "actorId": "npc_jonas",
+        "targetId": "item_gartenschlauch",
+        "status": "executed",
+        "lastResult": "confirmed",
+        "blockedReason": "",
+        "lastCheckedTurn": 4,
+        "key": "{\"goal\":\"Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt.\",\"effect\":{\"type\":\"item_transfer\",\"payload\":{\"actor_id\":\"npc_jonas\",\"item_id\":\"item_gartenschlauch\",\"from_id\":\"loc_garten\",\"to_id\":\"npc_jonas\"}},\"location\":\"loc_garten\",\"target\":{},\"exit\":{\"text\":\"to Haus am Apfelbaum\",\"travelTime\":2,\"isOneWay\":false,\"doorId\":\"door:loc_garten::loc_haus\"},\"unlocked\":false}",
+        "eventId": "npc_goal_npc_jonas_620_0_event"
+      },
+      "inventory": [
+        {
+          "id": "item_gartenschlauch",
+          "name": "Gartenschlauch",
+          "quantity": 1
+        }
+      ],
+      "goalActionProposal": null,
+      "goalLastAction": {
+        "goal": "Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt.",
+        "turn": 4,
+        "effect": {
+          "type": "item_transfer",
+          "payload": {
+            "actor_id": "npc_jonas",
+            "item_id": "item_gartenschlauch",
+            "from_id": "loc_garten",
+            "to_id": "npc_jonas"
+          }
+        },
+        "source": "exact_named_target",
+        "reason": ""
+      },
+      "goalWaitStatus": "awaiting_decision"
+    },
+    "npc_elif": {
+      "location": "loc_kueche",
+      "observations": [
+        {
+          "id": "obs_0_ich_gehe_in_den_garten_und_benutze_die_abgeleg",
+          "eventId": "",
+          "text": "Ich gehe in den Garten und benutze die abgelegte Axt.",
+          "sourceType": "unknown",
+          "source": "unknown",
+          "sourceNpcId": "",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "inference",
+          "confidence": 0.55,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 0,
+            "absoluteMinute": 0
+          },
+          "turn": 0
+        }
+      ],
+      "goal": "Ein kleines handgezeichnetes Pflanzenschild-Set für Maras Beete fertigstellen und die beiden anderen für ein gemeinsames Essen im Garten gewinnen.",
+      "goalProgress": 0,
+      "goalDifficulty": 15,
+      "goalAutonomy": "medium",
+      "goalStatus": "active",
+      "goalSteps": [
+        "Die Namen der Pflanzen bei Mara erfragen",
+        "Schilder zeichnen",
+        "Mit Jonas nach geeignetem Holz fragen",
+        "Schilder im Garten aufstellen"
+      ],
+      "goalStepIndex": 0,
+      "goalStepReported": -1,
+      "goalHistory": [],
+      "goalStates": {
+        "Ein kleines handgezeichnetes Pflanzenschild-Set für Maras Beete fertigstellen und die beiden anderen für ein gemeinsames Essen im Garten gewinnen.": {
+          "goal": "Ein kleines handgezeichnetes Pflanzenschild-Set für Maras Beete fertigstellen und die beiden anderen für ein gemeinsames Essen im Garten gewinnen.",
+          "goalStatus": "active",
+          "goalProgress": 0,
+          "goalDifficulty": 15,
+          "goalAutonomy": "medium",
+          "goalSteps": [
+            "Die Namen der Pflanzen bei Mara erfragen",
+            "Schilder zeichnen",
+            "Mit Jonas nach geeignetem Holz fragen",
+            "Schilder im Garten aufstellen"
+          ],
+          "goalStepIndex": 0,
+          "goalStepReported": -1,
+          "goalBlockedReason": "awaiting_goal_decision",
+          "goalWaitStatus": "awaiting_decision"
+        }
+      },
+      "goalSelection": {
+        "turn": 630,
+        "selectedGoal": "Ein kleines handgezeichnetes Pflanzenschild-Set für Maras Beete fertigstellen und die beiden anderen für ein gemeinsames Essen im Garten gewinnen.",
+        "candidates": [
+          {
+            "goal": "Ein kleines handgezeichnetes Pflanzenschild-Set für Maras Beete fertigstellen und die beiden anderen für ein gemeinsames Essen im Garten gewinnen.",
+            "score": 46,
+            "factors": {
+              "priority": 50,
+              "urgency": 0,
+              "deadlineBoost": 0,
+              "progress": 0,
+              "ruleScore": 0,
+              "matchedRules": [],
+              "currentBonus": 8,
+              "executable": false,
+              "blocked": false
+            }
+          }
+        ]
+      },
+      "goalBlockedReason": "awaiting_goal_decision",
+      "goalWaitStatus": "awaiting_decision",
+      "lastKnownLocation": "loc_wohnzimmer",
+      "currentActivity": "Tee kochen und mit anderen sprechen"
+    },
+    "obj_fenster": {
+      "location": "loc_kueche",
+      "observations": [
+        {
+          "id": "obs_0_ich_gehe_in_den_garten_und_benutze_die_abgeleg",
+          "eventId": "",
+          "text": "Ich gehe in den Garten und benutze die abgelegte Axt.",
+          "sourceType": "unknown",
+          "source": "unknown",
+          "sourceNpcId": "",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "inference",
+          "confidence": 0.55,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 0,
+            "absoluteMinute": 0
+          },
+          "turn": 0
+        }
+      ],
+      "goalStates": {},
+      "goalSelection": {
+        "turn": 630,
+        "selectedGoal": "",
+        "candidates": []
+      }
+    },
+    "obj_apfelbaum": {
+      "location": "loc_garten",
+      "observations": [
+        {
+          "id": "obs_0_ich_lege_die_axt_ab_und_gehe_in_die_k_che",
+          "eventId": "",
+          "text": "Ich lege die Axt ab und gehe in die Küche.",
+          "sourceType": "unknown",
+          "source": "unknown",
+          "sourceNpcId": "",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "inference",
+          "confidence": 0.55,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 0,
+            "absoluteMinute": 0
+          },
+          "turn": 0
+        },
+        {
+          "id": "obs_npc_action_npc_goal_npc_jonas_620_0_event_obj_apfelbaum",
+          "eventId": "npc_goal_npc_jonas_620_0_event",
+          "text": "Jonas Weber take Gartenschlauch",
+          "sourceType": "witnessed",
+          "source": "witnessed",
+          "sourceNpcId": "",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "direct",
+          "confidence": 1,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 4,
+            "absoluteMinute": 620
+          },
+          "sourceLocationId": "loc_garten",
+          "turn": 4
+        },
+        {
+          "id": "obs_report_npc_goal_npc_jonas_630_0_obj_apfelbaum",
+          "eventId": "npc_goal_npc_jonas_620_0_event",
+          "text": "Jonas Weber take Gartenschlauch",
+          "sourceType": "told",
+          "source": "told",
+          "sourceNpcId": "npc_jonas",
+          "sourceObservationId": "obs_npc_action_npc_goal_npc_jonas_620_0_event_npc_jonas",
+          "originObservationId": "obs_npc_action_npc_goal_npc_jonas_620_0_event_npc_jonas",
+          "originNpcId": "npc_jonas",
+          "reportedSourceType": "witnessed",
+          "deliveryActionId": "npc_goal_npc_jonas_630_0",
+          "deliveryEventId": "npc_goal_npc_jonas_630_0_event",
+          "deliveryLocationId": "loc_garten",
+          "evidenceMode": "hearsay",
+          "confidence": 0.82,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 5,
+            "absoluteMinute": 630
+          },
+          "sourceLocationId": "loc_garten",
+          "tags": [],
+          "turn": 5
+        }
+      ],
+      "goalStates": {},
+      "goalSelection": {
+        "turn": 630,
+        "selectedGoal": "",
+        "candidates": []
+      }
+    },
+    "obj_kuechentisch": {
+      "location": "loc_kueche",
+      "observations": [
+        {
+          "id": "obs_0_ich_gehe_in_den_garten_und_benutze_die_abgeleg",
+          "eventId": "",
+          "text": "Ich gehe in den Garten und benutze die abgelegte Axt.",
+          "sourceType": "unknown",
+          "source": "unknown",
+          "sourceNpcId": "",
+          "sourceObservationId": "",
+          "originObservationId": "",
+          "originNpcId": "",
+          "reportedSourceType": "",
+          "deliveryActionId": "",
+          "deliveryEventId": "",
+          "deliveryLocationId": "",
+          "evidenceMode": "inference",
+          "confidence": 0.55,
+          "visibility": "private",
+          "contradicted": false,
+          "allowedToShare": true,
+          "learnedAt": {
+            "turn": 0,
+            "absoluteMinute": 0
+          },
+          "turn": 0
+        }
+      ],
+      "goalStates": {},
+      "goalSelection": {
+        "turn": 630,
+        "selectedGoal": "",
+        "candidates": []
+      }
+    },
+    "player": {
+      "location": "loc_garten",
+      "observations": []
+    },
+    "item_axt": {
+      "quantity": 1,
+      "location": "loc_garten",
+      "observations": []
+    },
+    "item_gartenschlauch": {
+      "quantity": 0,
+      "location": "",
+      "observations": []
+    }
+  },
+  "historyLength": 8
+}

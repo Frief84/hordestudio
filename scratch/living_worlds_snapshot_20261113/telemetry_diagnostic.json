@@ -1,0 +1,667 @@
+{
+  "result": {
+    "modelCalls": 12,
+    "firstText": "Die letzte Szene widersprach dem gespeicherten Weltzustand und wurde verworfen. Bestätigte Änderungen bleiben erhalten; prüfe den Weltzustand und würfle die Antwort bei Bedarf neu.",
+    "firstInitial": {
+      "text": "Die letzte Szene widersprach dem gespeicherten Weltzustand und wurde verworfen. Bestätigte Änderungen bleiben erhalten; prüfe den Weltzustand und würfle die Antwort bei Bedarf neu.",
+      "stateSource": "inline_rescue"
+    },
+    "firstAudit": {
+      "main": 1,
+      "providerFallback": 0,
+      "receiptRepair": 0,
+      "narrativeFollowUp": 0,
+      "narrativeRescue": 0,
+      "chronicleClassifier": 0,
+      "metrics": {
+        "loreCharacters": 2045,
+        "mainPromptCharacters": 44500,
+        "repairPromptCharacters": 0,
+        "firstTokenMs": 1,
+        "firstContentMs": 1,
+        "localValidationMs": 8,
+        "generationMs": 9,
+        "outputCharacters": 249,
+        "estimatedInputTokens": 13907,
+        "tokenEstimateMethod": "characters / 3.2",
+        "earlyAbortReason": null,
+        "contextSources": {
+          "lore": 2045,
+          "locationDescription": 42,
+          "npcPerspectives": 0,
+          "ledgerAndArchive": 0,
+          "memoryMatrix": 0,
+          "sourceLinkedRecall": 0,
+          "recentHistory": 37,
+          "schema": 18329,
+          "sceneGuidance": 3196
+        },
+        "contextBudget": {
+          "basis": "estimated_from_characters",
+          "tokenDivisor": 3.2,
+          "parts": {
+            "lore": {
+              "characters": 2045,
+              "estimatedTokens": 640
+            },
+            "locationDescription": {
+              "characters": 42,
+              "estimatedTokens": 14
+            },
+            "npcPerspectives": {
+              "characters": 0,
+              "estimatedTokens": 0
+            },
+            "ledgerAndArchive": {
+              "characters": 0,
+              "estimatedTokens": 0
+            },
+            "memoryMatrix": {
+              "characters": 0,
+              "estimatedTokens": 0
+            },
+            "sourceLinkedRecall": {
+              "characters": 0,
+              "estimatedTokens": 0
+            },
+            "recentHistory": {
+              "characters": 37,
+              "estimatedTokens": 12
+            },
+            "schema": {
+              "characters": 18329,
+              "estimatedTokens": 5728
+            },
+            "sceneGuidance": {
+              "characters": 3196,
+              "estimatedTokens": 999
+            }
+          },
+          "estimatedTokens": 7393
+        },
+        "acceptedDisplayMs": null
+      },
+      "protocol": "legacy_receipt",
+      "foregroundTotal": 1,
+      "calls": [
+        {
+          "kind": "main",
+          "provider": "openrouter",
+          "outcome": "ok",
+          "model": "fixture/model",
+          "status": 200,
+          "durationMs": 9,
+          "usage": {
+            "input": 51,
+            "output": 18,
+            "total": 69
+          }
+        }
+      ],
+      "kernelMode": "scene_kernel"
+    },
+    "firstStateSource": "old-take-state",
+    "firstWorldAudit": {
+      "turn": 1,
+      "accepted": 0,
+      "informational": 0,
+      "rejected": 42,
+      "version": 1,
+      "castChecksum": true
+    },
+    "secondText": "The door stays shut.",
+    "secondAudit": {
+      "main": 1,
+      "providerFallback": 0,
+      "receiptRepair": 1,
+      "narrativeFollowUp": 0,
+      "narrativeRescue": 0,
+      "chronicleClassifier": 0,
+      "metrics": {
+        "loreCharacters": 2045,
+        "mainPromptCharacters": 44760,
+        "repairPromptCharacters": 30746,
+        "firstTokenMs": 2,
+        "firstContentMs": 2,
+        "localValidationMs": 0,
+        "generationMs": 6,
+        "outputCharacters": 206,
+        "estimatedInputTokens": 13988,
+        "tokenEstimateMethod": "characters / 3.2",
+        "earlyAbortReason": null,
+        "contextSources": {
+          "lore": 2045,
+          "locationDescription": 42,
+          "npcPerspectives": 0,
+          "ledgerAndArchive": 0,
+          "memoryMatrix": 0,
+          "sourceLinkedRecall": 0,
+          "recentHistory": 234,
+          "schema": 18329,
+          "sceneGuidance": 3195
+        },
+        "contextBudget": {
+          "basis": "estimated_from_characters",
+          "tokenDivisor": 3.2,
+          "parts": {
+            "lore": {
+              "characters": 2045,
+              "estimatedTokens": 640
+            },
+            "locationDescription": {
+              "characters": 42,
+              "estimatedTokens": 14
+            },
+            "npcPerspectives": {
+              "characters": 0,
+              "estimatedTokens": 0
+            },
+            "ledgerAndArchive": {
+              "characters": 0,
+              "estimatedTokens": 0
+            },
+            "memoryMatrix": {
+              "characters": 0,
+              "estimatedTokens": 0
+            },
+            "sourceLinkedRecall": {
+              "characters": 0,
+              "estimatedTokens": 0
+            },
+            "recentHistory": {
+              "characters": 234,
+              "estimatedTokens": 74
+            },
+            "schema": {
+              "characters": 18329,
+              "estimatedTokens": 5728
+            },
+            "sceneGuidance": {
+              "characters": 3195,
+              "estimatedTokens": 999
+            }
+          },
+          "estimatedTokens": 7455
+        },
+        "acceptedDisplayMs": 20
+      },
+      "protocol": "legacy_receipt",
+      "foregroundTotal": 2,
+      "calls": [
+        {
+          "kind": "main",
+          "provider": "openrouter",
+          "outcome": "ok",
+          "model": "fixture/model",
+          "status": 200,
+          "durationMs": 4,
+          "usage": {
+            "input": 51,
+            "output": 18,
+            "total": 69
+          }
+        },
+        {
+          "kind": "receiptRepair",
+          "provider": "openrouter",
+          "outcome": "ok",
+          "model": "fixture/model",
+          "status": 200,
+          "durationMs": 2,
+          "usage": {
+            "input": 25,
+            "output": 10,
+            "total": 35
+          },
+          "providerTiming": {
+            "promptTokens": null,
+            "outputTokens": null,
+            "loadMs": null,
+            "promptEvalMs": null,
+            "outputEvalMs": null
+          }
+        }
+      ],
+      "kernelMode": "scene_kernel"
+    },
+    "thirdText": "Die letzte Szene widersprach dem gespeicherten Weltzustand und wurde verworfen. Bestätigte Änderungen bleiben erhalten; prüfe den Weltzustand und würfle die Antwort bei Bedarf neu.",
+    "thirdInitial": {
+      "text": "Die letzte Szene widersprach dem gespeicherten Weltzustand und wurde verworfen. Bestätigte Änderungen bleiben erhalten; prüfe den Weltzustand und würfle die Antwort bei Bedarf neu.",
+      "stateSource": "inline_rescue"
+    },
+    "thirdAudit": {
+      "main": 1,
+      "providerFallback": 1,
+      "receiptRepair": 0,
+      "narrativeFollowUp": 0,
+      "narrativeRescue": 0,
+      "chronicleClassifier": 0,
+      "metrics": {
+        "loreCharacters": 2045,
+        "mainPromptCharacters": 44899,
+        "repairPromptCharacters": 0,
+        "firstTokenMs": 1,
+        "firstContentMs": 1,
+        "localValidationMs": 1,
+        "generationMs": 14,
+        "outputCharacters": 249,
+        "estimatedInputTokens": 14031,
+        "tokenEstimateMethod": "characters / 3.2",
+        "earlyAbortReason": null,
+        "contextSources": {
+          "lore": 2045,
+          "locationDescription": 42,
+          "npcPerspectives": 0,
+          "ledgerAndArchive": 0,
+          "memoryMatrix": 0,
+          "sourceLinkedRecall": 0,
+          "recentHistory": 270,
+          "schema": 18329,
+          "sceneGuidance": 3194
+        },
+        "contextBudget": {
+          "basis": "estimated_from_characters",
+          "tokenDivisor": 3.2,
+          "parts": {
+            "lore": {
+              "characters": 2045,
+              "estimatedTokens": 640
+            },
+            "locationDescription": {
+              "characters": 42,
+              "estimatedTokens": 14
+            },
+            "npcPerspectives": {
+              "characters": 0,
+              "estimatedTokens": 0
+            },
+            "ledgerAndArchive": {
+              "characters": 0,
+              "estimatedTokens": 0
+            },
+            "memoryMatrix": {
+              "characters": 0,
+              "estimatedTokens": 0
+            },
+            "sourceLinkedRecall": {
+              "characters": 0,
+              "estimatedTokens": 0
+            },
+            "recentHistory": {
+              "characters": 270,
+              "estimatedTokens": 85
+            },
+            "schema": {
+              "characters": 18329,
+              "estimatedTokens": 5728
+            },
+            "sceneGuidance": {
+              "characters": 3194,
+              "estimatedTokens": 999
+            }
+          },
+          "estimatedTokens": 7466
+        },
+        "acceptedDisplayMs": null
+      },
+      "protocol": "legacy_receipt",
+      "foregroundTotal": 2,
+      "calls": [
+        {
+          "kind": "main",
+          "provider": "openrouter",
+          "outcome": "",
+          "model": "fixture/model",
+          "status": 400,
+          "durationMs": 5,
+          "usage": null
+        },
+        {
+          "kind": "providerFallback",
+          "provider": "openrouter",
+          "outcome": "ok",
+          "model": "fixture/model",
+          "status": 200,
+          "durationMs": 9,
+          "usage": {
+            "input": 51,
+            "output": 18,
+            "total": 69
+          }
+        }
+      ],
+      "kernelMode": "scene_kernel"
+    },
+    "thirdStateSource": "inline_rescue",
+    "thirdWorldAudit": {
+      "turn": 3,
+      "accepted": 0,
+      "informational": 0,
+      "rejected": 1,
+      "version": 3,
+      "castChecksum": true
+    },
+    "fourthText": "The lights flicker, then settle.",
+    "fourthAudit": {
+      "main": 1,
+      "providerFallback": 0,
+      "receiptRepair": 1,
+      "narrativeFollowUp": 0,
+      "narrativeRescue": 1,
+      "chronicleClassifier": 0,
+      "metrics": {
+        "loreCharacters": 2045,
+        "mainPromptCharacters": 45162,
+        "repairPromptCharacters": 2264,
+        "firstTokenMs": null,
+        "firstContentMs": null,
+        "localValidationMs": 1,
+        "generationMs": 6,
+        "outputCharacters": 218,
+        "estimatedInputTokens": 14114,
+        "tokenEstimateMethod": "characters / 3.2",
+        "earlyAbortReason": null,
+        "contextSources": {
+          "lore": 2045,
+          "locationDescription": 42,
+          "npcPerspectives": 0,
+          "ledgerAndArchive": 0,
+          "memoryMatrix": 0,
+          "sourceLinkedRecall": 0,
+          "recentHistory": 470,
+          "schema": 18329,
+          "sceneGuidance": 3198
+        },
+        "contextBudget": {
+          "basis": "estimated_from_characters",
+          "tokenDivisor": 3.2,
+          "parts": {
+            "lore": {
+              "characters": 2045,
+              "estimatedTokens": 640
+            },
+            "locationDescription": {
+              "characters": 42,
+              "estimatedTokens": 14
+            },
+            "npcPerspectives": {
+              "characters": 0,
+              "estimatedTokens": 0
+            },
+            "ledgerAndArchive": {
+              "characters": 0,
+              "estimatedTokens": 0
+            },
+            "memoryMatrix": {
+              "characters": 0,
+              "estimatedTokens": 0
+            },
+            "sourceLinkedRecall": {
+              "characters": 0,
+              "estimatedTokens": 0
+            },
+            "recentHistory": {
+              "characters": 470,
+              "estimatedTokens": 147
+            },
+            "schema": {
+              "characters": 18329,
+              "estimatedTokens": 5728
+            },
+            "sceneGuidance": {
+              "characters": 3198,
+              "estimatedTokens": 1000
+            }
+          },
+          "estimatedTokens": 7529
+        },
+        "acceptedDisplayMs": 17
+      },
+      "protocol": "legacy_receipt",
+      "foregroundTotal": 3,
+      "calls": [
+        {
+          "kind": "main",
+          "provider": "openrouter",
+          "outcome": "ok",
+          "model": "fixture/model",
+          "status": 200,
+          "durationMs": 1,
+          "usage": {
+            "input": 51,
+            "output": 18,
+            "total": 69
+          }
+        },
+        {
+          "kind": "narrativeRescue",
+          "provider": "openrouter",
+          "outcome": "ok",
+          "model": "fixture/model",
+          "status": 200,
+          "durationMs": 5,
+          "usage": {
+            "input": 25,
+            "output": 10,
+            "total": 35
+          },
+          "providerTiming": {
+            "promptTokens": null,
+            "outputTokens": null,
+            "loadMs": null,
+            "promptEvalMs": null,
+            "outputEvalMs": null
+          }
+        },
+        {
+          "kind": "receiptRepair",
+          "provider": "openrouter",
+          "outcome": "ok",
+          "model": "fixture/model",
+          "status": 200,
+          "durationMs": 0,
+          "usage": {
+            "input": 25,
+            "output": 10,
+            "total": 35
+          },
+          "providerTiming": {
+            "promptTokens": null,
+            "outputTokens": null,
+            "loadMs": null,
+            "promptEvalMs": null,
+            "outputEvalMs": null
+          }
+        }
+      ],
+      "kernelMode": "scene_kernel"
+    },
+    "persisted": {
+      "main": 1,
+      "providerFallback": 0,
+      "receiptRepair": 1,
+      "narrativeFollowUp": 0,
+      "narrativeRescue": 1,
+      "chronicleClassifier": 0,
+      "metrics": {
+        "loreCharacters": 2045,
+        "mainPromptCharacters": 45162,
+        "repairPromptCharacters": 2264,
+        "firstTokenMs": null,
+        "firstContentMs": null,
+        "localValidationMs": 1,
+        "generationMs": 6,
+        "outputCharacters": 218,
+        "estimatedInputTokens": 14114,
+        "tokenEstimateMethod": "characters / 3.2",
+        "earlyAbortReason": null,
+        "contextSources": {
+          "lore": 2045,
+          "locationDescription": 42,
+          "npcPerspectives": 0,
+          "ledgerAndArchive": 0,
+          "memoryMatrix": 0,
+          "sourceLinkedRecall": 0,
+          "recentHistory": 470,
+          "schema": 18329,
+          "sceneGuidance": 3198
+        },
+        "contextBudget": {
+          "basis": "estimated_from_characters",
+          "tokenDivisor": 3.2,
+          "parts": {
+            "lore": {
+              "characters": 2045,
+              "estimatedTokens": 640
+            },
+            "locationDescription": {
+              "characters": 42,
+              "estimatedTokens": 14
+            },
+            "npcPerspectives": {
+              "characters": 0,
+              "estimatedTokens": 0
+            },
+            "ledgerAndArchive": {
+              "characters": 0,
+              "estimatedTokens": 0
+            },
+            "memoryMatrix": {
+              "characters": 0,
+              "estimatedTokens": 0
+            },
+            "sourceLinkedRecall": {
+              "characters": 0,
+              "estimatedTokens": 0
+            },
+            "recentHistory": {
+              "characters": 470,
+              "estimatedTokens": 147
+            },
+            "schema": {
+              "characters": 18329,
+              "estimatedTokens": 5728
+            },
+            "sceneGuidance": {
+              "characters": 3198,
+              "estimatedTokens": 1000
+            }
+          },
+          "estimatedTokens": 7529
+        },
+        "acceptedDisplayMs": 17
+      },
+      "protocol": "legacy_receipt",
+      "foregroundTotal": 3,
+      "calls": [
+        {
+          "kind": "main",
+          "provider": "openrouter",
+          "outcome": "ok",
+          "model": "fixture/model",
+          "status": 200,
+          "durationMs": 1,
+          "usage": {
+            "input": 51,
+            "output": 18,
+            "total": 69
+          }
+        },
+        {
+          "kind": "narrativeRescue",
+          "provider": "openrouter",
+          "outcome": "ok",
+          "model": "fixture/model",
+          "status": 200,
+          "durationMs": 5,
+          "usage": {
+            "input": 25,
+            "output": 10,
+            "total": 35
+          },
+          "providerTiming": {
+            "promptTokens": null,
+            "outputTokens": null,
+            "loadMs": null,
+            "promptEvalMs": null,
+            "outputEvalMs": null
+          }
+        },
+        {
+          "kind": "receiptRepair",
+          "provider": "openrouter",
+          "outcome": "ok",
+          "model": "fixture/model",
+          "status": 200,
+          "durationMs": 0,
+          "usage": {
+            "input": 25,
+            "output": 10,
+            "total": 35
+          },
+          "providerTiming": {
+            "promptTokens": null,
+            "outputTokens": null,
+            "loadMs": null,
+            "promptEvalMs": null,
+            "outputEvalMs": null
+          }
+        }
+      ],
+      "kernelMode": "scene_kernel"
+    },
+    "firstSnapshotCompacted": true,
+    "reroll": {
+      "versions": 2,
+      "snapshots": 2,
+      "originalMarker": "original-post-state",
+      "latestCalls": [
+        "main",
+        "providerFallback"
+      ],
+      "originalCalls": [
+        "main"
+      ],
+      "alternateCalls": [
+        "main",
+        "providerFallback"
+      ],
+      "latestLocation": "room",
+      "latestWitnesses": [],
+      "latestRejections": 1,
+      "latestStateSource": "inline_rescue",
+      "selectedVersionAfterSwitch": 0,
+      "selectedCallsAfterSwitch": [
+        "main"
+      ],
+      "selectedLocationAfterSwitch": "old-take-room",
+      "selectedWitnessesAfterSwitch": [
+        "old-take-witness"
+      ],
+      "selectedRejectionsAfterSwitch": 42,
+      "selectedStateSourceAfterSwitch": "old-take-state",
+      "savedTakes": 2,
+      "savedSelection": 0
+    },
+    "failure": {
+      "count": 1,
+      "status": 503,
+      "inSnapshot": false,
+      "persisted": 503,
+      "interruptedStatus": 200,
+      "interruptedCount": 2,
+      "streamingBubbleRemoved": true
+    },
+    "modelLedger": {
+      "attempts": 12,
+      "total": 12,
+      "failed": true,
+      "interrupted": true,
+      "inSnapshot": false,
+      "persisted": 12,
+      "summary": "12 tracked model attempts (0 background, 0 local cognition). 12 provider attempts with unknown cost. 330 input / 120 output tokens reported; 4 attempts without reported token usage. This is not a bill; check your provider dashboard for charges, including failed or stopped calls.",
+      "details": "Recent model attempts · 12 retained13.11.2026, 20:17:03 · main · fixture/model · stream_error (HTTP 200) · foreground · token usage unknown · cost unknown13.11.2026, 20:17:03 · main · fixture/model · http_error (HTTP 503) · foreground · token usage unknown · cost unknown13.11.2026, 20:17:03 · providerFallback · fixture/model · ok (HTTP 200) · foreground · 69 reported tokens · cost unknown13.11.2026, 20:17:03 · main · fixture/model · http_error (HTTP 400) · foreground · token usage unknown · cost unknown13.11.2026, 20:17:03 · receiptRepair · fixture/model · ok (HTTP 200) · foreground · 35 reported tokens · cost unknown13.11.2026, 20:17:03 · narrativeRescue · fixture/model · ok (HTTP 200) · foreground · 35 reported tokens · cost unknown13.11.2026, 20:17:03 · main · fixture/model · ok (HTTP 200) · foreground · 69 reported tokens · cost unknown13.11.2026, 20:17:02 · providerFallback · fixture/model · ok (HTTP 200) · foreground · 69 reported tokens · cost unknown13.11.2026, 20:17:02 · main · fixture/model · http_error (HTTP 400) · foreground · token usage unknown · cost unknown13.11.2026, 20:17:02 · receiptRepair · fixture/model · ok (HTTP 200) · foreground · 35 reported tokens · cost unknown13.11.2026, 20:17:02 · main · fixture/model · ok (HTTP 200) · foreground · 69 reported tokens · cost unknown13.11.2026, 20:17:02 · main · fixture/model · ok (HTTP 200) · foreground · 69 reported tokens · cost unknown"
+    }
+  },
+  "pageErrors": []
+}
