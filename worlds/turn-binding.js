@@ -438,7 +438,7 @@ function bind(proposal, context, canonical) {
                     `${path}.events.${index}.${field}`);
         }
         if (Array.isArray(paragraph.speech) && typeof paragraph.text === 'string'
-            && ![...paragraph.text.matchAll(/[“"„«]([^”"»]{2,500})[”"»]|‘([^’]{2,500})’|(?<![\p{L}\p{N}])'((?:[^']|'(?=[\p{L}\p{N}])){2,500})'(?![\p{L}\p{N}])/gu)].length) {
+            && ![...paragraph.text.matchAll(/[“"„«]([^“”"»]{2,500})[“”"»]|‘([^’]{2,500})’|(?<![\p{L}\p{N}])'((?:[^']|'(?=[\p{L}\p{N}])){2,500})'(?![\p{L}\p{N}])/gu)].length) {
             const before = paragraph.speech.length;
             paragraph.speech = paragraph.speech.filter(item =>
                 String(item?.quote || '').trim()
@@ -460,7 +460,7 @@ function bind(proposal, context, canonical) {
             if (Array.isArray(speech.listeners)) speech.listeners = speech.listeners.map((listener, i) =>
                 resolve(listener, `${path}.speech.${index}.listeners.${i}`));
             if (typeof paragraph.text === 'string') {
-                const quotes = [...paragraph.text.matchAll(/["“„«]([^"”»]{1,1200})["”»]|‘([^’]{1,1200})’|(?<![\p{L}\p{N}])'((?:[^']|'(?=[\p{L}\p{N}])){1,1200})'(?![\p{L}\p{N}])/gu)];
+                const quotes = [...paragraph.text.matchAll(/["“„«]([^"“”»]{1,1200})["“”»]|‘([^’]{1,1200})’|(?<![\p{L}\p{N}])'((?:[^']|'(?=[\p{L}\p{N}])){1,1200})'(?![\p{L}\p{N}])/gu)];
                 if (quotes.length === 1 && paragraph.speech.length === 1) {
                     const spoken = quotes[0][1] || quotes[0][2] || quotes[0][3];
                     if (!speech.quote) {
@@ -512,11 +512,41 @@ function bind(proposal, context, canonical) {
                 repairs.push({ type: 'split_joined_speech_quote', detail: `${path}.speech.${item.index}` });
             }
         }
+        // New quotes following one uniquely present NPC's name are recoverable
+        // speech evidence when a shared speaker is explicit. Words stay verbatim;
+        // player echoes and ambiguous speakers still require model repair.
+        const responseAction = /^actions\.(\d+)\.response\.\d+$/.exec(path);
+        if (!paragraph.speech?.length && responseAction
+            && ['speech', 'question'].includes(proposal.actions?.[Number(responseAction[1])]?.kind)
+            && typeof paragraph.text === 'string') {
+            const quotes = [...paragraph.text.matchAll(/["„“«]([^"“”»]{2,1200})["“”»]/gu)];
+            if (quotes.length && quotes.length <= 3
+                && quotes.every(match => !context.input.includes(match[1]))
+                && (quotes.length === 1 || /\b(?:sagt|sagte|antwortet|antwortete|erwidert|fragte|fragt|says?|replies|asks?)\b/iu
+                    .test(paragraph.text.slice(quotes[0].index + quotes[0][0].length)))) {
+                const before = paragraph.text.slice(0, quotes[0].index);
+                const present = references.filter(item => item.type === 'npc'
+                    && (context.presentActorIds || []).includes(item.id));
+                const mentioned = present.filter(item => {
+                    const first = item.name.trim().split(/\s+/u)[0];
+                    const escaped = first.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                    return first && new RegExp(`(?:^|[^\\p{L}])${escaped}(?=$|[^\\p{L}])`, 'iu')
+                        .test(before);
+                });
+                if (mentioned.length === 1
+                    && !/\b(?:du|you|spieler|player)\s+(?:sagst|sagt|said|say|ask|fragst)\b/iu.test(before)) {
+                    paragraph.speech = quotes.map(match => ({ speaker: mentioned[0].id,
+                        listeners: ['player'], quote: match[1] }));
+                    repairs.push({ type: 'attribute_unambiguous_npc_quote',
+                        detail: `${path}.speech`, speaker: mentioned[0].id });
+                }
+            }
+        }
         if (!paragraph.speech?.length && typeof paragraph.text === 'string') {
             const npcNames = references.filter(item => item.type === 'npc'
                 && new RegExp(`\\b${item.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'iu')
                     .test(paragraph.text));
-            const quoted = [...paragraph.text.matchAll(/[“"„«]([^”"»]{2,500})[”"»]|‘([^’]{2,500})’|(?<![\p{L}\p{N}])'((?:[^']|'(?=[\p{L}\p{N}])){2,500})'(?![\p{L}\p{N}])/gu)];
+            const quoted = [...paragraph.text.matchAll(/[“"„«]([^“”"»]{2,500})[“”"»]|‘([^’]{2,500})’|(?<![\p{L}\p{N}])'((?:[^']|'(?=[\p{L}\p{N}])){2,500})'(?![\p{L}\p{N}])/gu)];
             const attribution = /\b(?:she|he|they|sie|er)\s+(?:says?|asks?|replies|whispers?|sagt|fragt|antwortet)\b/iu;
             if (quoted.some(match => {
                 const before = paragraph.text.slice(Math.max(0, match.index - 80), match.index);
@@ -847,7 +877,7 @@ function bind(proposal, context, canonical) {
                     && context.input.includes(item.quote))))
         && /[,;.!?]\s+\S/u.test(context.input)
         && /^(?:i|ich|you|du)\b/iu.test(context.input.trim())
-        && !/["“„«][^"”»]+["”»]/u.test(context.input)
+        && !/["“„«][^"“”»]+["“”»]/u.test(context.input)
         && !(proposal.actions[0].response || []).some(paragraph =>
             paragraph?.speech?.length || paragraph?.events?.some(event =>
                 event?.actor_id === 'player' && event.status === 'completed'))

@@ -45,6 +45,7 @@ from virtual_humans.backend.vh2_runtime import WorldService, Conflict as VH2Conf
 from virtual_humans.backend.vh2_migration import inspect_archive
 from virtual_humans.backend.vh2_provider import RejectedOutput, UnknownOutcome
 import tts_management
+from living_world_storage import LivingWorldStore, MAX_ARCHIVE as LIVING_WORLD_MAX_ARCHIVE
 
 try:
     from virtual_humans.backend.kokoro_service import (
@@ -63,6 +64,7 @@ KOKORO_SYNTH_LOCK = threading.Lock()
 
 # ── Load .env if present ────────────────────────────────────
 APP_DIR = Path(__file__).resolve().parent
+LIVING_WORLD_STORE = LivingWorldStore(APP_DIR / "worlds")
 ENV_FILE = APP_DIR / ".env"
 
 
@@ -289,6 +291,7 @@ STATIC_FILES = {
     "/worlds/effect-registry.js": ("worlds/effect-registry.js", "text/javascript"),
     "/worlds/universal-checks.js": ("worlds/universal-checks.js", "text/javascript"),
     "/worlds/dynamic-object-discovery.js": ("worlds/dynamic-object-discovery.js", "text/javascript"),
+    "/worlds/contextual-object-resolution.js": ("worlds/contextual-object-resolution.js", "text/javascript"),
     "/worlds/linked-world-actions.js": ("worlds/linked-world-actions.js", "text/javascript"),
     "/worlds/perception.js": ("worlds/perception.js", "text/javascript"),
     "/worlds/npc-goal-actions.js": ("worlds/npc-goal-actions.js", "text/javascript"),
@@ -4170,6 +4173,20 @@ class BridgeHandler(BaseHTTPRequestHandler):
         try:
             if not self.remote_surface_allowed(parsed.path):
                 return
+            if parsed.path.startswith("/living-worlds/"):
+                if not self.kokoro_local_allowed():
+                    return self.respond(403, {"error": "Living World files are local-only."})
+                query = urllib.parse.parse_qs(parsed.query)
+                world_id = query.get("worldId", [""])[0]
+                timeline_id = query.get("timelineId", [""])[0]
+                if parsed.path == "/living-worlds/list":
+                    return self.respond(200, {"timelines": LIVING_WORLD_STORE.list()})
+                if parsed.path == "/living-worlds/load":
+                    return self.respond(200, LIVING_WORLD_STORE.load(world_id, timeline_id))
+                if parsed.path == "/living-worlds/export":
+                    raw = LIVING_WORLD_STORE.export(world_id, timeline_id, "18.3.6")
+                    return self.respond_bytes(200, raw, "application/zip")
+                return self.respond(404, {"error": "Unknown Living World endpoint."})
             if parsed.path == "/api/tts/status":
                 if not self.kokoro_local_allowed():
                     return self.respond(403, {"error": "TTS management is local-only."})
@@ -4407,6 +4424,29 @@ class BridgeHandler(BaseHTTPRequestHandler):
             parsed_path = urllib.parse.urlparse(self.path).path
             if not self.remote_surface_allowed(parsed_path):
                 return
+            if parsed_path.startswith("/living-worlds/"):
+                if not self.kokoro_local_allowed():
+                    return self.respond(403, {"error": "Living World files are local-only."})
+                length = int(self.headers.get("Content-Length", "0") or 0)
+                if length < 1 or length > LIVING_WORLD_MAX_ARCHIVE:
+                    return self.respond(413, {"error": "Living World request exceeds its size limit."})
+                raw = self.rfile.read(length)
+                if len(raw) != length:
+                    return self.respond(400, {"error": "Incomplete Living World request."})
+                if parsed_path == "/living-worlds/save":
+                    data = json.loads(raw)
+                    if not isinstance(data, dict):
+                        raise ValueError("Living World request must be an object.")
+                    return self.respond(200, LIVING_WORLD_STORE.save(data.get("world"), data.get("timeline")))
+                if parsed_path == "/living-worlds/import-preview":
+                    return self.respond(200, LIVING_WORLD_STORE.preview_import(raw))
+                if parsed_path == "/living-worlds/delete":
+                    data = json.loads(raw)
+                    if not isinstance(data, dict):
+                        raise ValueError("Living World request must be an object.")
+                    return self.respond(200, {"deleted": LIVING_WORLD_STORE.delete(
+                        data.get("worldId"), data.get("timelineId"))})
+                return self.respond(404, {"error": "Unknown Living World endpoint."})
             if parsed_path == "/api/tts/select":
                 if not self.kokoro_local_allowed():
                     return self.respond(403, {"error": "TTS management is local-only."})

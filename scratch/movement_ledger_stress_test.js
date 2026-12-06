@@ -48,6 +48,7 @@ const functionNames = [
     'resolveWorldMovementTarget',
     'getExitTravelTime',
     'normalizeWorldTravelMode',
+    'getWorldTravelLeg',
     'getWorldPathTravelTime',
     'movePlayerAlongWorldPath',
     'extractUserMovementTarget',
@@ -83,6 +84,7 @@ const context = {
     RegExp,
     JSON,
     parseInt,
+    questTextKey(value) { return String(value || '').trim().toLowerCase(); },
     showToast(message) { toasts.push(message); },
     rollForScenePopulation() {},
     normalizePlayerRulesState() { return { status: 'active', conditions: [] }; },
@@ -204,6 +206,18 @@ assert.equal(context.resolveWorldMovementTarget(world, 'ambiguous_room', 'exit')
     'generic exit must remain ambiguous when there are several unlabeled destinations');
 assert.equal(context.findWorldTravelPath(world, 'bedroom', 'Hub')?.join('>'), 'bedroom>smith_house>Hub',
     'containment must provide a directed route out through the hierarchy');
+assert.equal(context.findWorldTravelPath(world, 'Hub', 'bedroom')?.join('>'), 'Hub>smith_house>bedroom',
+    'an unattached authored room must also be reachable through its parent hierarchy');
+assert.equal(context.getWorldTravelLeg(world, 'bedroom', 'smith_house')?.travelTime, 0,
+    'implicit containment travel must retain a receipt leg');
+const gatedContainment = { locations: [
+    { id: 'hall', name: 'Hall', exits: [{ targetLocationId: 'room', requiredItem: 'key', lockState: 'locked' }] },
+    { id: 'room', name: 'Room', parentLocationId: 'hall', exits: [] }
+] };
+assert.equal(context.findWorldTravelPath(gatedContainment, 'hall', 'room'), null,
+    'containment must not bypass an authored locked entrance');
+assert.equal(context.findWorldTravelPath(gatedContainment, 'room', 'hall'), null,
+    'containment must not invent a reverse route for an authored one-way entrance');
 
 const session = { playerLocation: 'Hub', bonusTimeMinutes: 0 };
 const arrival = context.applyUserDirectedMovement(world, session, 'I make my way to the Gate to Hell and look around.');

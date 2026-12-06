@@ -112,7 +112,8 @@ const ctx = buildContext(vm, ['findWorldTravelPath', 'startNpcJourney', 'advance
     sessionNpcs: w => w.entities, sessionLocations: w => w.locations,
     isPlainObject: v => !!v && typeof v === 'object' && !Array.isArray(v)
 });
-assert.equal(ctx.findWorldTravelPath(world, 'wood', 'cave'), null, 'containment is not traversal');
+assert.deepEqual(Array.from(ctx.findWorldTravelPath(world, 'wood', 'cave')),
+    ['wood', 'cave'], 'valid containment supplies a traversable parent-child edge');
 assert.equal(ctx.findWorldTravelPath(world, 'road', 'grove', { npcId: 'visitor' }), null);
 assert.deepEqual(Array.from(ctx.findWorldTravelPath(world, 'road', 'grove', { npcId: 'warden' })), ['road', 'wood', 'grove']);
 const sess = { id: 's', playerLocation: 'road', entityStates: { visitor: { location: 'road', followingPlayer: true }, warden: { location: 'road', followingPlayer: true } } };

@@ -277,7 +277,7 @@ const HordeDB = {
         if (this.startupReads?.has(key)) {
             const value = this.startupReads.get(key);
             this.startupReads.delete(key);
-            return key.startsWith('worldInstance:') ? decodeWorldShard(value)
+            return /^(?:worldInstance:|worldSnapshotBackup:)/.test(key) ? decodeWorldShard(value)
                 : HordeHumanPackage.storageDecode(value);
         }
         const raw = await this.runTransaction(db => new Promise((resolve, reject) => {
@@ -289,7 +289,7 @@ const HordeDB = {
             request.onerror = () => reject(request.error || transaction.error || new Error(`Unable to read ${key}`));
             transaction.onerror = transaction.onabort = () => reject(transaction.error || new Error(`Unable to read ${key}`));
         }), { readOnly: true });
-        return key.startsWith('worldInstance:') ? decodeWorldShard(raw) : HordeHumanPackage.storageDecode(raw);
+        return /^(?:worldInstance:|worldSnapshotBackup:)/.test(key) ? decodeWorldShard(raw) : HordeHumanPackage.storageDecode(raw);
     },
     async set(key, value) {
         // Canonical records must participate in revision checks even when a
@@ -319,7 +319,7 @@ const HordeDB = {
         // Capture media-heavy snapshots synchronously before the transaction;
         // Blob deduplication preserves complete reversible history within IDB limits.
         const storedMap = Object.fromEntries(Object.entries(kvMap).map(([key, value]) =>
-            [key, key.startsWith('worldInstance:') && value != null
+            [key, /^(?:worldInstance:|worldSnapshotBackup:)/.test(key) && value != null
                 && typeof CompressionStream !== 'undefined' && typeof DecompressionStream !== 'undefined'
                 ? { $hordeWorldShardSource: JSON.stringify(value) }
                 : HordeHumanPackage.storageEncode(value)]));
@@ -1773,8 +1773,60 @@ function safeJsonClone(value) {
 function worldPersistenceManifest(world) {
     // Exclude media before cloning. Copying a large photo library and then
     // discarding it made every text turn pay for all World images again.
-    ensureWorldDoorIds(world);
-    return safeJsonClone({ ...world, mediaAssets: [] });
+    const manifest = safeJsonClone({ ...world, mediaAssets: [] });
+    if (worldSchemaVersion(world) >= WORLD_SCHEMA_VERSION) ensureWorldDoorIds(manifest);
+    return manifest;
+}
+
+function normalizeBuilderEntityLocations(generated, existingWorld = null) {
+    const world = safeJsonClone(generated);
+    const locations = [...(existingWorld?.locations || []), ...(world.locations || [])];
+    const valid = reference => locations.some(location => location.id === reference
+        || location.name === reference);
+    for (const entity of world.entities || []) {
+        if (entity.type === 'npc' && entity.locationId && !entity.startLocation)
+            entity.startLocation = entity.locationId;
+        for (const field of entity.type === 'npc'
+            ? ['startLocation', 'homeLocation', 'locationId'] : ['startLocation', 'locationId']) {
+            if (entity[field] && !valid(entity[field]))
+                throw new Error(`Entity ${entity.name || entity.id || 'unnamed'} has an unknown ${field}: ${entity[field]}`);
+        }
+    }
+    return world;
+}
+
+function createBuilderSseParser(onData) {
+    const decoder = new TextDecoder();
+    let pending = '';
+    let data = [];
+    let finished = false;
+    const dispatch = () => {
+        if (!data.length || finished) { data = []; return; }
+        const payload = data.join('\n');
+        data = [];
+        if (payload === '[DONE]') { finished = true; return; }
+        onData(payload);
+    };
+    const consume = (chunk, final = false) => {
+        pending += chunk;
+        let newline;
+        while (!finished && (newline = pending.indexOf('\n')) !== -1) {
+            const line = pending.slice(0, newline).replace(/\r$/, '');
+            pending = pending.slice(newline + 1);
+            if (line === '') dispatch();
+            else if (line.startsWith('data:')) data.push(line.slice(5).replace(/^ /, ''));
+        }
+        if (final && !finished) {
+            if (pending.startsWith('data:')) data.push(pending.replace(/\r$/, '').slice(5).replace(/^ /, ''));
+            dispatch();
+            pending = '';
+        }
+    };
+    return {
+        write(bytes) { consume(decoder.decode(bytes, { stream: true })); },
+        finish() { consume(decoder.decode(), true); },
+        get finished() { return finished; }
+    };
 }
 
 async function verifyWorldPersisted(world) {
@@ -2211,6 +2263,8 @@ function validateWorldData(value, label = 'World', { clone = true } = {}) {
         }
         globalThis.HordeUniversalChecks?.validateRules(value.gameRules.universalChecks);
         globalThis.HordeDynamicObjectDiscovery?.validateConfig(value.gameRules.dynamicObjectDiscovery);
+        if (value.gameRules.objectSemantics !== undefined)
+            globalThis.HordeContextualObjectResolution?.validateRules(value.gameRules.objectSemantics);
         if (value.gameRules.zeroHpMode !== undefined && !['fail_forward', 'lethal'].includes(value.gameRules.zeroHpMode)) {
             throw new Error(`${label} game rules zero HP mode is invalid`);
         }
@@ -2634,7 +2688,10 @@ function repairLoadedState() {
             entity.secrets = entity.secrets || [];
             entity.schedule = entity.schedule || [];
         });
-        normalizeAuthoredWorld(world);
+        // Legacy worlds remain byte-for-byte authored until the owner accepts
+        // an upgrade. Normalizing here can turn a failed migration rollback
+        // into a stored migration during a later unrelated save.
+        if (worldSchemaVersion(world) >= WORLD_SCHEMA_VERSION) normalizeAuthoredWorld(world);
     });
     state.systemPresets = Array.isArray(state.systemPresets) ? state.systemPresets.filter(p => {
         try { requirePlainObject(p, 'Preset'); requireSafeId(p.id, 'Preset id'); requireString(p.name, 'Preset name'); validatePresetData(p.data); return true; }
@@ -3110,8 +3167,118 @@ let worldSaveActiveRequested = false;
 let worldSaveRequestedIds = new Set();
 let worldMigrationDeferred = false;
 let worldMigrationNoticeShown = false;
+let livingWorldFileService = null;
+let livingWorldFileCheckedAt = 0;
+const livingWorldFileWrites = new Map();
+let livingWorldFileWarningAt = 0;
+
+async function livingWorldFileServiceAvailable() {
+    if (livingWorldFileService === true) return true;
+    if (livingWorldFileService === false && Date.now() - livingWorldFileCheckedAt < 5000) return false;
+    livingWorldFileCheckedAt = Date.now();
+    try {
+        const response = await fetch('/living-worlds/list', { cache: 'no-store' });
+        if (!response.ok) return (livingWorldFileService = false);
+        const result = await response.json();
+        return (livingWorldFileService = Array.isArray(result.timelines));
+    } catch {
+        return (livingWorldFileService = false);
+    }
+}
+
+async function livingWorldFileRequest(path, options = {}) {
+    if (!await livingWorldFileServiceAvailable())
+        throw new Error('The local Living World file service is unavailable. Start Horde Studio with its launcher.');
+    const response = await fetch(`/living-worlds/${path}`, { cache: 'no-store', ...options });
+    if (!response.ok) {
+        let message = `Living World file request failed (${response.status}).`;
+        try { message = (await response.json()).error || message; } catch {}
+        throw new Error(message);
+    }
+    return response;
+}
+
+function livingWorldFileWorld(world, timelineId) {
+    const copy = safeJsonClone(world);
+    const excluded = new Set((copy.locations || [])
+        .filter(location => location?.sessionOrigin && location.sessionOrigin !== timelineId)
+        .map(location => String(location.id || '').toLowerCase()));
+    const excludedNames = new Set((copy.locations || [])
+        .filter(location => excluded.has(String(location.id || '').toLowerCase()))
+        .map(location => String(location.name || '').toLowerCase()));
+    copy.locations = (copy.locations || []).filter(location =>
+        !location?.sessionOrigin || location.sessionOrigin === timelineId);
+    copy.entities = (copy.entities || []).filter(entity =>
+        !entity?.sessionOrigin || entity.sessionOrigin === timelineId);
+    copy.locations.forEach(location => {
+        location.exits = (Array.isArray(location.exits) ? location.exits : []).filter(exit => {
+            const target = String(getExitTargetName(exit) || '').toLowerCase();
+            return !excluded.has(target) && !excludedNames.has(target);
+        });
+    });
+    return copy;
+}
+
+async function writeLivingWorldFile(world, timeline, { required = false } = {}) {
+    if (!world || !timeline) return false;
+    if (!await livingWorldFileServiceAvailable()) {
+        if (required) throw new Error('The local Living World file service is unavailable.');
+        return false;
+    }
+    const key = `${world.id}\0${timeline.id}`;
+    // Capture the committed state now. Later turns may mutate the live objects.
+    const payload = JSON.stringify({ world: livingWorldFileWorld(world, timeline.id),
+        timeline: safeJsonClone(timeline) });
+    const previous = livingWorldFileWrites.get(key) || Promise.resolve();
+    const current = previous.catch(() => {}).then(async () => {
+        const response = await livingWorldFileRequest('save', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload
+        });
+        return response.json();
+    });
+    livingWorldFileWrites.set(key, current);
+    try {
+        await current;
+        return true;
+    } catch (error) {
+        console.error('Living World file save failed:', error);
+        if (required) throw error;
+        if (Date.now() - livingWorldFileWarningAt > 5000) {
+            livingWorldFileWarningAt = Date.now();
+            showToast(`Timeline saved in browser, but its .liv_world file was not updated: ${error.message}`, 'error');
+        }
+        return false;
+    } finally {
+        if (livingWorldFileWrites.get(key) === current) livingWorldFileWrites.delete(key);
+    }
+}
+
+async function migrateMissingLivingWorldFiles() {
+    if (!await livingWorldFileServiceAvailable()) return;
+    try {
+        await Promise.all([saveStateInFlight, worldSaveInFlight].filter(Boolean));
+        const files = (await (await livingWorldFileRequest('list')).json()).timelines;
+        if (files.some(item => item.error)) {
+            showToast('A damaged .liv_world file needs review; automatic file migration was skipped.', 'error');
+            return;
+        }
+        const existing = new Set(files.map(item => `${item.worldId}\0${item.timelineId}`));
+        for (const world of state.worlds || []) {
+            for (const timeline of state.worldInstances?.[world.id]?.sessions || []) {
+                if (existing.has(`${world.id}\0${timeline.id}`)) continue;
+                await writeLivingWorldFile(world, timeline);
+            }
+        }
+    } catch (error) {
+        console.error('Living World file migration failed:', error);
+        showToast(`Living World file migration failed: ${error.message}`, 'error');
+    }
+}
 let virtualHumanSaveInFlight = null;
 let virtualHumanSaveScope = 0;
+// A legacy session is copied once, before its first lossless snapshot migration.
+// The backup is written in the same transaction as the compacted timeline.
+const pendingWorldSnapshotBackups = new Map();
 
 function worldRecordsForPersistence(savingWorldMedia, {
     allInstances = false, includeActiveInstance = true, instanceIdsToSave = [],
@@ -3177,6 +3344,7 @@ function worldRecordsForPersistence(savingWorldMedia, {
     // legacy record. A failed transaction leaves the complete v1 map intact.
     if (migrate) records.worldInstances = {};
     changedIds.forEach(id => { records[`worldInstance:${id}`] = instances[id]; });
+    pendingWorldSnapshotBackups.forEach((backup, key) => { records[key] = backup; });
     if (previousIds) previousIds.forEach(id => {
         if (!Object.hasOwn(instances, id)) records[`worldInstance:${id}`] = null;
     });
@@ -3215,6 +3383,9 @@ async function loadPersistedWorldInstances() {
 async function commitWorldMigrationAware(records, { legacyInstances = state.worldInstances } = {}) {
     try {
         await HordeDB.setMultiple(records, { managedRetry: true });
+        for (const key of pendingWorldSnapshotBackups.keys()) {
+            if (Object.hasOwn(records, key)) pendingWorldSnapshotBackups.delete(key);
+        }
         return !worldMigrationDeferred;
     } catch (error) {
         const quota = error?.name === 'QuotaExceededError' || /quota/i.test(error?.message || '');
@@ -3226,6 +3397,9 @@ async function commitWorldMigrationAware(records, { legacyInstances = state.worl
             key !== 'worldInstanceIndex' && !key.startsWith('worldInstance:')));
         legacyRecords.worldInstances = legacyInstances;
         await HordeDB.setMultiple(legacyRecords, { managedRetry: true });
+        for (const key of pendingWorldSnapshotBackups.keys()) {
+            if (Object.hasOwn(legacyRecords, key)) pendingWorldSnapshotBackups.delete(key);
+        }
         worldMigrationDeferred = true;
         if (!worldMigrationNoticeShown) {
             worldMigrationNoticeShown = true;
@@ -3315,6 +3489,16 @@ async function persistWorldStateSnapshot({ includeActiveInstance = true, request
         const migrated = await commitWorldMigrationAware(snapshot.records);
         lastPersistedWorldManifests = safeJsonClone(snapshot.storedWorlds);
         if (migrated) persistedWorldInstanceIds = new Set(snapshot.instanceIds);
+        if (!worldTurnPersistenceFence) {
+            const ids = new Set([...requestedWorldIds,
+                ...(includeActiveInstance && state.activeWorldId ? [state.activeWorldId] : [])]);
+            for (const id of ids) {
+                const world = state.worlds.find(item => item.id === id);
+                const instance = state.worldInstances?.[id];
+                const timeline = instance?.sessions?.find(item => item.id === instance.activeSessionId);
+                if (world && timeline) await writeLivingWorldFile(world, timeline);
+            }
+        }
     } catch (err) {
         if (savingWorldMedia) worldMediaDirty = true;
         if (err?.code === 'STATE_CONFLICT') {
@@ -3335,7 +3519,7 @@ async function persistWorldStateSnapshot({ includeActiveInstance = true, request
 // the same prepared instance, never state.worldInstances from a pending turn.
 async function persistPreparedWorldTurn(world, sess, workingState) {
     const expectedVersion = Number(sess.worldStateVersion) || 0;
-    return workingState.commit(async candidate => {
+    const committed = await workingState.commit(async candidate => {
         if (saveStateInFlight) await saveStateInFlight;
         if (worldSaveInFlight) await worldSaveInFlight;
         if ((Number(sess.worldStateVersion) || 0) !== expectedVersion)
@@ -3361,6 +3545,8 @@ async function persistPreparedWorldTurn(world, sess, workingState) {
         error.code ||= 'WORLD_TURN_PERSISTENCE_FAILED';
         throw error;
     });
+    await writeLivingWorldFile(world, sess);
+    return committed;
 }
 
 async function saveWorldsState({ worldId = null } = {}) {
@@ -4960,6 +5146,11 @@ async function setupAIBuilderLogic() {
     if (searchWorld) {
         const defaultWorldModel = state.editingWorld?.model || state.globalSettings.defaultModel || '';
         searchWorld.value = defaultWorldModel;
+        const updateWorldBuilderCapability = () => verifyModelCapabilities(
+            openRouterModels.find(model => model.id === searchWorld.value.trim()) || null, 'w-');
+        searchWorld.oninput = updateWorldBuilderCapability;
+        searchWorld.onchange = updateWorldBuilderCapability;
+        updateWorldBuilderCapability();
     }
 
     const btnGenChar = document.getElementById('builder-generate-btn');
@@ -5055,7 +5246,13 @@ Ensure the JSON is strictly formatted and parsable. Make the character feel rich
                 }
 
                 const reader = response.body.getReader();
-                const decoder = new TextDecoder();
+                const sse = createBuilderSseParser(dataStr => {
+                    const parsed = JSON.parse(dataStr);
+                    const token = parsed.choices?.[0]?.delta?.content || '';
+                    fullText += token;
+                    codeOutput.textContent = fullText;
+                    codeOutput.scrollTop = codeOutput.scrollHeight;
+                });
                 let stepTimer = 0;
 
                 timerInterval = setInterval(() => {
@@ -5076,24 +5273,9 @@ Ensure the JSON is strictly formatted and parsable. Make the character feel rich
                     const { done, value } = await reader.read();
                     if (done) break;
                     
-                    const chunk = decoder.decode(value, { stream: true });
-                    const lines = chunk.split('\n');
-                    
-                    for (const line of lines) {
-                        if (line.startsWith('data: ')) {
-                            const dataStr = line.slice(6).trim();
-                            if (dataStr === '[DONE]') break;
-                            
-                            try {
-                                const parsed = JSON.parse(dataStr);
-                                const token = parsed.choices[0]?.delta?.content || '';
-                                fullText += token;
-                                codeOutput.textContent = fullText;
-                                codeOutput.scrollTop = codeOutput.scrollHeight;
-                            } catch (e) {}
-                        }
-                    }
+                    sse.write(value);
                 }
+                sse.finish();
 
                 clearInterval(timerInterval);
 
@@ -5229,7 +5411,9 @@ SCHEMA SPECIFICATION:
       "id": "ent_unique_id",
       "name": "Entity Name",
       "type": "npc" | "item",
-      "locationId": "existing or generated location ID for an item",
+      "startLocation": "existing or generated location ID where an NPC starts",
+      "homeLocation": "optional existing or generated home location ID for an NPC",
+      "locationId": "existing or generated location ID for an item only",
       "description": "Vivid description of the NPC or item, outlining behavior, dialogue style, or item attributes."
     }
   ],
@@ -5331,7 +5515,8 @@ Respond ONLY with a valid JSON block.`;
                 setBuilderStep('w-step-lore', 'success');
                 setBuilderStep('w-step-finalize', 'active');
 
-                const parsedWorld = validateWorldData(extractJSON(fullText), 'Generated world');
+                const parsedWorld = normalizeBuilderEntityLocations(
+                    validateWorldData(extractJSON(fullText), 'Generated world'), state.editingWorld);
                 setBuilderStep('w-step-finalize', 'success');
                 
                 state.generatedWorld = parsedWorld;
@@ -5458,7 +5643,16 @@ Respond ONLY with a valid JSON block.`;
                 const existing = sameRecord(current.entities, incoming);
                 if (existing && existing.type === incoming.type) {
                     entityIds.set(incoming.id, existing.id);
+                    const previousStart = existing.startLocation;
+                    const previousHome = existing.homeLocation;
                     overwriteRecord(existing, incoming);
+                    // A legacy builder locationId is a fallback, not an
+                    // instruction to erase a creator's explicit placement.
+                    if (incoming.type === 'npc' && incoming.locationId
+                        && incoming.startLocation === incoming.locationId && previousStart)
+                        existing.startLocation = previousStart;
+                    if (incoming.type === 'npc' && !incoming.homeLocation && previousHome)
+                        existing.homeLocation = previousHome;
                     return;
                 }
                 const copy = safeJsonClone(incoming);
@@ -5595,7 +5789,8 @@ Respond ONLY with a valid JSON block.`;
         btnWRecoveryReparse.onclick = () => {
             const rawText = document.getElementById('w-builder-recovery-textarea').value.trim();
             try {
-                const parsedWorld = validateWorldData(extractJSON(rawText), 'Generated world');
+                const parsedWorld = normalizeBuilderEntityLocations(
+                    validateWorldData(extractJSON(rawText), 'Generated world'), state.editingWorld);
                 state.generatedWorld = parsedWorld;
                 
                 const warningList = validateWorldPathways(parsedWorld);
@@ -5819,6 +6014,9 @@ async function init() {
     setupPresetImport();
     setupPresetEditor();
     setupWorldImport();
+    // Existing browser timelines are copied into new files only when no file
+    // already exists. The original IndexedDB shards remain the recovery copy.
+    void migrateMissingLivingWorldFiles();
     setupCompanionsLogic();
     setupCatalogModelSearchFields();
     startCompanionAgencyEngine();
@@ -12955,6 +13153,13 @@ function worldFinalNarrativeConflicts(world, beforeSession, afterSession, narrat
     const modules = normalizeWorldGameRules(world).modules;
     const sentences = worldNarrativeSentences(scrubNarrativeArtifacts(narrative));
     const conflicts = [];
+    const playerActivity = String(afterSession.playerActivity || '');
+    if (/\b(?:sitz\w*|sit\w*|seated)\b/iu.test(playerActivity)
+        && /\b(?:setz(?:e)?\s+dich|nimm\s+platz|sit\s+down|take\s+a\s+seat)\b/iu
+            .test(String(narrative || ''))
+        && !/\b(?:setz(?:e)?\s+dich\s+nicht|don'?t\s+sit\s+down)\b/iu
+            .test(String(narrative || '')))
+        conflicts.push({ reason: 'player_already_seated', detail: playerActivity.slice(0, 100) });
     conflicts.push(...worldUnmetConditionalSearchClaims(world, afterSession, {
         receipt: {}, legacyArgs: {}, entityPatches: [], acceptedEvents: []
     }, narrative));
@@ -15618,14 +15823,29 @@ function showToast(msg, type = 'info') {
 
 function clearWorldTurnError() {
     document.getElementById('world-turn-error')?.classList.add('hidden');
+    const debug = document.getElementById('world-turn-error-debug');
+    if (debug) debug.hidden = true;
 }
 
-function showWorldTurnError(message) {
+function showWorldTurnError(message, attemptId = null) {
     const alert = document.getElementById('world-turn-error');
     const text = document.getElementById('world-turn-error-text');
     if (!alert || !text) return showToast(message, 'error');
     text.textContent = message;
     alert.classList.remove('hidden');
+    const debug = document.getElementById('world-turn-error-debug');
+    if (debug) {
+        debug.hidden = !attemptId;
+        debug.onclick = () => {
+            setWorldStatusTab('debug');
+            const world = state.worlds.find(item => item.id === state.activeWorldId);
+            const sess = getCurrentWorldSession();
+            if (!world || !sess) return;
+            const match = worldTurnDebugRows(world, sess).find(item => item.attemptId === attemptId);
+            if (match) worldDebugSelectedTurnKey = match.key;
+            renderWorldTurnDebug(world, sess);
+        };
+    }
     const dismiss = document.getElementById('world-turn-error-dismiss');
     if (dismiss) dismiss.onclick = clearWorldTurnError;
 }
@@ -15714,6 +15934,46 @@ async function checkForAppUpdate() {
 }
 
 // --- Summarizer Utility ---
+function buildWorldSummary(world, sess) {
+    const german = worldOutputLanguage(world) === 'de';
+    const label = german
+        ? { story: 'Bisheriger Verlauf', developments: 'Wichtige Entwicklungen',
+            state: 'Aktueller Zustand', location: 'Ort', quests: 'Aktive Quests',
+            people: 'NPCs', none: 'Keine aufgezeichnet', travelling: 'unterwegs' }
+        : { story: 'Story so far', developments: 'Key developments',
+            state: 'Current state', location: 'Location', quests: 'Active quests',
+            people: 'NPCs', none: 'None recorded', travelling: 'travelling' };
+    const places = new Map((world.locations || []).map(place =>
+        [place.id, place.name || place.id]));
+    const place = id => places.get(id) || id || '?';
+    const history = (sess.history || []).filter(message => ['user', 'dm'].includes(message.role)
+        && typeof (message.text ?? message.content) === 'string')
+        .map(message => `${message.role === 'user'
+            ? (german ? 'Spielereingabe' : 'Player input')
+            : (german ? 'Erzählung' : 'Narrative')}: ${String(message.text ?? message.content).trim()}`)
+        .filter(Boolean);
+    const excerpts = [...new Set([...history.slice(0, 2), ...history.slice(-6)])]
+        .map(text => text.slice(0, 550));
+    const developments = (sess.turnEvents || []).filter(event => event?.committed === true)
+        .map(event => String(event.evidence || event.summary || '').trim())
+        .filter(Boolean).slice(-5);
+    const activeQuests = (sess.quests || []).filter(quest =>
+        !['completed', 'failed', 'abandoned'].includes(quest.status))
+        .map(quest => String(quest.title || quest.name || '').trim()).filter(Boolean);
+    const people = sessionNpcs(world, sess).map(npc => {
+        const actor = sess.entityStates?.[npc.id] || {};
+        const journey = actor.journey;
+        const position = journey
+            ? `${place(journey.path?.[journey.progressIndex] || journey.originId)} → ${place(journey.destinationId)} (${label.travelling})`
+            : place(actor.location);
+        return `${npc.name || npc.id}: ${position}`;
+    });
+    return [`${label.story}\n${excerpts.join('\n\n') || label.none}`,
+        `${label.developments}\n${developments.map(item => `• ${item}`).join('\n') || label.none}`,
+        `${label.state}\n${label.location}: ${place(sess.playerLocation)}\n${label.quests}: ${activeQuests.join(', ') || label.none}\n${label.people}: ${people.join('; ') || label.none}`]
+        .join('\n\n');
+}
+
 async function summarizeStory() {
     // World context path
     if (state.view === 'worldPlay') {
@@ -15722,29 +15982,10 @@ async function summarizeStory() {
         if (!world || !sess) return showToast('No active world session', 'error');
         if (!sess.history || sess.history.length < 2) return showToast('Not enough history to summarize', 'info');
 
-        showToast('Generating world summary...', 'info');
-        const history = sess.history
-            .map(m => `${m.role === 'user' ? 'Player' : 'DM'}: ${m.content}`)
-            .join('\n\n');
-
-        try {
-            const response = await fetch(apiBase() + '/chat/completions', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', ...authHeaders() },
-                body: JSON.stringify({
-                    model: world.model || state.globalSettings.defaultModel,
-                    messages: [
-                        { role: 'system', content: `You are "Horde Chronos", the world chronicle keeper. Summarize this adventure concisely and dramatically.\n\nStructure:\n### 📜 THE STORY SO FAR\n[2-3 sentence narrative overview]\n\n### 🔑 KEY DEVELOPMENTS\n- [3 most important events or changes]\n\n### 📍 CURRENT STATE\n- Location, active quests, key NPC status` },
-                        { role: 'user', content: `Summarize this world session:\n\n${history}` }
-                    ]
-                })
-            });
-            if (!response.ok) throw new Error((await response.json().catch(() => ({}))).error?.message || 'API error');
-            const summary = (await response.json()).choices[0].message.content;
-            showConfirmModal('World Summary', summary, null, 'Close', 'Dismiss');
-        } catch (err) {
-            showToast('Summarization failed: ' + err.message, 'error');
-        }
+        // A World summary is a projection of this timeline's saved evidence.
+        // Model prose cannot supply missing history or establish current facts.
+        showConfirmModal('World Summary', buildWorldSummary(world, sess), null,
+            'Close', 'Dismiss');
         return;
     }
 
@@ -16774,6 +17015,19 @@ function setupWorldStudioLogic() {
             rules.universalChecks.rules.push(HordeDynamicObjectDiscovery.defaultRule(
                 normalizeWorldDiceConfig(world).defaultDifficulty));
     };
+    for (const id of ['w-object-technology-level', 'w-object-allow-supernatural',
+        'w-object-allow-ordinary']) {
+        document.getElementById(id).onchange = () => {
+            const world = state.editingWorld;
+            if (!world) return;
+            world.gameRules.objectSemantics = {
+                ...HordeContextualObjectResolution.rules(world),
+                maxTechnologyLevel: Number(document.getElementById('w-object-technology-level').value),
+                allowSupernatural: document.getElementById('w-object-allow-supernatural').checked,
+                allowOrdinary: document.getElementById('w-object-allow-ordinary').checked
+            };
+        };
+    }
     document.getElementById('w-rules-profile').onchange = (e) => {
         const world = state.editingWorld;
         if (!world) return;
@@ -16920,6 +17174,96 @@ function populateWorldPresetDropdown(activePresetId) {
     if (ftBtn) ftBtn.style.display = keep ? 'block' : 'none';
 }
 
+async function importLivingWorldState(raw, source = 'archive') {
+    requirePlainObject(raw, 'Living World');
+    const world = validateWorldData(raw.world, 'Living World', { clone: true });
+    const timeline = safeJsonClone(raw.timeline);
+    requirePlainObject(timeline, 'Living World timeline');
+    requireSafeId(timeline.id, 'Living World timeline id');
+    requireArray(timeline.history, 'Living World history', { max: 250000 });
+    timeline.history.forEach((message, index) => {
+        requirePlainObject(message, `Timeline message ${index + 1}`);
+        if (!['user', 'dm', 'system'].includes(message.role))
+            throw new Error('Living World timeline has an unsupported message role.');
+    });
+    const files = (await (await livingWorldFileRequest('list')).json()).timelines;
+    const idConflict = state.worlds.some(item => item.id === world.id)
+        || files.some(item => item.worldId === world.id && item.timelineId === timeline.id);
+    const nameConflict = state.worlds.some(item => item.name?.toLowerCase() === world.name?.toLowerCase());
+    if (idConflict || nameConflict) {
+        const decision = confirm(`A World with this ${idConflict ? 'ID or timeline' : 'name'} already exists. Import “${world.name}” as an independent copy? Its existing saves will remain untouched.`);
+        if (!decision) return false;
+        world.id = `world_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+        world.name = `${world.name} (imported)`;
+    }
+    normalizeAuthoredWorld(world);
+    const instance = normalizeMigratedWorldInstance(world, {
+        activeSessionId: timeline.id, sessions: [timeline]
+    });
+    normalizeLivingWorldState(world, timeline);
+    const previousMediaDirty = worldMediaDirty;
+    state.worlds.push(world);
+    state.worldInstances[world.id] = instance;
+    worldMediaDirty = true;
+    try {
+        await saveState();
+        await writeLivingWorldFile(world, timeline, { required: true });
+    } catch (error) {
+        state.worlds = state.worlds.filter(item => item !== world);
+        delete state.worldInstances[world.id];
+        worldMediaDirty = true;
+        try { await saveState(); worldMediaDirty = previousMediaDirty; }
+        catch (rollbackError) {
+            throw new Error(`Import failed and browser rollback also failed: ${rollbackError.message}. Original error: ${error.message}`);
+        }
+        throw error;
+    }
+    renderWorlds();
+    showToast(`Loaded “${world.name}” and timeline “${timeline.name || timeline.id}” from ${source}.`, 'success');
+    return true;
+}
+
+async function saveActiveLivingWorldFile() {
+    if (worldTurnInProgress || worldMutationInProgress)
+        throw new Error('Finish the current World action before saving.');
+    const world = state.worlds.find(item => item.id === state.activeWorldId);
+    const instance = state.worldInstances?.[world?.id];
+    const timeline = instance?.sessions?.find(item => item.id === instance.activeSessionId);
+    if (!world || !timeline) throw new Error('Select a World and timeline first.');
+    await saveWorldsState({ worldId: world.id });
+    await writeLivingWorldFile(world, timeline, { required: true });
+    return { world, timeline };
+}
+
+async function exportActiveLivingWorldFile() {
+    const { world, timeline } = await saveActiveLivingWorldFile();
+    const query = new URLSearchParams({ worldId: world.id, timelineId: timeline.id });
+    const blob = await (await livingWorldFileRequest(`export?${query}`)).blob();
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `${String(world.name || 'world').replace(/[^a-z0-9_-]+/gi, '_')}_${String(timeline.name || timeline.id).replace(/[^a-z0-9_-]+/gi, '_')}.liv_world.zip`;
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast('Living World timeline exported with its media.', 'success');
+}
+
+async function loadLivingWorldFile() {
+    if (worldTurnInProgress || worldMutationInProgress)
+        throw new Error('Finish the current World action before loading.');
+    const files = (await (await livingWorldFileRequest('list')).json()).timelines;
+    const valid = files.filter(item => item.worldId && item.timelineId && !item.missingMedia?.length);
+    if (!valid.length) throw new Error('No valid .liv_world timelines were found in the worlds directory.');
+    const choice = prompt(`Choose a timeline file to load:\n${valid.map((item, index) =>
+        `${index + 1}. ${item.worldName} — ${item.timelineName || item.timelineId}`).join('\n')}`, '1');
+    if (choice === null) return;
+    const selected = valid[Number(choice) - 1];
+    if (!selected) throw new Error('Choose a number from the timeline list.');
+    const query = new URLSearchParams({ worldId: selected.worldId, timelineId: selected.timelineId });
+    const raw = await (await livingWorldFileRequest(`load?${query}`)).json();
+    await importLivingWorldState(raw, '.liv_world');
+}
+
 function setupWorldImport() {
     const btn = document.getElementById('import-world-btn');
     if (!btn) return;
@@ -16927,7 +17271,7 @@ function setupWorldImport() {
     btn.onclick = () => {
         const input = document.createElement('input');
         input.type = 'file';
-        input.accept = '.horde_world,.horde_campaign,.json';
+        input.accept = '.horde_world,.horde_campaign,.liv_world.zip,.zip,.json';
         input.onchange = async (e) => {
             const file = e.target.files[0];
             if (!file) return;
@@ -16936,6 +17280,16 @@ function setupWorldImport() {
                     const isZip = magic[0] === 80 && magic[1] === 75 && magic[2] === 3 && magic[3] === 4;
                     if (!isZip && file.size > 512 * 1024 * 1024) {
                         throw new Error('Legacy JSON campaigns over 512 MB cannot be imported. Export a ZIP campaign from the original installation.');
+                    }
+                    if (isZip) {
+                        const contents = await HordeHumanPackage.unzip(file);
+                        if (contents.has('meta.json')) {
+                            const raw = await (await livingWorldFileRequest('import-preview', {
+                                method: 'POST', headers: { 'Content-Type': 'application/zip' }, body: file
+                            })).json();
+                            await importLivingWorldState(raw);
+                            return;
+                        }
                     }
                     const rawWorld = isZip
                         ? await HordeLargeArchive.unpack(file, 'world-campaign')
@@ -16981,6 +17335,8 @@ function setupWorldImport() {
                             delete state.worldInstances[world.id];
                             throw error;
                         }
+                        for (const timeline of importedInstance.sessions)
+                            await writeLivingWorldFile(world, timeline);
                         renderWorlds();
                         showToast(`Imported playable campaign "${world.name}" with ${instance.sessions.length} timeline${instance.sessions.length === 1 ? '' : 's'}.`, 'success');
                         return;
@@ -17367,7 +17723,7 @@ async function saveWorld() {
     w.settings ||= {};
     w.settings.timeAdvancesWhenAway = document.getElementById('w-time-advances-away')?.checked === true;
     const statIdRenames = syncWorldStudioStatsFromDOM(w);
-    saveWorldGameRuleControls(w, statIdRenames);
+    if (!saveWorldGameRuleControls(w, statIdRenames)) return false;
     // Half-written rows and references to things deleted this session must not
     // reach storage — otherwise the world is only repaired at the next reload,
     // and an export taken before then carries the damage to whoever opens it.
@@ -17418,7 +17774,13 @@ async function saveWorld() {
         showToast(`World was not saved: ${error.message || error}`, 'error');
         throw error;
     }
-    showToast('World Saved!', 'success');
+    let filesCurrent = true;
+    if (await livingWorldFileServiceAvailable()) {
+        for (const timeline of state.worldInstances?.[w.id]?.sessions || [])
+            if (!await writeLivingWorldFile(savedCandidate, timeline)) filesCurrent = false;
+    }
+    showToast(filesCurrent ? 'World Saved!' : 'World saved in browser; a .liv_world file needs retry.',
+        filesCurrent ? 'success' : 'error');
     renderWorlds();
     return true;
 }
@@ -17429,6 +17791,8 @@ async function deleteWorld() {
 
     const deletedWorldId = state.editingWorld.id;
     const deletedWorldName = state.editingWorld.name;
+    const deletedTimelineIds = (state.worldInstances?.[deletedWorldId]?.sessions || [])
+        .map(session => session.id).filter(Boolean);
     if (worldSpeechRun?.worldId === deletedWorldId) stopWorldSpeech();
     state.worlds = state.worlds.filter(w => w.id !== deletedWorldId);
     // Recovery snapshots are for interrupted/corrupt saves, not an undo layer
@@ -17448,6 +17812,23 @@ async function deleteWorld() {
     state.editingWorld = null;
     
     await saveState();
+    if (await livingWorldFileServiceAvailable()) {
+        for (const sessionId of deletedTimelineIds) {
+            try {
+                await livingWorldFileRequest('delete', { method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ worldId: deletedWorldId, timelineId: sessionId }) });
+            } catch (error) {
+                showToast(`World removed in browser, but a .liv_world file remains: ${error.message}`, 'error');
+            }
+        }
+    }
+    for (const sessionId of deletedTimelineIds) {
+        const backupKey = `worldSnapshotBackup:${deletedWorldId}:${sessionId}`;
+        pendingWorldSnapshotBackups.delete(backupKey);
+        try { await HordeDB.delete(backupKey); }
+        catch (error) { console.warn('Could not clear a deleted World snapshot backup:', error); }
+    }
     let audioCleanupError = '';
     try {
         const response = await fetch('/api/tts/world-audio/delete', {
@@ -17623,6 +18004,7 @@ function canTravelDirectly(world, fromLocationId, toLocation) {
     if (fromLocationId === toLocation.id) return true;
     const from = world.locations.find(location => location.id === fromLocationId);
     if (!from) return false;
+    if (isImplicitWorldContainmentEdge(world, from, toLocation)) return true;
     return (from.exits || []).some(exit => {
         const target = getExitTargetName(exit);
         if (!target) return false;
@@ -17816,6 +18198,17 @@ function resolveWorldContainmentParent(world, location) {
     return null;
 }
 
+function isImplicitWorldContainmentEdge(world, from, to) {
+    if (!from || !to || from.id === to.id) return false;
+    const related = resolveWorldContainmentParent(world, from)?.id === to.id
+        || resolveWorldContainmentParent(world, to)?.id === from.id;
+    if (!related) return false;
+    // An authored door or one-way exit owns this connection. An implicit
+    // containment edge must never bypass its lock, fare or direction.
+    return !(from.exits || []).some(exit => resolveWorldExitTarget(world, exit)?.id === to.id)
+        && !(to.exits || []).some(exit => resolveWorldExitTarget(world, exit)?.id === from.id);
+}
+
 function findWorldTravelPath(world, fromLocationId, toLocationId, options = {}) {
     return world && options.npcId && globalThis.HordeWorldLore?.withIndex
         ? globalThis.HordeWorldLore.withIndex(world, () => findWorldTravelPathCore(world, fromLocationId, toLocationId, options))
@@ -17836,6 +18229,15 @@ function findWorldTravelPathCore(world, fromLocationId, toLocationId, options = 
         if (!name) return;
         if (!locationsByName.has(name)) locationsByName.set(name, location);
         else locationsByName.set(name, null);
+    });
+    const containmentNeighbors = new Map();
+    world.locations.forEach(location => {
+        const parent = resolveWorldContainmentParent(world, location);
+        if (!parent || !isImplicitWorldContainmentEdge(world, location, parent)) return;
+        if (!containmentNeighbors.has(location.id)) containmentNeighbors.set(location.id, []);
+        if (!containmentNeighbors.has(parent.id)) containmentNeighbors.set(parent.id, []);
+        containmentNeighbors.get(location.id).push(parent);
+        containmentNeighbors.get(parent.id).push(location);
     });
     // Paths are state transitions, so their endpoints must be canonical exact
     // references. Fuzzy matching belongs at the user-language boundary, not in
@@ -17916,6 +18318,9 @@ function findWorldTravelPathCore(world, fromLocationId, toLocationId, options = 
                 || paidEdges === previousEdge.paidEdges && minutes < previousEdge.minutes) {
                 neighbors.set(target.id, { target, minutes, paidEdges });
             }
+        }
+        for (const target of containmentNeighbors.get(current.id) || []) {
+            if (!neighbors.has(target.id)) neighbors.set(target.id, { target, minutes: 0, paidEdges: 0 });
         }
         for (const { target, minutes, paidEdges } of neighbors.values()) {
             if (options.npcId && !worldNpcAccess(world, options.npcId, target.id, options.session).ok) continue;
@@ -23899,6 +24304,12 @@ function loadWorldGameRuleControls(world) {
     if (universalToggle) universalToggle.checked = rules.universalChecks.enabled;
     const discoveryToggle = document.getElementById('w-dynamic-object-discovery-enabled');
     if (discoveryToggle) discoveryToggle.checked = rules.dynamicObjectDiscovery.enabled;
+    const objectRules = HordeContextualObjectResolution.rules(world);
+    document.getElementById('w-object-technology-level').value = String(objectRules.maxTechnologyLevel);
+    document.getElementById('w-object-allow-supernatural').checked = objectRules.allowSupernatural;
+    document.getElementById('w-object-allow-ordinary').checked = objectRules.allowOrdinary;
+    document.getElementById('w-object-rules-json').value = JSON.stringify({
+        exceptions: objectRules.exceptions, exclusions: objectRules.exclusions }, null, 2);
     const profileDescription = document.getElementById('w-rules-profile-description');
     if (profileDescription) profileDescription.textContent = worldRuleProfileDescription(rules.profileId);
     document.querySelectorAll('#w-rules-modules-grid [data-rule-module]').forEach(input => {
@@ -24005,8 +24416,25 @@ function saveWorldGameRuleControls(world, statIdRenames = new Map()) {
         escalationTurns: document.getElementById('w-consequences-escalation')?.value,
         decayTurns: document.getElementById('w-consequences-decay')?.value
     };
+    let objectRuleLists;
+    try {
+        objectRuleLists = JSON.parse(document.getElementById('w-object-rules-json').value || '{}');
+        if (!isPlainObject(objectRuleLists)) throw new Error('Expected a JSON object');
+        HordeContextualObjectResolution.validateRules(objectRuleLists);
+        world.gameRules.objectSemantics = HordeContextualObjectResolution.validateRules({
+            allowOrdinary: document.getElementById('w-object-allow-ordinary').checked,
+            allowSupernatural: document.getElementById('w-object-allow-supernatural').checked,
+            maxTechnologyLevel: Number(document.getElementById('w-object-technology-level').value),
+            exceptions: objectRuleLists.exceptions || [],
+            exclusions: objectRuleLists.exclusions || []
+        });
+    } catch (error) {
+        showToast(`Object rules were not saved: ${error.message || error}`, 'error');
+        return false;
+    }
     normalizeWorldGameRules(world);
     world.hudConfig.enableSchedules = !!world.gameRules.modules.schedules;
+    return true;
 }
 
 function syncWorldStudioStatsFromDOM(world) {
@@ -24976,7 +25404,13 @@ function applyMultiplayerSnapshot(context, snapshot, type) {
     // Remove any author-only content left in the DOM from a local play view.
     setWorldStatusTab('now');
     document.getElementById('world-director-receipts')?.replaceChildren();
+    document.getElementById('world-turn-debug-list')?.replaceChildren();
+    document.getElementById('world-turn-debug-detail')?.replaceChildren();
+    document.getElementById('world-debug-monitor')?.replaceChildren();
+    document.getElementById('world-debug-inspector')?.replaceChildren();
     document.getElementById('world-director-minds')?.replaceChildren();
+    document.getElementById('world-director-activity')?.replaceChildren();
+    document.getElementById('world-director-development')?.replaceChildren();
     document.getElementById('world-people-list')?.replaceChildren();
     document.getElementById('world-history-list')?.replaceChildren();
     const hud = snapshot.hud || {};
@@ -25077,6 +25511,13 @@ function recordWorldModelAttempt(world, sess, detail, persist = false) {
         background: detail.background === true,
         billing: detail.billing === 'local' ? 'local' : 'unknown',
         turn: Math.max(0, Number(detail.turn ?? sess.turnCount) || 0),
+        attemptId: detail.attemptId || null,
+        retryOfAttemptId: detail.retryOfAttemptId || null,
+        turnId: detail.turnId || (detail.background
+            ? [...(sess.worldTurnReceipts || [])].reverse().find(item =>
+                Number(item.turn ?? item.audit?.turn) === Number(detail.turn ?? sess.turnCount))?.receipt?.turn_id || null
+            : null),
+        sessionId: sess.id || null,
         usage
     };
     const attempts = Array.isArray(sess.worldModelAttempts) ? sess.worldModelAttempts : [];
@@ -25129,7 +25570,8 @@ function recordWorldLabsResult(world, sess, kind, result, background = false) {
     }, background);
 }
 
-async function fetchWorldObservedJSON(world, sess, kind, body, options = {}, background = true) {
+async function fetchWorldObservedJSON(world, sess, kind, body, options = {}, background = true,
+    turnBinding = null) {
     const provider = state.globalSettings?.apiProvider || 'unknown';
     let entry = null;
     const result = await HordeWorldModelClient.json({
@@ -25138,7 +25580,8 @@ async function fetchWorldObservedJSON(world, sess, kind, body, options = {}, bac
         entry = recordWorldModelAttempt(world, sess, {
             kind, provider, model: body?.model, status: detail.status,
             outcome: detail.outcome, durationMs: detail.durationMs,
-            usage: detail.usage, background
+            usage: detail.usage, background,
+            turn: turnBinding?.turn, turnId: turnBinding?.turnId
         }, true);
         }
     });
@@ -25148,13 +25591,18 @@ async function fetchWorldObservedJSON(world, sess, kind, body, options = {}, bac
 function resetWorldInsightFilters() {
     worldHistoryPage = 0;
     worldMessageWindow = null;
+    worldDebugSelectedTurnKey = '';
     const search = document.getElementById('world-people-search');
     if (search) search.value = '';
+    const debugSearch = document.getElementById('world-turn-debug-search');
+    if (debugSearch) debugSearch.value = '';
+    const debugFilter = document.getElementById('world-turn-debug-filter');
+    if (debugFilter) debugFilter.value = 'all';
 }
 
 function setWorldStatusTab(tab) {
-    if (!['now', 'people', 'threads', 'history', 'director'].includes(tab)) return;
-    if (['people', 'history', 'director'].includes(tab)
+    if (!['now', 'people', 'threads', 'history', 'director', 'debug'].includes(tab)) return;
+    if (['people', 'history', 'director', 'debug'].includes(tab)
         && document.getElementById('world-play-view')?.classList.contains('multiplayer-guest-view')) return;
     worldStatusTab = tab;
     const sidebar = document.querySelector('#world-play-view .world-status-col');
@@ -25164,7 +25612,7 @@ function setWorldStatusTab(tab) {
         button.setAttribute('aria-pressed', String(button.dataset.worldStatusTab === tab));
     });
     sidebar.scrollTop = 0;
-    if (tab === 'director') {
+    if (tab === 'director' || tab === 'debug') {
         const world = state.worlds.find(item => item.id === state.activeWorldId);
         const sess = getCurrentWorldSession();
         if (world && sess) renderWorldDirectorPanel(world, sess);
@@ -25287,8 +25735,13 @@ function worldRelationshipEvidenceLabels(world, events) {
     }).filter(Boolean).slice(0, 3);
 }
 
-function worldVisibleTurnChanges(world, message, witnessedRelationshipEvents = []) {
-    const before = message?.turnSnapshot?.session;
+function worldVisibleTurnChanges(world, message, witnessedRelationshipEvents = [], sess = null) {
+    let beforeSnapshot = message?.turnSnapshot;
+    if (beforeSnapshot?.schema === 6 && sess) {
+        try { beforeSnapshot = materializeWorldTurnSnapshot(sess, beforeSnapshot); }
+        catch (error) { console.warn('Could not read a World history checkpoint:', error); }
+    }
+    const before = beforeSnapshot?.session;
     const selectedVersion = Number.isInteger(message?.currentVersion) ? message.currentVersion
         : Array.isArray(message?.versionSnapshots) ? message.versionSnapshots.length - 1 : null;
     const after = (selectedVersion != null ? message.versionSnapshots?.[selectedVersion] : null)?.session
@@ -25393,7 +25846,7 @@ function renderWorldHistoryDirectory(world, sess) {
             detail.textContent = visibleText.slice(0, 140) + (visibleText.length > 140 ? '…' : '');
             const visibleChanges = worldVisibleTurnChanges(world, message,
                 witnessedRelationshipsByVersion.get(Number(message.worldAudit?.version))
-                || witnessedRelationships.get(Number(message.worldAudit?.turn)) || []);
+                || witnessedRelationships.get(Number(message.worldAudit?.turn)) || [], sess);
             const meta = document.createElement('span');
             meta.className = 'world-insight-meta';
             const status = message.stateSource === 'frozen_no_receipt' ? 'State not verified'
@@ -25476,14 +25929,20 @@ function renderWorldNpcDebugger(world, sess) {
         const heading = document.createElement('strong');
         heading.textContent = `${npc.name || 'Unnamed NPC'} (${npc.id})`;
         card.appendChild(heading);
-        line(card, 'Stored location', place(state.location));
+        const journey = state.journey;
+        const journeyFrom = journey?.path?.[journey.progressIndex] || journey?.originId;
+        const journeyTo = journey?.path?.[(Number(journey?.progressIndex) || 0) + 1]
+            || journey?.destinationId;
+        line(card, 'Stored location', journey
+            ? `${place(journeyFrom)} → ${place(journeyTo)} (in transit; destination ${place(journey.destinationId)})`
+            : place(state.location));
         line(card, 'Activity', state.goalActionProposal?.label ? `Proposed: ${state.goalActionProposal.label}`
             : lastEvent ? `Confirmed: ${lastEvent.type || 'event'}` : '—');
         line(card, 'Main goal', state.goal);
         line(card, 'Status', state.goalWaitStatus || state.goalStatus || '—');
         line(card, 'Last action', progress?.lastResult || (lastEvent ? `${lastEvent.type || 'event'} · ${lastEvent.id || 'no ID'}` : '—'));
-        line(card, progress?.lastCheckedTurn != null || state.goalSelection?.turn != null
-            ? 'Last NPC check turn' : 'Last world tick',
+        line(card, progress?.lastCheckedTurn != null ? 'Last NPC action turn'
+            : state.goalSelection?.turn != null ? 'Last NPC decision minute' : 'Last world tick',
         progress?.lastCheckedTurn ?? state.goalSelection?.turn ?? sess.lastLivingWorldTick);
         card.onclick = () => { worldDebugSelectedNpcId = npc.id; renderWorldNpcDebugger(world, sess); };
         monitor.appendChild(card);
@@ -25497,7 +25956,8 @@ function renderWorldNpcDebugger(world, sess) {
     const identity = section(`${npc.name || 'Unnamed NPC'} · ${npc.id}`);
     line(identity, 'Stored location', place(state.location));
     line(identity, 'World minute', minute);
-    line(identity, 'Last NPC check turn', state.goalActionProgress?.lastCheckedTurn ?? state.goalSelection?.turn);
+    line(identity, 'Last NPC action turn', state.goalActionProgress?.lastCheckedTurn);
+    line(identity, 'Last NPC decision minute', state.goalSelection?.turn);
     line(identity, 'Last world tick', sess.lastLivingWorldTick);
     for (const [title, value] of [['Personality', npc.persona || state.persona],
         ['Needs', state.needs], ['Motivation', state.goalMotivation || npc.motivation],
@@ -25586,6 +26046,9 @@ function renderWorldNpcDebugger(world, sess) {
 
 const WORLD_DEBUG_ENABLED_KEY = 'horde_world_debug_enabled_v1';
 const WORLD_DEBUG_LIMIT = 20;
+const WORLD_DEBUG_ACTIVITY_LIMIT = 300;
+const WORLD_DEBUG_ACTIVITY_BYTES = 384000;
+let worldDebugActiveTrace = null;
 function worldDebugEnabled() {
     try { return localStorage.getItem(WORLD_DEBUG_ENABLED_KEY) === 'true'; }
     catch { return false; }
@@ -25599,6 +26062,71 @@ function worldDebugEntries(world, sess) {
         return Array.isArray(value) ? value.slice(0, WORLD_DEBUG_LIMIT) : [];
     } catch { return []; }
 }
+function saveWorldDebugRecords(world, sess, records) {
+    for (let count = Math.min(records.length, WORLD_DEBUG_LIMIT); count > 0; count--) {
+        try {
+            localStorage.setItem(worldDebugKey(world, sess), JSON.stringify(records.slice(0, count)));
+            return true;
+        } catch (error) {
+            if (count === 1) console.warn('World debug record could not be stored:', error);
+        }
+    }
+    return false;
+}
+function worldDebugActivity(world, sess, kind, detail = {}, options = {}) {
+    if (!worldDebugEnabled() || !world?.id || !sess?.id) return null;
+    const active = worldDebugActiveTrace?.worldId === world.id
+        && worldDebugActiveTrace.sessionId === sess.id
+        && (options.turn == null || Number(options.turn) === Number(worldDebugActiveTrace.turn))
+        && (options.turnId == null || worldDebugActiveTrace.turnId === options.turnId
+            || worldDebugActiveTrace.turnId == null
+                && options.attemptId === worldDebugActiveTrace.attemptId)
+        ? worldDebugActiveTrace : null;
+    const turn = options.turn ?? active?.turn ?? sess.turnCount ?? null;
+    const saved = !active ? [...(sess.worldTurnReceipts || [])].reverse().find(item =>
+        Number(item.turn ?? item.audit?.turn) === Number(turn)) : null;
+    const turnId = options.turnId || active?.turnId || saved?.receipt?.turn_id
+        || saved?.audit?.receipt_id || null;
+    const serialized = JSON.stringify(detail ?? {});
+    const data = serialized.length <= 32000 ? JSON.parse(serialized)
+        : { truncated: true, originalLength: serialized.length, preview: serialized.slice(0, 32000) };
+    const item = { at: new Date().toISOString(), sequence: active ? active.nextSequence++ : null,
+        kind, turn, turnId, sessionId: sess.id,
+        attemptId: active?.attemptId || options.attemptId || null,
+        worldMinute: options.worldMinute ?? sess.worldClock?.absoluteMinutes ?? null, data };
+    if (active && !active.flushed) {
+        if (active.events.length < WORLD_DEBUG_ACTIVITY_LIMIT
+            && active.bytes + JSON.stringify(item).length <= WORLD_DEBUG_ACTIVITY_BYTES) {
+            active.events.push(item);
+            active.bytes += JSON.stringify(item).length;
+        } else if (!active.truncated) {
+            active.truncated = true;
+            active.events.push({ at: item.at, kind: 'debug_limit', turn, turnId,
+                sessionId: sess.id, attemptId: active.attemptId,
+                data: { reason: 'Activity limit reached; later events are not retained.' } });
+        }
+        return item;
+    }
+    // Background work can finish after the player reply. Attach only to an
+    // existing receipt ID; never guess a round from the wall-clock distance.
+    if (!turnId) return item;
+    const records = worldDebugEntries(world, sess);
+    let record = records.find(entry => entry.turnId === turnId);
+    if (!record) {
+        record = { at: item.at, turnId, worldTurn: turn, sessionId: sess.id,
+            commitStatus: 'background', activities: [] };
+        records.unshift(record);
+    }
+    record.activities = Array.isArray(record.activities) ? record.activities : [];
+    if (record.activities.length < WORLD_DEBUG_ACTIVITY_LIMIT
+        && JSON.stringify(record.activities).length + JSON.stringify(item).length <= WORLD_DEBUG_ACTIVITY_BYTES)
+        record.activities.push(item);
+    else if (!record.activities.some(event => event.kind === 'debug_limit'))
+        record.activities.push({ at: item.at, kind: 'debug_limit', data: {
+            reason: 'Activity limit reached; later events are not retained.' } });
+    saveWorldDebugRecords(world, sess, records);
+    return item;
+}
 function recordWorldDebugTurn(world, sess, entry) {
     if (!worldDebugEnabled() || !world || !sess) return;
     try {
@@ -25608,7 +26136,17 @@ function recordWorldDebugTurn(world, sess, entry) {
                 preview: json.slice(0, limit) } : JSON.parse(json);
         };
         const record = { ...entry, at: new Date().toISOString(),
-            input: String(entry.input || '').slice(0, 8000),
+            sessionId: sess.id || null,
+            attemptId: entry.attemptId || entry.calls?.[0]?.attemptId
+                || (worldDebugActiveTrace?.worldId === world.id
+                    && worldDebugActiveTrace.sessionId === sess.id
+                    ? worldDebugActiveTrace.attemptId : null),
+            retryOfAttemptId: entry.retryOfAttemptId || entry.calls?.[0]?.retryOfAttemptId || null,
+            worldTurn: entry.worldTurn ?? (worldDebugActiveTrace?.worldId === world.id
+                && worldDebugActiveTrace.sessionId === sess.id
+                ? worldDebugActiveTrace.turn : sess.turnCount) ?? null,
+            input: String(entry.input || '').slice(0, 32000),
+            inputTruncated: String(entry.input || '').length > 32000,
             proposal: compact(entry.proposal, 32000),
             receipt: compact(entry.receipt, 32000),
             failures: compact(entry.failures, 16000),
@@ -25616,24 +26154,242 @@ function recordWorldDebugTurn(world, sess, entry) {
             binding: compact(entry.binding, 8000),
             validation: compact(entry.validation, 8000),
             repairs: compact(entry.repairs, 8000),
-            metrics: compact(entry.metrics, 4000) };
-        const records = [record, ...worldDebugEntries(world, sess)].slice(0, WORLD_DEBUG_LIMIT);
-        for (let count = records.length; count > 0; count--) {
-            try {
-                localStorage.setItem(worldDebugKey(world, sess),
-                    JSON.stringify(records.slice(0, count)));
-                return;
-            } catch (error) {
-                if (count === 1) throw error;
-            }
+            metrics: compact(entry.metrics, 4000),
+            activityCommitStatus: entry.commitStatus === 'committed'
+                ? 'saved' : 'candidate_or_partial',
+            activities: worldDebugActiveTrace?.worldId === world.id
+                && worldDebugActiveTrace.sessionId === sess.id
+                && !worldDebugActiveTrace.flushed
+                ? worldDebugActiveTrace.events.slice() : [] };
+        const previous = worldDebugEntries(world, sess);
+        const earlyBackground = previous.filter(item => item.commitStatus === 'background'
+            && item.turnId && item.turnId === record.turnId);
+        if (earlyBackground.length) record.activities = [
+            ...earlyBackground.flatMap(item => item.activities || []),
+            ...record.activities
+        ].sort((a, b) => String(a.at || '').localeCompare(String(b.at || '')))
+            .slice(0, WORLD_DEBUG_ACTIVITY_LIMIT);
+        const records = [record, ...previous.filter(item => !earlyBackground.includes(item))]
+            .slice(0, WORLD_DEBUG_LIMIT);
+        if (saveWorldDebugRecords(world, sess, records)
+            && worldDebugActiveTrace?.worldId === world.id
+            && worldDebugActiveTrace.sessionId === sess.id) {
+            worldDebugActiveTrace.flushed = true;
+            worldDebugActiveTrace.turnId = record.turnId || null;
         }
     } catch (error) {
         console.warn('World debug record could not be stored:', error);
     }
 }
+let worldDebugSelectedTurnKey = '';
+function worldTurnDebugRows(world, sess) {
+    const records = worldDebugEntries(world, sess);
+    const byTurn = new Map([...records].reverse().filter(item => item.turnId
+        && ['committed', 'background'].includes(item.commitStatus))
+        .map(item => [String(item.turnId), item]));
+    const messages = (sess.history || []).filter(item => item.role === 'dm');
+    const rows = (sess.worldTurnReceipts || []).map((saved, index) => {
+        const id = String(saved.receipt?.turn_id || saved.audit?.turnResolution?.turnId || saved.audit?.receipt_id || '');
+        const message = messages.find(item => id && (item.debugTurnId === id
+            || item.sceneMemory?.receiptId === id));
+        const record = byTurn.get(id) || null;
+        const foregroundCalls = message?.callAudit?.calls || record?.calls
+            || saved.audit?.turnResolution?.calls || [];
+        const backgroundCalls = (sess.worldModelAttempts || []).filter(item =>
+            item.background === true && item.turnId === id);
+        const calls = [...foregroundCalls, ...backgroundCalls];
+        return { key: `saved:${id || index}`, kind: 'committed', turn: saved.turn,
+            turnId: id || null, attemptId: message?.debugAttemptId || record?.attemptId
+                || calls[0]?.attemptId || null, sessionId: sess.id || null,
+            retryOfAttemptId: message?.debugRetryOfAttemptId || record?.retryOfAttemptId
+                || calls[0]?.retryOfAttemptId || null,
+            at: record?.at || saved.audit?.timestamp || null, durationMs: message?.turnDurationMs ?? record?.durationMs ?? null,
+            model: record?.model || calls.find(call => call.model)?.model || saved.audit?.turnResolution?.model || null,
+            input: (message ? worldPlayerMessageForReply(sess, sess.history.indexOf(message))?.text : null)
+                || record?.input || null,
+            output: message?.text || null, message, record, saved, calls };
+    });
+    const failureRecords = records.filter(item => !['committed', 'background'].includes(item.commitStatus));
+    const failureDiagnostics = (sess.worldCallDiagnostics || []).filter(item => item.status === 'failed'
+        || item.status === 'committed_display_error' || item.reason || item.errorCode)
+        .filter((item, index, all) => !item.attemptId || all.findIndex(other => other.attemptId === item.attemptId) === index);
+    for (const [index, diagnostic] of failureDiagnostics.entries()) {
+        const record = failureRecords.find(item => item.attemptId && item.attemptId === diagnostic.attemptId)
+            || failureRecords.find(item => item.turnId && item.turnId === diagnostic.turnId && item.error === diagnostic.reason);
+        rows.push({ key: `failed:${diagnostic.diagnosticId || diagnostic.attemptId || index}`,
+            kind: diagnostic.status === 'committed_display_error' ? 'warning' : 'failed',
+            turn: diagnostic.worldTurn ?? record?.worldTurn ?? null,
+            turnId: diagnostic.turnId || record?.turnId || null,
+            attemptId: diagnostic.attemptId || record?.attemptId || null,
+            retryOfAttemptId: diagnostic.retryOfAttemptId || record?.retryOfAttemptId || null,
+            sessionId: sess.id || null, at: diagnostic.at || record?.at || null,
+            durationMs: diagnostic.durationMs ?? record?.durationMs ?? null,
+            model: diagnostic.model || record?.model || null,
+            input: diagnostic.input || record?.input || null, output: null,
+            diagnostic, record, calls: diagnostic.calls || record?.calls || [] });
+    }
+    for (const [index, record] of failureRecords.entries()) {
+        if (rows.some(row => row.record === record)) continue;
+        rows.push({ key: `attempt:${record.attemptId || record.turnId || index}`,
+            kind: ['committed_display_error', 'frozen', 'partial'].includes(record.commitStatus) ? 'warning' : 'failed',
+            turn: record.worldTurn, turnId: record.turnId, attemptId: record.attemptId,
+            retryOfAttemptId: record.retryOfAttemptId || null,
+            sessionId: sess.id || null, at: record.at, durationMs: record.durationMs,
+            model: record.model, input: record.input, output: null, record,
+            calls: record.calls || [] });
+    }
+    return rows.sort((a, b) => Number(new Date(b.at || 0)) - Number(new Date(a.at || 0)));
+}
+function renderWorldTurnDebug(world, sess) {
+    const list = document.getElementById('world-turn-debug-list');
+    const detail = document.getElementById('world-turn-debug-detail');
+    if (!list || !detail) return;
+    const rows = worldTurnDebugRows(world, sess);
+    const search = String(document.getElementById('world-turn-debug-search')?.value || '').trim().toLowerCase();
+    const filter = document.getElementById('world-turn-debug-filter')?.value || 'all';
+    const visible = rows.filter(row => {
+        const warning = row.kind === 'warning' || row.saved?.audit?.turnResolution?.status === 'repaired'
+            || (Array.isArray(row.saved?.audit?.rejected)
+                ? row.saved.audit.rejected.length : Number(row.saved?.audit?.rejected) || 0) > 0;
+        if (filter === 'failed' && row.kind !== 'failed') return false;
+        if (filter === 'warning' && !warning) return false;
+        if (filter === 'committed' && row.kind !== 'committed') return false;
+        if (!search) return true;
+        return JSON.stringify([row.turnId, row.attemptId, row.model, row.input,
+            row.diagnostic, row.record?.intent, row.message?.debugIntent,
+            row.saved?.audit?.rejected, row.saved?.audit?.turnResolution?.failures,
+            row.saved?.receipt?.events, row.record?.activities]).toLowerCase().includes(search);
+    });
+    const node = (tag, value, className = '') => {
+        const item = document.createElement(tag);
+        item.textContent = value == null || value === '' ? 'Not available' : String(value);
+        if (className) item.className = className;
+        return item;
+    };
+    list.replaceChildren();
+    visible.slice(0, 120).forEach(row => {
+        const button = node('button', `${row.kind === 'failed' ? 'Failed attempt' : row.kind === 'warning' ? 'Warning' : 'Saved'} · Turn ${row.turn ?? '—'} · ${row.turnId || row.attemptId || 'ID unavailable'}`);
+        button.type = 'button';
+        button.className = 'world-insight-card';
+        button.setAttribute('aria-pressed', String(row.key === worldDebugSelectedTurnKey));
+        button.appendChild(node('span', `${row.at ? new Date(row.at).toLocaleString() : 'Time unavailable'} · ${row.model || 'Model unavailable'} · ${row.calls.length} calls · ${row.durationMs == null ? 'duration unavailable' : `${(row.durationMs / 1000).toFixed(1)}s`}`, 'world-insight-meta'));
+        button.onclick = () => { worldDebugSelectedTurnKey = row.key; renderWorldTurnDebug(world, sess); };
+        list.appendChild(button);
+    });
+    if (!visible.length) list.appendChild(node('p', 'No matching turns or attempts.', 'world-insight-empty'));
+    detail.replaceChildren();
+    const selected = visible.find(row => row.key === worldDebugSelectedTurnKey) || visible[0];
+    if (!selected) return;
+    worldDebugSelectedTurnKey = selected.key;
+    const add = (title, value) => detail.appendChild(node('p', `${title}: ${value == null || value === '' ? 'Not available' : value}`, 'world-director-fact'));
+    const block = (title, value) => {
+        const section = document.createElement('details');
+        section.className = 'world-director-receipt';
+        section.appendChild(node('summary', title));
+        const pre = node('pre', value == null ? 'Not available' : typeof value === 'string' ? value : JSON.stringify(value, null, 2));
+        pre.className = 'world-debug-payload';
+        section.appendChild(pre);
+        detail.appendChild(section);
+    };
+    const audit = selected.saved?.audit || selected.record?.validation;
+    const receipt = selected.saved?.receipt || selected.record?.receipt;
+    const failure = selected.diagnostic || selected.record;
+    detail.appendChild(node('h3', `Turn ${selected.turn ?? '—'} · ${selected.kind}`));
+    add('Turn ID', selected.turnId); add('Session ID', selected.sessionId);
+    add('Attempt ID', selected.attemptId); add('Time', selected.at ? new Date(selected.at).toLocaleString() : null);
+    add('Retry of attempt', selected.retryOfAttemptId);
+    add('Model', selected.model); add('Calls', selected.calls.length);
+    add('Total duration', selected.durationMs == null ? null : `${selected.durationMs} ms`);
+    add('Commit', selected.record?.commitStatus === 'frozen' ? 'State-neutral fallback recorded'
+        : selected.kind === 'failed' ? 'No confirmed world-state commit'
+            : selected.kind === 'warning' ? 'See failure details' : 'Saved');
+    const controls = document.createElement('div'); controls.className = 'world-debug-export-actions';
+    const diagnosis = { sessionId: selected.sessionId, turn: selected.turn, turnId: selected.turnId,
+        attemptId: selected.attemptId, retryOfAttemptId: selected.retryOfAttemptId,
+        status: selected.kind, at: selected.at, model: selected.model,
+        durationMs: selected.durationMs, input: selected.input, output: selected.output,
+        intent: selected.record?.intent || selected.message?.debugIntent || null,
+        intentValidation: selected.record?.intentValidation || selected.message?.debugIntentValidation || null,
+        calls: selected.calls, activities: selected.record?.activities || [],
+        receipt, audit, failure: selected.diagnostic || null,
+        proposal: selected.record?.proposal || null, binding: selected.record?.binding || null };
+    const copy = node('button', 'Copy diagnosis'); copy.type = 'button'; copy.className = 'tool-btn';
+    copy.onclick = () => navigator.clipboard.writeText(JSON.stringify(diagnosis, null, 2));
+    const exportButton = node('button', 'Export JSON'); exportButton.type = 'button'; exportButton.className = 'tool-btn';
+    exportButton.onclick = () => {
+        const url = URL.createObjectURL(new Blob([JSON.stringify(diagnosis, null, 2)], { type: 'application/json' }));
+        const link = document.createElement('a'); link.href = url;
+        link.download = `world-turn-${String(selected.turnId || selected.attemptId || 'unknown').replace(/[^a-z0-9_-]/gi, '_')}.json`;
+        link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+    controls.append(copy, exportButton); detail.appendChild(controls);
+    const chain = document.createElement('section');
+    chain.className = 'world-debug-chain';
+    chain.appendChild(node('h4', 'Chronological activity chain'));
+    chain.appendChild(node('p', selected.record?.activityCommitStatus === 'candidate_or_partial'
+        ? 'This attempt did not confirm the entire candidate. Recorded candidate activity may have been rolled back.'
+        : selected.record?.activities?.length ? 'Recorded at the source while Debug was active.'
+            : 'No additional activity was recorded for this turn; older telemetry may be unavailable.',
+    'world-director-fact'));
+    const timeline = document.createElement('ol');
+    const activity = selected.record?.activities || [];
+    const knownEventIds = new Set(activity.flatMap(item => [item.data?.eventId,
+        ...(item.data?.eventIds || [])].filter(Boolean)));
+    const chronological = [
+        ...(selected.input ? [{ kind: 'player_input', data: { text: selected.input } }] : []),
+        ...activity,
+        ...(receipt?.events || []).filter(event => !knownEventIds.has(event.id))
+            .map(event => ({ kind: 'receipt_event', data: event })),
+        { kind: selected.kind === 'failed' ? 'attempt_failed' : 'turn_saved',
+            data: { turnId: selected.turnId, attemptId: selected.attemptId,
+                status: selected.record?.commitStatus || selected.kind } }
+    ];
+    chronological.forEach(item => {
+        const row = document.createElement('li');
+        const expandable = document.createElement('details');
+        const data = item.data || {};
+        const who = data.npcId || data.speakerId || data.senderId
+            || data.actor_id || '';
+        const eventId = data.eventId || data.id || data.eventIds?.join(', ') || '';
+        expandable.appendChild(node('summary', [item.at ? new Date(item.at).toLocaleTimeString() : '',
+            item.worldMinute == null ? '' : `minute ${item.worldMinute}`,
+            String(item.kind || 'event').replace(/_/g, ' '), who, eventId].filter(Boolean).join(' · ')));
+        expandable.appendChild(node('pre', JSON.stringify(item, null, 2), 'world-debug-payload'));
+        row.appendChild(expandable); timeline.appendChild(row);
+    });
+    chain.appendChild(timeline);
+    detail.appendChild(chain);
+    block('Original input', selected.input);
+    block('Resolved intent and source coverage', selected.record?.intent || selected.message?.debugIntent
+        || selected.message?.actionOutcomes?.map(item => item.intent) || null);
+    block('Intent validation and missing parts', selected.record?.intentValidation
+        || selected.message?.debugIntentValidation || audit?.unaddressed_player_request || null);
+    selected.calls.forEach((call, index) => {
+        block(`${index + 1}. ${call.kind || 'Model call'} · ${call.model || 'model unavailable'} · ${call.outcome || 'outcome unavailable'} · ${call.durationMs ?? 'duration unavailable'} ms`, call);
+        block(`${index + 1}. Prompt, raw output and context`, call.prompt || call.rawOutput || call.context || null);
+    });
+    if (!selected.calls.length) block('Model calls', null);
+    block('Proposed events and object resolution', selected.record?.proposal || selected.message?.callAudit?.objectResolution || null);
+    block('Receipt, accepted events and state changes', receipt);
+    block('Validation, rejected events and rollback', audit || failure);
+    block('Fallbacks and repairs', selected.record?.repairs || selected.message?.callAudit?.safeWorldFallback || null);
+    block('Actual chat response', selected.output);
+    add('Content answer', selected.output && /(?:antwortet\s+(?:dir|ihm|ihr)\s*\.?|(?:answers|replies)\s+(?:to\s+you)?\s*\.?)$/iu.test(selected.output.trim())
+        ? 'Incomplete: an answer was announced without its words' : selected.output ? 'Present; semantic completeness not verified' : null);
+    add('Receipt validity', receipt ? selected.kind === 'committed'
+        ? 'Accepted for saved turn' : 'Receipt present; acceptance unavailable' : null);
+    add('World-state check', audit ? ((Array.isArray(audit.rejected)
+        ? audit.rejected.length : Number(audit.rejected) || 0) > 0
+        ? 'Warnings or rejected proposals' : 'Passed') : null);
+    add('Model generation', selected.calls.length ? selected.calls.some(call =>
+        call.outcome === 'ok' || Number(call.status) >= 200 && Number(call.status) < 300)
+        ? 'At least one call returned successfully; inspect all calls above'
+        : 'No successful call reported' : null);
+}
 function renderWorldDirectorPanel(world, sess) {
     if (document.getElementById('world-play-view')?.classList.contains('multiplayer-guest-view')) return;
     renderWorldNpcDebugger(world, sess);
+    if (worldStatusTab === 'debug') renderWorldTurnDebug(world, sess);
     const receiptsList = document.getElementById('world-director-receipts');
     const mindsList = document.getElementById('world-director-minds');
     if (!receiptsList || !mindsList) return;
@@ -25650,7 +26406,7 @@ function renderWorldDirectorPanel(world, sess) {
         health.textContent = frozen
             ? 'Latest unverified DM reply was discarded; its proposed changes were not applied.'
             : rejected
-                ? `${rejected} proposed change${rejected === 1 ? ' was' : 's were'} rejected ${latestReply?.worldAudit ? 'on the latest turn' : `in turn ${latestReceipt?.turn || '?'}`}. Open its receipt below for the reason.`
+                ? `${rejected} proposed change${rejected === 1 ? ' was' : 's were'} rejected ${latestReply?.worldAudit ? 'on the latest turn' : `in turn ${latestReceipt?.turn || '?'}`}. Open Debug for the reason.`
                 : latestReply?.worldAudit ? 'Latest turn passed the world-state check.'
                     : latestReceipt ? `Last recorded receipt: turn ${latestReceipt.turn}.` : 'No world turn has been committed yet.';
     }
@@ -25661,11 +26417,12 @@ function renderWorldDirectorPanel(world, sess) {
     const tracked = Array.isArray(sess.worldModelAttempts) ? sess.worldModelAttempts : [];
     const totals = sess.worldModelTotals || {};
     let modelSummary = document.getElementById('world-director-model-summary');
-    if (!modelSummary && health) {
+    const technicalHeading = document.getElementById('world-debug-technical-summary');
+    if (!modelSummary && technicalHeading) {
         modelSummary = document.createElement('p');
         modelSummary.id = 'world-director-model-summary';
         modelSummary.className = 'world-director-fact';
-        health.after(modelSummary);
+        technicalHeading.after(modelSummary);
     }
     if (modelSummary) {
         const all = Math.max(0, Number(totals.attempts) || tracked.length);
@@ -25743,10 +26500,10 @@ function renderWorldDirectorPanel(world, sess) {
     if (!debugControls) {
         debugControls = document.createElement('div');
         debugControls.id = 'world-director-debug-controls';
-        receiptsList.before(debugControls);
+        (document.getElementById('world-turn-debug-list') || receiptsList).before(debugControls);
     }
     debugControls.replaceChildren();
-    const debugToggle = text('button', worldDebugEnabled() ? 'World Debug Mode: on' : 'World Debug Mode: off');
+    const debugToggle = text('button', worldDebugEnabled() ? 'Full Debug Recording: on' : 'Full Debug Recording: off');
     debugToggle.type = 'button';
     debugToggle.className = 'tool-btn';
     debugToggle.setAttribute('aria-pressed', String(worldDebugEnabled()));
@@ -25951,16 +26708,50 @@ function renderWorldDirectorPanel(world, sess) {
         mindsList.appendChild(card);
     });
     if (minds.length > 12) mindsList.appendChild(empty(`Showing 12 of ${minds.length} active minds.`));
+    const activityList = document.getElementById('world-director-activity');
+    if (activityList) {
+        activityList.replaceChildren();
+        const places = new Map((world.locations || []).map(item => [item.id, item.name || item.id]));
+        sessionNpcs(world, sess).slice(0, 20).forEach(npc => {
+            const actor = sess.entityStates?.[npc.id] || {};
+            const location = actor.location ? places.get(actor.location) || 'Unknown place'
+                : actor.journey?.destinationId ? `Travelling toward ${places.get(actor.journey.destinationId) || 'a place'}`
+                    : 'Location unknown';
+            const summary = [location, actor.currentActivity || actor.activity,
+                actor.goalBlockedReason ? `Blocked: ${actor.goalBlockedReason.replace(/_/g, ' ')}` : null]
+                .filter(Boolean).join(' · ');
+            const card = document.createElement('div'); card.className = 'world-director-mind';
+            card.append(text('strong', npc.name || 'Unnamed person'), text('p', summary, 'world-director-fact'));
+            activityList.appendChild(card);
+        });
+        if (!activityList.children.length) activityList.appendChild(empty('No NPC activity recorded.'));
+    }
+    const development = document.getElementById('world-director-development');
+    if (development) {
+        development.replaceChildren();
+        const events = (sess.turnEvents || []).filter(item => item.committed && Number(item.turn) === Number(sess.turnCount));
+        events.slice(-10).reverse().forEach(event => development.appendChild(text('p',
+            event.evidence || event.cause || event.summary || event.type || 'World event', 'world-director-fact')));
+        if (!events.length) development.appendChild(empty('No new committed world development this turn.'));
+    }
 }
 
 function setupWorldPlayLogic() {
     document.getElementById('world-lore-debug-btn').onclick = openWorldLoreDebug;
+    for (const id of ['world-turn-debug-search', 'world-turn-debug-filter']) {
+        const control = document.getElementById(id);
+        control.addEventListener(id === 'world-turn-debug-search' ? 'input' : 'change', () => {
+            const world = state.worlds.find(item => item.id === state.activeWorldId);
+            const sess = getCurrentWorldSession();
+            if (world && sess && worldStatusTab === 'debug') renderWorldTurnDebug(world, sess);
+        });
+    }
     for (const id of ['world-debug-search', 'world-debug-location', 'world-debug-goal-filter']) {
         const control = document.getElementById(id);
         control.addEventListener(id === 'world-debug-search' ? 'input' : 'change', () => {
             const world = state.worlds.find(item => item.id === state.activeWorldId);
             const sess = getCurrentWorldSession();
-            if (world && sess && worldStatusTab === 'director') renderWorldNpcDebugger(world, sess);
+            if (world && sess && worldStatusTab === 'debug') renderWorldNpcDebugger(world, sess);
         });
     }
     document.querySelectorAll('#world-play-view [data-world-status-tab]').forEach(button => {
@@ -26003,6 +26794,57 @@ function setupWorldPlayLogic() {
             if (count) renderWorldHistoryDirectory(world, sess);
         } catch (error) {
             status.textContent = `Could not save the optimized timeline: ${error?.message || error}`;
+        } finally {
+            button.disabled = false;
+        }
+    };
+    const snapshotBackupButton = document.getElementById('world-download-snapshot-backup');
+    const backupWorldId = state.activeWorldId;
+    const backupSessionId = getCurrentWorldSession()?.id;
+    snapshotBackupButton.hidden = true;
+    if (backupWorldId && backupSessionId && HordeDB.db) {
+        const key = `worldSnapshotBackup:${backupWorldId}:${backupSessionId}`;
+        new Promise((resolve, reject) => {
+            const request = HordeDB.db.transaction('state', 'readonly').objectStore('state').getKey(key);
+            request.onsuccess = () => resolve(request.result === key);
+            request.onerror = () => reject(request.error);
+        }).then(exists => {
+            if (state.activeWorldId === backupWorldId && getCurrentWorldSession()?.id === backupSessionId)
+                snapshotBackupButton.hidden = !exists;
+        }).catch(error => console.warn('Could not check World snapshot safety copy:', error));
+    }
+    snapshotBackupButton.onclick = async event => {
+        const world = state.worlds.find(item => item.id === state.activeWorldId);
+        const sess = getCurrentWorldSession();
+        if (!world || !sess) return;
+        const button = event.currentTarget;
+        button.disabled = true;
+        try {
+            const backup = await HordeDB.get(`worldSnapshotBackup:${world.id}:${sess.id}`);
+            if (!backup?.session) {
+                showToast('This timeline has no pre-optimization safety copy.', 'info');
+                return;
+            }
+            const backupWorld = backup.world || worldPersistenceManifest(world);
+            if (!backup.world) {
+                backupWorld.entities = (backupWorld.entities || []).filter(entity => entity?.sessionOrigin !== sess.id)
+                    .concat(backup.dynamicEntities || []);
+                backupWorld.locations = (backupWorld.locations || []).filter(location => location?.sessionOrigin !== sess.id)
+                    .concat(backup.dynamicLocations || []);
+            }
+            const payload = { _format: 'horde-world-campaign', _version: 2,
+                exportedAt: new Date().toISOString(), world: backupWorld,
+                instance: { activeSessionId: sess.id, sessions: [backup.session] } };
+            const blob = await HordeLargeArchive.pack(payload, 'world-campaign');
+            const url = URL.createObjectURL(blob);
+            const anchor = document.createElement('a');
+            anchor.href = url;
+            anchor.download = `${String(world.name || 'world').replace(/[^a-z0-9_-]+/gi, '_')}_before_snapshot_optimization.horde_campaign`;
+            anchor.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast(`Pre-optimization timeline backup exported (${formatByteSize(blob.size)}).`, 'success');
+        } catch (error) {
+            showToast(`Could not export the pre-optimization backup: ${error?.message || error}`, 'error');
         } finally {
             button.disabled = false;
         }
@@ -26432,6 +27274,23 @@ function setupWorldPlayLogic() {
         if (worldTurnInProgress || worldMutationInProgress) return showToast('Finish the current World action before changing timelines.', 'info');
         return createNewWorldSession();
     };
+    for (const [id, action] of [
+        ['world-save-file-btn', async () => {
+            await saveActiveLivingWorldFile();
+            showToast('Current timeline saved to worlds as .liv_world.', 'success');
+        }],
+        ['world-load-file-btn', loadLivingWorldFile],
+        ['world-export-file-btn', exportActiveLivingWorldFile]
+    ]) {
+        const button = document.getElementById(id);
+        if (button) button.onclick = async () => {
+            if (button.disabled) return;
+            button.disabled = true;
+            try { await action(); }
+            catch (error) { showToast(`Living World file: ${error.message}`, 'error'); }
+            finally { button.disabled = false; }
+        };
+    }
 
     document.getElementById('world-rename-session-btn').onclick = async () => {
         if (worldTurnInProgress || worldMutationInProgress) return showToast('Finish the current World action before changing timelines.', 'info');
@@ -26465,6 +27324,19 @@ function setupWorldPlayLogic() {
                 prepareCurrentWorldSession();
                 resetWorldInsightFilters();
                 await saveWorldsState();
+                if (await livingWorldFileServiceAvailable()) {
+                    try {
+                        await livingWorldFileRequest('delete', { method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ worldId: world?.id, timelineId: removedSession.id }) });
+                    } catch (error) {
+                        showToast(`Timeline removed in browser, but its .liv_world file remains: ${error.message}`, 'error');
+                    }
+                }
+                const backupKey = `worldSnapshotBackup:${state.activeWorldId}:${removedSession.id}`;
+                pendingWorldSnapshotBackups.delete(backupKey);
+                try { await HordeDB.delete(backupKey); }
+                catch (error) { console.warn('Could not clear a deleted timeline backup:', error); }
                 renderWorldPlayState();
                 showToast('Session Deleted');
             }
@@ -26671,6 +27543,7 @@ function resetWorldTimeline(world, sess) {
         turnEvents: [],
         worldTurnReceipts: [],
         worldStateVersion: 0,
+        snapshotCodecVersion: 6,
         lastTurnAudit: null,
         lastTurnStateSource: 'none',
         lastWorldAgentTurn: 0,
@@ -27202,6 +28075,8 @@ function normalizeWorldGameRules(world) {
         dynamicObjectDiscovery: globalThis.HordeDynamicObjectDiscovery
             ? HordeDynamicObjectDiscovery.validateConfig(raw.dynamicObjectDiscovery)
             : { enabled: false, allowAmbientObjects: true, allowUncertainDiscoveries: true },
+        ...(isPlainObject(raw.objectSemantics)
+            ? { objectSemantics: raw.objectSemantics } : {}),
         capabilities: isPlainObject(raw.capabilities) ? raw.capabilities : {},
         consequences: {
             enabled: raw.consequences?.enabled !== false,
@@ -27231,8 +28106,24 @@ function normalizePlayerRulesState(world, sess) {
     sess.checkHistory = (Array.isArray(sess.checkHistory) ? sess.checkHistory : []).slice(-100);
     if (globalThis.HordeRpgMechanics) {
         const catalog = rules.itemCatalog || [];
+        const registeredHeldItems = (world.entities || []).filter(entity =>
+            entity.type === 'item' && entity.id && entity.name
+            && sess.entityStates?.[entity.id]
+            && Number(sess.entityStates[entity.id].quantity) === 0
+            && !sess.entityStates[entity.id].location
+            && !(world.entities || []).some(npc => npc.type === 'npc'
+                && (sess.entityStates?.[npc.id]?.inventory || []).some(item =>
+                    (typeof item === 'string' ? item === entity.name
+                        : item?.id === entity.id || item?.name === entity.name))));
         sess.inventory = globalThis.HordeRpgMechanics.normalizeInventory((sess.inventory || []).map(value => {
             if (typeof value !== 'string') return value;
+            const key = value.normalize('NFKC').toLocaleLowerCase().trim();
+            const matches = registeredHeldItems.filter(entity => [entity.name,
+                ...(Array.isArray(entity.aliases) ? entity.aliases : [])]
+                .some(name => typeof name === 'string'
+                    && name.normalize('NFKC').toLocaleLowerCase().trim() === key));
+            if (matches.length === 1) return { id: matches[0].id,
+                name: matches[0].name, quantity: 1 };
             return globalThis.HordeRpgMechanics.findItem(catalog, value) || value;
         }));
     }
@@ -28389,7 +29280,8 @@ async function createNewWorldSession() {
         legalStanding: {},
         society: null,
         setupComplete: false,
-        pendingChecks: []
+        pendingChecks: [],
+        snapshotCodecVersion: 6
     };
 
     // Standardize playerLocation to ID immediately
@@ -28982,13 +29874,16 @@ function enterWorld(worldId) {
     
     const sess = prepareCurrentWorldSession();
     normalizeLivingWorldState(world, sess);
-    const entryScheduleSync = syncNPCSchedules(world, sess);
-    const entryQuests = evaluateQuestProgress(world, sess);
-    if (entryScheduleSync.moves > 0 || entryQuests.changed) saveWorldsState().catch(() => {});
+    // Entering a timeline is a read of its saved scene. Schedules run on the
+    // next player turn (or through explicitly enabled background time), not
+    // before the player sees the opening or a restored position and journey.
+    const openingPending = sess.history.length === 0;
+    const entryQuests = openingPending ? { changed: false } : evaluateQuestProgress(world, sess);
+    if (entryQuests.changed) saveWorldsState().catch(() => {});
     // Catch-up is deliberately after session preparation and before the first
     // turn. A busy player turn simply leaves the lastSeen marker unchanged for
     // the next safe entry; no background mutation can race a live turn.
-    runWorldBackgroundCatchUp(world, sess).then(result => {
+    if (!openingPending) runWorldBackgroundCatchUp(world, sess).then(result => {
         if (result?.ok && state.activeWorldId === world.id && getCurrentWorldSession() === sess) renderWorldPlayState();
     }).catch(error => console.warn('Background World catch-up failed:', error));
     
@@ -29920,7 +30815,7 @@ function renderWorldPlayState() {
     reconcileWorldMessages(world, sess, requestedPresentation);
     renderWorldPeopleDirectory(world, sess, presentNPCs);
     renderWorldHistoryDirectory(world, sess);
-    if (worldStatusTab === 'director') renderWorldDirectorPanel(world, sess);
+    if (worldStatusTab === 'director' || worldStatusTab === 'debug') renderWorldDirectorPanel(world, sess);
 
     // Display archive size, not a false estimate of the next provider request.
     // The request builder below reserves output and selects only fitting history.
@@ -30399,6 +31294,8 @@ function worldMessageRenderSignature(msg, isLastEntry) {
         msg.worldAudit, msg.checkResults, msg.narrativeAuditWarnings, msg.callAudit, msg.turnDurationMs, msg.narratedMove,
         msg.speechAttributions,
         msg.missingPlace, msg.narratedPresence, msg.narratedOutfit, msg.ledgerStatus,
+        msg.debugTurnId, msg.debugAttemptId, msg.debugRetryOfAttemptId, msg.debugIntent,
+        msg.debugIntentValidation, msg.sceneMemory?.receiptId,
         isLastEntry
     ]);
 }
@@ -30680,6 +31577,9 @@ function appendWorldMessageUI(msg, index = null) {
     div.innerHTML = `
         <div class="msg-bubble">
             <div class="msg-text">${messageHtml}</div>
+            ${msg.role === 'dm' && (msg.debugTurnId || msg.sceneMemory?.receiptId || msg.debugAttemptId)
+                && !document.getElementById('world-play-view')?.classList.contains('multiplayer-guest-view')
+                ? '<button type="button" class="world-message-debug-link tool-btn">Runde · Debug</button>' : ''}
             ${checksHtml}
             ${changesHtml}
             ${metaHtml}
@@ -30703,6 +31603,20 @@ function appendWorldMessageUI(msg, index = null) {
             </div>
         </div>
     `;
+
+    const debugLink = div.querySelector('.world-message-debug-link');
+    if (debugLink) {
+        const turnId = msg.debugTurnId || msg.sceneMemory?.receiptId;
+        debugLink.textContent = `Runde ${msg.worldAudit?.turn ?? '—'} · Debug`;
+        debugLink.onclick = () => {
+            setWorldStatusTab('debug');
+            const rows = worldTurnDebugRows(world, activeSession);
+            const match = rows.find(row => turnId && row.turnId === turnId && row.kind === 'committed')
+                || rows.find(row => msg.debugAttemptId && row.attemptId === msg.debugAttemptId);
+            if (match) worldDebugSelectedTurnKey = match.key;
+            if (world && activeSession) renderWorldTurnDebug(world, activeSession);
+        };
+    }
 
     if (index !== null) {
         const editBtn = div.querySelector('.msg-edit-btn');
@@ -30762,7 +31676,18 @@ function appendWorldMessageUI(msg, index = null) {
                 const affectedDm = deletedMsg.role === 'dm'
                     ? deletedMsg
                     : sess.history.slice(index).find(entry => entry.role === 'dm' && entry.turnSnapshot);
-                if (world && affectedDm?.turnSnapshot) restoreWorldTurnState(world, sess, affectedDm.turnSnapshot);
+                if (world && affectedDm?.turnSnapshot) {
+                    try {
+                        if (!restoreWorldTurnState(world, sess, affectedDm.turnSnapshot))
+                            throw new Error('The selected rewind checkpoint is incomplete.');
+                    } catch (error) {
+                        showToast(`Timeline was left intact: ${error.message || error}`, 'error');
+                        return;
+                    }
+                } else if (world && affectedDm) {
+                    showToast('Timeline was left intact: the selected rewind checkpoint is missing.', 'error');
+                    return;
+                }
                 invalidateEpisodicFrom(sess, index);
                 sess.history.splice(index);
                 await saveWorldsState();
@@ -30863,6 +31788,94 @@ function captureWorldTurnState(world, sess) {
     });
 }
 
+// Schema 6 is a lossless difference from the preceding pre-turn checkpoint.
+// Every 25th scene stays complete, so an old rewind reads at most 24 deltas.
+// Narrative history and the current canonical session are never part of this
+// chain. Arrays that only grow (notably observations) store just the new tail.
+const WORLD_SNAPSHOT_CHECKPOINT_INTERVAL = 25;
+const worldSnapshotMaterializationCache = new WeakMap();
+
+function worldSnapshotDiff(before, after) {
+    if (Object.is(before, after)) return null;
+    if (Array.isArray(before) && Array.isArray(after)) {
+        if (after.length >= before.length && before.every((value, index) =>
+            JSON.stringify(value) === JSON.stringify(after[index]))) {
+            return after.length === before.length ? null : { t: 'append', v: after.slice(before.length) };
+        }
+        if (after.length === before.length) {
+            const changes = {};
+            after.forEach((value, index) => {
+                const patch = worldSnapshotDiff(before[index], value);
+                if (patch) changes[index] = patch;
+            });
+            return Object.keys(changes).length ? { t: 'array', p: changes } : null;
+        }
+    }
+    if (isPlainObject(before) && isPlainObject(after)) {
+        const changes = {};
+        const removed = Object.keys(before).filter(key => !Object.hasOwn(after, key));
+        Object.keys(after).forEach(key => {
+            if (!Object.hasOwn(before, key)) changes[key] = { t: 'set', v: after[key] };
+            else {
+                const patch = worldSnapshotDiff(before[key], after[key]);
+                if (patch) changes[key] = patch;
+            }
+        });
+        return Object.keys(changes).length || removed.length
+            ? { t: 'object', p: changes, d: removed } : null;
+    }
+    return { t: 'set', v: after };
+}
+
+function worldSnapshotApply(before, patch) {
+    if (!patch || !isPlainObject(patch)) throw new Error('World snapshot difference is damaged. Restore the saved backup.');
+    if (patch.t === 'set') return safeJsonClone(patch.v);
+    if (patch.t === 'append' && Array.isArray(before) && Array.isArray(patch.v))
+        return [...before, ...safeJsonClone(patch.v)];
+    if (patch.t === 'array' && Array.isArray(before) && isPlainObject(patch.p)) {
+        const result = before.slice();
+        for (const [key, child] of Object.entries(patch.p)) {
+            const index = Number(key);
+            if (!Number.isSafeInteger(index) || index < 0 || index >= result.length) throw new Error('World snapshot array is damaged.');
+            result[index] = worldSnapshotApply(result[index], child);
+        }
+        return result;
+    }
+    if (patch.t === 'object' && isPlainObject(before) && isPlainObject(patch.p)
+        && Array.isArray(patch.d)) {
+        const result = { ...before };
+        for (const key of patch.d) {
+            if (typeof key !== 'string') throw new Error('World snapshot key is damaged.');
+            delete result[key];
+        }
+        for (const [key, child] of Object.entries(patch.p)) Object.defineProperty(result, key, {
+            value: worldSnapshotApply(before[key], child), enumerable: true, configurable: true, writable: true
+        });
+        return result;
+    }
+    throw new Error('World snapshot difference has an unsupported operation. Restore the saved backup.');
+}
+
+function materializeWorldTurnSnapshot(sess, snapshot, seen = new Set()) {
+    if (snapshot?.schema !== 6) return snapshot;
+    const cached = worldSnapshotMaterializationCache.get(snapshot);
+    if (cached) return cached;
+    const baseId = snapshot.baseId;
+    if (typeof baseId !== 'string' || !baseId || seen.has(baseId) || seen.size >= WORLD_SNAPSHOT_CHECKPOINT_INTERVAL)
+        throw new Error('World snapshot chain is damaged. Restore the saved backup.');
+    seen.add(baseId);
+    const baseMessage = (sess?.history || []).find(message => message?.id === baseId && message?.role === 'dm');
+    if (!baseMessage?.turnSnapshot) throw new Error('A World rewind checkpoint is missing. Restore the saved backup.');
+    const base = materializeWorldTurnSnapshot(sess, baseMessage.turnSnapshot, seen);
+    if (!isPlainObject(base) || !isPlainObject(base.session) || !isPlainObject(base.world))
+        throw new Error('A World rewind checkpoint is damaged. Restore the saved backup.');
+    const restored = worldSnapshotApply(base, snapshot.patch);
+    if (restored?.schema !== 5 || !isPlainObject(restored.session) || !isPlainObject(restored.world))
+        throw new Error('A World rewind checkpoint cannot be reconstructed. Restore the saved backup.');
+    worldSnapshotMaterializationCache.set(snapshot, restored);
+    return restored;
+}
+
 /**
  * A single-take scene only needs its pre-turn checkpoint for rewind/delete.
  * Keep post-turn checkpoints for the newest scenes and every multi-take scene:
@@ -30876,24 +31889,68 @@ function compactWorldHistorySnapshots(world, sess, options = {}) {
     let recentDm = 0;
     let compacted = 0;
     const history = Array.isArray(sess?.history) ? sess.history : [];
+    const dmMessages = history.filter(message => message?.role === 'dm');
+    const dmOrdinal = new Map(dmMessages.map((message, index) => [message, index]));
+    const stageLegacyBackup = () => {
+        if (sess.snapshotCodecVersion === 6 || !world?.id || !sess?.id) return;
+        const key = `worldSnapshotBackup:${world.id}:${sess.id}`;
+        const backupSession = options.backupSession || sess;
+        const backupWorld = options.backupWorld || world;
+        if (!pendingWorldSnapshotBackups.has(key)) pendingWorldSnapshotBackups.set(key, {
+            format: 'world-session-before-snapshot-v6', worldId: world.id,
+            sessionId: sess.id, capturedAt: new Date().toISOString(),
+            session: safeJsonClone(backupSession),
+            world: worldPersistenceManifest(backupWorld),
+            dynamicEntities: safeJsonClone((backupWorld.entities || []).filter(entity => entity?.sessionOrigin === sess.id)),
+            dynamicLocations: safeJsonClone((backupWorld.locations || []).filter(location => location?.sessionOrigin === sess.id))
+        });
+        sess.snapshotCodecVersion = 6;
+    };
     for (let index = history.length - 1; index >= 0 && compacted < maxMessages; index--) {
         const message = history[index];
         if (message?.role !== 'dm') continue;
         const witnessed = worldWitnessedRelationshipEventsForMessage(sess, message);
         if (witnessed.length && !Array.isArray(message.visibleRelationshipChanges)) {
+            stageLegacyBackup();
             message.visibleRelationshipChanges = worldRelationshipEvidenceLabels(world, witnessed);
         }
         recentDm++;
         if (recentDm <= keepRecent || !message.turnSnapshot) continue;
         const versions = Array.isArray(message.versions) ? message.versions : [message.text];
         const snapshots = Array.isArray(message.versionSnapshots) ? message.versionSnapshots : [];
-        if (versions.length !== 1 || snapshots.length > 1) continue;
-        if (!snapshots[0] && !message.postSnapshot) continue;
-        message.visibleStateChanges = worldVisibleTurnChanges(world, message, []);
-        delete message.versionSnapshots;
-        delete message.postSnapshot;
-        message.snapshotCompacted = true;
-        compacted++;
+        let changed = false;
+        if (versions.length === 1 && snapshots.length <= 1 && (snapshots[0] || message.postSnapshot)) {
+            stageLegacyBackup();
+            message.visibleStateChanges = worldVisibleTurnChanges(world, message, [], sess);
+            delete message.versionSnapshots;
+            delete message.postSnapshot;
+            message.snapshotCompacted = true;
+            changed = true;
+        }
+        const ordinal = dmOrdinal.get(message);
+        const previous = dmMessages[ordinal - 1];
+        if (message.turnSnapshot?.schema === 5 && ordinal % WORLD_SNAPSHOT_CHECKPOINT_INTERVAL !== 0
+            && previous?.id && dmMessages.filter(candidate => candidate.id === previous.id).length === 1
+            && previous.turnSnapshot?.schema >= 5) {
+            try {
+                const base = materializeWorldTurnSnapshot(sess, previous.turnSnapshot);
+                const original = message.turnSnapshot;
+                const patch = worldSnapshotDiff(base, original);
+                if (patch) {
+                    const compact = { schema: 6, baseId: previous.id, patch };
+                    const verified = worldSnapshotApply(base, patch);
+                    if (worldSnapshotDiff(verified, original) === null
+                        && JSON.stringify(compact).length < JSON.stringify(original).length) {
+                        stageLegacyBackup();
+                        message.turnSnapshot = compact;
+                        changed = true;
+                    }
+                }
+            } catch (error) {
+                console.warn('Keeping an uncompressed World checkpoint after failed verification:', error);
+            }
+        }
+        if (changed) compacted++;
     }
     return compacted;
 }
@@ -30907,6 +31964,7 @@ function ensureWorldRerollBaseSnapshot(message, fallbackSnapshot) {
 }
 
 function restoreWorldTurnState(world, sess, snapshot) {
+    snapshot = materializeWorldTurnSnapshot(sess, snapshot);
     if (!snapshot || !isPlainObject(snapshot) || !isPlainObject(snapshot.session) || !isPlainObject(snapshot.world)) return false;
     const liveManualRevision = Number(sess.ledgerManualRevision) || 0;
     const liveLedgerRevision = Number(sess.ledgerRevision) || 0;
@@ -30933,11 +31991,12 @@ function restoreWorldTurnState(world, sess, snapshot) {
         _worldEpoch: sess._worldEpoch,
         worldCallDiagnostics: sess.worldCallDiagnostics,
         worldModelAttempts: sess.worldModelAttempts,
-        worldModelTotals: sess.worldModelTotals
+        worldModelTotals: sess.worldModelTotals,
+        snapshotCodecVersion: sess.snapshotCodecVersion === 6 || snapshot.session.snapshotCodecVersion === 6 ? 6 : sess.snapshotCodecVersion
     };
     if (restoredReceipts) preserved.worldTurnReceipts = restoredReceipts;
     Object.keys(sess).forEach(key => {
-        if (!['id', 'name', 'history', '_memEpoch', '_worldEpoch', 'worldCallDiagnostics', 'worldModelAttempts', 'worldModelTotals'].includes(key)) delete sess[key];
+        if (!['id', 'name', 'history', '_memEpoch', '_worldEpoch', 'worldCallDiagnostics', 'worldModelAttempts', 'worldModelTotals', 'snapshotCodecVersion'].includes(key)) delete sess[key];
     });
     Object.assign(sess, safeJsonClone(snapshot.session), preserved);
     // Schema 5 stores this audit once, in the receipt checkpoint. Older
@@ -31011,7 +32070,8 @@ const WORLD_TAKE_METADATA_FIELDS = [
     'location', 'witnesses', 'worldAudit', 'narrativeAuditWarnings',
     'missingPlace', 'stateSource', 'stateFallbackArmed', 'ledgerStatus',
     'narratedMove', 'narratedPresence', 'narratedOutfit', 'visibleRelationshipChanges', 'turnChanges', 'sceneMemory',
-    'speechAttributions', 'checkResults'
+    'speechAttributions', 'checkResults', 'debugTurnId', 'debugAttemptId', 'debugRetryOfAttemptId',
+    'debugIntent', 'debugIntentValidation'
 ];
 
 function captureWorldTakeMetadata(source) {
@@ -32317,7 +33377,8 @@ function buildWorldResolvedIntentDraft(world, session, input, rawIntent, bound =
             : { id: item?.id || '', name: item?.name || item?.id || '', type: 'item' })
     ];
     const references = [
-        ...(view.locations || []).map(item => ({ id: item.id })),
+        ...(view.locations || []).map(item => ({ id: item.id, name: item.name,
+            type: 'location' })),
         ...(view.entities || []).map(item => ({ id: item.id })),
         ...itemReferences,
         ...(view.locations || []).flatMap(location => (location.exits || [])
@@ -32325,7 +33386,8 @@ function buildWorldResolvedIntentDraft(world, session, input, rawIntent, bound =
             .map(exit => ({ id: exit.doorId }))),
         ...Object.keys(session.entityStates || {}).map(id => ({ id }))
     ];
-    const checked = HordeResolvedIntent.validate(rawIntent, { input, references });
+    const checked = HordeResolvedIntent.validate(rawIntent, { input, references,
+        currentLocationId: session.playerLocation });
     if (!checked.ok || !HordeWorldSceneDraft.playerRequestCoverage(input,
         checked.intent.steps.map(step => ({ request: step.source_quote }))).ok) return null;
     if (!checked.intent.steps.some(step => step.kind !== 'context')) return null;
@@ -32377,6 +33439,20 @@ function buildWorldResolvedIntentDraft(world, session, input, rawIntent, bound =
                         : 'physical';
         const effect = {};
         const localEvents = [];
+        // Resolve direct contact against the Working State at execution time.
+        // The model's earlier NPC position is only a hint; prior actions in
+        // this turn (including travel) may already have changed the scene.
+        const distantSpeech = step.kind === 'speech'
+            && /\b(?:ruf\w*|schrei\w*|call\w*|shout\w*|yell\w*)\b/iu
+                .test(String(step.source_quote || ''));
+        const contactIds = (['speech', 'question', 'observation', 'gesture', 'interaction']
+            .includes(step.kind) && !distantSpeech
+            ? [...(step.target_ids || []), step.recipient_id, step.target_id]
+            : []).filter(id => view.entities?.some(entity =>
+                entity.id === id && entity.type === 'npc'));
+        const stateConditions = [...new Set(contactIds)].map(id => ({
+            fact: 'actor_at', subject_id: id, operator: 'equals', value: currentLocation
+        }));
         let targetName = '';
         if (step.kind === 'travel') {
             const destination = getLocationRef(view, step.destination_id);
@@ -32431,7 +33507,8 @@ function buildWorldResolvedIntentDraft(world, session, input, rawIntent, bound =
             if (step.operation === 'take') effect.item_transfer = [{ item_id: itemId,
                 from_id: currentLocation, to_id: 'player', quantity }];
             else if (step.operation === 'drop') effect.item_transfer = [{ item_id: itemId,
-                from_id: 'player', to_id: currentLocation, quantity }];
+                from_id: 'player', to_id: currentLocation, quantity,
+                ...(step.container_id ? { container_id: step.container_id } : {}) }];
             else if (step.operation === 'give' && step.recipient_id)
                 effect.item_transfer = [{ item_id: itemId, from_id: 'player',
                     to_id: step.recipient_id, quantity }];
@@ -32462,6 +33539,8 @@ function buildWorldResolvedIntentDraft(world, session, input, rawIntent, bound =
                     ? 'open' : step.operation === 'close' ? 'closed' : 'locked');
                 effect.interactable_transition = [{ target_id: objectId,
                     to_state: toState, actor_id: 'player' }];
+                localEvents.push({ type: 'environment', actor_id: 'player',
+                    target_id: objectId, status: 'completed', action: step.operation });
                 if (toState === 'open') {
                     projected.unlockedExits ||= {};
                     projected.unlockedExits[objectId] = true;
@@ -32506,6 +33585,7 @@ function buildWorldResolvedIntentDraft(world, session, input, rawIntent, bound =
         actions.push({ action_id: actionId, request: step.source_quote,
             _intent_step_index: index, kind,
             status: 'resolved', response_id: passageId, action_effects: effect,
+            ...(stateConditions.length ? { state_conditions: stateConditions } : {}),
             ...(step.depends_on?.length ? { depends_on: step.depends_on.map(dependency => ({
                 action_index: actionIndexByIntentStep.get(dependency.step_index),
                 outcome: dependency.outcome })) } : {}) });
@@ -32541,6 +33621,7 @@ function buildWorldResolvedIntentDraft(world, session, input, rawIntent, bound =
             speech: speech.filter(item => item.action_id === action.action_id)
                 .map(({ action_id, passage_id, ...item }) => item) }],
         effects: action.action_effects,
+        ...(action.state_conditions ? { state_conditions: action.state_conditions } : {}),
         ...(action.depends_on ? { depends_on: action.depends_on } : {})
     })) }, travelTargets };
     }
@@ -32568,9 +33649,12 @@ function worldResolvedIntentPeople(world, beforeSession, afterSession, input, ex
                 ['user', 'dm'].includes(message.role) && message.stateSource !== 'frozen_no_receipt'
                 && (!excludedMessageId || message.id !== excludedMessageId)
                 && Array.isArray(message.witnesses) && message.witnesses.includes(npc.id))
-                .slice(-12).map(message => ({ role: message.role,
-                    text: String(message.text || '').slice(0, 1800) }));
+                .slice(-6).map(message => ({ role: message.role,
+                    text: String(message.text || '').slice(0, 600) }));
             return { id: npc.id, name: npc.name,
+                visible: npcState.visible !== false && npc.visible !== false
+                    && npcState.hidden !== true,
+                reachable: npcState.reachable !== false,
                 persona: String(npc.persona || '').slice(0, 800),
                 activity: npcState.currentActivity ?? npcState.activity ?? null,
                 goal: npcState.goal || npc.goal || '',
@@ -32579,8 +33663,81 @@ function worldResolvedIntentPeople(world, beforeSession, afterSession, input, ex
         });
 }
 
-function buildWorldResolvedIntentFailureDraft(input, world, bound = false) {
-    const text = 'The World Engine could not resolve this action. Your input has been preserved; please retry.';
+// A linked dialogue must contain the NPC's own witnessed words or a specific,
+// visible nonverbal response. Player speech and a status label alone are not
+// evidence that the addressee reacted. This runs before binding and again for
+// every repair proposal, while the whole turn is still detached.
+function worldNpcDialogueEvidence(draft, intent, presentNpcs) {
+    if (!Array.isArray(draft?.actions) || !Array.isArray(intent?.steps)) return [];
+    const addressed = new Set(intent.steps.filter(step =>
+        ['speech', 'question'].includes(step.kind))
+        .flatMap(step => [...(step.target_ids || []), step.recipient_id].filter(Boolean)));
+    const active = (presentNpcs || []).filter(npc => addressed.has(npc.id));
+    if (!active.length) return [];
+    const paragraphs = Array.isArray(draft.narrative)
+        ? draft.narrative.map(passage => ({ text: passage.text,
+            speech: (draft.speech || []).filter(item => item.passage_id === passage.id
+                && item.action_id === passage.action_id) }))
+        : [...draft.actions.filter(action => ['speech', 'question'].includes(action?.kind))
+            .flatMap(action => Array.isArray(action.response) ? action.response : []),
+            ...(Array.isArray(draft.reactions) ? draft.reactions : [])];
+    const playerWords = intent.steps.filter(step => ['speech', 'question'].includes(step.kind))
+        .map(step => String(step.utterance || '').trim()).filter(Boolean);
+    const normalize = value => String(value || '').normalize('NFKC').toLocaleLowerCase();
+    return active.flatMap(npc => {
+        const witnessed = paragraphs.some(paragraph =>
+            (paragraph?.speech || []).some(item => item?.speaker === npc.id
+                && typeof item.quote === 'string' && item.quote.trim()
+                && String(paragraph.text || '').includes(item.quote)));
+        if (witnessed) return [];
+        const name = normalize(npc.name).split(/\s+/u)[0]
+            .replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const visibleResponse = paragraphs.some(paragraph => {
+            let prose = normalize(paragraph?.text);
+            for (const words of playerWords) prose = prose.replaceAll(normalize(words), '');
+            return name && new RegExp(`(?:^|[^\\p{L}])${name}(?=$|[^\\p{L}])`, 'u').test(prose)
+                // Looking up is a valid nonverbal reaction; claiming an audible
+                // answer without its words is not. Keep silence/refusal valid.
+                && !/(?:antwortet(?!\s+nicht)|antwortete|erwidert|erwiderte|replied|replies|answers|answered|says|said)\b/iu.test(prose)
+                && /\b(?:schweigt|antwortet\s+nicht|wendet\s+sich|blickt|schüttelt|zögert|weicht|reagiert\s+nicht|silent|does\s+not\s+answer|doesn't\s+answer|looks|turns|shakes|hesitates|ignores)\b/iu.test(prose)
+                && prose.match(/[\p{L}\p{N}]+/gu)?.length >= 6;
+        });
+        const unattributedQuotedReply = paragraphs.some(paragraph => {
+            let prose = normalize(paragraph?.text);
+            for (const words of playerWords) prose = prose.replaceAll(normalize(words), '');
+            return /[„“"«»][^„“"«»]{2,}[„“"«»]/u.test(prose);
+        });
+        if (visibleResponse && !unattributedQuotedReply
+            && (!draft.actions.some(action => action.kind === 'question'
+            && action.status === 'answered') || paragraphs.some(paragraph =>
+                (paragraph.speech || []).some(item => active.some(person =>
+                    person.id === item.speaker))))) return [];
+        return [{ reason: 'missing_npc_reaction', detail: npc.id,
+            request: 'Show the present NPC speaking with a matching speech entry, or describe a specific visible reason for no reply. Do not mark an unanswered question answered.' }];
+    });
+}
+
+function worldNarrativeClaimsEmptyAnswer(narrative, intent) {
+    if (!intent?.steps?.some(step => step.kind === 'question')) return false;
+    return /\b(?:antwortet(?:\s+(?:dir|ihm|ihr))?|erwidert|sagt|answers?(?:\s+you)?|replies?(?:\s+to\s+you)?)\s*[.!?]?\s*$/iu
+        .test(String(narrative || '').trim());
+}
+
+function buildWorldResolvedIntentFailureDraft(input, world, bound = false, failure = null, proposal = null) {
+    const reason = String(failure?.message || failure || '');
+    const unknownTarget = /unknown_intent_(?:target|item|container)/u.test(reason);
+    const unknownPlace = /unknown_intent_destination/u.test(reason);
+    const text = worldOutputLanguage(world) === 'de'
+        ? unknownTarget
+            ? 'Du versuchst, das beschriebene Objekt zu erreichen und zu bedienen. Hier lässt es sich nicht eindeutig als benutzbarer Gegenstand finden; sein Zustand bleibt unverändert.'
+            : unknownPlace
+                ? 'Du suchst den beschriebenen Weg, findest von hier aus aber keinen eindeutig zugeordneten Zugang. Du bleibst an deinem Ort.'
+                : 'Du hältst einen Moment inne. Aus deiner Absicht ergibt sich hier noch keine eindeutige Handlung; in der Welt verändert sich nichts.'
+        : unknownTarget
+            ? 'You reach for the described object, but cannot identify an accessible part to operate here. Its state remains unchanged.'
+            : unknownPlace
+                ? 'You look for the described route, but cannot identify an accessible way from here. You remain where you are.'
+                : 'You pause for a moment. Your intention does not establish a clear action here; nothing in the world changes.';
     const actionId = 'ri_interpretation_unresolved';
     const passageId = 'ri_interpretation_unresolved_passage';
     const draft = bound ? { protocol: 'scene_draft_v3', actions: [{
@@ -32591,7 +33748,10 @@ function buildWorldResolvedIntentFailureDraft(input, world, bound = false) {
         actions: [{ action_id: actionId, request: String(input || ''), kind: 'other',
             status: 'needs_clarification', response_id: passageId, action_effects: {} }],
         events: [], speech: [], effects: {}, commitments: [] };
-    return { draft, travelTargets: {},
+    return { draft, travelTargets: {}, failure: {
+        reason: String(failure?.code || 'unresolved_intent'),
+        detail: reason.slice(0, 300),
+        proposal: proposal ? JSON.stringify(proposal).slice(0, 4000) : '' },
         intent: { protocol: 'resolved_intent_v1', steps: [{ source_quote: String(input || ''),
             kind: 'other' }] }, safeFallback: true };
 }
@@ -32662,6 +33822,14 @@ async function executeWorldTurn(commandOrReroll = null) {
     let turnSnapshot = null;
     let historyStartLength = null;
     let submittedInput = '';
+    const previousFailedAttemptId = () => {
+        const timeline = canonicalSess || sess;
+        if (!timeline || !submittedInput) return null;
+        const nextTurn = (Number(turnSnapshot?.session?.turnCount) || 0) + 1;
+        return [...(timeline.worldCallDiagnostics || [])].reverse().find(item =>
+            item.attemptId && item.input === submittedInput
+            && Number(item.worldTurn) === nextTurn)?.attemptId || null;
+    };
     let pendingTurnUI = null;
     const showPendingTurn = (input = '') => {
         if (state.activeWorldId !== world?.id || getCurrentWorldSession()?.id !== sess?.id) return;
@@ -32729,7 +33897,7 @@ async function executeWorldTurn(commandOrReroll = null) {
         return saved;
     };
     let labsWorldFrame = null;
-    const recordWorldCall = (kind, model, status, startedAt, usage, outcome = '', providerTiming = null) => {
+    const recordWorldCall = (kind, model, status, startedAt, usage, outcome = '', providerTiming = null, requestMeta = null) => {
         const tokenCount = value => {
             if (value === null || value === undefined || value === '') return null;
             const number = Number(value);
@@ -32742,10 +33910,17 @@ async function executeWorldTurn(commandOrReroll = null) {
         } : null;
         const detail = {
             kind,
+            at: new Date().toISOString(),
+            startedAt: new Date(Date.now() - Math.max(0, performance.now() - startedAt)).toISOString(),
+            attemptId: turnBindingNonce,
+            retryOfAttemptId: previousFailedAttemptId(),
+            sessionId: canonicalSess?.id || sess?.id || null,
             provider: turnProvider,
             outcome: outcome === 'aborted' && turnDeadlineReached ? 'turn_timeout' : outcome,
             model: String(model || '').slice(0, 150),
             status: Number(status) || 0,
+            maxTokens: requestMeta?.max_tokens ?? null,
+            reasoningEffort: requestMeta?.reasoning_effort ?? null,
             durationMs: Math.max(0, Math.round(performance.now() - startedAt)),
             usage: reportedUsage && Object.values(reportedUsage).some(value => value !== null)
                 ? reportedUsage : null
@@ -32819,7 +33994,7 @@ async function executeWorldTurn(commandOrReroll = null) {
         if (turnProvider === 'horde') {
             const response = await requestHordeCompletion(body, init?.signal);
             const data = await response.clone().json();
-            recordWorldCall(kind, body.model, response.status, startedAt, data?.usage, 'ok');
+            recordWorldCall(kind, body.model, response.status, startedAt, data?.usage, 'ok', null, body);
             return { response, data };
         }
         const result = await HordeWorldModelClient.json({
@@ -32827,9 +34002,13 @@ async function executeWorldTurn(commandOrReroll = null) {
             // Receipt repair is a non-streaming request. A provider can send
             // HTTP 200 and then leave its JSON body open forever; the model
             // client enforces this independently of the turn's idle timer.
-            timeoutMs: isLocalProvider() ? localGenerationIdleTimeoutMs() : 45000,
+            timeoutMs: isLocalProvider()
+                ? kind === 'resolvedIntent' || kind === 'resolvedIntentRepair'
+                    ? Math.min(120000, localGenerationIdleTimeoutMs() || 120000)
+                    : localGenerationIdleTimeoutMs()
+                : 45000,
             onSettled: detail => recordWorldCall(kind, body.model, detail.status,
-                startedAt, detail.usage, detail.outcome, detail.providerTiming)
+                startedAt, detail.usage, detail.outcome, detail.providerTiming, body)
         });
         if (turnCallAudit?.metrics) turnCallAudit.metrics.outputCharacters += (result.data?.choices || []).reduce((sum, choice) => {
             const message = choice.message || choice.delta || {};
@@ -32838,6 +34017,7 @@ async function executeWorldTurn(commandOrReroll = null) {
         }, 0);
         return result;
     };
+    const contextualObjectAuthorizations = new Map();
     const interpretWorldAction = async input => {
         if (!hasApiCredentials() || !globalThis.HordeResolvedIntent) return null;
         const view = worldForSession(canonicalWorld, canonicalSess);
@@ -32850,6 +34030,22 @@ async function executeWorldTurn(commandOrReroll = null) {
         const people = sessionNpcs(view, canonicalSess).filter(npc =>
             canonicalSess.entityStates?.[npc.id]?.location === current.id)
             .map(npc => ({ id: npc.id, name: npc.name }));
+        const hasItemId = (inventory, entity) => (inventory || []).some(entry => {
+            if (entry && typeof entry === 'object') return entry.id === entity.id;
+            return typeof entry === 'string' && entry === entity.name
+                && (view.entities || []).filter(item => item.type === 'item'
+                    && item.name === entity.name).length === 1;
+        });
+        const itemPosition = entity => {
+            const npcOwner = (view.entities || []).find(npc => npc.type === 'npc'
+                && hasItemId(canonicalSess.entityStates?.[npc.id]?.inventory, entity));
+            const ownerId = hasItemId(canonicalSess.inventory, entity) ? 'player'
+                : npcOwner?.id || '';
+            const itemState = canonicalSess.entityStates?.[entity.id] || {};
+            return { ownerId, locationId: ownerId ? '' : itemState.location
+                || entity.locationId || entity.location || entity.startLocation || '',
+                containerId: itemState.containerId || entity.properties?.containerId || '' };
+        };
         const references = {
             currentLocation: { id: current.id, name: current.name,
                 items: [...sceneItems, ...(current.items || []).map(item => ({
@@ -32867,9 +34063,15 @@ async function executeWorldTurn(commandOrReroll = null) {
                 ? item : { id: item.id || '', name: item.name || item.id || '', quantity: item.quantity ?? 1 }).slice(0, 60),
             locations: (view.locations || []).map(location => ({ id: location.id,
                 name: location.name })).slice(0, 160),
+            npcs: sessionNpcs(view, canonicalSess).map(npc => ({ id: npc.id,
+                name: npc.name, aliases: Array.isArray(npc.aliases) ? npc.aliases : [],
+                locationId: canonicalSess.entityStates?.[npc.id]?.location || '',
+                present: canonicalSess.entityStates?.[npc.id]?.location === current.id })).slice(0, 80),
             items: [
                 ...(view.entities || []).filter(entity => entity.type === 'item')
-                    .map(entity => ({ id: entity.id, name: entity.name || entity.id })),
+                    .map(entity => ({ id: entity.id, name: entity.name || entity.id,
+                        aliases: Array.isArray(entity.aliases) ? entity.aliases : [],
+                        ...itemPosition(entity) })),
                 ...(current.items || []).map(item => typeof item === 'string'
                     ? { name: item } : { id: item?.id || '', name: item?.name || '' }),
                 ...(canonicalSess.inventory || []).map(item => typeof item === 'string'
@@ -32882,13 +34084,30 @@ async function executeWorldTurn(commandOrReroll = null) {
                     || entity.interactable?.initialState || '' })).slice(0, 60)
         };
         const body = { model: canonicalWorld.model || state.globalSettings.defaultModel,
-            stream: false, max_tokens: Math.min(6000, Math.max(2000, String(input || '').length * 2)), temperature: 0.1,
+            stream: false, max_tokens: Math.min(2400, Math.max(900, String(input || '').length * 2)), temperature: 0.1,
             response_format: { type: 'json_schema', json_schema: {
                 name: 'resolved_intent_v1', schema: HordeResolvedIntent.schema() } },
             messages: [
-                { role: 'system', content: `Interpret the player's complete message as ordered resolved_intent_v1 steps. Understand German, English, and mixed-language actions, questions, direct and indirect speech equally. Schema keys and enum values remain canonical English identifiers regardless of input language. Preserve names, source text, dialogue meaning, and intentional language switching; never translate source_quote or utterance. Map references by meaning to supplied canonical IDs, never invent translated IDs. Return only schema-matching JSON. Emit one step for each requested action, including attempted, blocked, redundant, and conditional actions. Use exact, non-overlapping source_quote spans in input order; preserve all meaningful text, assigning non-action clauses to context steps. Never split a single source span into duplicate or overlapping actions. For an explicit condition, set depends_on to the earlier action step_index with outcome succeeded; never predict whether it succeeds. Otherwise omit depends_on or use an empty array []. Step zero never has depends_on; no step may depend on itself. Resolve IDs only from WORLD REFERENCES. Use travel with destination_id for player movement by any route; doors are travel unless the player explicitly opens, closes, locks, unlocks, uses, or operates them, which is interaction with operation and target_id. Use transfer with REQUIRED fields operation (exactly take, drop, give, or consume) and canonical item_id. Do not place an operation in activity or to_state. Give additionally requires recipient_id. Use observation for looking or reading, speech for spoken words, question for a question addressed to someone, wait with minutes only when the player explicitly specifies a duration. For waiting for a reply or event, omit minutes or set minutes:null; never guess a default duration, gesture for a momentary gesture, appearance for a requested clothing change with the exact outfit phrase, and activity for a requested lasting activity or posture. For speech or questions, include only words explicitly supplied as spoken content; never invent or elaborate a quotation. If the player asks someone about a topic without specifying exact words, use the exact request phrase as utterance. Preserve only canonical listeners. Use other only for an action that has no supported type. Include only fields relevant to each step; do not add empty or unrelated fields. The World Engine chooses routes and decides all access, resource, item, door, movement, and action outcomes. Never narrate or claim results.` },
+                { role: 'system', content: `Interpret the player's complete message as ordered resolved_intent_v1 steps. Understand German, English, and mixed-language actions, questions, direct and indirect speech equally. Schema keys and enum values remain canonical English identifiers regardless of input language. Preserve names, source text, dialogue meaning, and intentional language switching; never translate source_quote or utterance. Map references by meaning to supplied canonical IDs, never invent translated IDs. Return only schema-matching JSON. Emit one step for each requested action, including attempted, blocked, redundant, and conditional actions. Use exact, non-overlapping source_quote spans in input order; preserve all meaningful text, assigning non-action clauses to context steps. Never split a single source span into duplicate or overlapping actions. For an explicit condition, set depends_on to the earlier action step_index with outcome succeeded; never predict whether it succeeds. Otherwise omit depends_on or use an empty array []. Step zero never has depends_on; no step may depend on itself. Resolve IDs only from WORLD REFERENCES. WORLD REFERENCES.npcs lists known NPCs and their current locations; present is true only at the player's current location. Use the exact npc.id for recipient_id and NPC targets, including when the NPC is elsewhere. Do not infer presence from a name alone. Use travel with destination_id for player movement by any route; doors are travel unless the player explicitly opens, closes, locks, unlocks, uses, or operates them, which is interaction with operation and target_id. Use transfer with REQUIRED fields operation (exactly take, drop, give, or consume) and canonical item_id. Do not place an operation in activity or to_state. Give additionally requires recipient_id. Use observation for looking or reading, speech for spoken words, question for a question addressed to someone, wait with minutes only when the player explicitly specifies a duration. For waiting for a reply or event, omit minutes or set minutes:null; never guess a default duration, gesture for a momentary gesture, appearance for a requested clothing change with the exact outfit phrase, and activity for a requested lasting activity or posture. For speech or questions, include only words explicitly supplied as spoken content; never invent or elaborate a quotation. If the player asks someone about a topic without specifying exact words, use the exact request phrase as utterance. Preserve only canonical listeners. Use other only for an action that has no supported type. Include only fields relevant to each step; do not add empty or unrelated fields. The World Engine chooses routes and decides all access, resource, item, door, movement, and action outcomes. Never narrate or claim results.` },
+                { role: 'system', content: 'When the player puts a held item inside a registered open container, use transfer operation drop with item_id and container_id. The container_id is the exact registered interactable ID. Do not use give or recipient_id for a container. Ordinary drop without a container omits container_id. The engine checks whether the container is open and reachable. For speech or question to an NPC, set social_purpose:action_request only if the player asks that NPC to perform a concrete action in the world. Use social_purpose:conversation for information exchange, greetings, or feelings. This classifies the player request only; it never asserts NPC agreement or success.' },
+                { role: 'system', content: 'A single greeting or question to two named NPCs is one speech or question step with both canonical IDs in target_ids. Keep the full address and quoted words in its one source_quote. If the player first observes, gestures, or addresses another NPC, preserve those earlier actions as separate ordered steps.' },
                 { role: 'user', content: `WORLD REFERENCES (IDs are canonical; facts do not grant permission):\n${JSON.stringify(references)}\n\nPLAYER MESSAGE:\n${String(input || '').slice(0, 5000)}` }
             ] };
+        const intentPromptCharacters = JSON.stringify({ messages: body.messages,
+            response_format: body.response_format }).length;
+        const intentContextLimit = Number(canonicalWorld.contextSize) || 32768;
+        if (turnCallAudit?.metrics) {
+            turnCallAudit.metrics.intentPromptCharacters = intentPromptCharacters;
+            turnCallAudit.metrics.intentEstimatedTokens = Math.ceil(intentPromptCharacters / 3.2);
+            turnCallAudit.metrics.intentOutputReserve = body.max_tokens;
+            turnCallAudit.metrics.intentContextLimit = intentContextLimit;
+        }
+        if (Math.ceil(intentPromptCharacters / 3.2) + body.max_tokens + 1000
+            > intentContextLimit) {
+            const error = new Error('World intent context is too small for the current input and world references');
+            error.code = 'WORLD_INTENT_CONTEXT_LIMIT';
+            throw error;
+        }
         turnCallAudit.intentInterpretationCalls = (turnCallAudit.intentInterpretationCalls || 0) + 1;
         const failClosed = (reason, stage = 'semantic') => {
             const error = new Error(`World intent ${stage} validation failed: ${reason}. Your input has been preserved.`);
@@ -32897,6 +34116,7 @@ async function executeWorldTurn(commandOrReroll = null) {
             throw error;
         };
         let intentStage = 'transport';
+        let rawIntentProposal = null;
         try {
             // Use the configured provider deadline in fetchWorldTurnJSON;
             // a second fixed 60s deadline cancelled local cold model loads.
@@ -32917,28 +34137,66 @@ async function executeWorldTurn(commandOrReroll = null) {
             }
             if (!response.ok) throw HordeWorldModelClient.responseError(response, data);
             intentStage = 'parsing';
-            const parsed = HordeWorldModelClient.structuredCompletion(data);
+            let parsed = HordeWorldModelClient.structuredCompletion(data);
+            rawIntentProposal = parsed;
             intentStage = 'schema';
-            if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)
-                || parsed.protocol !== 'resolved_intent_v1' || !Array.isArray(parsed.steps))
-                return failClosed('Expected resolved_intent_v1 with a steps array', 'schema');
-            const known = [ ...(view.locations || []), ...(view.entities || []),
+            const known = [ ...(view.locations || []).map(location => ({
+                ...location, type: 'location' })), ...(view.entities || []),
                 ...(references.items || []).map(item => ({ ...item, type: 'item' })),
                 ...Object.keys(canonicalSess.entityStates || {}).map(id => ({ id })),
                 ...(view.locations || []).flatMap(location => (location.exits || [])
                     .filter(exit => typeof exit === 'object' && exit.doorId)
                     .map(exit => ({ id: exit.doorId }))) ];
-            const normalizedProposal = HordeResolvedIntent.normalizeProposal(parsed, {
+            const recoverDialogue = () => HordeResolvedIntent.recoverDialogue(input, known);
+            if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)
+                || parsed.protocol !== 'resolved_intent_v1' || !Array.isArray(parsed.steps)) {
+                const recovered = recoverDialogue();
+                if (!recovered) return failClosed('Expected resolved_intent_v1 with a steps array', 'schema');
+                turnCallAudit.resolvedIntentRecovery = 'complete_dialogue_from_original_input';
+                parsed = recovered;
+            }
+            let normalizedProposal = HordeResolvedIntent.normalizeProposal(parsed, {
                 input,
                 people: references.currentLocation.people,
                 references: [...known, ...(references.items || [])
                     .map(item => ({ ...item, type: 'item' }))]
             });
+            if (normalizedProposal.steps.some(step => !step || typeof step !== 'object'
+                || Array.isArray(step) || typeof step.source_quote !== 'string'
+                || typeof step.kind !== 'string'))
+                return failClosed('invalid_intent_step', 'schema');
             // Check meaningful coverage before attaching punctuation/connectives.
             // Filling arbitrary gaps first could conceal an omitted action.
-            if (!HordeWorldSceneDraft.playerRequestCoverage(input,
-                normalizedProposal.steps.map(step => ({ request: step?.source_quote }))).ok)
-                return failClosed('intent_source_coverage_failed');
+            let coverage = HordeWorldSceneDraft.playerRequestCoverage(input,
+                normalizedProposal.steps.map(step => ({ request: step?.source_quote })));
+            if (!coverage.ok) {
+                // Ask the same structured interpreter to repair its missing
+                // source span once. The original input and the validator still
+                // decide whether the revised proposal can execute.
+                const repairBody = { ...body, messages: [...body.messages,
+                    { role: 'assistant', content: JSON.stringify(parsed) },
+                    { role: 'user', content: `The previous structured proposal omitted part of the player's message near ${JSON.stringify(coverage.excerpt)}. Return a complete resolved_intent_v1 proposal with ordered, non-overlapping source_quote spans from the original PLAYER MESSAGE. Include every requested action and context in German or English as written. Keep canonical IDs and dependencies. Do not claim outcomes.` }] };
+                turnCallAudit.intentInterpretationCalls++;
+                const repaired = await fetchWorldTurnJSON('resolvedIntentRepair', repairBody, init);
+                const repairProposal = repaired.response.ok
+                    ? HordeWorldModelClient.structuredCompletion(repaired.data) : null;
+                if (repairProposal?.protocol === 'resolved_intent_v1'
+                    && Array.isArray(repairProposal.steps)) {
+                    normalizedProposal = HordeResolvedIntent.normalizeProposal(repairProposal, {
+                        input, people: references.currentLocation.people,
+                        references: [...known, ...(references.items || [])
+                            .map(item => ({ ...item, type: 'item' }))]
+                    });
+                    coverage = HordeWorldSceneDraft.playerRequestCoverage(input,
+                        normalizedProposal.steps.map(step => ({ request: step?.source_quote })));
+                }
+                if (!coverage.ok) {
+                    const recovered = recoverDialogue();
+                    if (!recovered) return failClosed('intent_source_coverage_failed');
+                    normalizedProposal = recovered;
+                    turnCallAudit.resolvedIntentRecovery = 'complete_dialogue_from_original_input';
+                }
+            }
             // Retain connective and conditional words between the model's exact
             // action spans as source context, without creating extra actions or
             // changing dependency indexes.
@@ -32965,14 +34223,291 @@ async function executeWorldTurn(commandOrReroll = null) {
             }
             if (previousCoveredStep && coverageCursor < input.length)
                 previousCoveredStep.source_quote += input.slice(coverageCursor);
-            const checked = HordeResolvedIntent.validate(normalizedProposal,
-                { input, references: known });
+            let checked = HordeResolvedIntent.validate(normalizedProposal,
+                { input, references: known,
+                    currentLocationId: canonicalSess.playerLocation });
+            if (!checked.ok && checked.errors.every(error => [
+                'unknown_intent_target', 'ambiguous_intent_target',
+                'source_quote_out_of_order_or_missing', 'utterance_not_in_source_quote'
+            ].includes(error.reason))) {
+                const recovered = recoverDialogue();
+                if (recovered) {
+                    const recoveredCheck = HordeResolvedIntent.validate(recovered,
+                        { input, references: known,
+                            currentLocationId: canonicalSess.playerLocation });
+                    if (recoveredCheck.ok) {
+                        checked = recoveredCheck;
+                        turnCallAudit.resolvedIntentRecovery = 'grounded_dialogue_target';
+                    }
+                }
+            }
+            // Existing IDs and aliases have already been validated above.
+            // Only an unresolved object target enters the semantic resolver.
+            // It cannot turn a compound movement or dialogue into one object
+            // action, and its output has no write authority until linked commit.
+            const activeSteps = normalizedProposal.steps.filter(step => step.kind !== 'context');
+            const unknownSteps = activeSteps.filter(step => {
+                const index = normalizedProposal.steps.indexOf(step);
+                const target = step.kind === 'transfer' ? step.item_id
+                    : step.target_id || (step.kind === 'observation'
+                        ? step.source_quote : '');
+                const unknownPhysical = ['interaction', 'transfer'].includes(step.kind)
+                    && checked.errors?.some(error => error.step_index === index
+                        && (error.reason === 'unknown_intent_target'
+                            || error.reason === 'unknown_intent_item'));
+                const freeObservation = step.kind === 'observation' && checked.ok
+                    && !checked.intent.steps[index]?.target_id;
+                return typeof target === 'string' && target.trim()
+                    && (unknownPhysical || freeObservation);
+            });
+            if (unknownSteps.length === 1 && activeSteps.every(step =>
+                step === unknownSteps[0] || step.kind === 'observation')) {
+                const unresolved = unknownSteps[0];
+                const target = unresolved.kind === 'transfer' ? unresolved.item_id
+                    : unresolved.target_id || unresolved.source_quote;
+                const objective = HordeContextualObjectResolution.evidence(view,
+                    canonicalSess, current.id);
+                const semanticBody = { model: canonicalWorld.model || state.globalSettings.defaultModel,
+                    stream: false, max_tokens: 1400, temperature: 0.1,
+                    response_format: { type: 'json_schema', json_schema: {
+                        name: 'contextual_object_resolution_v1',
+                        schema: HordeContextualObjectResolution.schema() } },
+                    messages: [{ role: 'system', content: `Assess one unresolved object reference in a Living World. Return only JSON matching the schema. ${worldOutputLanguageInstruction(canonicalWorld)} Write the response field in that narrative language. Existing registered entities have priority. The player's wish and NPC speech are not objective existence evidence. An exact OBJECTIVE EVIDENCE quotation may directly assert this particular object, or merely describe a setting where it could exist. Set evidence_relation=direct only for the former; general categories such as supplies, tools, furniture or a kitchen are context, not proof of a specific item. For direct evidence, give an exact evidence_id, verbatim evidence_quote and the exact noun phrase from that quotation in evidence_term. The noun phrase may be in a different language from the player's name. Use context or none otherwise. Classify an ordinary possible object as ordinary, a rare or story-critical object as special, a contradiction as incompatible, and uncertainty as unknown or ambiguous. A broad look around with no particular object is unknown, so the ordinary scene observation can proceed. Assess technology_level from 0 (preindustrial) to 5 (advanced future), supernatural and special independently. Give the exact player source_quote, a stable language-neutral concept_key, kind item or interactable, operation, and desired_state only for a manipulation. Current committed object states override an older scene description; the response must preserve both the current state and any independently established, unchanged damage. The response describes only the immediate outcome if the engine approves existence and the change; do not claim a different object changed or an NPC moved. World rules and author exceptions are binding.` },
+                        { role: 'user', content: JSON.stringify({ input, unresolvedTarget: target,
+                            location: { id: current.id, name: current.name,
+                                description: current.description || '' },
+                            world: { name: canonicalWorld.name,
+                                description: String(canonicalWorld.description || '').slice(0, 2000),
+                                dmPrompt: String(canonicalWorld.dmPrompt || '').slice(0, 2000) },
+                            objectRules: HordeContextualObjectResolution.rules(canonicalWorld),
+                            objectiveEvidence: objective,
+                            registered: known.filter(ref => ref.id && ref.name
+                                && !['npc', 'location'].includes(ref.type)).map(ref => ({
+                                    id: ref.id, name: ref.name, aliases: ref.aliases || [],
+                                    type: ref.type,
+                                    state: canonicalSess.entityStates?.[ref.id]
+                                        ?.interactableState || '' })).slice(0, 80) }) }] };
+                let rawSemanticResponse = null;
+                try {
+                    turnCallAudit.objectResolutionCalls = (turnCallAudit.objectResolutionCalls || 0) + 1;
+                    const semantic = await fetchWorldTurnJSON('objectResolution', semanticBody, {
+                        method: 'POST', signal: controller.signal,
+                        headers: { ...authHeaders(), 'Content-Type': 'application/json',
+                            ...attributionHeaders() } });
+                    rawSemanticResponse = JSON.stringify(semantic.data).slice(0, 6000);
+                    if (semantic.response.ok) {
+                        let proposal = null;
+                        let decision = null;
+                        let repairReason = '';
+                        try {
+                            proposal = HordeWorldModelClient.structuredCompletion(semantic.data);
+                            decision = HordeContextualObjectResolution.resolve(proposal, {
+                                input, target, world: view, session: canonicalSess,
+                                locationId: current.id });
+                            if (['invalid_semantic_assessment',
+                                'unverified_established_object'].includes(decision.reason))
+                                repairReason = decision.reason;
+                        } catch (assessmentError) {
+                            repairReason = assessmentError?.code || 'invalid_object_json';
+                        }
+                        if (repairReason) {
+                            const repairBody = { ...semanticBody,
+                                max_tokens: 1800, messages: [...semanticBody.messages,
+                                    { role: 'system', content: `Repair the previous object assessment. Failure: ${repairReason}. Return one complete schema-matching JSON object. Keep the original player source_quote and all author rules. A general room description is context, not direct evidence of a particular object. Previous raw response: ${rawSemanticResponse}` }] };
+                            turnCallAudit.objectResolutionRepairCalls =
+                                (turnCallAudit.objectResolutionRepairCalls || 0) + 1;
+                            const repaired = await fetchWorldTurnJSON('objectResolutionRepair',
+                                repairBody, { method: 'POST', signal: controller.signal,
+                                    headers: { ...authHeaders(), 'Content-Type': 'application/json',
+                                        ...attributionHeaders() } });
+                            rawSemanticResponse = JSON.stringify(repaired.data).slice(0, 6000);
+                            if (!repaired.response.ok)
+                                throw HordeWorldModelClient.responseError(repaired.response,
+                                    repaired.data);
+                            proposal = HordeWorldModelClient.structuredCompletion(repaired.data);
+                            decision = HordeContextualObjectResolution.resolve(proposal, {
+                                input, target, world: view, session: canonicalSess,
+                                locationId: current.id });
+                        }
+                        turnCallAudit.objectResolution = { status: decision.status,
+                            reason: decision.reason || '', objectId: decision.objectId || '',
+                            proposal: JSON.stringify(proposal).slice(0, 6000) };
+                        if (decision.status === 'existing') {
+                            if (unresolved.kind === 'transfer') unresolved.item_id = decision.objectId;
+                            else unresolved.target_id = decision.objectId;
+                            checked = HordeResolvedIntent.validate(normalizedProposal,
+                                { input, references: known,
+                                    currentLocationId: canonicalSess.playerLocation });
+                        } else if (['established', 'plausible'].includes(decision.status)) {
+                            if (decision.operation === 'observe'
+                                || decision.kind === 'interactable'
+                                    && decision.operation === 'search') {
+                                const language = worldOutputLanguage(canonicalWorld);
+                                const text = decision.response
+                                    || (language === 'de'
+                                        ? `Du erkennst ${decision.name} in deiner Umgebung.`
+                                        : `You can make out ${decision.name} nearby.`);
+                                turnCallAudit.resolvedIntentObservation =
+                                    'semantic_contextual_observation';
+                                return { draft: { protocol: 'scene_draft_v3', actions: [{
+                                    request: input, kind: 'observation', status: 'resolved',
+                                    response: [{ text }], effects: [] }] },
+                                    intent: { protocol: 'resolved_intent_v1', steps: [{
+                                        source_quote: input, kind: 'other' }] },
+                                    travelTargets: {}, contextualObject: 'ephemeral' };
+                            }
+                            const family = ['open', 'closed'].includes(decision.desiredState)
+                                ? 'closure' : ['on', 'off'].includes(decision.desiredState)
+                                    ? 'power' : decision.desiredState ? 'custom' : 'none';
+                            if (decision.operation !== 'manipulate' || family !== 'none') {
+                                const effects = { contextual_object_introduce: [{
+                                    id: decision.objectId, name: decision.name,
+                                    location_id: current.id, actor_id: 'player',
+                                    kind: decision.kind,
+                                    state_family: decision.operation === 'manipulate'
+                                        ? family : 'none' }] };
+                                const events = [{ type: 'discovery', actor_id: 'player',
+                                    status: 'completed', target_id: decision.objectId,
+                                    item: decision.name }];
+                                if (decision.operation === 'manipulate') {
+                                    effects.interactable_transition = [{ target_id: decision.objectId,
+                                        actor_id: 'player', to_state: decision.desiredState }];
+                                    events.push({ type: 'environment', actor_id: 'player',
+                                        status: 'completed', target_id: decision.objectId,
+                                        action: decision.desiredState });
+                                } else if (decision.operation === 'take'
+                                    && decision.kind === 'item') {
+                                    effects.item_transfer = [{ item_id: decision.objectId,
+                                        actor_id: 'player', from_id: current.id, to_id: 'player' }];
+                                    events.push({ type: 'inventory', actor_id: 'player',
+                                        status: 'completed', action: 'take', item: decision.name });
+                                }
+                                const language = worldOutputLanguage(canonicalWorld);
+                                const response = decision.response.includes(decision.name)
+                                    ? decision.response : language === 'de'
+                                        ? `Du befasst dich mit ${decision.name}; der neue Zustand wird sichtbar.`
+                                        : `You interact with ${decision.name}; its new state is visible.`;
+                                contextualObjectAuthorizations.set(decision.objectId, {
+                                    proposal, input, target, locationId: current.id });
+                                return { draft: { protocol: 'scene_draft_v3', actions: [{
+                                    request: input, kind: decision.operation === 'search'
+                                        || decision.operation === 'observe' ? 'observation' : 'physical',
+                                    status: 'resolved', effects,
+                                    response: [{ text: response, events }] }] },
+                                    intent: { protocol: 'resolved_intent_v1', steps: [{
+                                        source_quote: input, kind: 'other' }] },
+                                    travelTargets: {}, contextualObject: decision.status };
+                            }
+                        }
+                        if (['absent', 'unknown', 'excluded', 'ambiguous'].includes(decision.status)
+                            && !(decision.status === 'unknown'
+                                && unresolved.kind === 'observation'
+                                && !unresolved.target_id)) {
+                            const language = worldOutputLanguage(canonicalWorld);
+                            const namedTarget = String(proposal?.name || target).trim().slice(0, 160);
+                            const text = decision.status === 'ambiguous'
+                                ? language === 'de' ? 'Mehrere Gegenstände kommen infrage. Welchen meinst du?'
+                                    : 'Several objects could fit. Which one do you mean?'
+                                : language === 'de' ? `Du suchst nach ${namedTarget}, findest hier aber keinen verlässlichen Anhaltspunkt dafür. Die Umgebung bleibt unverändert.`
+                                    : `You look for ${namedTarget}, but find no reliable sign of it here. The surroundings remain unchanged.`;
+                            return { draft: { protocol: 'scene_draft_v3', actions: [{
+                                request: input, kind: 'other', status: 'needs_clarification',
+                                response: [{ text }], effects: [] }] },
+                                intent: { protocol: 'resolved_intent_v1', steps: [{
+                                    source_quote: input, kind: 'other' }] },
+                                travelTargets: {}, safeFallback: true,
+                                contextualObject: decision.status };
+                        }
+                    }
+                } catch (semanticError) {
+                    if (controller.signal.aborted) throw semanticError;
+                    turnCallAudit.objectResolution = { status: 'model_error',
+                        reason: String(semanticError?.message || semanticError).slice(0, 400),
+                        rawResponse: rawSemanticResponse };
+                    return buildWorldResolvedIntentFailureDraft(input, canonicalWorld,
+                        linkedWorldTurn && normalizeWorldKernelConfig(canonicalWorld).serverBindings,
+                        semanticError);
+                }
+            }
             if (!checked.ok || !HordeWorldSceneDraft.playerRequestCoverage(input,
                 checked.intent.steps.map(step => ({ request: step.source_quote }))).ok) {
                 return failClosed(checked.errors?.length
                     ? checked.errors.slice(0, 12).map(error => `${error.reason}${error.step_index == null ? '' : ` at step ${error.step_index + 1}`}`).join('; ')
                     : 'intent_source_coverage_failed', checked.errors?.some(error =>
                         ['invalid_resolved_intent', 'invalid_intent_step'].includes(error.reason)) ? 'schema' : 'semantic');
+            }
+            const contextualInScene = (view.entities || []).filter(entity =>
+                entity.contextualOrigin
+                && (canonicalSess.entityStates?.[entity.id]?.location
+                    || entity.locationId) === current.id);
+            if (checked.intent.steps.length === 1
+                && checked.intent.steps[0].kind === 'observation'
+                && contextualInScene.length) {
+                const observationText = String(checked.intent.steps[0].source_quote || '')
+                    .normalize('NFKC').toLocaleLowerCase();
+                const namedContextual = contextualInScene.filter(entity => {
+                    const name = String(entity.name || '').normalize('NFKC')
+                        .toLocaleLowerCase();
+                    const at = name ? observationText.indexOf(name) : -1;
+                    return at >= 0 && (at === 0
+                        || !/[\p{L}\p{N}]/u.test(observationText[at - 1]))
+                        && (at + name.length === observationText.length
+                            || !/[\p{L}\p{N}]/u.test(observationText[at + name.length]));
+                });
+                const observed = checked.intent.steps[0].target_id
+                    ? contextualInScene.find(entity =>
+                        entity.id === checked.intent.steps[0].target_id)
+                    : namedContextual.length === 1 ? namedContextual[0] : null;
+                if (observed) {
+                    const german = worldOutputLanguage(canonicalWorld) === 'de';
+                    const currentState = canonicalSess.entityStates?.[observed.id]
+                        ?.interactableState;
+                    const stateNames = german
+                        ? { open: 'offen', closed: 'geschlossen',
+                            on: 'eingeschaltet', off: 'ausgeschaltet' }
+                        : { open: 'open', closed: 'closed', on: 'on', off: 'off' };
+                    const stateText = currentState && currentState !== 'unknown'
+                        ? german
+                            ? `Das Objekt ${observed.name} bleibt ${stateNames[currentState] || currentState}.`
+                            : `The object ${observed.name} remains ${stateNames[currentState] || currentState}.`
+                        : german ? `Du siehst ${observed.name} hier.`
+                            : `You see ${observed.name} here.`;
+                    const previousDm = (canonicalSess.history || []).slice().reverse()
+                        .find(message => message.role === 'dm');
+                    const previousOutcome = previousDm?.callAudit?.objectResolution
+                        ?.objectId === observed.id
+                        ? String(previousDm.text || '').trim() : '';
+                    const consequence = previousOutcome.split(/(?<=[.!?])\s+/u)
+                        .slice(1).join(' ').slice(0, 500);
+                    const response = consequence ? `${stateText} ${consequence}` : stateText;
+                    turnCallAudit.resolvedIntentObservation = 'committed_contextual_state';
+                    return { draft: { protocol: 'scene_draft_v3', actions: [{
+                        request: input, kind: 'observation', status: 'resolved',
+                        response: [{ text: response }], effects: [] }] },
+                    intent: checked.intent, travelTargets: {} };
+                }
+            }
+            let useLocation = current.id;
+            const usePositions = new Map((view.entities || [])
+                .filter(entity => entity.type === 'item')
+                .map(entity => [entity.id, itemPosition(entity)]));
+            for (const step of checked.intent.steps) {
+                if (step.kind === 'travel' && step.destination_id)
+                    useLocation = step.destination_id;
+                if (step.kind === 'transfer' && usePositions.has(step.item_id)) {
+                    if (step.operation === 'take') usePositions.set(step.item_id,
+                        { ownerId: 'player', locationId: '' });
+                    else if (step.operation === 'drop') usePositions.set(step.item_id,
+                        { ownerId: '', locationId: useLocation });
+                    else if (step.operation === 'give') usePositions.set(step.item_id,
+                        { ownerId: step.recipient_id, locationId: '' });
+                    else if (step.operation === 'consume') usePositions.set(step.item_id,
+                        { ownerId: '', locationId: '' });
+                }
+                const access = HordeResolvedIntent.itemUseReachFailure(step,
+                    (view.entities || []).filter(entity => entity.type === 'item'),
+                    entity => usePositions.get(entity.id), useLocation);
+                if (access) return failClosed(`${access.reason}:${access.item_id}`);
             }
             intentStage = 'semantic';
             const compiled = buildWorldResolvedIntentDraft(canonicalWorld, canonicalSess,
@@ -32993,6 +34528,9 @@ async function executeWorldTurn(commandOrReroll = null) {
             return { ...compiled, travelTargets: quoteTargets, intent: checked.intent };
         } catch (error) {
             if (controller.signal.aborted) throw error;
+            if (['WORLD_MODEL_TIMEOUT', 'WORLD_MODEL_NETWORK_ERROR',
+                'WORLD_MODEL_SERVER_UNREACHABLE', 'WORLD_MODEL_UNAVAILABLE',
+                'WORLD_MODEL_PROVIDER_ERROR'].includes(error?.code)) throw error;
             if (error instanceof SyntaxError) error.code = 'WORLD_INTENT_INVALID_JSON';
             if (!error.code && intentStage !== 'transport') {
                 error.code = 'WORLD_INTENT_SCHEMA_ERROR';
@@ -33002,7 +34540,14 @@ async function executeWorldTurn(commandOrReroll = null) {
                 reason: error?.code || error?.name || 'intent_model_error',
                 stage: error?.stage || intentStage,
                 message: error?.message || String(error) };
-            throw error;
+            // A malformed interpretation has no write authority. Give the
+            // original request a validated, effect-free world response while
+            // keeping the exact model failure in diagnostics.
+            return { ...buildWorldResolvedIntentFailureDraft(input, canonicalWorld,
+                linkedWorldTurn && normalizeWorldKernelConfig(canonicalWorld).serverBindings,
+                error, rawIntentProposal),
+                sceneFallback: !['WORLD_INTENT_INVALID_JSON',
+                    'WORLD_INTENT_SCHEMA_ERROR'].includes(error?.code) };
         }
     };
     const narrateConfirmedMovement = async (preflight, input, fallback,
@@ -33086,38 +34631,160 @@ async function executeWorldTurn(commandOrReroll = null) {
     };
     const narrateResolvedIntent = async (intent, compiled, linked, input,
         beforeSession, afterSession, fallback) => {
-        const report = (reason, conflicts = []) => {
+        const witnessedMovement = worldNpcMovementNarration(canonicalWorld,
+            beforeSession, afterSession).filter(note => !(linked.events || [])
+                .some(event => event.actor_id === note.actorId && event.type === 'movement'
+                    && event.status === 'completed'));
+        const withMovement = narrative => {
+            const passages = String(narrative || '').split(/\n\s*\n/u).filter(Boolean);
+            const unique = passages.filter((passage, index) => index === 0
+                || passage.trim() !== passages[index - 1].trim());
+            return [witnessedMovement.map(note => note.text).join(' '),
+                unique.join('\n\n')].filter(Boolean).join('\n\n');
+        };
+        if (['committed_contextual_state', 'semantic_contextual_observation']
+            .includes(turnCallAudit.resolvedIntentObservation)) {
+            turnCallAudit.resolvedIntentNarration = { accepted: true,
+                source: turnCallAudit.resolvedIntentObservation };
+            return withMovement(fallback);
+        }
+        const report = (reason, conflicts = [], safeNarrative = fallback) => {
             turnCallAudit.resolvedIntentNarration = { accepted: false, reason,
                 conflicts: conflicts.map(item => ({ reason: item.reason,
                     detail: String(item.detail || '').slice(0, 120) })) };
-            return fallback;
+            return withMovement(safeNarrative);
         };
-        if (!hasApiCredentials()) return report('model_unavailable');
         const outcomes = [...linked.outcomes].map(([action_id, outcome]) => ({ action_id,
-            outcome, request: compiled.linkedPlan.actions.find(action => action.action_id === action_id)?.request || '' }));
+            outcome, request: compiled.linkedPlan.actions.find(action => action.action_id === action_id)?.request || '',
+            reason: linked.blockedReasons?.get(action_id) || null,
+            state_change: (linked.confirmedEffects || []).some(effect =>
+                effect.action_id === action_id && effect.result === 'changed'),
+            confirmed_event_types: (linked.events || []).filter(event =>
+                event.action_id === action_id && event.status === 'completed'
+                    && outcome === 'succeeded').map(event => event.type) }));
+        const sceneView = worldForSession(canonicalWorld, afterSession);
+        const authoredItems = (sceneView.entities || []).filter(entity => entity.type === 'item');
+        const inventoryOwns = (inventory, entity) => (inventory || []).some(entry =>
+            entry && typeof entry === 'object' ? entry.id === entity.id
+                : entry === entity.name && authoredItems.filter(item =>
+                    item.name === entity.name).length === 1);
+        const itemPositions = authoredItems.slice(0, 100).map(entity => {
+            const owner = inventoryOwns(afterSession.inventory, entity) ? 'player'
+                : (sceneView.entities || []).find(npc => npc.type === 'npc'
+                    && inventoryOwns(afterSession.entityStates?.[npc.id]?.inventory, entity))?.id || '';
+            return { id: entity.id, name: entity.name,
+                owner_id: owner || null,
+                location_id: owner ? null : afterSession.entityStates?.[entity.id]?.location
+                    || entity.locationId || entity.location || entity.startLocation || null,
+                container_id: afterSession.entityStates?.[entity.id]?.containerId
+                    || entity.properties?.containerId || null };
+        });
+        const confirmedToPlayer = new Set((linked.confirmedEffects || []).filter(effect =>
+            effect.type === 'item_transfer' && effect.result === 'changed'
+                && effect.payload?.to_id === 'player').map(effect => effect.payload.item_id));
+        const itemMentioned = (quote, item) => [item.name, item.id].some(name =>
+            typeof name === 'string' && name && String(quote || '')
+                .normalize('NFKC').toLocaleLowerCase()
+                .includes(name.normalize('NFKC').toLocaleLowerCase()));
+        // A request for an NPC-owned item and use of a loose item do not
+        // authorize a pickup. In these cases keep the receipt's neutral account
+        // instead of asking a prose model to infer a physical handoff.
+        const actionSteps = intent.steps.filter(step => step.kind !== 'context');
+        const ownershipRisks = actionSteps.map((step, index) => {
+            if (['speech', 'question'].includes(step.kind)
+                && /\b(?:zurück(?:zu)?geb\w*|zurückreich\w*|übergeb\w*|geb\w*|reichen|return\w*|give|hand\s+back)\b/iu
+                    .test(step.source_quote)) {
+                const item = itemPositions.find(entry => entry.owner_id
+                    && entry.owner_id !== 'player' && itemMentioned(step.source_quote, entry)
+                    && !confirmedToPlayer.has(entry.id));
+                if (item) return { index, kind: 'request', item };
+            }
+            if (step.kind === 'interaction' && step.operation === 'use') {
+                const item = itemPositions.find(entry => entry.id === step.target_id
+                    && entry.owner_id !== 'player' && !confirmedToPlayer.has(entry.id));
+                if (item) return { index, kind: 'loose_use', item };
+            }
+            return null;
+        }).filter(Boolean);
+        if (ownershipRisks.length) {
+            const german = worldOutputLanguage(canonicalWorld) === 'de';
+            const allSucceeded = [...linked.outcomes.values()].every(value => value === 'succeeded');
+            const safe = allSucceeded ? compiled.linkedPlan.narrative.map(passage => {
+                const actionIndex = compiled.linkedPlan.actions.findIndex(action =>
+                    action.action_id === passage.action_id);
+                const risk = ownershipRisks.find(entry => entry.index === actionIndex);
+                if (!risk) return passage.text;
+                if (risk.kind === 'request') {
+                    const owner = sceneView.entities?.find(entity =>
+                        entity.id === risk.item.owner_id)?.name || risk.item.owner_id;
+                    return german
+                        ? `Du bittest ${owner} um die Rückgabe des Gegenstands „${risk.item.name}“. Der Gegenstand bleibt bei ${owner}.`
+                        : `You ask ${owner} to return the item “${risk.item.name}”. It remains with ${owner}.`;
+                }
+                return german
+                    ? `Du benutzt den Gegenstand „${risk.item.name}“ an seinem Ort, ohne ihn aufzunehmen.`
+                    : `You use the item “${risk.item.name}” where it lies, without picking it up.`;
+            }).join('\n\n') : fallback;
+            return report('unconfirmed_item_handling', [], safe || fallback);
+        }
+        if (!hasApiCredentials()) return report('model_unavailable');
         const evidence = {
             playerRequest: String(input || '').slice(0, 1600),
-            orderedIntent: intent.steps.map(step => ({ quote: step.source_quote, kind: step.kind })),
+            orderedIntent: intent.steps.map(step => ({ quote: step.source_quote,
+                kind: step.kind, target_ids: step.target_ids || [],
+                social_purpose: step.social_purpose || '' })),
             outcomes,
             confirmedEffects: (linked.confirmedEffects || []).slice(0, 40),
             confirmedEvents: (linked.events || []).filter(event => event.status === 'completed'
                 && linked.outcomes.get(event.action_id) === 'succeeded').slice(0, 60),
+            witnessedNpcMovement: witnessedMovement,
             playerSpeech: (compiled.speech || []).filter(item =>
                 linked.outcomes.get(item.action_id) === 'succeeded').map(item => ({
                 quote: item.quote || item.statement, speaker: item.speaker,
                 listeners: item.listeners })),
+            playerInventory: (afterSession.inventory || []).slice(0, 60).map(item =>
+                typeof item === 'string' ? { name: item, quantity: 1 }
+                    : { id: item.id || '', name: item.name || '',
+                        quantity: item.quantity ?? 1 }),
+            itemPositions,
+            currentInteractables: (worldForSession(canonicalWorld, afterSession).entities || [])
+                .filter(entity => entity.interactable
+                    && (afterSession.entityStates?.[entity.id]?.location
+                        || entity.locationId || entity.location || entity.startLocation)
+                        === afterSession.playerLocation)
+                .slice(0, 40).map(entity => ({ id: entity.id, name: entity.name,
+                    state: afterSession.entityStates?.[entity.id]?.interactableState
+                        || entity.interactable.initialState || '' })),
             currentLocation: afterSession.playerLocation,
+            currentLocationName: getLocationRef(sceneView, afterSession.playerLocation)?.name || '',
+            playerActivity: String(afterSession.playerActivity || '').slice(0, 180),
+            recentPlayerEvents: (afterSession.turnEvents || []).filter(event =>
+                event?.committed === true && event.actor_id === 'player'
+                && ['activity', 'movement'].includes(event.type))
+                .slice(-6).map(event => ({ type: event.type, turn: event.turn,
+                    activity: String(event.activity || '').slice(0, 180),
+                    to_location_id: event.to_location_id || '' })),
             scene: String(getLocationRef(worldForSession(canonicalWorld, afterSession),
                 afterSession.playerLocation)?.description || '').slice(0, 400),
             presentPeople: worldResolvedIntentPeople(canonicalWorld, beforeSession, afterSession, input,
                 isReroll ? canonicalSess.history.at(-1)?.id : null)
         };
         const body = { model: canonicalWorld.model || state.globalSettings.defaultModel,
-            stream: false, max_tokens: 240, temperature: 0.72,
+            stream: false, max_tokens: 400, temperature: 0.72,
             messages: [
-                { role: 'system', content: `The World Engine has already resolved this turn. ${worldOutputLanguageInstruction(canonicalWorld)} Tell the result in concise, vivid prose (one to three short paragraphs). Use confirmedEvents and confirmedEffects as the only evidence of this turn's state changes. Respect each action outcome: blocked, already_satisfied, skipped and unresolved actions did not succeed. Preserve supplied direct playerSpeech verbatim and do not invent dialogue for the player; indirect requests remain indirect. When addressed or asked a question, presentPeople should give an in-character reply, not merely echo the player. Continue their witnessed conversation and knowledge; do not grant unseen knowledge or treat hearsay as fact. Intentional language switching in dialogue is allowed; the configured narrative language still governs narration. You may describe atmosphere from scene and conversational replies from presentPeople, but do not invent a state change, item, route, movement, injury, cost, physical NPC action, or completed player action. Do not output JSON, instructions, receipts or analysis.` },
+                { role: 'system', content: `The World Engine has already resolved this turn. ${worldOutputLanguageInstruction(canonicalWorld)} Tell the result in concise, vivid prose (one to three short paragraphs). Use confirmedEvents, confirmedEffects and witnessedNpcMovement as the only evidence of this turn's state changes. The witnessedNpcMovement sentences are already presented to the player, so do not repeat them. In outcomes, state_change:false means no persistent world change, even when the action succeeded as speech, observation or another effect-free action. Respect each action outcome: blocked, failed, already_satisfied, skipped and unresolved actions did not succeed. Use playerInventory and itemPositions as authoritative ownership and location. A request, promise, offer, agreement or attempt never transfers an item; only a changed item_transfer effect does. Using a loose item does not pick it up. Use currentInteractables as the authoritative current object states; a blocked attempt to open an already open object does not close it. Preserve supplied direct playerSpeech verbatim and do not invent dialogue for the player; indirect requests remain indirect. Only presentPeople can respond directly. Their visible and reachable fields come from canonical state. Do not describe a visible, reachable person as absent without a confirmed obstruction. When a present person audibly answers or speaks in a conversation the player follows, give their actual words where possible; silence, refusal, evasion and inaudibility remain possible. Do not merely announce that someone answered or repeat the player's request as the outcome. A present NPC may give an in-character reply without performing an unconfirmed physical action. Continue their witnessed conversation and knowledge; do not grant unseen knowledge or treat hearsay as fact. Intentional language switching in dialogue is allowed; the configured narrative language still governs narration. You may describe atmosphere from scene and conversational replies from presentPeople, but do not invent a state change, item, route, movement, injury, cost, physical NPC action, or completed player action. Do not output JSON, instructions, receipts or analysis.` },
+                { role: 'system', content: 'Process orderedIntent in sequence. For each question addressed to a present, reachable NPC, show that NPC answering, refusing, or visibly declining to answer; do not stop after describing an earlier observation or repeating the player\'s question. A spoken suggestion also deserves an in-character acknowledgement when that NPC is present, without treating the suggested physical action as completed. Keep currentLocationName and playerActivity consistent with the ending scene. RecentPlayerEvents are confirmed prior actions: use them for short scene continuity when no later action supersedes them, without inventing a lasting posture.' },
                 { role: 'user', content: JSON.stringify(evidence) }
             ] };
+        const narrationPromptCharacters = JSON.stringify(body.messages).length;
+        if (turnCallAudit?.metrics) {
+            turnCallAudit.metrics.resolvedNarrationPromptCharacters = narrationPromptCharacters;
+            turnCallAudit.metrics.resolvedNarrationEstimatedTokens = Math.ceil(
+                narrationPromptCharacters / 3.2) + body.max_tokens;
+        }
+        if (Math.ceil(narrationPromptCharacters / 3.2) + body.max_tokens + 1000
+            > (Number(canonicalWorld.contextSize) || 32768))
+            return report('narration_context_budget');
         turnCallAudit.resolvedIntentNarrationCalls = (turnCallAudit.resolvedIntentNarrationCalls || 0) + 1;
         try {
             const timeoutMs = isLocalProvider()
@@ -33137,7 +34804,7 @@ async function executeWorldTurn(commandOrReroll = null) {
                 afterSession, visible, input, null);
             if (conflicts.length) return report('canonical_conflict', conflicts);
             turnCallAudit.resolvedIntentNarration = { accepted: true };
-            return visible;
+            return withMovement(visible);
         } catch (error) {
             if (controller.signal.aborted) throw error;
             return report(error?.code || 'model_error');
@@ -33176,6 +34843,13 @@ async function executeWorldTurn(commandOrReroll = null) {
         }
         canonicalWorld = world;
         canonicalSess = sess;
+        if (worldDebugEnabled()) worldDebugActiveTrace = {
+            worldId: world.id, sessionId: sess.id, attemptId: turnBindingNonce,
+            turn: Math.max(1, Number(sess.turnCount) || 1)
+                + (command === 'init' ? 0 : 1),
+            turnId: null, nextSequence: 1, bytes: 0, events: [],
+            truncated: false, flushed: false
+        };
         linkedWorldTurn = world.kernel?.enabled !== false
             && world.kernel?.sceneDrafts !== false
             && world.kernel?.sceneDraftProtocol !== 'scene_draft_v2'
@@ -33183,7 +34857,8 @@ async function executeWorldTurn(commandOrReroll = null) {
         if (linkedWorldTurn) {
             const missingModules = ['HordeWorkingState', 'HordeEffectRegistry',
                 'HordeLinkedWorldActions', 'HordeResolvedIntent', 'HordeWorldModelClient',
-                'HordeWorldSceneDraft', 'HordeWorldTurnBinding'].filter(name => !globalThis[name]);
+                'HordeWorldSceneDraft', 'HordeWorldTurnBinding',
+                'HordeContextualObjectResolution'].filter(name => !globalThis[name]);
             if (missingModules.length) throw Object.assign(new Error(
                 `Required World modules were not loaded: ${missingModules.join(', ')}. Restart the local HordeStudio server and reload this page before retrying.`),
                 { code: 'WORLD_MODULES_MISSING' });
@@ -33228,7 +34903,6 @@ async function executeWorldTurn(commandOrReroll = null) {
         const authoredOpening = String(sess.pendingOriginIntro || world.intro || '').trim();
         if (command === "init" && authoredOpening && sess.history.length === 0) {
             normalizeLivingWorldState(world, sess);
-            syncNPCSchedules(world, sess);
             // An authored opening is trusted world data, not uncertain model
             // prose. Make explicitly present named NPCs canonical before the
             // no-op receipt snapshots the first scene.
@@ -33236,6 +34910,8 @@ async function executeWorldTurn(commandOrReroll = null) {
             const introCommit = commitEngineWorldNoOp(world, sess, 'engine_intro', 'Authored world introduction.');
             const introSnapshot = captureWorldTurnState(world, sess);
             const introMsg = addWorldMessage('dm', authoredOpening, {
+                debugTurnId: introCommit.audit?.receipt_id || null,
+                debugAttemptId: turnBindingNonce,
                 location: sess.playerLocation,
                 turnSnapshot: introSnapshot,
                 stateSource: 'engine_intro',
@@ -33289,9 +34965,13 @@ async function executeWorldTurn(commandOrReroll = null) {
             userInput = priorInput;
             submittedInput = priorInput;
             showPendingTurn();
-            const response = await narrateResolvedIntent(resolvedIntentReceipt,
-                rerollCompiled, rerollLinked, priorInput, beforeSession,
-                canonicalSess, rerollLinked.narrative);
+            const response = ['committed_contextual_state',
+                'semantic_contextual_observation'].includes(
+                    lastMsg.callAudit?.resolvedIntentObservation)
+                ? rerollLinked.narrative
+                    : await narrateResolvedIntent(resolvedIntentReceipt,
+                        rerollCompiled, rerollLinked, priorInput, beforeSession,
+                        canonicalSess, rerollLinked.narrative);
             const working = HordeWorkingState.createWorkingState(canonicalWorld, canonicalSess);
             try {
                 working.applyDetached((candidateWorld, candidateSession) => {
@@ -33305,6 +34985,9 @@ async function executeWorldTurn(commandOrReroll = null) {
                                 observation.text = response;
                     message.isReroll = true;
                     message.callAudit = { ...turnCallAudit, calls: turnCallDetails.slice() };
+                    message.debugAttemptId = turnBindingNonce;
+                    message.debugRetryOfAttemptId = previousFailedAttemptId();
+                    message.debugIntent = resolvedIntentReceipt || message.debugIntent || null;
                     message.turnDurationMs = Date.now() - worldTurnStartedAt;
                 });
                 await persistPreparedWorldTurn(canonicalWorld, canonicalSess, working);
@@ -33357,6 +35040,9 @@ async function executeWorldTurn(commandOrReroll = null) {
                         message.text = response;
                         message.isReroll = true;
                         message.callAudit = { ...turnCallAudit, calls: turnCallDetails.slice() };
+                        message.debugAttemptId = turnBindingNonce;
+                        message.debugRetryOfAttemptId = previousFailedAttemptId();
+                        message.debugIntent = preflight.intent;
                         message.turnDurationMs = Date.now() - worldTurnStartedAt;
                     });
                     await persistPreparedWorldTurn(canonicalWorld, canonicalSess, working);
@@ -33409,34 +35095,50 @@ async function executeWorldTurn(commandOrReroll = null) {
             else {
                 const interpreted = await interpretWorldAction(userInput);
                 if (interpreted) {
-                    if (interpreted.safeFallback) {
-                        const fallbackText = interpreted.draft?.narrative?.[0]?.text
-                            || interpreted.draft?.actions?.[0]?.response?.[0]?.text
-                            || 'I could not reliably interpret that World action. Please rephrase it.';
-                        const unresolved = new Error(fallbackText);
-                        unresolved.code = 'RESOLVED_INTENT_UNRESOLVED';
-                        throw unresolved;
-                    }
-                    resolvedIntentDraft = interpreted.draft;
+                    // The compact adapter certifies the player's speech but has
+                    // no NPC reaction in its receipt. Resolve addressed dialogue
+                    // through the linked scene contract, including greetings and
+                    // ordinary questions, so a missing reply cannot be hidden by
+                    // a later prose-only narration call.
+                    const addressedNpcIds = new Set(interpreted.intent.steps
+                        .filter(step => ['speech', 'question'].includes(step.kind))
+                        .flatMap(step => [...(step.target_ids || []), step.recipient_id]
+                            .filter(Boolean)));
+                    const presentNpcIds = new Set(sessionNpcs(canonicalWorld, canonicalSess)
+                        .filter(npc => canonicalSess.entityStates?.[npc.id]?.location
+                            === canonicalSess.playerLocation).map(npc => npc.id));
+                    const npcActionRequest = interpreted.intent.steps.some(step =>
+                        ['speech', 'question'].includes(step.kind)
+                        && step.social_purpose === 'action_request'
+                        && [...(step.target_ids || []), step.recipient_id]
+                            .some(id => presentNpcIds.has(id)));
+                    const npcDialogue = !interpreted.safeFallback
+                        && normalizeWorldKernelConfig(canonicalWorld).serverBindings
+                        && addressedNpcIds.size > 0
+                        && (npcActionRequest || !interpreted.intent.steps.some(step =>
+                            ['travel', 'transfer', 'interaction'].includes(step.kind)));
+                    resolvedIntentDraft = npcDialogue || interpreted.sceneFallback
+                        ? null : interpreted.draft;
                     resolvedIntentTravelTargets = interpreted.travelTargets;
                     resolvedIntentSafeFallback = interpreted.safeFallback === true;
-                    turnPreflight = { path: 'resolved_intent', intent: interpreted.intent,
-                        reason: interpreted.safeFallback ? 'intent_interpretation_failed_closed'
-                            : 'compact_interpretation_compiled_to_typed_engine_actions' };
+                    if (interpreted.failure) turnCallAudit.resolvedIntentFallback = interpreted.failure;
+                    turnPreflight = { path: npcDialogue ? 'npc_dialogue_scene_draft'
+                        : interpreted.sceneFallback ? 'scene_interpretation_fallback' : 'resolved_intent',
+                        intent: interpreted.intent,
+                        reason: npcDialogue ? 'npc_response_requires_linked_reaction'
+                            : interpreted.sceneFallback ? 'validated_scene_after_intent_failure'
+                            : interpreted.safeFallback ? 'intent_interpretation_failed_closed'
+                                : 'compact_interpretation_compiled_to_typed_engine_actions' };
                     preflight = turnPreflight;
                 } else {
-                    resolvedIntentDraft = buildWorldResolvedIntentFailureDraft(userInput,
+                    const fallback = buildWorldResolvedIntentFailureDraft(userInput,
                         canonicalWorld, !!(linkedWorldTurn
                             && normalizeWorldKernelConfig(canonicalWorld).serverBindings));
+                    resolvedIntentDraft = fallback.draft;
                     resolvedIntentSafeFallback = true;
                     turnPreflight = { path: 'resolved_intent',
                         reason: 'resolved_intent_unavailable_fail_closed' };
-                    const fallbackText = resolvedIntentDraft?.narrative?.[0]?.text
-                        || resolvedIntentDraft?.actions?.[0]?.response?.[0]?.text
-                        || 'I could not reliably interpret that World action. Please rephrase it.';
-                    const unresolved = new Error(fallbackText);
-                    unresolved.code = 'RESOLVED_INTENT_UNRESOLVED';
-                    throw unresolved;
+                    preflight = turnPreflight;
                 }
             }
             if (structuredExit) turnPreflight = preflight;
@@ -33461,6 +35163,9 @@ async function executeWorldTurn(commandOrReroll = null) {
                             throw new Error(result.audit.rejected[0].reason || 'preflight_receipt_rejected');
                         audit = result.audit;
                         addWorldMessage('dm', response, {
+                            debugTurnId: audit?.receipt_id || null,
+                            debugAttemptId: turnBindingNonce,
+                            debugIntent: preflight.intent,
                             location: candidateSession.playerLocation, turnSnapshot,
                             worldAudit: audit, stateSource: 'engine_preflight',
                             actionOutcomes: [worldActionOutcome(preflight.status, {
@@ -33574,14 +35279,18 @@ async function executeWorldTurn(commandOrReroll = null) {
     // Gossip, event witnesses, the DM, and the HUD must all see the same cast.
     // Schedule transitions queue engine events here, so the prose that follows
     // can narrate them in this turn rather than one turn late.
-    syncNPCSchedules(world, sess);
+    const addressedNpcIds = new Set((turnPreflight?.intent?.steps || [])
+        .filter(step => ['speech', 'question'].includes(step.kind))
+        .flatMap(step => [...(step.target_ids || []), step.recipient_id].filter(Boolean)));
+    const turnNpcPriority = { deferNpcDepartureIds: addressedNpcIds };
+    if (command !== 'init') syncNPCSchedules(world, sess, turnNpcPriority);
 
     // A turn-based living world advances exactly once per genuine player turn.
     // turnSnapshot was captured before this point, so rerolls restore and replay
     // the same deterministic tick instead of double-advancing the simulation.
     if (command !== "init" && command !== "look" && command !== "continue") {
         if (turnRuleModules.livingWorld) updatePlaystyleProfile(sess, userInput);
-        runLivingWorldTick(world, sess);
+        runLivingWorldTick(world, sess, turnNpcPriority);
     }
 
     const currentLocId = sess.playerLocation;
@@ -35099,6 +36808,20 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
         if (linkedWorldTurn) messages.push({ role: 'system', content:
             `Reachable scene context for this turn (read-only; locations may be blocked): ${JSON.stringify(
                 buildLinkedSceneContext(world, sess, submittedInput || userInput)).slice(0, 20000)}` });
+        const contextualState = (world.entities || [])
+            .filter(entity => entity.contextualOrigin
+                && isVisibleToSession(entity, sess)
+                && (sess.entityStates?.[entity.id]?.location || entity.locationId)
+                    === sess.playerLocation)
+            .map(entity => ({ id: entity.id, name: entity.name,
+                state: sess.entityStates?.[entity.id] || {},
+                recentOutcome: (sess.history || []).slice().reverse().find(message =>
+                    message.role === 'dm' && message.location === sess.playerLocation
+                    && message.callAudit?.objectResolution?.objectId === entity.id)
+                    ?.text?.slice(0, 500) || '' }))
+            .slice(0, 30);
+        if (contextualState.length) messages.push({ role: 'system', content:
+            `CURRENT COMMITTED CONTEXTUAL OBJECT STATES (authoritative for this turn): ${JSON.stringify(contextualState)}\nAn earlier place description may describe a state before a committed interaction. Describe the current state and its consequences; do not restore an earlier condition without a new valid event.` });
 
         const requestBody = {
             model: modelId,
@@ -35159,12 +36882,12 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
         }
 
         addParam('temperature', temp);
-        const initialOutputBudget = serverBoundTurns ? worldReceiptRepairOutputLimit(GEN_LIMIT,
+        const initialOutputBudget = resolvedIntentDraft ? 1024 : serverBoundTurns ? worldReceiptRepairOutputLimit(GEN_LIMIT,
             (typeof openRouterModels !== 'undefined' ? openRouterModels.find(model => model.id === modelId)
                 ?.top_provider?.max_completion_tokens : 0), CONTEXT_LIMIT,
             JSON.stringify({ messages: requestBody.messages, tools: requestBody.tools,
                 response_format: requestBody.response_format }).length) : GEN_LIMIT;
-        if (serverBoundTurns && initialOutputBudget < 1024)
+        if (serverBoundTurns && !resolvedIntentDraft && initialOutputBudget < 1024)
             throw new Error('Insufficient context space for a complete World receipt. Reduce the prompt or increase context size.');
         addParam('max_tokens', initialOutputBudget);
         addParam('top_p', world.topP || 1);
@@ -35192,8 +36915,14 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
             tools: requestBody.tools, response_format: requestBody.response_format });
         const estimatedInputTokens = Math.ceil(outgoingScenePayload.length / TOKEN_DIVIDER);
         if (turnCallAudit?.metrics) {
-            turnCallAudit.metrics.mainPromptCharacters = outgoingScenePayload.length;
-            turnCallAudit.metrics.estimatedInputTokens = estimatedInputTokens;
+            if (resolvedIntentDraft) {
+                turnCallAudit.metrics.syntheticScenePayloadCharacters = outgoingScenePayload.length;
+                turnCallAudit.metrics.mainPromptCharacters = 0;
+                turnCallAudit.metrics.estimatedInputTokens = 0;
+            } else {
+                turnCallAudit.metrics.mainPromptCharacters = outgoingScenePayload.length;
+                turnCallAudit.metrics.estimatedInputTokens = estimatedInputTokens;
+            }
             if (turnCallAudit.metrics.contextSources) {
                 turnCallAudit.metrics.contextSources.schema = JSON.stringify(
                     requestBody.tools || requestBody.response_format || {}).length;
@@ -35568,6 +37297,13 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
         };
         let narratedCheckRequired = normalizeWorldGameRules(world).modules.checks
             && worldNarrativeRequestsCheck(fullText);
+        // Binding and schema compilation need to know which registered NPCs
+        // could be addressed after earlier actions in this turn. This is only
+        // a candidate audience: actor_at is rechecked by the executor.
+        const resolvedIntentContactIds = new Set((resolvedIntentDraft?.actions || [])
+            .flatMap(action => (action.state_conditions || []).filter(condition =>
+                condition.fact === 'actor_at').map(condition => condition.subject_id))
+            .filter(id => sessionNpcs(world, sess).some(npc => npc.id === id)));
         const commitReceiptCandidateUnchecked = async (args, source, allowSummarySalvage = true) => {
             const modelProposal = args;
             if (worldDebugEnabled()) debugLastProposal = modelProposal;
@@ -35619,7 +37355,8 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                             playerName, outputLanguage: worldOutputLanguage(canonicalWorld),
                             presentActorIds: sessionNpcs(world, sess).filter(npc =>
                                 (sess.entityStates?.[npc.id]?.location || npc.startLocation
-                                    || npc.locationId) === sess.playerLocation).map(npc => npc.id),
+                                    || npc.locationId) === sess.playerLocation
+                                || resolvedIntentContactIds.has(npc.id)).map(npc => npc.id),
                             followingPlayerIds: sessionNpcs(world, sess).filter(npc =>
                                 sess.entityStates?.[npc.id]?.followingPlayer === true
                                 && sess.entityStates[npc.id].location === sess.playerLocation)
@@ -35638,6 +37375,21 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                 }
                 args = bound.draft;
                 serverBinding = bound.binding;
+            }
+            if (turnPreflight?.path === 'npc_dialogue_scene_draft') {
+                const present = sessionNpcs(world, sess).filter(npc =>
+                    sess.entityStates?.[npc.id]?.location === sess.playerLocation
+                    && npc.visible !== false && sess.entityStates[npc.id]?.hidden !== true
+                    && sess.entityStates[npc.id]?.visible !== false
+                    && sess.entityStates[npc.id]?.reachable !== false);
+                const dialogueErrors = worldNpcDialogueEvidence(args,
+                    turnPreflight.intent, present);
+                if (dialogueErrors.length) {
+                    rejectedReceiptProposal = modelProposal;
+                    receiptValidationFeedback = dialogueErrors;
+                    return { accepted: false,
+                        committed: { audit: { rejected: dialogueErrors } }, actionResult: {} };
+                }
             }
             const draft = sceneDrafts && HordeWorldSceneDraft.isDraft(args) ? args : null;
             if (draft && Array.isArray(draft.narrative) && typeof draft.narrative[0]?.text === 'string') {
@@ -35672,7 +37424,8 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                 input: latestActionText || '', location: sess.playerLocation, playerStart: receiptPlayerStart,
                 actors: sessionNpcs(world, sess).map(npc => ({ id: npc.id, name: npc.name })),
                 inventory: sess.inventory || [],
-                present: buildWorldSceneFrame(world, sess).present_character_ids,
+                present: [...new Set([...buildWorldSceneFrame(world, sess).present_character_ids,
+                    ...resolvedIntentContactIds])],
                 locations: (receiptView.locations || []).map(location => location.id),
                 commitments: sess.scheduledEvents || [], now: getWorldTimeData(world, sess).currentTotalMinutes,
                 capability: worldEffectCapability,
@@ -35768,6 +37521,7 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                     };
                     const linked = HordeLinkedWorldActions.executeLinkedActions(compiled.linkedPlan,
                         canonicalWorld, canonicalSess, { workingState: working, canMove, startJourney,
+                            contextualObjectAuthorizations,
                             syncClockEffects,
                             canTransition,
                             preflightTravel: (candidate, action) => {
@@ -35966,6 +37720,15 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                         turnPreflight.intent, compiled, linked, latestActionText,
                         turnSnapshot.session || canonicalSess, prepared.session,
                         linked.narrative);
+                    if (worldNarrativeClaimsEmptyAnswer(confirmedNarrative, turnPreflight?.intent)) {
+                        receiptValidationFeedback = [{ type: 'narrative',
+                            reason: 'empty_claimed_npc_answer',
+                            detail: 'The final prose says an NPC answers but ends before the NPC says anything.' }];
+                        rejectedReceiptProposal = modelProposal;
+                        working.rollback();
+                        return { accepted: false, committed: { audit: { rejected: receiptValidationFeedback } },
+                            actionResult: {} };
+                    }
                     const committedPassages = compiled.linkedPlan.narrative.filter(passage =>
                         !passage.action_id || ['succeeded', 'failed', 'pending']
                             .includes(linked.outcomes.get(passage.action_id)));
@@ -36115,6 +37878,11 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                                 && turnSnapshot.session?.entityStates?.[npc.id]?.location === candidateSession.playerLocation)
                                 .map(npc => npc.id) : [];
                         const message = addWorldMessage('dm', confirmedNarrative, {
+                            debugTurnId: receipt.turn_id,
+                            debugAttemptId: turnBindingNonce,
+                            debugRetryOfAttemptId: previousFailedAttemptId(),
+                            debugIntent: turnPreflight?.intent || null,
+                            debugIntentValidation: turnCallAudit?.resolvedIntentValidation || null,
                             location: candidateSession.playerLocation, witnesses,
                             speechAttributions: committedSpeech.map(item => ({
                                 speaker: item.speaker, statement: item.statement,
@@ -36204,6 +37972,9 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                             message.versionSnapshots = Array.isArray(message.versionSnapshots)
                                 ? message.versionSnapshots : [];
                             message.versionSnapshots.push(captureWorldTurnState(candidateWorld, candidateSession));
+                            compactWorldHistorySnapshots(candidateWorld, candidateSession,
+                                { keepRecent: 2, maxMessages: 8,
+                                    backupSession: canonicalSess, backupWorld: canonicalWorld });
                         }
                     });
                     if (controller.signal.aborted) throw controller.signal.reason;
@@ -36217,6 +37988,22 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                     if (prepared.session.playerLocation !== receiptPlayerStart) {
                         playWorldLocationBgm(worldForSession(canonicalWorld, canonicalSess), canonicalSess);
                     }
+                    for (const speech of committedSpeech) worldDebugActivity(canonicalWorld,
+                        canonicalSess, 'confirmed_dialogue', {
+                            speakerId: speech.speaker, listenerIds: speech.listeners,
+                            spokenText: speech.statement, spokenTextStatus: 'available',
+                            locationId: speech.speaker === 'player'
+                                ? canonicalSess.playerLocation
+                                : canonicalSess.entityStates?.[speech.speaker]?.location || null,
+                            actionId: speech.action_id, passageId: speech.passage_id,
+                            eventIds: (receipt.events || []).filter(event =>
+                                event.action_id === speech.action_id
+                                && event.passage_id === speech.passage_id)
+                                .map(event => event.id).filter(Boolean),
+                            occurred: true
+                        }, { turn: audit.turn, attemptId: turnBindingNonce,
+                            turnId: receipt.turn_id,
+                            worldMinute: canonicalSess.worldClock?.absoluteMinutes });
                     acceptedSceneDraft = compiled;
                     acceptedTurnReceipt = receipt;
                     recordWorldDebugTurn(canonicalWorld, canonicalSess, {
@@ -36654,6 +38441,28 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
             }
         }
 
+        // Provider metadata sometimes leaks into the root of an otherwise
+        // complete bound draft (for example, a root `status`). Remove only a
+        // field that the binder explicitly identified at the root. Nested
+        // action status, effects, speech and every receipt proof remain intact.
+        if (!successfulStateCall && !inlineStateApplied && serverBoundTurns
+            && isPlainObject(rejectedReceiptProposal)) {
+            const unsupportedRootFields = receiptValidationFeedback.filter(item =>
+                item.reason === 'unsupported_bound_field'
+                && /^\.[a-zA-Z_][a-zA-Z0-9_]*$/u.test(String(item.detail || '')))
+                .map(item => item.detail.slice(1));
+            if (unsupportedRootFields.length && unsupportedRootFields.every(field =>
+                !['protocol', 'actions', 'reactions', 'effects', 'events', 'speech'].includes(field))) {
+                const normalized = safeJsonClone(rejectedReceiptProposal);
+                unsupportedRootFields.forEach(field => { delete normalized[field]; });
+                const candidate = await commitReceiptCandidate(normalized, 'root_field_normalization');
+                if (candidate.accepted) {
+                    inlineStateApplied = true;
+                    turnCallAudit.rootFieldNormalization = unsupportedRootFields;
+                }
+            }
+        }
+
         // A receipt is required even on a no-change conversation turn. Ask for
         // only the missing structured receipt; never regenerate or alter the
         // already-written narrative. This repair request runs only when the
@@ -36788,6 +38597,14 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                     repairBody.messages[0].content += '\nPLAYER SPEECH VS ACTION CORRECTION: If the exact player text is a spoken line or instruction to an NPC (for example, “It is time to proceed, girl”), classify that part as speech/question. Do not convert the NPC’s requested next step into a completed physical action by the player; narrate only the NPC’s response or ask for clarification.';
                 }
                 if (repairingScene && receiptValidationFeedback.some(item =>
+                    item.reason === 'missing_npc_reaction')) {
+                    repairBody.messages[0].content += `\nNPC DIALOGUE CORRECTION: ${JSON.stringify(receiptValidationFeedback.filter(item => item.reason === 'missing_npc_reaction').map(item => item.detail))} is present and addressed. The previous draft only recorded the player's turn or an unsupported answer status. In the linked response, include that NPC's actual quoted reply with speaker, present listeners and a verbatim quote in the same paragraph; or describe a specific visible nonverbal reason for no answer and do not mark the question answered. Do not invent a physical effect or force a positive reply.`;
+                }
+                if (repairingScene && receiptValidationFeedback.some(item =>
+                    item.reason === 'empty_claimed_npc_answer')) {
+                    repairBody.messages[0].content += '\nINCOMPLETE NPC ANSWER: The final visible response ended by saying the NPC answers, without any words from that NPC. Keep all verified world effects and action coverage. Give the present NPC actual quoted words with a matching speech entry, or explicitly describe silence/refusal without claiming an answer. Do not invent an additional physical action.';
+                }
+                if (repairingScene && receiptValidationFeedback.some(item =>
                     item.reason === 'unverified_action_success')) {
                     repairBody.messages[0].content += '\nACTION KIND CORRECTION: Re-read the exact player input and its optional quotation/asterisk notation. Spoken words, questions and requests to an NPC are speech/question and need a linked response passage, but no technical effect or completed event when nothing in the world changes. A nonpersistent physical interaction needs one completed player interaction event linked to its response passage; a lasting physical change, travel or wait needs its supported validated effect. Do not invent a world change to justify a conversational line. Keep plain unmarked text valid and classify it from context.';
                 }
@@ -36833,6 +38650,9 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                     repairBody.messages[0].content += `\nDEADLINE CORRECTION: Failed entries ${JSON.stringify(failures)}. Reachable existing commitments here: ${JSON.stringify(reachable)}; current minute ${currentTotalMinutes}. Remove unsupported resolutions. Resolve a reachable ID only when a completed, evidenced consequence event at event_index is grounded in the same passage; scheduled deadlines additionally require a validated time advance reaching dueMinute. A mention or time event alone is no consequence.`;
                 }
                 if (repairingScene) repairBody.messages[0].content += '\nUse only exact passage IDs present in narrative[].id for every response_id and passage_id; never invent or alter IDs. When present, actions[].request must copy the full player input in order, split into contiguous excerpts with no gaps. Allowed action kind values: physical, speech, question, observation, travel, wait, other. Allowed status values: resolved, answered, attempted, pending_check, blocked, needs_clarification. Do not put present_character_ids or activities inside effects; the engine computes the ending cast and does not accept these as effects. Add speech entries only for dialogue present in the draft, with exact known actor IDs (or player) for speaker and listeners. Use only authored or explicitly player-introduced people; do not invent a porter, helper, guard, servant or other role NPC. Background crowds may be scenery only, never actors or speakers. A request for an NPC to perform an action is the player speaking, not the player completing that physical action.';
+                if (repairingScene && receiptValidationFeedback.some(item =>
+                    item.reason === 'invalid_witnessed_speech'))
+                    repairBody.messages[0].content += `\nWITNESSED SPEECH CORRECTION: ${JSON.stringify(receiptValidationFeedback.filter(item => item.reason === 'invalid_witnessed_speech'))}. The only established people in the current scene are player and ${JSON.stringify(repairFrame.present_character_ids)}. Every retained speech entry needs a speaker and listeners from that set and a verbatim quote in its linked passage. Remove an unsupported speech entry and its unsupported dialogue claim; do not invent replacement speech or silently make an absent NPC present.`;
                 if (repairingScene) repairBody.messages[0].content += '\nThe label physical is valid only as actions[].kind, never as events[].type. A simple, non-durable interaction with a known present person can omit an event only when the engine can verify it from the player input and current state; otherwise give a completed interaction event. Durable event types must use the allowed event vocabulary only.';
                 const repairingActionLink = repairingScene && receiptValidationFeedback.some(item =>
                     ['unknown_action_reference', 'unlinked_action_passage',
@@ -37140,6 +38960,88 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                 }
                 if (linkedTurnFinalized) break;
             }
+        }
+
+        // Last resort for a rejected linked draft: rebuild an effect-free
+        // answer from the original input and authoritative cast. The rejected
+        // proposal contributes no effects, events, bindings or prose. The
+        // replacement still passes the binder, compiler and atomic commit.
+        if (linkedWorldTurn && !linkedTurnFinalized && serverBoundTurns
+            && !protectedEffectTrace.length && !protectedEventTrace.length
+            && !controller.signal.aborted && latestActionText) {
+            const dialogueTargets = new Set((turnPreflight?.intent?.steps || [])
+                .filter(step => ['speech', 'question'].includes(step.kind))
+                .flatMap(step => [...(step.target_ids || []), step.recipient_id].filter(Boolean)));
+            const addressed = sessionNpcs(world, sess).filter(npc =>
+                dialogueTargets.has(npc.id)
+                && sess.entityStates?.[npc.id]?.location === sess.playerLocation
+                && npc.visible !== false && sess.entityStates[npc.id]?.hidden !== true
+                && sess.entityStates[npc.id]?.visible !== false
+                && sess.entityStates[npc.id]?.reachable !== false);
+            let replies = [];
+            if (addressed.length && hasApiCredentials()) {
+                try {
+                    const people = worldResolvedIntentPeople(world, canonicalSess, sess,
+                        latestActionText).filter(person => dialogueTargets.has(person.id));
+                    const replySchema = { type: 'object', additionalProperties: false,
+                        required: ['replies'], properties: { replies: { type: 'array',
+                            maxItems: 8, items: { type: 'object', additionalProperties: false,
+                                required: ['npc_id', 'quote'], properties: {
+                                    npc_id: { type: 'string', enum: addressed.map(npc => npc.id) },
+                                    quote: { type: 'string', minLength: 1, maxLength: 500 }
+                                } } } } };
+                    const replyBody = { model: modelId, stream: false, max_tokens: 700,
+                        temperature: 0.25, response_format: { type: 'json_schema',
+                            json_schema: { name: 'world_dialogue_reply_v1', schema: replySchema } },
+                        messages: [{ role: 'system', content: `Write brief, distinct in-character replies to the player's entire latest message. Return only JSON matching the schema. Reply for each named NPC who is present. Use each NPC's own knowledge and recent witnessed conversation. If the NPC cannot know a fact, express uncertainty in their words. Do not invent a completed movement, physical action, item change, or new world object. No narration, event fields or status fields.` },
+                            { role: 'user', content: JSON.stringify({ playerInput: latestActionText,
+                                location: receiptView.locations?.find(item => item.id === sess.playerLocation),
+                                knownLocations: (receiptView.locations || []).map(item => ({
+                                    id: item.id, name: item.name, description: item.description || '' })),
+                                people }) }] };
+                    turnCallAudit.dialogueFallbackCalls = (turnCallAudit.dialogueFallbackCalls || 0) + 1;
+                    const result = await fetchWorldTurnJSON('dialogueFallback', replyBody, {
+                        method: 'POST', signal: controller.signal,
+                        headers: { ...authHeaders(), 'Content-Type': 'application/json',
+                            ...attributionHeaders() } });
+                    if (result.response.ok) {
+                        const data = HordeWorldModelClient.structuredCompletion(result.data);
+                        replies = Array.isArray(data?.replies) ? data.replies.filter(item =>
+                            addressed.some(npc => npc.id === item?.npc_id)
+                            && typeof item.quote === 'string' && item.quote.trim()
+                            && item.quote.length <= 500
+                            && !latestActionText.includes(item.quote.trim())) : [];
+                    }
+                } catch (error) {
+                    if (controller.signal.aborted) throw error;
+                    turnCallAudit.dialogueFallbackError = String(error?.message || error).slice(0, 400);
+                }
+            }
+            const language = worldOutputLanguage(world);
+            const paragraphs = addressed.map(npc => {
+                const quote = String(replies.find(item => item.npc_id === npc.id)?.quote || '').trim();
+                return quote ? { text: `${npc.name} sagt: „${quote}“`,
+                    speech: [{ speaker: npc.id, listeners: ['player'], quote }] }
+                    : { text: language === 'de'
+                        ? `${npc.name} blickt dich einen Moment lang an und antwortet nicht.`
+                        : `${npc.name} looks at you for a moment and does not answer yet.` };
+            });
+            if (!paragraphs.length) paragraphs.push({ text: language === 'de'
+                ? 'Du setzt die Handlung an, doch es ergibt sich kein überprüfbares Ergebnis. Die Umgebung bleibt unverändert.'
+                : 'You attempt the action, but see no reliable result. The surroundings remain unchanged.' });
+            const primaryKind = addressed.length ? 'question'
+                : turnPreflight?.intent?.steps?.some(step => step.kind === 'travel') ? 'travel'
+                    : 'physical';
+            const safeDraft = { protocol: 'scene_draft_v3', actions: [{
+                request: latestActionText, kind: primaryKind,
+                status: addressed.length && replies.length ? 'answered'
+                    : addressed.length ? 'resolved'
+                        : primaryKind === 'travel' ? 'blocked' : 'attempted',
+                response: paragraphs, effects: [] }] };
+            const candidate = await commitReceiptCandidate(safeDraft, 'safe_world_fallback');
+            turnCallAudit.safeWorldFallback = { accepted: candidate.accepted,
+                reason: receiptValidationFeedback[0]?.reason || '',
+                answeredNpcIds: replies.map(item => item.npc_id) };
         }
 
         if (linkedTurnFinalized) {
@@ -37883,6 +39785,11 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
             if (!cleanText.trim() || worldPlayerEchoPrefix(cleanText, latestActionText))
                 throw new Error('The narrator supplied no safe scene continuation. No narrator response was saved.');
             const dmMsg = addWorldMessage('dm', cleanText, {
+                debugTurnId: acceptedTurnReceipt?.turn_id || sess.lastTurnAudit?.receipt_id || null,
+                debugAttemptId: turnBindingNonce,
+                debugRetryOfAttemptId: previousFailedAttemptId(),
+                debugIntent: turnPreflight?.intent || null,
+                debugIntentValidation: turnCallAudit?.resolvedIntentValidation || null,
                 location: sess.playerLocation,
                 narrativeAuditWarnings: audit?.rejected?.filter(item => item.type === 'narrative').length || undefined,
                 worldAudit: audit ? {
@@ -37950,7 +39857,7 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
             // identical postSnapshot beside it doubled every ordinary turn in
             // persisted timelines, especially painfully in large worlds.
             delete dmMsg.postSnapshot;
-            compactWorldHistorySnapshots(world, sess, { keepRecent: 2, maxMessages: 1 });
+            compactWorldHistorySnapshots(world, sess, { keepRecent: 2, maxMessages: 8 });
             const continuityCapability = window.HordeLabs?.taskCapabilities?.()
                 .find(task => task.id === 'continuity_sentinel');
             if (!frozenReceiptApplied && !narrativeConflict && window.HordeLabs?.policyFor('worlds') === 'audit'
@@ -37993,6 +39900,8 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                 ? { audit: sess.lastTurnAudit }
                 : commitEngineWorldNoOp(world, sess, 'engine_intro', 'Engine fallback introduction.');
             const fallbackMsg = addWorldMessage('dm', fallbackIntro, {
+                debugTurnId: fallbackCommit.audit?.receipt_id || null,
+                debugAttemptId: turnBindingNonce,
                 location: sess.playerLocation, turnSnapshot, stateSource: 'engine_intro',
                 turnDurationMs: Math.max(0, Date.now() - worldTurnStartedAt),
                 worldAudit: {
@@ -38047,9 +39956,17 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
         // surprises when the configured interval says the queue needs it.
         if (command !== 'init' && !isReroll && !controller.signal.aborted
             && shouldRunWorldAgent(world, sess) && hasApiCredentials()) {
+            const agentTurn = Number(sess.turnCount) || 0;
+            const agentTurnId = [...(sess.worldTurnReceipts || [])].reverse().find(item =>
+                Number(item.turn ?? item.audit?.turn) === agentTurn)?.receipt?.turn_id || null;
             runWorldAgent(world, sess).then(result => {
                 if (state.activeWorldId === world.id) renderWorldPlayState();
-            }).catch(agentError => console.warn('Horde Engine: background world agent skipped —', agentError.message));
+            }).catch(agentError => {
+                worldDebugActivity(world, sess, 'world_agent_failed', {
+                    error: agentError.message || String(agentError)
+                }, { turn: agentTurn, turnId: agentTurnId });
+                console.warn('Horde Engine: background world agent skipped —', agentError.message);
+            });
         }
 
         // Trigger non-blocking rolling episodic memory consolidation for World Mode
@@ -38083,6 +40000,11 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                     canonicalSess.history.splice(historyStartLength);
                 canonicalSess.worldCallDiagnostics = [...(canonicalSess.worldCallDiagnostics || []), {
                     at: new Date().toISOString(), reason: err.message || 'Failed linked World turn',
+                    attemptId: turnBindingNonce,
+                    retryOfAttemptId: previousFailedAttemptId(),
+                    sessionId: canonicalSess.id,
+                    worldTurn: (Number(turnSnapshot?.session?.turnCount) || 0) + 1,
+                    input: submittedInput || userInput || '',
                     turnId: linkedTurnFailures.flatMap(item => item.reasons || [])
                         .map(item => String(item.actionId || '').split('_action_')[0])
                         .find(item => item.startsWith('turn_')) || turnBindingNonce,
@@ -38136,7 +40058,7 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                     : `World turn was not saved: ${reason}. Your action is still in the input box.`;
             if (err?.name !== 'AbortError') console.error('Horde Engine: linked World turn failed', err);
             renderWorldPlayState();
-            showWorldTurnError(message);
+            showWorldTurnError(message, turnBindingNonce);
             return;
         }
         const rollbackSnapshot = isReroll ? failureRestoreSnapshot : turnSnapshot;
@@ -38259,6 +40181,11 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
             sess.worldCallDiagnostics = Array.isArray(sess.worldCallDiagnostics) ? sess.worldCallDiagnostics : [];
             sess.worldCallDiagnostics.push({
                 at: new Date().toISOString(), reason,
+                attemptId: turnBindingNonce,
+                retryOfAttemptId: previousFailedAttemptId(),
+                sessionId: sess.id,
+                worldTurn: (Number(turnSnapshot?.session?.turnCount) || 0) + 1,
+                input: submittedInput || userInput || '',
                 durationMs: Math.max(0, Date.now() - worldTurnStartedAt),
                 metrics: turnCallAudit?.metrics ? { ...turnCallAudit.metrics } : null,
                 correctionReasons: turnCallAudit?.correctionReasons || [],
@@ -38317,6 +40244,8 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                 const fallbackCommit = commitEngineWorldNoOp(world, sess, 'engine_intro', 'Engine error fallback introduction.');
                 const fallbackSnapshot = captureWorldTurnState(world, sess);
                 const fallbackMsg = addWorldMessage('dm', fallbackIntro, {
+                    debugTurnId: fallbackCommit.audit?.receipt_id || null,
+                    debugAttemptId: turnBindingNonce,
                     location: sess.playerLocation, turnSnapshot: fallbackSnapshot,
                     turnDurationMs: Math.max(0, Date.now() - worldTurnStartedAt),
                     stateSource: 'engine_intro',
@@ -38342,6 +40271,7 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
             renderWorldPlayState();
         }
     } finally {
+        if (worldDebugActiveTrace?.attemptId === turnBindingNonce) worldDebugActiveTrace = null;
         if (timeoutId) clearTimeout(timeoutId);
         clearTimeout(turnDeadlineId);
         clearPendingTurn();
@@ -38955,6 +40885,44 @@ function isVisibleToSession(item, sess) {
 }
 function sessionNpcs(world, sess) {
     return (world.entities || []).filter(e => e.type === 'npc' && isVisibleToSession(e, sess));
+}
+
+function worldNpcMovementNarration(world, beforeSession, afterSession) {
+    if (!beforeSession || !afterSession) return [];
+    const german = worldOutputLanguage(world) === 'de';
+    const places = new Map((world.locations || []).map(place =>
+        [place.id, place.name || place.id]));
+    const place = id => places.get(id) || id || '';
+    const notes = [];
+    for (const npc of sessionNpcs(world, afterSession)) {
+        const before = beforeSession.entityStates?.[npc.id] || {};
+        const after = afterSession.entityStates?.[npc.id] || {};
+        const from = before.location;
+        const to = after.location;
+        const started = !before.journey && !!after.journey && from
+            && after.journey.originId === from;
+        const movedAndDeparted = !!from && !!after.journey
+            && after.journey.originId !== from;
+        const arrived = !!before.journey && !after.journey && to;
+        const moved = from && to && from !== to;
+        if ((started || movedAndDeparted) && from === beforeSession.playerLocation
+            || moved && from === beforeSession.playerLocation) {
+            const destination = started ? after.journey.destinationId : to;
+            notes.push({ actorId: npc.id, kind: 'departure',
+                text: movedAndDeparted
+                    ? german ? `${npc.name} verlässt „${place(from)}“.`
+                        : `${npc.name} leaves “${place(from)}”.`
+                    : german ? `${npc.name} macht sich von „${place(from)}“ aus auf den Weg nach „${place(destination)}“.`
+                        : `${npc.name} sets out from “${place(from)}” toward “${place(destination)}”.` });
+        }
+        if ((arrived || moved) && to === afterSession.playerLocation
+            && (before.journey || from)) {
+            notes.push({ actorId: npc.id, kind: 'arrival',
+                text: german ? `${npc.name} erreicht „${place(to)}“.`
+                    : `${npc.name} arrives at “${place(to)}”.` });
+        }
+    }
+    return notes;
 }
 
 function sessionLocations(world, sess) {
@@ -40802,7 +42770,11 @@ function getWorldTravelLeg(world, fromId, toId, session = null, npcId = '', opti
         - Number(!!String(b?.cost || '').trim() || !!b?.fare)
         || Math.max(0, Number(a?.travelTime) || 0)
             - Math.max(0, Number(b?.travelTime) || 0))[0];
-    if (!exit) return null;
+    if (!exit) {
+        if (!isImplicitWorldContainmentEdge(world, from, to)) return null;
+        return { from, to, exit: null, mode: normalizeWorldTravelMode('walk'),
+            travelTime: 0, routeName: '', cost: '', fare: null };
+    }
     const details = typeof exit === 'object' ? exit : {};
     return {
         from, to, exit,
@@ -41713,6 +43685,17 @@ function addNpcKnowledge(world, sess, npcRef, raw, defaults = {}) {
         return duplicate;
     }
     entState.observations.push(entry);
+    worldDebugActivity(world, sess, 'knowledge_recorded', {
+        recipientId: npcId, observationId: entry.id, sourceType: entry.sourceType,
+        evidenceMode: entry.evidenceMode, content: entry.text,
+        sourceNpcId: entry.sourceNpcId || null,
+        sourceObservationId: entry.sourceObservationId || null,
+        originObservationId: entry.originObservationId || null,
+        eventId: entry.eventId || null, confidence: entry.confidence,
+        locationId: entry.sourceLocationId || null,
+        learnedAt: entry.learnedAt || null
+    }, { turn: entry.learnedAt?.turn ?? entry.turn ?? sess.turnCount,
+        worldMinute: entry.learnedAt?.absoluteMinute ?? entry.absoluteMinute });
     return entry;
 }
 
@@ -42788,6 +44771,17 @@ function addWorldNews(sess, text, metadata = {}) {
     };
     sess.worldNews.push(item);
     if (sess.worldNews.length > 80) sess.worldNews.splice(0, sess.worldNews.length - 80);
+    if (worldDebugEnabled()) {
+        const debugWorld = worldDebugActiveTrace?.sessionId === sess.id
+            ? { id: worldDebugActiveTrace.worldId }
+            : state.worlds.find(world => state.worldInstances?.[world.id]?.sessions?.includes(sess));
+        if (debugWorld) worldDebugActivity(debugWorld, sess, 'generated_news', {
+            newsId: item.id, content: item.text, type: item.type,
+            locationId: item.locationId, knownBy: item.knownBy,
+            playerWitnessed: item.playerWitnessed, spokenText: null,
+            spokenTextStatus: 'not_applicable_generated_news'
+        }, { turn: item.turn });
+    }
     return item;
 }
 
@@ -42881,6 +44875,12 @@ function spreadWorldKnowledge(world, npcIndex, sess, turn) {
                     const confidence = livingClamp(priorConfidence * 0.82, 0.2, 0.95);
                     item.transmissions.push({ from: speakerId, to: listenerId, turn, locationId, confidence });
                     item.transmissions = item.transmissions.slice(-80);
+                    if (world) worldDebugActivity(world, sess, 'knowledge_transmission', {
+                        newsId: item.id, sourceEventId: item.eventId || null,
+                        content: item.text, senderId: speakerId, recipientId: listenerId,
+                        locationId, confidence, channel: 'simulated_gossip',
+                        spokenText: null, spokenTextStatus: 'not_recorded'
+                    }, { turn });
                     if (world) addNpcKnowledge(world, sess, listenerId, {
                         id: `obs_gossip_${item.id}_${listenerId}`,
                         eventId: item.eventId || item.id,
@@ -43354,10 +45354,18 @@ function runLivingWorldTick(world, sess, options = {}) {
         const decisionContext = { knowsPlace: (actorId, placeId) =>
             globalThis.HordeWorldLore?.placeAwareness(
                 worldForSession(world, sess), actorId, placeId, sess).known === true };
+        const previousGoal = entState.goal;
+        const previousDecisionMinute = entState.goalSelection?.turn;
         globalThis.HordeNpcGoalActions?.evaluateObservationReactions(npc,
             worldForSession(world, sess), sess, turn);
         globalThis.HordeNpcGoalActions?.selectNpcGoal(npc,
             worldForSession(world, sess), sess, simulationStep, decisionContext);
+        if (entState.goal !== previousGoal || entState.goalSelection?.turn !== previousDecisionMinute)
+            worldDebugActivity(world, sess, 'npc_goal_selected', {
+                npcId: npc.id, previousGoal: previousGoal || null,
+                goal: entState.goal || null, selection: entState.goalSelection || null,
+                status: entState.goalStatus || null
+            }, { turn, worldMinute: simulationMinute });
         if (!entState.goal) return;
         if (entState.goalAutonomy === 'paused' && entState.goalStatus === 'active') {
             entState.goalStatus = 'interrupted';
@@ -43365,6 +45373,10 @@ function runLivingWorldTick(world, sess, options = {}) {
                 entState.goalActionProgress.resumeStatus = entState.goalActionProgress.status;
                 entState.goalActionProgress.status = 'interrupted';
             }
+            worldDebugActivity(world, sess, 'npc_goal_interrupted', {
+                npcId: npc.id, goal: entState.goal,
+                reason: 'autonomy_paused'
+            }, { turn, worldMinute: simulationMinute });
             return;
         }
         if (entState.goalStatus === 'interrupted' && entState.goalAutonomy !== 'paused') {
@@ -43398,6 +45410,10 @@ function runLivingWorldTick(world, sess, options = {}) {
         if (entState.goalDeadlineTurn && turn > entState.goalDeadlineTurn) {
             entState.goalStatus = 'failed';
             entState.goalResolvedTurn = turn;
+            worldDebugActivity(world, sess, 'npc_goal_failed', {
+                npcId: npc.id, goal: entState.goal,
+                reason: 'deadline_expired', deadlineTurn: entState.goalDeadlineTurn
+            }, { turn, worldMinute: simulationMinute });
             addWorldNews(sess, `${npc.name}'s effort to ${entState.goal} failed when time ran out.`, {
                 id: `news_goal_failed_${npc.id}_${turn}`, locationId: entState.location, type: 'npc_goal', playerVisible: false
             });
@@ -43418,6 +45434,24 @@ function runLivingWorldTick(world, sess, options = {}) {
             }
             const step = authoredActions ? actionSteps[index] : freeStep;
             if (!step) return;
+            worldDebugActivity(world, sess, 'npc_goal_step_planned', {
+                npcId: npc.id, goal: entState.goal, stepIndex: index,
+                step: { label: step.label || null, effect: step.effect || null,
+                    source: step.source || (authoredActions ? 'authored' : null),
+                    reason: step.reason || null },
+                completionCondition: entState.goalCompletion || npc.goalCompletion || null
+            }, { turn, worldMinute: simulationMinute });
+            if (step.effect?.type === 'actor_move'
+                && (isNpcPinned(sess, entState)
+                    || options.deferNpcDepartureIds?.has(npc.id)
+                        && entState.location === sess.playerLocation)) {
+                worldDebugActivity(world, sess, 'npc_goal_step_deferred', {
+                    npcId: npc.id, goal: entState.goal, stepIndex: index,
+                    reason: isNpcPinned(sess, entState)
+                        ? 'npc_pinned' : 'addressed_by_player'
+                }, { turn, worldMinute: simulationMinute });
+                return;
+            }
             const inspection = globalThis.HordeNpcGoalActions?.inspectNpcGoalStep(
                 npc, step, worldForSession(world, sess), sess, simulationStep, decisionContext);
             if (!inspection?.ok) {
@@ -43427,6 +45461,11 @@ function runLivingWorldTick(world, sess, options = {}) {
                 }
                 if (inspection?.reason === 'unchanged_blockage')
                     entState.goalStatus = 'blocked';
+                worldDebugActivity(world, sess, 'npc_goal_step_blocked', {
+                    npcId: npc.id, goal: entState.goal, stepIndex: index,
+                    reason: inspection?.reason || 'inspection_unavailable',
+                    step: step.effect || null
+                }, { turn, worldMinute: simulationMinute });
                 return;
             }
             entState.goalActionProgress = {
@@ -43464,6 +45503,10 @@ function runLivingWorldTick(world, sess, options = {}) {
                 entState.goalBlockedReason = result?.reason || 'goal_action_unavailable';
                 globalThis.HordeNpcGoalActions?.recordNpcGoalStep(npc, step, sess,
                     turn, inspection, { ok: false, reason: entState.goalBlockedReason });
+                worldDebugActivity(world, sess, 'npc_goal_step_blocked', {
+                    npcId: npc.id, goal: entState.goal, stepIndex: index,
+                    reason: entState.goalBlockedReason, step: step.effect || null
+                }, { turn, worldMinute: simulationMinute });
                 return;
             }
             Object.assign(world, result.candidate.world);
@@ -43491,12 +45534,52 @@ function runLivingWorldTick(world, sess, options = {}) {
                 state.goalCompletionProof = completion;
                 state.goalActionProgress.status = 'completed';
             }
+            worldDebugActivity(world, sess, 'npc_goal_step_executed', {
+                npcId: npc.id, goal: state.goal, stepIndex: index,
+                effect: step.effect || null, result: 'confirmed',
+                eventIds: (result.events || [result.event]).map(event => event?.id).filter(Boolean),
+                completionCondition: state.goalCompletion || npc.goalCompletion || null,
+                completionProof: completion || null
+            }, { turn, worldMinute: simulationMinute });
             sess.turnEvents = Array.isArray(sess.turnEvents) ? sess.turnEvents : [];
-            for (const confirmed of result.events || [result.event]) sess.turnEvents.push({
-                ...confirmed, turn, location_id: originLocation,
-                world_time: { absolute_minute: getWorldTimeData(world, sess).currentTotalMinutes },
-                world_state_version: sess.worldStateVersion || 0, committed: true });
+            for (const confirmed of result.events || [result.event]) {
+                const event = { ...confirmed, turn, location_id: originLocation,
+                    world_time: { absolute_minute: getWorldTimeData(world, sess).currentTotalMinutes },
+                    world_state_version: sess.worldStateVersion || 0, committed: true };
+                sess.turnEvents.push(event);
+                worldDebugActivity(world, sess, 'confirmed_npc_event', {
+                    eventId: event.id || null, event
+                }, { turn, worldMinute: simulationMinute });
+            }
             sess.turnEvents = sess.turnEvents.slice(-1200);
+            for (const confirmed of result.events || [result.event]) {
+                if (confirmed?.type !== 'movement' || confirmed.actor_id !== npc.id
+                    || confirmed.from_location_id === confirmed.to_location_id) continue;
+                worldDebugActivity(world, sess, 'npc_movement_started', {
+                    npcId: npc.id, originId: confirmed.from_location_id,
+                    destinationId: confirmed.to_location_id,
+                    eventId: confirmed.id, actionId: confirmed.action_id,
+                    goal: state.goal, goalStepIndex: index,
+                    instantaneous: true
+                }, { turn, worldMinute: simulationMinute });
+                worldDebugActivity(world, sess, 'npc_movement_completed', {
+                    npcId: npc.id, originId: confirmed.from_location_id,
+                    destinationId: confirmed.to_location_id,
+                    eventId: confirmed.id, actionId: confirmed.action_id,
+                    goal: state.goal, goalStepIndex: index
+                }, { turn, worldMinute: simulationMinute });
+                const from = getLocationRef(world, confirmed.from_location_id)?.name
+                    || confirmed.from_location_id;
+                const to = getLocationRef(world, confirmed.to_location_id)?.name
+                    || confirmed.to_location_id;
+                if (confirmed.from_location_id === sess.playerLocation)
+                    queueEngineEvent(sess, `${npc.name} left ${from} for ${to} during this turn — narrate the departure.`);
+                else if (confirmed.to_location_id === sess.playerLocation) {
+                    state.pinnedUntilTurn = Math.max(Number(state.pinnedUntilTurn) || 0,
+                        (sess.turnCount || 1) + 2);
+                    queueEngineEvent(sess, `${npc.name} arrived here from ${from} during this turn — narrate the arrival.`);
+                }
+            }
             for (const confirmed of result.events || [result.event]) {
                 globalThis.HordeWorldPerception?.perceiveConfirmedEvent(world, sess,
                     { ...confirmed, location_id: originLocation });
@@ -43530,6 +45613,9 @@ function runLivingWorldTick(world, sess, options = {}) {
         if (!authoredActions) {
             entState.goalBlockedReason = 'awaiting_goal_decision';
             entState.goalWaitStatus = 'awaiting_decision';
+            worldDebugActivity(world, sess, 'npc_goal_step_blocked', {
+                npcId: npc.id, goal: entState.goal, reason: 'awaiting_goal_decision'
+            }, { turn, worldMinute: simulationMinute });
             return;
         }
         const autonomyRate = { low: 0.28, medium: 0.52, high: 0.78 }[entState.goalAutonomy] || 0.52;
@@ -43540,6 +45626,11 @@ function runLivingWorldTick(world, sess, options = {}) {
         const previous = entState.goalProgress || 0;
         entState.goalProgress = livingClamp(previous + gain, 0, 100);
         goalCount++;
+        worldDebugActivity(world, sess, 'npc_goal_progress', {
+            npcId: npc.id, goal: entState.goal, previousProgress: previous,
+            progress: entState.goalProgress, source: 'legacy_goal_progress',
+            completionProof: null
+        }, { turn, worldMinute: simulationMinute });
 
         // An advancing agenda must leave a CONCRETE trace, not a progress bar.
         // Authored goalSteps are the beats of that agenda; each beat is reported
@@ -43583,6 +45674,12 @@ function runLivingWorldTick(world, sess, options = {}) {
         if (completing) {
             entState.goalStatus = 'completed';
             entState.goalResolvedTurn = turn;
+            worldDebugActivity(world, sess, 'npc_goal_completed', {
+                npcId: npc.id, goal: entState.goal,
+                completionCondition: entState.goalCompletion || npc.goalCompletion || null,
+                completionProof: entState.goalCompletionProof || null,
+                source: 'legacy_progress_completion'
+            }, { turn, worldMinute: simulationMinute });
             // Fold the closing beat into the completion line only when it lands
             // on this same tick; otherwise it was already reported and repeating
             // it verbatim reads as an echo in the news feed.
@@ -43629,10 +45726,34 @@ function runLivingWorldTick(world, sess, options = {}) {
                     // conversations must use those new records, not stale ones.
                     conversationSpeakers = new Map(sessionNpcs(world, sess).map(npc => [npc.id, npc]));
                     sess.turnEvents ||= [];
-                    for (const event of result.events || [result.event]) sess.turnEvents.push({
-                        ...event, turn, location_id: place, committed: true,
-                        world_time: { absolute_minute: simulationMinute } });
+                    for (const confirmed of result.events || [result.event]) {
+                        const event = { ...confirmed, turn, location_id: place,
+                            committed: true,
+                            world_time: { absolute_minute: simulationMinute } };
+                        sess.turnEvents.push(event);
+                        worldDebugActivity(world, sess, 'confirmed_npc_event', {
+                            eventId: event.id || null, event
+                        }, { turn, worldMinute: simulationMinute });
+                    }
                     sess.turnEvents = sess.turnEvents.slice(-1200);
+                    const recipientId = option.effect.payload.recipient_id;
+                    const deliveredObservation = sess.entityStates?.[recipientId]?.observations?.find(item =>
+                        item.deliveryActionId === result.event?.action_id
+                        || item.sourceObservationId === source.id && item.sourceNpcId === speakerId);
+                    worldDebugActivity(world, sess, 'npc_dialogue', {
+                        speakerId, listenerIds: [recipientId], locationId: place,
+                        actionId: result.event?.action_id || null,
+                        eventIds: (result.events || [result.event]).map(event => event?.id).filter(Boolean),
+                        occurred: true, spokenText: null,
+                        spokenTextStatus: 'not_generated_by_autonomous_knowledge_share',
+                        transferredInformation: source.text,
+                        sourceType: source.sourceType || null,
+                        sourceObservationId: source.id,
+                        originalObservationId: source.originObservationId || source.id,
+                        recipientObservationId: deliveredObservation?.id || null,
+                        confidence: deliveredObservation?.confidence ?? null,
+                        goal: sess.entityStates?.[speakerId]?.goal || null
+                    }, { turn, worldMinute: simulationMinute });
                     addWorldNews(sess, `${speaker.name} spoke with ${
                         world.entities.find(item => item.id === option.effect.payload.recipient_id)?.name
                         || option.effect.payload.recipient_id}.`, {
@@ -44250,6 +46371,8 @@ function applyWorldAgentProposals(world, sess, actions, relationshipEvents, turn
 async function runWorldAgent(world, sess) {
     const config = normalizeWorldAgentConfig(world);
     const turn = Math.max(1, parseInt(sess.turnCount) || 1);
+    const turnId = [...(sess.worldTurnReceipts || [])].reverse().find(item =>
+        Number(item.turn ?? item.audit?.turn) === turn)?.receipt?.turn_id || null;
     const startEpoch = Number(sess._worldEpoch) || 0;
     sess.lastWorldAgentTurn = turn;   // set first: a failure must not retry every turn
 
@@ -44296,7 +46419,7 @@ For every relationship update, include one matching completed event with exact I
     }, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...authHeaders() }
-    });
+    }, true, { turn, turnId });
     if (!response.ok) {
         throw new Error(data?.error?.message || response.statusText);
     }
@@ -44315,6 +46438,9 @@ For every relationship update, include one matching completed event with exact I
     if (!timelineStillExists || (Number(sess._worldEpoch) || 0) !== startEpoch
         || Math.max(1, parseInt(sess.turnCount) || 1) !== turn
         || worldTurnInProgress || worldMutationInProgress) {
+        worldDebugActivity(world, sess, 'world_agent_discarded', {
+            reason: 'stale_timeline_or_turn', responseAvailable: true
+        }, { turn, turnId });
         console.warn('Horde Engine: discarded stale World Agent response after timeline changed.');
         return { applied: false, stale: true, turn, developments: [] };
     }
@@ -44325,6 +46451,10 @@ For every relationship update, include one matching completed event with exact I
     try {
         if (!Object.keys(actions).length) {
             await saveWorldsState({ worldId: world.id }); // persist the attempted interval
+            worldDebugActivity(world, sess, 'world_agent_result', {
+                applied: false, reason: 'no_valid_actions', droppedFields: dropped,
+                proposed: actions
+            }, { turn, turnId });
             return { applied: false, turn, developments: [] };
         }
         const relationshipEvents = (Array.isArray(parsed.events) ? parsed.events : [])
@@ -44341,6 +46471,11 @@ For every relationship update, include one matching completed event with exact I
         result => result.outcomes.some(item => item.outcome === 'succeeded'));
         if (!attempt.accepted) {
             await saveWorldsState({ worldId: world.id });
+            worldDebugActivity(world, sess, 'world_agent_result', {
+                applied: false, proposed: actions, outcomes: attempt.result.outcomes,
+                rejected: attempt.result.outcomes.filter(item => item.outcome !== 'succeeded'),
+                droppedFields: dropped
+            }, { turn, turnId });
             return { applied: false, turn, developments: [], outcomes: attempt.result.outcomes,
                 rejected: attempt.result.outcomes.filter(item => item.outcome !== 'succeeded') };
         }
@@ -44354,6 +46489,11 @@ For every relationship update, include one matching completed event with exact I
         try { flushWorldActionFeedback({ feedback: attempt.result.feedback }); }
         catch (feedbackError) { console.warn('World Agent feedback failed after save:', feedbackError); }
         const confirmed = attempt.result.outcomes.filter(item => item.outcome === 'succeeded');
+        worldDebugActivity(world, sess, 'world_agent_result', {
+            applied: confirmed.length > 0, proposed: actions,
+            outcomes: attempt.result.outcomes,
+            developments: attempt.result.developments, droppedFields: dropped
+        }, { turn, turnId });
         console.log(`Horde Engine: World Agent confirmed ${confirmed.length} update(s) on turn ${turn}`);
         return { applied: confirmed.length > 0, turn, developments: attempt.result.developments,
             fields: [...new Set(confirmed.flatMap(item => item.fields))], outcomes: attempt.result.outcomes,
@@ -44492,6 +46632,12 @@ function advanceNpcJourney(world, sess, npc, absoluteMinute) {
     if (!journey) return false;
     // A newer explicit placement or status change interrupts this journey.
     if (actor.location != null || !isNpcActive(actor)) {
+        worldDebugActivity(world, sess, 'npc_movement_interrupted', {
+            npcId: npc.id, originId: journey.originId,
+            destinationId: journey.destinationId, currentLocationId: actor.location || null,
+            reason: actor.location != null ? 'explicit_placement' : 'inactive_actor',
+            goal: actor.goal || null
+        }, { worldMinute: absoluteMinute });
         delete actor.journey;
         return false;
     }
@@ -44510,6 +46656,12 @@ function advanceNpcJourney(world, sess, npc, absoluteMinute) {
             actor.location = getLocationRef(view, fromId)?.id || getLocationRef(view, journey.originId)?.id || null;
             actor.currentActivity = `Travel interrupted: route to ${toId} is closed or unknown.`;
             actor.scheduleBlockedReason = actor.currentActivity;
+            worldDebugActivity(world, sess, 'npc_movement_interrupted', {
+                npcId: npc.id, originId: journey.originId,
+                destinationId: journey.destinationId, currentLocationId: actor.location,
+                blockedLeg: { fromId, toId }, reason: 'route_closed_or_unknown',
+                goal: actor.goal || null
+            }, { worldMinute: absoluteMinute });
             delete actor.journey;
             return false;
         }
@@ -44524,7 +46676,16 @@ function advanceNpcJourney(world, sess, npc, absoluteMinute) {
     actor.location = destination?.id || getLocationRef(view, path[index])?.id || null;
     actor.currentActivity = destination ? journey.activity : 'Travel interrupted: destination no longer exists.';
     if (destination && journey.pinOnArrival) actor.pinnedUntilTurn = (sess.turnCount || 1) + 6;
+    else if (destination && actor.location === sess.playerLocation)
+        actor.pinnedUntilTurn = Math.max(Number(actor.pinnedUntilTurn) || 0,
+            (sess.turnCount || 1) + 2);
     delete actor.journey;
+    worldDebugActivity(world, sess, destination ? 'npc_movement_completed' : 'npc_movement_interrupted', {
+        npcId: npc.id, originId: journey.originId,
+        destinationId: journey.destinationId, currentLocationId: actor.location,
+        path: journey.path, reason: destination ? null : 'destination_missing',
+        goal: actor.goal || null
+    }, { worldMinute: absoluteMinute });
     if (actor.location === sess.playerLocation) {
         queueEngineEvent(sess, `${npc.name} has just arrived here${actor.currentActivity ? ` (${actor.currentActivity})` : ''} — narrate their entrance.`);
     }
@@ -44538,6 +46699,10 @@ function startNpcJourney(world, sess, npc, destination, activity, absoluteMinute
     const path = findWorldTravelPath(view, actor.location, destination.id, { npcId: npc.id, session: sess, explore: options.explore === true });
     if (!path) {
         actor.scheduleBlockedReason = `No route from ${actor.location || 'unknown position'} to ${destination.id}.`;
+        worldDebugActivity(world, sess, 'npc_movement_blocked', {
+            npcId: npc.id, originId: actor.location || null,
+            destinationId: destination.id, reason: 'no_route', goal: actor.goal || null
+        }, { worldMinute: absoluteMinute });
         return false;
     }
     delete actor.scheduleBlockedReason;
@@ -44552,6 +46717,13 @@ function startNpcJourney(world, sess, npc, destination, activity, absoluteMinute
         pinOnArrival: options.pinOnArrival === true };
     actor.location = null;
     actor.currentActivity = `Travelling to ${destination.name}.`;
+    worldDebugActivity(world, sess, 'npc_movement_started', {
+        npcId: npc.id, originId, destinationId: destination.id,
+        path, departureMinute: absoluteMinute,
+        plannedArrivalMinute: absoluteMinute + minutes,
+        activity: activity || null, goal: actor.goal || null,
+        decision: actor.goalActionProposal || null
+    }, { worldMinute: absoluteMinute });
     if (originId === sess.playerLocation) {
         queueEngineEvent(sess, `${npc.name} is leaving for ${destination.name}${activity ? ` to ${activity}` : ''} — narrate their departure.`);
     }
@@ -44561,10 +46733,11 @@ function startNpcJourney(world, sess, npc, destination, activity, absoluteMinute
     return true;
 }
 
-function syncNPCSchedules(world, sess) {
+function syncNPCSchedules(world, sess, options = {}) {
     // Every entry point applies clock-due closures before checking journeys.
     // Turn-only simulation still runs once through the normal turn tick.
-    runLivingWorldTick(world, sess, { clockOnly: true });
+    runLivingWorldTick(world, sess, { clockOnly: true,
+        deferNpcDepartureIds: options.deferNpcDepartureIds });
     const schedulesEnabled = normalizeWorldGameRules(world).modules.schedules;
     normalizeLivingWorldState(world, sess);
     const time = getWorldTimeData(world, sess);
@@ -44627,6 +46800,12 @@ function syncNPCSchedules(world, sess) {
             if (loc) activeCount++;
             if (entState.journey) return;
             if (loc && entState.location !== loc.id) {
+                // The player addresses this person in the current turn before
+                // a newly due appointment can start their departure, including
+                // someone whose existing journey just ended here.
+                // An existing journey and all later turns still advance.
+                if (options.deferNpcDepartureIds?.has(ent.id)
+                    && entState.location === sess.playerLocation) return;
                 if (startNpcJourney(world, sess, ent, loc, activeBlock.activity, time.currentTotalMinutes)) moveCount++;
             } else if (loc) {
                 delete entState.scheduleBlockedReason;
@@ -48296,11 +50475,20 @@ function wireWorldMigrationControls(world) {
             // storage error happened after one write, persist the restored
             // snapshot as a best-effort compensating transaction so a reload
             // cannot expose a half-applied migration.
-            try { await saveState({ allWorldInstances: true }); }
-            catch (rollbackError) { console.error('World migration rollback could not be persisted:', rollbackError); }
+            let rollbackError = null;
+            try {
+                await saveState({ allWorldInstances: true });
+                if (previousStored) await verifyWorldPersisted(previousStored);
+            }
+            catch (failure) {
+                rollbackError = failure;
+                console.error('World migration rollback could not be persisted:', failure);
+            }
             renderWorldStudio();
             renderWorldAudit();
-            showToast(`Upgrade rolled back: ${error.message || 'validation failed'}`, 'error');
+            showToast(rollbackError
+                ? `Upgrade failed and restoration could not be saved: ${rollbackError.message || rollbackError}. Export your world and reload to inspect stored data.`
+                : `Upgrade rolled back: ${error.message || 'validation failed'}`, 'error');
         }
     };
 }
@@ -48643,8 +50831,9 @@ function renderWorldAudit() {
     const fixable = calibration.filter(f => directlyFixableTypes.has(f.type));
     const directoryHealthHtml = `${renderWorldMigrationSection(world)}<div class="world-health-card">
         <div class="world-health-score"><strong>${directoryHealth.score}</strong><span>/100</span></div>
-        <div><h3>Directory readiness</h3><p>${directoryHealth.counts.locations} locations · ${directoryHealth.counts.people} people · ${directoryHealth.counts.items} items · ${directoryHealth.counts.groups} groups</p>
-        ${directoryHealth.issues.length ? `<div class="world-health-gaps">${directoryHealth.issues.map(issue => `<span><b>${issue.count}</b> ${escapeHTML(issue.area)} · ${escapeHTML(issue.detail)}</span>`).join('')}</div>` : '<p class="world-health-complete">Every new-format directory field is represented.</p>'}</div>
+        <div><h3>Directory readiness · completeness</h3><p>${directoryHealth.counts.locations} locations · ${directoryHealth.counts.people} people · ${directoryHealth.counts.items} items · ${directoryHealth.counts.groups} groups</p>
+        <p class="form-hint">This score measures filled directory fields. Structural and reference warnings appear separately below.</p>
+        ${directoryHealth.issues.length ? `<div class="world-health-gaps">${directoryHealth.issues.map(issue => `<span><b>${issue.count}</b> ${escapeHTML(issue.area)} · ${escapeHTML(issue.detail)}</span>`).join('')}</div>` : '<p class="world-health-complete">Every new-format directory field is represented; review the checks below for structural issues.</p>'}</div>
     </div>`;
     const calibrationSection = `
         <div style="margin-top:24px; padding-top:16px; border-top:1px solid var(--border);">

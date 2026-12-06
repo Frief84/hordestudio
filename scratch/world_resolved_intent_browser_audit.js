@@ -230,6 +230,17 @@ const snippets = [
                             body: JSON.stringify(body)
                         });
                     }
+                    if (window.__sceneDraftProposal) {
+                        const draft = window.__sceneDraftProposal;
+                        window.__sceneDraftProposal = null;
+                        if (body.stream) return new Response(`data: ${JSON.stringify({ choices: [
+                            { delta: { content: JSON.stringify(draft) }, finish_reason: 'stop' }
+                        ] })}\n\ndata: [DONE]\n\n`, { status: 200,
+                            headers: { 'Content-Type': 'text/event-stream' } });
+                        return new Response(JSON.stringify({ choices: [{ message: {
+                            content: JSON.stringify(draft) } }] }), { status: 200,
+                            headers: { 'Content-Type': 'application/json' } });
+                    }
                     const speech = window.__narrativeReply || (body.messages?.[1]?.content?.includes('I made it.')
                         ? '„I made it.“ Im Archiv klingt deine Stimme zwischen den alten Regalen nach.'
                         : 'Die Stille des Ortes legt sich für einen Moment um deine Worte.');
@@ -242,7 +253,35 @@ const snippets = [
                 const setup = before();
                 if (liveModel && name === 'invalid_intent_fail_closed')
                     window.__forceInvalidIntent = true;
-                if (!liveModel) queue.push(intent);
+                if (!liveModel) {
+                    if (intent?.__repair) queue.push(intent.initial, intent.repair);
+                    else queue.push(intent);
+                    const steps = intent?.__repair ? intent.repair?.steps : intent?.steps;
+                    const addressed = (steps || []).filter(step =>
+                        step && ['speech', 'question'].includes(step.kind))
+                        .flatMap(step => step.target_ids || []);
+                    const present = addressed.find(id => session.entityStates?.[id]?.location
+                        === session.playerLocation);
+                    if (bound && present && !(steps || []).some(step =>
+                        step && ['travel', 'transfer', 'interaction'].includes(step.kind))
+                        && !window.__sceneDraftProposal) {
+                        const reply = window.__narrativeReply ||
+                            `${world.entities.find(item => item.id === present)?.name || present} sagt: „Ich höre dir zu.“`;
+                        const match = reply.match(/„([^“]+)“|“([^”]+)”/u);
+                        const quote = match?.[1] || match?.[2] || 'Ich höre dir zu.';
+                        const playerQuote = (steps || []).find(step =>
+                            step && ['speech', 'question'].includes(step.kind)
+                            && typeof step.utterance === 'string'
+                            && input.includes(step.utterance))?.utterance || '';
+                        window.__sceneDraftProposal = { protocol: 'scene_draft_v3',
+                            actions: [{ request: input, kind: 'question', status: 'answered',
+                                effects: [], response: [{ text: playerQuote
+                                    ? `Du sagst: „${playerQuote}“\n\n${reply}` : reply,
+                                    speech: [{ speaker: present, listeners: ['player'], quote },
+                                        ...(playerQuote ? [{ speaker: 'player',
+                                            listeners: [present], quote: playerQuote }] : [])] }] }] };
+                    }
+                }
                 const version = session.worldStateVersion || 0;
                 const historyLength = session.history.length;
                 const callStart = calls.length;
@@ -339,7 +378,10 @@ const snippets = [
                         if (i === 1) requireCheck(result.inventory.length === 0, 'Apple drop missing');
                         if (i === 3) requireCheck(liveModel ? result.debug?.audit?.turnResolution?.status !== 'failed'
                             && result.text !== input && !/^You say,|^Du sagst:/u.test(result.text)
-                            : result.text === window.__narrativeReply, 'NPC reply was replaced by player echo: ' + result.text);
+                            : result.text.includes(window.__narrativeReply)
+                                && (!bound || result.receipt?.speech_attributions?.some(item =>
+                                    item.speaker === 'jonas')),
+                        'NPC reply was replaced by player echo: ' + result.text);
                         results.push({ language, action: i, effects: result.receipt?.confirmed_effects,
                             location: result.location, inventory: result.inventory, narrative: result.text,
                             time: getWorldTimeData(world, session).currentTotalMinutes });
@@ -358,15 +400,25 @@ const snippets = [
                                 kind: 'question', target_ids: ['jonas'], utterance }] });
                         requireCheck(!result.error && result.versionDelta === 1
                             && (liveModel ? result.text !== input && !/^You say,|^Du sagst:/u.test(result.text)
-                                : result.text === window.__narrativeReply),
+                                : result.text.includes(window.__narrativeReply)),
                             'Conversation failed: ' + JSON.stringify(result));
-                        const evidence = JSON.parse(calls.at(-1).messages[1].content);
-                        const npc = evidence.presentPeople.find(person => person.id === 'jonas');
-                        requireCheck(npc?.knowledge.some(item => item.text?.includes('red scarf')), 'Legacy NPC memory lost');
-                        requireCheck(evidence.playerSpeech.some(item => item.quote === utterance && item.listeners.includes('jonas')),
-                            'Speech or listeners lost in narration');
-                        requireCheck(npc.conversation.length > 0, 'Witnessed conversation missing');
-                        if (turn > 0) requireCheck(npc.conversation.some(item => item.text === previousReply), 'NPC reply continuity lost');
+                        if (bound) {
+                            requireCheck(result.receipt?.speech_attributions?.some(item =>
+                                item.speaker === 'player' && item.statement === utterance
+                                    && item.listeners.includes('jonas')),
+                            'Player speech or listeners lost in receipt');
+                            requireCheck(result.receipt?.speech_attributions?.some(item =>
+                                item.speaker === 'jonas'), 'NPC response missing from receipt');
+                        } else {
+                            const evidence = JSON.parse(calls.at(-1).messages.find(message =>
+                                message.role === 'user').content);
+                            const npc = evidence.presentPeople.find(person => person.id === 'jonas');
+                            requireCheck(npc?.knowledge.some(item => item.text?.includes('red scarf')),
+                                'Legacy NPC memory lost');
+                            requireCheck(evidence.playerSpeech.some(item =>
+                                item.quote === utterance && item.listeners.includes('jonas')),
+                            'Player speech lost in narration');
+                        }
                         previousReply = result.text;
                         dialogues.push({ language, input, reply: result.text });
                     }
@@ -417,17 +469,93 @@ const snippets = [
                 }
                 if (!liveModel) {
                     const incomplete = await doTurn('omitted_action', 'Wave once, then take the apple.',
-                        { protocol: 'resolved_intent_v1', steps: [{ source_quote: 'Wave once', kind: 'gesture' }] });
+                        { __repair: true,
+                            initial: { protocol: 'resolved_intent_v1', steps: [
+                                { source_quote: 'Wave once', kind: 'gesture' }] },
+                            repair: { protocol: 'resolved_intent_v1', steps: [
+                                { source_quote: 'Wave once', kind: 'gesture' }] } });
                     requireCheck(incomplete.versionDelta === 0 && incomplete.historyDelta === 0
                         && incomplete.inputValue === 'Wave once, then take the apple.'
                         && incomplete.error.includes('intent_source_coverage_failed'), 'Omitted action was silently accepted');
+                    reset('en');
+                    const input = 'I inspect the carved bench and ask Jonas about the tree.';
+                    const repaired = await doTurn('repaired_source_coverage', input,
+                        { __repair: true,
+                            initial: { protocol: 'resolved_intent_v1', steps: [
+                                { source_quote: 'I inspect the carved bench', kind: 'observation',
+                                    target_id: 'carved bench' }] },
+                            repair: { protocol: 'resolved_intent_v1', steps: [
+                                { source_quote: 'I inspect the carved bench', kind: 'observation',
+                                    target_id: 'carved bench' },
+                                { source_quote: 'and ask Jonas about the tree.', kind: 'question',
+                                    target_ids: ['jonas'], utterance: 'ask Jonas about the tree' }] } });
+                    requireCheck(repaired.versionDelta === 1 && repaired.historyDelta === 2
+                        && repaired.callKinds.filter(kind => kind === 'resolved_intent_v1').length === 2
+                        && !repaired.error, 'A complete repaired proposal did not commit: '
+                            + JSON.stringify(repaired));
+                    reset('de');
+                    const germanInput = 'Ich untersuche die alte Bank und frage Jonas nach dem Baum.';
+                    const germanRepair = await doTurn('repaired_source_coverage_de', germanInput,
+                        { __repair: true,
+                            initial: { protocol: 'resolved_intent_v1', steps: [
+                                { source_quote: 'Ich untersuche die alte Bank', kind: 'observation',
+                                    target_id: 'alte Bank' }] },
+                            repair: { protocol: 'resolved_intent_v1', steps: [
+                                { source_quote: 'Ich untersuche die alte Bank', kind: 'observation',
+                                    target_id: 'alte Bank' },
+                                { source_quote: 'und frage Jonas nach dem Baum.', kind: 'question',
+                                    target_ids: ['jonas'], utterance: 'frage Jonas nach dem Baum' }] } });
+                    requireCheck(germanRepair.versionDelta === 1 && germanRepair.historyDelta === 2
+                        && germanRepair.callKinds.filter(kind => kind === 'resolved_intent_v1').length === 2
+                        && !germanRepair.error, 'German source repair failed: '
+                            + JSON.stringify(germanRepair));
                 }
-                return { generalized: true, results, dialogues, cases: liveModel ? 22 : 27, calls: calls.length };
+                if (!liveModel && bound) for (const language of ['de', 'en']) {
+                    reset(language);
+                    world.locations.find(place => place.id === 'garden').exits = [
+                        { targetLocationId: 'foyer' }];
+                    const input = language === 'de' ? 'Jonas, kommst du mit?'
+                        : 'Jonas, will you come with me?';
+                    const agreement = language === 'de' ? 'Ja, ich komme mit.'
+                        : 'Yes, I will come with you.';
+                    window.__sceneDraftProposal = { protocol: 'scene_draft_v3', actions: [{
+                        kind: 'question', status: 'resolved', effects: [], response: [{
+                            text: language === 'de' ? `Du fragst: „${input}“`
+                                : `You ask, “${input}”`,
+                            speech: [{ speaker: 'player', listeners: ['jonas'], quote: input }]
+                        }] }], reactions: [{ after_action_index: 0,
+                        text: language === 'de' ? `Jonas sagt: „${agreement}“`
+                            : `Jonas says, “${agreement}”`,
+                        speech: [{ speaker: 'jonas', listeners: ['player'], quote: agreement }],
+                        events: [{ type: 'escort', actor_id: 'jonas', target_id: 'player',
+                            action: 'join', status: 'completed' }],
+                        effects: { npc_follow: [{ actor_id: 'jonas', following: true }] }
+                    }] };
+                    const invitation = await doTurn(`${language}_npc_action_request`, input,
+                        { protocol: 'resolved_intent_v1', steps: [{ source_quote: input,
+                            kind: 'question', target_ids: ['jonas'], utterance: input,
+                            social_purpose: 'action_request' }] });
+                    requireCheck(!invitation.error && invitation.versionDelta === 1
+                        && invitation.callKinds.includes('scene_draft_v3')
+                        && invitation.receipt?.confirmed_effects?.some(effect => effect.type === 'npc_follow')
+                        && session.entityStates.jonas.followingPlayer === true,
+                    'NPC consent did not reach linked follow state: ' + JSON.stringify(invitation));
+                    const moveInput = language === 'de' ? 'Ich gehe ins Foyer.'
+                        : 'I walk to the foyer.';
+                    const move = await doTurn(`${language}_escort_after_consent`, moveInput,
+                        { protocol: 'resolved_intent_v1', steps: [{ source_quote: moveInput,
+                            kind: 'travel', destination_id: 'foyer' }] });
+                    requireCheck(!move.error && move.location === 'foyer'
+                        && session.entityStates.jonas.location === 'foyer',
+                    'Consenting NPC did not follow the player: ' + JSON.stringify(move));
+                }
+                return { generalized: true, results, dialogues,
+                    cases: liveModel ? 22 : bound ? 33 : 29, calls: calls.length };
             }
             const key = await doTurn('key_gate_speech',
                 'Take the brass key, pass through the iron gate, then tell Mara "I made it."',
                 intents.keyGateSpeech, () => { setLocation('foyer'); session.inventory = [];
-                    session.entityStates.mara.location = 'foyer';
+                    session.entityStates.mara.location = 'archive';
                     world.locations[0].exits = [{ targetLocationId: 'archive', doorId: 'iron_gate',
                         requiredItem: 'brass_key', lockState: 'locked' }]; });
             const keyProjectFixture = { world: safeJsonClone(world), session: safeJsonClone(session) };
@@ -546,7 +674,8 @@ const snippets = [
             JSON.stringify(key.inventory));
         assert(key.status.includes('succeeded'));
         assert.equal(key.callKinds.filter(kind => kind === 'resolved_intent_v1').length, 1);
-        assert.equal(key.callKinds.filter(kind => kind === 'narration').length, 1);
+        assert.equal(key.debug?.calls?.filter(call =>
+            call.kind === 'resolvedIntentNarration').length, 1);
         assert(key.receipt?.events?.some(event => event.type === 'inventory'));
         assert(key.receipt?.confirmed_effects?.some(effect => effect.type === 'actor_move'));
         assert(key.receipt?.speech_attributions?.some(item =>

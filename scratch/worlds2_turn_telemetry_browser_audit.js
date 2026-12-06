@@ -72,6 +72,7 @@ const root = path.resolve(__dirname, '..');
             document.getElementById('world-user-input').value = 'I wait and listen.';
             await executeWorldTurn();
             const firstDm = [...sess.history].reverse().find(message => message.role === 'dm');
+            const firstInitial = { text: firstDm?.text || '', stateSource: firstDm?.stateSource || '' };
             mode = 'repair';
             document.getElementById('world-user-input').value = 'I leave the room.';
             await executeWorldTurn();
@@ -80,6 +81,7 @@ const root = path.resolve(__dirname, '..');
             document.getElementById('world-user-input').value = 'I speak quietly.';
             await executeWorldTurn();
             const thirdDm = [...sess.history].reverse().find(message => message.role === 'dm');
+            const thirdInitial = { text: thirdDm?.text || '', stateSource: thirdDm?.stateSource || '' };
             mode = 'empty';
             document.getElementById('world-user-input').value = 'I knock on the wall.';
             await executeWorldTurn();
@@ -151,14 +153,23 @@ const root = path.resolve(__dirname, '..');
                 details: document.getElementById('world-director-model-attempts')?.textContent || ''
             };
             window.fetch = realFetch;
-            return { modelCalls, firstText: firstDm?.text || '', firstAudit: firstDm?.callAudit || null,
+            return { modelCalls, firstText: firstDm?.text || '', firstInitial,
+                firstAudit: firstDm?.callAudit || null,
+                firstStateSource: firstDm?.stateSource, firstWorldAudit: firstDm?.worldAudit,
                 secondText: secondDm?.text || '', secondAudit: secondDm?.callAudit || null,
-                thirdText: thirdDm?.text || '', thirdAudit: thirdDm?.callAudit || null,
+                thirdText: thirdDm?.text || '', thirdInitial,
+                thirdAudit: thirdDm?.callAudit || null,
+                thirdStateSource: thirdDm?.stateSource, thirdWorldAudit: thirdDm?.worldAudit,
                 fourthText: dm?.text || '', fourthAudit: dm?.callAudit || null,
                 persisted, firstSnapshotCompacted, reroll, failure, modelLedger };
         });
+        fs.writeFileSync(path.join(__dirname, 'living_worlds_snapshot_20261113/telemetry_diagnostic.json'),
+            JSON.stringify({ result, pageErrors: errors }, null, 2));
         assert(result.modelCalls >= 8, 'normal, repair, fallback and empty-reply rescue requests should occur');
-        assert(result.firstText.includes('The lamp hums softly.'), 'the first World turn should complete');
+        assert(['frozen_no_receipt', 'inline_rescue'].includes(result.firstInitial.stateSource));
+        assert(result.firstInitial.text.includes('verworfen')
+            && !result.firstInitial.text.includes('The lamp hums softly.'),
+        'an unverified inline receipt must not publish its prose');
         assert(result.secondText.includes('The door stays shut.'), 'the repaired World turn should complete');
         assert.equal(result.firstAudit.calls[0].kind, 'main');
         assert.equal(result.firstAudit.calls[0].status, 200);
@@ -167,7 +178,9 @@ const root = path.resolve(__dirname, '..');
         assert(result.firstAudit.calls[0].durationMs >= 0);
         assert(result.secondAudit.calls.some(call => call.kind === 'receiptRepair' && call.usage?.total === 35));
         assert(result.secondAudit.receiptRepair >= 1);
-        assert(result.thirdText.includes('The lamp hums softly.'));
+        assert(['frozen_no_receipt', 'inline_rescue'].includes(result.thirdInitial.stateSource));
+        assert(result.thirdInitial.text.includes('verworfen')
+            && !result.thirdInitial.text.includes('The lamp hums softly.'));
         assert.equal(result.thirdAudit.providerFallback, 1);
         assert(result.thirdAudit.calls.some(call => call.kind === 'main' && call.status === 400));
         assert(result.thirdAudit.calls.some(call => call.kind === 'providerFallback' && call.status === 200));

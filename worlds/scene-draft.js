@@ -109,7 +109,10 @@ function requestWords(value, stripLeadingSubject = false) {
 }
 function playerRequestCoverage(input, actions) {
     const expected = requestWords(input, true);
-    const actual = actions.flatMap(action => requestWords(action?.request, true));
+    // A repeated subject belongs to the later source span. Only the subject
+    // at the start of the complete message is optional.
+    const actual = actions.flatMap((action, index) =>
+        requestWords(action?.request, index === 0));
     const mismatch = expected.findIndex((entry, index) => entry.word !== actual[index]?.word);
     if (mismatch < 0 && expected.length === actual.length) return { ok: true };
     const index = mismatch < 0 ? expected.length : mismatch;
@@ -1051,11 +1054,16 @@ function compile(draft, context) {
     const derivedEventStart = events.length;
     draft.speech.forEach((speech, index) => {
         const listeners = speech?.listeners;
-        if (!object(speech) || !present.has(speech.speaker) || !Array.isArray(listeners)
-            || listeners.length > 32 || listeners.some(id => !present.has(id))
-            || typeof speech.statement !== 'string' || !speech.statement.trim()
-            || !narrative.includes(speech.statement)) {
-            fail(`speech.${index}`, 'invalid_witnessed_speech'); return;
+        const invalidSpeech = !object(speech) ? 'invalid entry'
+            : !present.has(speech.speaker) ? `speaker ${String(speech.speaker)} is not present`
+            : !Array.isArray(listeners) || listeners.length > 32 ? 'invalid listeners'
+            : listeners.some(id => !present.has(id))
+                ? `listener ${String(listeners.find(id => !present.has(id)))} is not present`
+                : typeof speech.statement !== 'string' || !speech.statement.trim()
+                    || !narrative.includes(speech.statement)
+                    ? 'statement is not in the narrative' : '';
+        if (invalidSpeech) {
+            fail(`speech.${index}`, 'invalid_witnessed_speech', invalidSpeech); return;
         }
         for (const listener of new Set(listeners)) {
             if (listener === 'player' || listener === speech.speaker) continue;

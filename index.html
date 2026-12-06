@@ -557,16 +557,22 @@
                                     <div class="world-timeline-menu">
                                         <button class="tool-btn world-timeline-btn" id="world-timeline-btn" type="button" aria-expanded="false" aria-controls="world-timeline-actions">Timeline ▾</button>
                                         <div class="world-timeline-actions" id="world-timeline-actions">
-                                            <button class="tool-btn" id="world-new-session-btn" type="button" title="New World Session">＋ New timeline</button>
-                                            <button class="tool-btn" id="world-rename-session-btn" type="button" title="Rename Current Session">Rename timeline</button>
-                                            <button class="tool-btn" id="world-correct-state-btn" type="button">Correct world state…</button>
+                                            <span class="world-timeline-section">Timeline / Zeitstrang</span>
+                                            <button class="tool-btn" id="world-new-session-btn" type="button" title="Start an independent timeline / Eigenständigen Zeitstrang beginnen">＋ New timeline</button>
+                                            <button class="tool-btn" id="world-rename-session-btn" type="button" title="Rename this timeline / Diesen Zeitstrang umbenennen">Rename timeline</button>
+                                            <span class="world-timeline-section">Files / Dateien</span>
+                                            <button class="tool-btn" id="world-save-file-btn" type="button" title="Save this timeline locally / Diesen Zeitstrang lokal speichern">Save .liv_world file</button>
+                                            <button class="tool-btn" id="world-load-file-btn" type="button" title="Load a local Living World file / Lokale Living-World-Datei laden">Load .liv_world file…</button>
+                                            <button class="tool-btn" id="world-export-file-btn" type="button" title="Export a portable ZIP copy / Portable ZIP-Kopie exportieren">Export timeline ZIP</button>
+                                            <span class="world-timeline-section">World state / Weltzustand</span>
+                                            <button class="tool-btn" id="world-correct-state-btn" type="button" title="Review and correct stored facts / Gespeicherte Fakten prüfen und korrigieren">Correct world state…</button>
                                             <label class="tool-btn" style="display:flex; align-items:center; gap:6px; cursor:pointer;" title="Session override for deterministic background time">
                                                 Away time
                                                 <select id="world-background-time-override" class="tool-select" aria-label="Background time session override">
                                                     <option value="inherit">World default</option><option value="off">Off</option><option value="on">On</option>
                                                 </select>
                                             </label>
-                                            <button class="tool-btn tool-btn-danger" id="world-del-session-btn" type="button" title="Delete Current Session" aria-label="Delete current timeline">Delete timeline</button>
+                                            <button class="tool-btn tool-btn-danger" id="world-del-session-btn" type="button" title="Permanently delete this timeline / Diesen Zeitstrang dauerhaft löschen" aria-label="Permanently delete current timeline">Delete timeline permanently</button>
                                         </div>
                                     </div>
                                 </div>
@@ -632,6 +638,7 @@
                     <div class="input-wrap">
                         <div id="world-turn-error" class="world-turn-error hidden" role="alert" aria-live="assertive">
                             <span id="world-turn-error-text"></span>
+                            <button id="world-turn-error-debug" type="button" class="tool-btn" hidden>Versuch · Debug</button>
                             <button id="world-turn-error-dismiss" type="button" aria-label="Dismiss World turn error">✕</button>
                         </div>
                         <div class="input-row">
@@ -651,6 +658,7 @@
                         <button type="button" data-world-status-tab="threads" aria-pressed="false">Threads</button>
                         <button type="button" data-world-status-tab="history" aria-pressed="false">History</button>
                         <button type="button" data-world-status-tab="director" aria-pressed="false">Director</button>
+                        <button type="button" data-world-status-tab="debug" aria-pressed="false">Debug</button>
                     </nav>
                     <!-- Player HUD (Phase 2 RPG Mechanics) -->
                     <!-- World Time & Atmosphere -->
@@ -766,29 +774,45 @@
                     </section>
                     <section class="world-status-section world-insight-section" data-world-panel="director" aria-label="World director">
                         <div class="world-insight-heading"><h3>Director</h3><span id="world-director-version" class="mini-tag">v0</span></div>
-                        <button id="world-lore-debug-btn" type="button" class="btn btn-ghost">World Lore · Author / Debug</button>
+                        <button id="world-lore-debug-btn" type="button" class="btn btn-ghost">World Lore · Author</button>
                         <p class="world-insight-hint">Private author view. See which world changes actually committed, what was rejected, and which people are pursuing goals. This does not change the story.</p>
                         <div id="world-director-health" class="world-history-health" role="status"></div>
-                        <h3 class="world-director-subheading">World Monitor</h3>
+                        <h3 class="world-director-subheading">World state</h3>
                         <div id="world-debug-summary" class="world-director-fact"></div>
+                        <h3 class="world-director-subheading">Active minds</h3>
+                        <div id="world-director-minds" class="world-insight-list"></div>
+                        <h3 class="world-director-subheading">Activity and movement</h3>
+                        <div id="world-director-activity" class="world-insight-list"></div>
+                        <h3 class="world-director-subheading">World development</h3>
+                        <div id="world-director-development" class="world-insight-list"></div>
+                        <details class="world-director-details">
+                            <summary>Storage maintenance <span>Reclaim redundant old scene snapshots</span></summary>
+                            <p class="world-director-fact">Keeps every scene, pre-turn rewind checkpoint, and alternate reroll take. Only older single-take post-turn copies are removed.</p>
+                            <button id="world-optimize-snapshots" class="tool-btn" type="button">Optimize older scenes</button>
+                            <button id="world-download-snapshot-backup" class="tool-btn" type="button" hidden>Download pre-optimization backup</button>
+                            <p id="world-optimize-snapshots-status" class="world-director-fact" role="status"></p>
+                        </details>
+                    </section>
+                    <section class="world-status-section world-insight-section" data-world-panel="debug" aria-label="World debug">
+                        <div class="world-insight-heading"><h3>Debug</h3><span class="mini-tag">Private author view</span></div>
+                        <p class="world-insight-hint">Inspect saved turns and failed attempts. Missing telemetry is shown as unavailable.</p>
+                        <div class="world-debug-filters">
+                            <input id="world-turn-debug-search" class="form-input" type="search" placeholder="Turn ID, NPC ID, error code" aria-label="Search debug turns">
+                            <select id="world-turn-debug-filter" class="form-select" aria-label="Filter debug turns"><option value="all">All</option><option value="failed">Errors</option><option value="warning">Warnings</option><option value="committed">Saved turns</option></select>
+                        </div>
+                        <div id="world-turn-debug-list" class="world-debug-turn-list"></div>
+                        <div id="world-turn-debug-detail" class="world-debug-turn-detail"></div>
+                        <h3 class="world-director-subheading">Technical NPC inspector</h3>
                         <div class="world-debug-filters">
                             <input id="world-debug-search" class="form-input" type="search" placeholder="Search NPC name or ID" aria-label="Search NPC name or ID">
                             <select id="world-debug-location" class="form-select" aria-label="Filter NPC location"><option value="">All locations</option></select>
                             <select id="world-debug-goal-filter" class="form-select" aria-label="Filter NPC goal"><option value="">All goals</option><option value="active">Active goals</option><option value="blocked">Blocked goals</option></select>
                         </div>
                         <div id="world-debug-monitor" class="world-insight-list"></div>
-                        <h3 class="world-director-subheading">NPC Inspector</h3>
                         <div id="world-debug-inspector" class="world-insight-list"></div>
+                        <h3 id="world-debug-technical-summary" class="world-director-subheading">Model usage and timing</h3>
                         <h3 class="world-director-subheading">Recent turn receipts</h3>
                         <div id="world-director-receipts" class="world-insight-list"></div>
-                        <h3 class="world-director-subheading">Active minds</h3>
-                        <div id="world-director-minds" class="world-insight-list"></div>
-                        <details class="world-director-details">
-                            <summary>Storage maintenance <span>Reclaim redundant old scene snapshots</span></summary>
-                            <p class="world-director-fact">Keeps every scene, pre-turn rewind checkpoint, and alternate reroll take. Only older single-take post-turn copies are removed.</p>
-                            <button id="world-optimize-snapshots" class="tool-btn" type="button">Optimize older scenes</button>
-                            <p id="world-optimize-snapshots-status" class="world-director-fact" role="status"></p>
-                        </details>
                     </section>
                 </aside>
             </div>
@@ -1532,6 +1556,17 @@
 
                             <div class="form-section"><label class="sandbox-toggle-card"><input id="w-universal-checks-enabled" type="checkbox"><span><strong>Enable Rule Checks</strong><small>Enable configurable skill checks, difficulty rules and optional random outcomes for this world.</small></span></label></div>
                             <div class="form-section"><label class="sandbox-toggle-card"><input id="w-dynamic-object-discovery-enabled" type="checkbox"><span><strong>Dynamic Object Discovery</strong><small>Allow grounded ordinary objects and W20 discoveries in this world. Authored contents and plausibility always take priority.</small></span></label></div>
+                            <div class="form-section">
+                                <div class="world-kernel-card-head"><div><span class="vh-eyebrow">LIVING WORLDS</span><h3>Object rules</h3></div></div>
+                                <p class="form-hint">These rules constrain contextual objects that were not registered in the editor. Existing objects keep their authored behavior.</p>
+                                <div class="world-kernel-config-grid">
+                                    <div><label class="form-label" for="w-object-technology-level">Maximum technology level</label><select id="w-object-technology-level" class="form-select"><option value="0">0 · Preindustrial</option><option value="1">1 · Medieval</option><option value="2">2 · Industrial</option><option value="3">3 · Early electronic</option><option value="4">4 · Contemporary</option><option value="5">5 · Advanced future</option></select></div>
+                                    <div><label class="form-label"><input id="w-object-allow-supernatural" type="checkbox"> Allow supernatural objects</label><label class="form-label"><input id="w-object-allow-ordinary" type="checkbox"> Allow ordinary contextual objects</label></div>
+                                </div>
+                                <label class="form-label" for="w-object-rules-json">Exceptions and exclusions (JSON)</label>
+                                <textarea id="w-object-rules-json" class="form-input" rows="3" spellcheck="false" placeholder='{"exceptions":[],"exclusions":[]}'></textarea>
+                                <div class="form-hint">Each entry needs an id and name; locationId can restrict it to one place.</div>
+                            </div>
 
                             <div class="form-section" data-rule-detail="checks">
                                 <div class="world-kernel-card-head">
@@ -5473,6 +5508,7 @@
     <script src="worlds/effect-registry.js?v=20261030-p43h"></script>
     <script src="worlds/universal-checks.js?v=20261025-p41"></script>
     <script src="worlds/dynamic-object-discovery.js?v=20261030-p43h"></script>
+    <script src="worlds/contextual-object-resolution.js?v=20261122-living-worlds"></script>
     <script src="worlds/linked-world-actions.js?v=20261030-p43h"></script>
     <script src="worlds/resolved-intent.js?v=20261111-generalized-intent"></script>
     <script src="worlds/perception.js?v=20261024-p27a"></script>
@@ -5484,7 +5520,7 @@
     <script src="worlds/world-time.js?v=20261020-world-time"></script>
     <script src="worlds/background-sim.js?v=20261020-world-time"></script>
     <script src="assets/worlds/map-editor.js?v=20261014-map-markers"></script>
-    <script src="app.js?v=20261111-generalized-intent"></script>
+    <script src="app.js?v=20261113-living-world-files"></script>
 <dialog id="manual-image-dialog" class="manual-dialog"><button class="btn btn-ghost" data-close-manual-dialog type="button">Close</button><div><img id="manual-large-image" alt=""></div></dialog>
 <dialog id="manual-index-dialog" class="manual-dialog"><button class="btn btn-ghost" data-close-manual-dialog type="button">Close</button><h2>Alphabetical index</h2><div id="manual-index-list" class="manual-index-list"></div></dialog>
 <div id="manual-print" class="manual-print"></div>

@@ -218,13 +218,16 @@ const scenarios = [
         const inventory = candidate.inventory.map(item => typeof item === 'string' ? item : item.name);
         if (turn.expect === 'item' || turn.expect === 'two_items')
             assert(inventory.includes(f.itemName), `${category}/${i} lost acquired item`);
-        if (category === 6) assert(!candidate.entityStates[f.npcId].inventory.includes(f.itemName),
+        if (category === 6) assert(!candidate.entityStates[f.npcId].inventory.some(item =>
+            (typeof item === 'string' ? item : item.name) === f.itemName),
             `${category}/${i} duplicated an NPC-held item`);
         if (turn.expect === 'two_items')
             assert(inventory.includes(f.secondName), `${category}/${i} lost second action`);
         if (turn.expect === 'given') {
             assert(!inventory.includes(f.itemName), `${category}/${i} retained given item: ${JSON.stringify(candidate.inventory)} / ${JSON.stringify(candidate.entityStates[f.itemId])}`);
-            assert(candidate.entityStates[f.npcId].inventory.includes(f.itemName));
+            assert(candidate.entityStates[f.npcId].inventory.some(item =>
+                item && typeof item === 'object' && item.id === f.itemId
+                    && item.name === f.itemName && item.quantity === 1));
         }
         if (turn.expect === 'table' || turn.expect === 'table_and_cup')
             assert.equal(candidate.entityStates[f.tableId].interactableState, 'overturned',
@@ -270,7 +273,9 @@ const scenarios = [
             typeof item === 'string' ? item === sequence.itemName : item.name === sequence.itemName);
         assert.equal(playerHasItem, step !== 1, `sequence ${step}: wrong owner`);
         assert.equal((sequence.session.entityStates[sequence.npcId].inventory || [])
-            .includes(sequence.itemName), step === 1, `sequence ${step}: NPC stock`);
+            .some(item => item && typeof item === 'object'
+                && item.id === sequence.itemId && item.name === sequence.itemName),
+            step === 1, `sequence ${step}: NPC stock`);
     }
     console.log(`PASS ${passed} distinct bound World turns across 10 genres and ${scenarios.length} action categories`);
 })().catch(error => { console.error(error); process.exitCode = 1; });

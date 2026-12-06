@@ -499,6 +499,11 @@ test('schedule arrivals and departures across the player scene are narrated', ()
 
     sess.engineEvents = [];
     world.entities[0].schedule = [{ time: '00:00', locationId: 'loc_c', activity: 'foraging' }];
+    sess.turnCount += 1;
+    context.syncNPCSchedules(world, sess);
+    assert.equal(sess.entityStates.npc_1.location, 'loc_a',
+        'a newly arrived NPC left before the player could respond');
+    sess.turnCount += 1;
     context.syncNPCSchedules(world, sess);
     assert(sess.engineEvents.some(e => e.includes('Ada') && e.includes('leaving')),
         'an NPC leaving the scene was not narrated');
@@ -506,7 +511,7 @@ test('schedule arrivals and departures across the player scene are narrated', ()
 
 test('turns freeze scheduled presence before simulation and never resync after prose', () => {
     const turnSource = functionSource('executeWorldTurn');
-    const freezeIndex = turnSource.indexOf('syncNPCSchedules(world, sess);',
+    const freezeIndex = turnSource.indexOf('syncNPCSchedules(world, sess, turnNpcPriority);',
         turnSource.indexOf('// Freeze scheduled presence'));
     const tickIndex = turnSource.indexOf('runLivingWorldTick(world, sess);');
     assert(freezeIndex >= 0 && freezeIndex < tickIndex,

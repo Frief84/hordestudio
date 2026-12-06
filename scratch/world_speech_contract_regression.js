@@ -27,10 +27,35 @@ const invalid = structuredClone(proposal);
 invalid.actions[0].speech[0].listeners = ['absent'];
 const rejected = binding.bind(invalid, context, canonical);
 assert(rejected.ok, JSON.stringify(rejected.errors));
-assert(scene.compile(rejected.draft, { input: context.input, location: 'room',
+const absentListener = scene.compile(rejected.draft, { input: context.input, location: 'room',
     playerStart: 'room', present: [], locations: ['room'], now: 0,
-    linkedRequired: true, contract: canonical }).errors.some(error =>
-    error.reason === 'invalid_witnessed_speech'));
+    linkedRequired: true, contract: canonical }).errors.find(error =>
+    error.reason === 'invalid_witnessed_speech');
+assert.match(absentListener?.detail || '', /speech\.0: listener absent is not present/);
+const absentSpeaker = structuredClone(bound.draft);
+absentSpeaker.speech[0].speaker = 'absent';
+assert.match(scene.compile(absentSpeaker, { input: context.input,
+    location: 'room', playerStart: 'room', present: [], locations: ['room'],
+    now: 0, linkedRequired: true, contract: canonical }).errors.find(error =>
+    error.reason === 'invalid_witnessed_speech')?.detail || '',
+    /speech\.0: speaker absent is not present/);
+const teaInput = '„Ja, bitte, eine Tasse für mich.“';
+const tea = binding.bind({ protocol: 'scene_draft_v3', actions: [{
+    kind: 'speech', status: 'resolved', effects: [], response: [{
+        text: 'Du sagst: „Ja, bitte, eine Tasse für mich.“ Elif antwortet: „Gerne.“',
+        speech: [
+            { speaker: 'player', listeners: ['npc_elif'],
+                quote: 'Ja, bitte, eine Tasse für mich.' },
+            { speaker: 'npc_elif', listeners: ['player'], quote: 'Gerne.' }
+        ] }] }] }, { ...context, input: teaInput,
+    presentActorIds: ['npc_elif'],
+    references: [{ id: 'npc_elif', name: 'Elif Demir', type: 'npc' }] }, canonical);
+assert(tea.ok, JSON.stringify(tea.errors));
+const teaCompiled = scene.compile(tea.draft, { input: teaInput,
+    location: 'kitchen', playerStart: 'kitchen', present: ['npc_elif'],
+    locations: ['kitchen'], now: 0, linkedRequired: true, contract: canonical });
+assert(teaCompiled.ok, JSON.stringify(teaCompiled.errors));
+assert.equal(teaCompiled.speech.length, 2);
 const assertionInput = 'I am the light of the world. I bring hope.';
 const assertion = binding.bind({ protocol: 'scene_draft_v3', actions: [{
     kind: 'speech', status: 'resolved', effects: [],

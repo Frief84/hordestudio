@@ -648,16 +648,50 @@ test('both passes are offered, and the parser accepts a people reply', () => {
 test('every structured caller routes through the chosen model', () => {
     // Narration and JSON want opposite models. Three separate features have
     // already failed by using the storytelling model for structured work.
-    ['runCalibrationPass', 'runWorldAgent'].forEach(name => {
-        const source = app.slice(app.indexOf(`async function ${name}(`));
-        assert(/structuredModelFor\(world\)/.test(source.slice(0, 3000)),
-            `${name} does not use the audit model`);
-    });
+    const calibration = asyncFunctionSource('runCalibrationPass');
+    assert(/runCalibrationBatch\(world, pass, batch/.test(calibration)
+        && /structuredModelFor\(world\)/.test(asyncFunctionSource('runCalibrationBatch')),
+        'calibration does not route its batches through the audit model');
+    const worldAgent = asyncFunctionSource('runWorldAgent');
+    assert(/const model = config\.model \|\| structuredModelFor\(world\)/.test(worldAgent),
+        'World Agent must honor its explicit model and use the audit model as fallback');
     const audit = app.slice(app.indexOf('async function runAIWorldAudit('));
     assert(/structuredModelFor\(world\)/.test(audit.slice(0, 4000)),
         'the Deep Audit does not use the audit model');
     assert(/const classifierModel = structuredModelFor\(world\);\s*const recovered = await recoverWorldLedgerEntry\(classifierModel/.test(app),
         'the chronicle classifier still uses the narration model');
+});
+
+test('World Agent sends its override or the structured fallback to the provider', async () => {
+    const selected = [];
+    const world = { id: 'agent_model_fixture', worldAgent: { model: 'agent/override' } };
+    const session = { turnCount: 3, _worldEpoch: 0 };
+    const routing = {
+        console: { warn() {} }, state: { worldInstances: {
+            [world.id]: { sessions: [session] } } },
+        worldTurnInProgress: false, worldMutationInProgress: false,
+        normalizeWorldAgentConfig: item => item.worldAgent,
+        structuredModelFor: () => 'audit/fallback',
+        authHeaders: () => ({}),
+        buildWorldAgentDigest: () => 'fixture digest',
+        fetchWorldObservedJSON: async (_world, _session, kind, body) => {
+            selected.push({ kind, model: body.model });
+            return { response: { ok: true }, data: { choices: [{ message: { content: '{}' } }] },
+                diagnostic: () => null };
+        },
+        parseWorldAgentPayload: () => ({}),
+        sanitizeWorldAgentActions: () => ({ actions: {}, dropped: 0 }),
+        saveWorldsState: async () => {}
+    };
+    vm.createContext(routing);
+    vm.runInContext(`${functionSource('runWorldAgent')}\nthis.callAgent = runWorldAgent;`, routing);
+    await routing.callAgent(world, session);
+    world.worldAgent.model = '';
+    await routing.callAgent(world, session);
+    assert.deepEqual(selected, [
+        { kind: 'worldAgent', model: 'agent/override' },
+        { kind: 'worldAgent', model: 'audit/fallback' }
+    ]);
 });
 
 test('the fallback chain never leaves the model empty', () => {

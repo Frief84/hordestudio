@@ -26,3 +26,8 @@ runtime/
 /.tts/
 # Disposable integration-test database and process state
 /scratch/tts-test-config/
+
+# Private Living World timelines and shared media (the worlds directory also
+# contains tracked JavaScript engine modules).
+/worlds/*.liv_world
+/worlds/media/

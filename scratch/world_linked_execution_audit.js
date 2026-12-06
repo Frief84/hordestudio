@@ -46,7 +46,8 @@ assert.equal(result.working.getEntity('guide_1').state.location, 'archive');
 assert(result.working.dirtySet.has('entity:guide_1'));
 assert(result.working.dirtySet.has('location:foyer'));
 assert(result.working.dirtySet.has('location:archive'));
-assert.equal(result.working.getSession('inventory')[0], 'Bronze key');
+assert.deepEqual(result.working.getSession('inventory')[0],
+    { id: 'key_1', name: 'Bronze key', quantity: 1 });
 
 const blockedPlan = { actions: [
     action('move', 'blocked', { actor_move: [{ actor_id: 'player', to_location_id: 'archive' }] }),

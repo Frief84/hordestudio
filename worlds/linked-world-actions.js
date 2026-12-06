@@ -10,6 +10,8 @@ const checkApi = typeof module !== 'undefined' && module.exports
     ? require('./universal-checks') : root.HordeUniversalChecks;
 const discoveryApi = typeof module !== 'undefined' && module.exports
     ? require('./dynamic-object-discovery') : root.HordeDynamicObjectDiscovery;
+const contextualApi = typeof module !== 'undefined' && module.exports
+    ? require('./contextual-object-resolution') : root.HordeContextualObjectResolution;
 const copy = value => value === undefined ? undefined : structuredClone(value);
 const safeId = value => typeof value === 'string' && /^[a-zA-Z][a-zA-Z0-9_-]{0,119}$/.test(value);
 const own = (object, key) => Object.prototype.hasOwnProperty.call(object || {}, key);
@@ -311,6 +313,66 @@ function createWorldEffectRegistry(legacyEffectKeys = [], capability = null) {
             location.state ||= {}; location.state.lastEnteredTurn = turn;
         });
     });
+    registerNative('contextual_object_introduce', value =>
+        safeId(value?.id) && safeId(value?.location_id) && safeId(value?.actor_id)
+        && typeof value?.name === 'string' && !!value.name.trim()
+        && ['item', 'interactable'].includes(value.kind)
+        && ['none', 'closure', 'power', 'custom'].includes(value.state_family),
+    (value, working, context) => {
+        const authorization = context.contextualObjectAuthorizations?.get(value.id);
+        if (!authorization || authorization.locationId !== value.location_id)
+            throw new BlockedAction('contextual_object_not_authorized');
+        const prepared = working.prepare();
+        const checked = contextualApi.resolve(authorization.proposal, {
+            input: authorization.input, target: authorization.target,
+            world: prepared.world, session: prepared.session,
+            locationId: value.location_id });
+        if (!['established', 'plausible'].includes(checked.status)
+            || checked.objectId !== value.id || checked.name !== value.name
+            || checked.kind !== value.kind
+            || actorAt(working, value.actor_id) !== value.location_id)
+            throw new BlockedAction('contextual_object_proof_changed');
+        const proof = (context.actionEvents || []).filter(event =>
+            event.type === 'discovery' && event.status === 'completed'
+            && event.actor_id === value.actor_id && event.target_id === value.id
+            && itemKey(event.item) === itemKey(value.name));
+        if (proof.length !== 1) throw new BlockedAction('unwitnessed_contextual_object');
+        const states = value.state_family === 'closure' ? ['open', 'closed']
+            : value.state_family === 'power' ? ['on', 'off']
+                : value.state_family === 'custom' && checked.desiredState
+                    && checked.desiredState.length <= 80 ? [checked.desiredState] : [];
+        if (checked.operation === 'manipulate' && (!states.length
+            || !states.includes(checked.desiredState))
+            || checked.operation !== 'manipulate' && value.state_family !== 'none'
+            || value.kind === 'interactable' && !states.length)
+            throw new BlockedAction('unsupported_contextual_state');
+        if (working.getEntity(value.id).definition
+            || working.getEntitiesByFilter(entity => entity.definition?.name
+                && (itemKey(entity.definition.name) === itemKey(value.name)
+                    || entity.definition.contextualOrigin?.concept === checked.concept)
+                && (entity.state?.location || entity.definition.locationId
+                    || entity.definition.startLocation) === value.location_id).length)
+            throw new BlockedAction('duplicate_contextual_object');
+        const transitions = states.flatMap(from => states.filter(to => to !== from)
+            .map(to => ({ from, to }))).concat(states.map(to => ({ from: 'unknown', to })));
+        working.writeEntity(value.id, entity => {
+            entity.definition = { id: value.id, name: value.name, type: value.kind,
+                locationId: value.location_id, sessionOrigin: context.sessionId,
+                sceneOrigin: value.location_id,
+                contextualOrigin: { source: checked.source,
+                    evidenceId: checked.evidenceId, concept: checked.concept },
+                ...(states.length ? { interactable: { initialState: 'unknown', transitions } } : {}) };
+            entity.state = { location: value.location_id,
+                ...(value.kind === 'item' ? { quantity: 1 } : {}),
+                ...(states.length ? { interactableState: 'unknown' } : {}),
+                originEventId: proof[0].id || context.actionId };
+        });
+        working.writeSession('contextualObjectDecisions', field => {
+            field.value ||= {}; field.value[checked.identity] = {
+                present: true, objectId: value.id,
+                evidenceId: checked.evidenceId, source: checked.source };
+        });
+    });
     registerNative('interactable_transition', value =>
         typeof value?.target_id === 'string'
         && /^[a-zA-Z][a-zA-Z0-9_:-]{0,119}$/.test(value.target_id)
@@ -493,13 +555,13 @@ function createWorldEffectRegistry(legacyEffectKeys = [], capability = null) {
             && Array.isArray(sourceInventory)
             && sourceInventory.some(entry => typeof entry === 'object'
                 && entry.id === resolvedId);
-        const duplicateIdentity = itemEntity.definition?.type === 'item'
-            && (inventoryHas(working.getSession('inventory'), transferName)
-                || working.getEntitiesByFilter(entity => entity.definition?.type === 'npc'
-                    && inventoryHas(entity.state?.inventory, transferName)).length > 0
-                || working.getEntitiesByFilter(entity => entity.definition?.type === 'item'
-                    && entity.definition.id !== resolvedId
-                    && itemKey(entity.definition.name) === itemKey(transferName)).length > 0);
+        // A name-only legacy entry cannot identify one of several authored
+        // instances. Keep it readable, but do not guess which instance moved.
+        if (sourceIsActor && itemEntity.definition?.type === 'item'
+            && !sourceHasInstance && inventoryHas(sourceInventory, transferName)
+            && working.getEntitiesByFilter(entity => entity.definition?.type === 'item'
+                && itemKey(entity.definition.name) === itemKey(transferName)).length > 1)
+            throw new BlockedAction('ambiguous_legacy_item_identity');
         // A legacy name-only inventory entry cannot prove ownership of a
         // specific registered instance while a same-named loose copy exists.
         if (sourceIsActor && itemEntity.definition?.type === 'item'
@@ -595,15 +657,13 @@ function createWorldEffectRegistry(legacyEffectKeys = [], capability = null) {
             else throw new Error('unregistered_loose_item');
         } else if (value.to_id === 'player') working.writeSession('inventory', field => {
             field.value ||= [];
-            if (itemEntity.definition?.sceneOrigin || sourceHasInstance
-                || looseItem && duplicateIdentity)
+            if (itemEntity.definition?.type === 'item')
                 field.value.push({ id: resolvedId, name: transferName, quantity });
             else for (let count = 0; count < quantity; count++) field.value.push(transferName);
         });
         else if (working.getEntity(value.to_id).definition) working.writeEntity(value.to_id, entity => {
             entity.state ||= {}; entity.state.inventory ||= [];
-            if (itemEntity.definition?.sceneOrigin || sourceHasInstance
-                || looseItem && duplicateIdentity)
+            if (itemEntity.definition?.type === 'item')
                 entity.state.inventory.push({ id: resolvedId, name: transferName, quantity });
             else for (let count = 0; count < quantity; count++)
                 entity.state.inventory.push(transferName);
@@ -1230,6 +1290,7 @@ function executeLinkedActions(plan, world, session, context = {}) {
     const eventTypes = { actor_move: ['movement'], npc_follow: ['escort'],
         npc_goal_set: ['quest'],
         interactable_transition: ['environment'],
+        contextual_object_introduce: ['discovery'],
         item_transfer: ['inventory'], item_consume: ['inventory'],
         item_introduce: ['discovery', 'inventory'],
         entity_introduce: ['environment'], location_introduce: ['environment'],
@@ -1268,6 +1329,9 @@ function executeLinkedActions(plan, world, session, context = {}) {
             && ![itemKey(operation.payload?.item_id), itemKey(working.getEntity(
                 operation.payload?.item_id).definition?.name)].includes(itemKey(event.item))) return false;
         if (operation.type === 'item_consume' && event.action !== 'consume') return false;
+        if (operation.type === 'contextual_object_introduce'
+            && (event.target_id !== operation.payload?.id
+                || itemKey(event.item) !== itemKey(operation.payload?.name))) return false;
         if (operation.type === 'item_introduce'
             && (event.target_id !== operation.payload?.id
                 || itemKey(event.item) !== itemKey(operation.payload?.name))) return false;
@@ -1562,8 +1626,12 @@ function executeLinkedActions(plan, world, session, context = {}) {
                     return [{ type, payload: values }];
                 if (!Array.isArray(values)) throw new Error(`invalid_effect_list:${type}`);
                 return values.map(payload => ({ type, payload }));
-            }).sort((a, b) => a.type === 'item_introduce' && b.type === 'item_transfer'
-                ? -1 : a.type === 'item_transfer' && b.type === 'item_introduce' ? 1 : 0);
+            }).sort((a, b) => a.type === 'contextual_object_introduce'
+                && ['item_transfer', 'interactable_transition'].includes(b.type)
+                || a.type === 'item_introduce' && b.type === 'item_transfer'
+                ? -1 : b.type === 'contextual_object_introduce'
+                    && ['item_transfer', 'interactable_transition'].includes(a.type)
+                    || b.type === 'item_introduce' && a.type === 'item_transfer' ? 1 : 0);
             if (actionChecks.length) {
                 const denied = operations.find(operation => actionChecks.some(check =>
                     !check.allowed_effects.includes(operation.type)));

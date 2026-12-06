@@ -15,6 +15,95 @@ const missingDependency = intent.validate({protocol:'resolved_intent_v1',steps:[
 ]},{input:'Try to enter the east gallery; if that succeeds, take the brass key.',references});
 assert(!missingDependency.ok && missingDependency.errors.some(e=>e.reason==='conditional_dependency_required'));
 
+const sharedQuestion = '„Mara und Jonas, was habt ihr draußen gemacht?“';
+const sharedPeople = [{ id: 'npc_mara', name: 'Mara' },
+    { id: 'npc_jonas', name: 'Jonas' }];
+const splitSharedQuestion = intent.normalizeProposal({ protocol: 'resolved_intent_v1', steps: [
+    { source_quote: sharedQuestion, kind: 'question', target_ids: ['npc_mara'],
+        utterance: 'Mara und Jonas, was habt ihr draußen gemacht?' },
+    { source_quote: sharedQuestion, kind: 'question', target_ids: ['npc_jonas'],
+        utterance: 'Mara und Jonas, was habt ihr draußen gemacht?' }
+] }, { input: sharedQuestion, people: sharedPeople });
+assert.equal(splitSharedQuestion.steps.length, 1);
+assert.deepEqual(splitSharedQuestion.steps[0].target_ids, ['npc_mara', 'npc_jonas']);
+assert(playerRequestCoverage(sharedQuestion, splitSharedQuestion.steps.map(step =>
+    ({ request: step.source_quote }))).ok);
+assert(intent.validate(splitSharedQuestion, { input: sharedQuestion,
+    references: sharedPeople }).ok);
+const firstNameInput = '„Elif, was hast du heute vor?“';
+const inferredFirstName = intent.normalizeProposal({ protocol: 'resolved_intent_v1',
+    steps: [{ source_quote: firstNameInput, kind: 'question', target_ids: [],
+        utterance: 'Elif, was hast du heute vor?' }] }, { input: firstNameInput,
+    references: [{ id: 'npc_elif', name: 'Elif Demir', type: 'npc' }] });
+assert.deepEqual(inferredFirstName.steps[0].target_ids, ['npc_elif']);
+assert(intent.validate(inferredFirstName, { input: firstNameInput,
+    references: [{ id: 'npc_elif', name: 'Elif Demir', type: 'npc' }] }).ok);
+const ambiguousFirstName = intent.normalizeProposal({ protocol: 'resolved_intent_v1',
+    steps: [{ source_quote: firstNameInput, kind: 'question', target_ids: [],
+        utterance: 'Elif, was hast du heute vor?' }] }, { input: firstNameInput,
+    references: [{ id: 'npc_elif_1', name: 'Elif Demir', type: 'npc' },
+        { id: 'npc_elif_2', name: 'Elif Kaya', type: 'npc' }] });
+assert.deepEqual(ambiguousFirstName.steps[0].target_ids, [],
+    'An ambiguous first name must not silently bind an NPC');
+const aboutElif = '„Mara, was macht Elif heute?“';
+const addressedMara = intent.normalizeProposal({ protocol: 'resolved_intent_v1',
+    steps: [{ source_quote: aboutElif, kind: 'question', target_ids: [],
+        utterance: 'Mara, was macht Elif heute?' }] }, { input: aboutElif,
+    references: [{ id: 'npc_mara', name: 'Mara', type: 'npc' },
+        { id: 'npc_elif', name: 'Elif Demir', type: 'npc' }] });
+assert.deepEqual(addressedMara.steps[0].target_ids, ['npc_mara'],
+    'Mentioning an NPC as the topic must not address that NPC');
+const repeatedQuestion = `${sharedQuestion} ${sharedQuestion}`;
+const repeated = intent.normalizeProposal({ protocol: 'resolved_intent_v1', steps: [
+    { source_quote: sharedQuestion, kind: 'question', target_ids: ['npc_mara'],
+        utterance: 'Mara und Jonas, was habt ihr draußen gemacht?' },
+    { source_quote: sharedQuestion, kind: 'question', target_ids: ['npc_jonas'],
+        utterance: 'Mara und Jonas, was habt ihr draußen gemacht?' }
+] }, { input: repeatedQuestion, people: sharedPeople });
+assert.equal(repeated.steps.length, 2, 'two actual utterances must not be collapsed');
+assert(playerRequestCoverage(repeatedQuestion, repeated.steps.map(step =>
+    ({ request: step.source_quote }))).ok);
+const twoQuestions = '„Elif, wo sind wir?“ Dann frage ich Mara und Jonas: „Was habt ihr draußen gemacht?“';
+const distinctQuestions = intent.normalizeProposal({ protocol: 'resolved_intent_v1', steps: [
+    { source_quote: '„Elif, wo sind wir?“', kind: 'question', target_ids: ['npc_elif'],
+        utterance: 'Elif, wo sind wir?' },
+    { source_quote: 'Dann frage ich Mara und Jonas: „Was habt ihr draußen gemacht?“',
+        kind: 'question', target_ids: ['npc_mara', 'npc_jonas'],
+        utterance: 'Was habt ihr draußen gemacht?' }
+] }, { input: twoQuestions, people: [...sharedPeople,
+    { id: 'npc_elif', name: 'Elif' }] });
+assert.equal(distinctQuestions.steps.length, 2);
+assert(playerRequestCoverage(twoQuestions, distinctQuestions.steps.map(step =>
+    ({ request: step.source_quote }))).ok);
+assert(intent.validate(distinctQuestions, { input: twoQuestions,
+    references: [...sharedPeople, { id: 'npc_elif', name: 'Elif' }] }).ok);
+assert(!playerRequestCoverage(twoQuestions, distinctQuestions.steps.slice(1).map(step =>
+    ({ request: step.source_quote }))).ok, 'omitted first question must still fail coverage');
+for (const scenario of [
+    { input: 'Ich schaue durch die Hintertür in den Garten und sage zu Elif: „Meinst du, ein Essen im Garten ist heute eine gute Idee?“',
+        steps: [
+            { source_quote: 'Ich schaue durch die Hintertür in den Garten', kind: 'observation' },
+            { source_quote: 'und sage zu Elif: „Meinst du, ein Essen im Garten ist heute eine gute Idee?“',
+                kind: 'question', target_ids: ['npc_elif'],
+                utterance: 'Meinst du, ein Essen im Garten ist heute eine gute Idee?' }
+        ] },
+    { input: 'Ich sage zu Elif: „Mach dir erst deinen Tee.“ Ich setze mich an den Küchentisch.',
+        steps: [
+            { source_quote: 'Ich sage zu Elif: „Mach dir erst deinen Tee.“',
+                kind: 'speech', target_ids: ['npc_elif'], utterance: 'Mach dir erst deinen Tee.' },
+            { source_quote: 'Ich setze mich an den Küchentisch.', kind: 'activity',
+                activity: 'setze mich an den Küchentisch' }
+        ] }
+]) {
+    const normalized = intent.normalizeProposal({ protocol: 'resolved_intent_v1',
+        steps: scenario.steps }, { input: scenario.input });
+    assert.equal(normalized.steps.length, 2);
+    assert(playerRequestCoverage(scenario.input, normalized.steps.map(step =>
+        ({ request: step.source_quote }))).ok);
+    assert(intent.validate(normalized, { input: scenario.input,
+        references: [{ id: 'npc_elif', name: 'Elif', type: 'npc' }] }).ok);
+}
+
 const cases = [
     { input: 'Pick up the brass key, pass through the hall door, and tell Mara “I am here.”',
         steps: [
@@ -146,7 +235,7 @@ const fallback = failureBuilder(failedInput, {}, true);
 assert.equal(fallback.safeFallback, true);
 assert.equal(Object.keys(fallback.draft.actions[0].effects).length, 0);
 assert.equal(fallback.draft.actions[0].response[0].events, undefined);
-assert.match(fallback.draft.actions[0].response[0].text, /could not resolve this action/u);
+assert.match(fallback.draft.actions[0].response[0].text, /verändert sich nichts/u);
 const boundFallback = binding.bind(fallback.draft, { ...fixture.context,
     input: failedInput, turnId: 'resolved_intent_fail_closed', playerName: '',
     prepareCertainEffects: true }, fixture.canonical);
