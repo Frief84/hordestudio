@@ -1,1 +1,0 @@
-{"disabled":{"coldMs":11.618,"warmMedianMs":3.333,"warmP95Ms":3.775,"heapRangeMiB":7.63},"enabled":{"coldMs":3.889,"warmMedianMs":3.348,"warmP95Ms":3.827,"heapRangeMiB":7.74},"searchWith500ContainersMs":14.207,"relativeWarmPercent":0.5}

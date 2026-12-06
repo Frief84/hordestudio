@@ -31,3 +31,6 @@ runtime/
 # contains tracked JavaScript engine modules).
 /worlds/*.liv_world
 /worlds/media/
+
+# Generated manual Living Worlds audit runs; retain locally, not in Git
+/scratch/living-world-manual-*/

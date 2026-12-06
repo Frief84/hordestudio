@@ -1,7 +1,0 @@
-✓ exit names containing "to", case-insensitive IDs, and ambiguous names
-✓ directed multi-step pathfinding, direction commands, and summed travel time
-✓ generic exit/leave resolves through hierarchy or one safe legacy exit
-✓ NPC-directed/quoted commands do not move the player
-✓ ledger deduplication, manual snapshot persistence, and canonical cleanup
-✓ structured and provider-independent narrative chronicle fallbacks
-✓ 2,000-location path resolved in 15.6ms

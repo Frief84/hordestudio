@@ -1,1 +1,0 @@
-PASS NPC reactions: perception, personal predicates, offscreen linked action, proof, interruption, resume, reload, idempotence, rollback; 40 NPC x 10 observations reaction 1.46 ms, goal update 4.73 ms, linked action 10.92 ms; repeat 0.23 ms / 200 evaluations
