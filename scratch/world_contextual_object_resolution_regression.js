@@ -37,6 +37,12 @@ const mundane = proposal('I search for a clay cup.', 'clay cup');
 const first = decide(mundane), second = decide(mundane);
 assert.deepEqual(first, second);
 assert(['plausible', 'absent'].includes(first.status));
+const failedDiscovery = session();
+failedDiscovery.discoveryDecisions = {
+    '["kitchen","clay cup"]': { success: false, objectId: null }
+};
+assert.equal(decide(mundane, world(), failedDiscovery).reason,
+    'previous_discovery_not_found');
 assert.equal(decide(proposal('I search for a quantum beacon.', 'quantum beacon', {
     technology_level: 5 })).status, 'excluded');
 assert.equal(decide(proposal('I search for a strange relic.', 'strange relic', {
@@ -67,6 +73,17 @@ spokenSession.history.push({ role: 'dm', location: 'kitchen',
     speechAttributions: [{ speaker: 'visitor', statement: 'A hidden orb is in the cupboard.' }] });
 assert.equal(semantic.evidence(world(), spokenSession, 'kitchen')
     .some(entry => entry.text.includes('hidden orb')), false);
+const worldProse = world('The Kitchen holds a copper bell. The Attic holds a silver bell.', 2);
+assert(semantic.evidence(worldProse, session(), 'kitchen')
+    .some(entry => entry.id === 'author_world_kitchen'
+        && entry.text.includes('copper bell')
+        && !entry.text.includes('silver bell')));
+const worldBell = proposal('Take the copper bell.', 'copper bell', {
+    classification: 'established', operation: 'take',
+    evidence_id: 'author_world_kitchen',
+    evidence_quote: 'The Kitchen holds a copper bell.',
+    evidence_relation: 'direct', evidence_term: 'copper bell' });
+assert.equal(decide(worldBell, worldProse).status, 'established');
 
 const w = world('A modern home', 4), s = session();
 const input = 'I close the household fixture.';

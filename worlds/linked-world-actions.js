@@ -110,21 +110,18 @@ function seedAuthoredSceneItems(working, locationId, sessionId) {
             containerId, blockedBy, anchorId });
     }
     const used = new Set(working.entityIds());
-    for (const { name, quantity, description, reachable, containerId, blockedBy,
-        anchorId } of grouped.values()) {
+    for (const [sourceKey, { name, quantity, description, reachable,
+        containerId, blockedBy, anchorId }] of grouped) {
         if (quantity > 100) continue;
         const existing = working.getEntitiesByFilter(entity => entity.definition?.type === 'item'
             && (!entity.definition.sessionOrigin || entity.definition.sessionOrigin === sessionId)
             && itemKey(entity.definition.name) === itemKey(name)
-            && (entity.state?.containerId || entity.definition?.properties?.containerId || '')
-                === (containerId || '')
-            && (entity.state?.blockedBy || entity.definition?.properties?.blockedBy || '')
-                === (blockedBy || '')
-            && (entity.state?.anchorId || entity.definition?.properties?.anchorId || '')
-                === (anchorId || '')
-            && (entity.state?.location === locationId
-                || [entity.definition.locationId, entity.definition.location,
-                    entity.definition.startLocation].includes(locationId)));
+            && (entity.definition.sceneSourceKey
+                ? entity.definition.sceneSourceKey === sourceKey
+                : entity.definition.sceneOrigin === locationId
+                    || [entity.definition.locationId, entity.definition.location,
+                        entity.definition.startLocation].includes(locationId)
+                    || entity.state?.location === locationId));
         if (existing.length) continue;
         const slug = name.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '_')
             .replace(/^_+|_+$/g, '').slice(0, 45) || 'object';
@@ -136,6 +133,7 @@ function seedAuthoredSceneItems(working, locationId, sessionId) {
             entity.definition = { id, name, type: 'item', description:
                 String(description || '').slice(0, 500),
                 sessionOrigin: sessionId, sceneOrigin: locationId,
+                sceneSourceKey: sourceKey,
                 ...(reachable === false ? { properties: { reachable: false } } : {}) };
             entity.state = { location: locationId, quantity,
                 ...(safeId(containerId) ? { containerId } : {}),
@@ -332,7 +330,8 @@ function createWorldEffectRegistry(legacyEffectKeys = [], capability = null) {
         const checked = contextualApi.resolve(authorization.proposal, {
             input: authorization.input, target: authorization.target,
             world: prepared.world, session: prepared.session,
-            locationId: value.location_id });
+            locationId: value.location_id,
+            allowedEvidence: authorization.allowedEvidence });
         if (!['established', 'plausible'].includes(checked.status)
             || checked.objectId !== value.id || checked.name !== value.name
             || checked.kind !== value.kind
@@ -347,10 +346,11 @@ function createWorldEffectRegistry(legacyEffectKeys = [], capability = null) {
             : value.state_family === 'power' ? ['on', 'off']
                 : value.state_family === 'custom' && checked.desiredState
                     && checked.desiredState.length <= 80 ? [checked.desiredState] : [];
-        if (checked.operation === 'manipulate' && (!states.length
-            || !states.includes(checked.desiredState))
+        if (checked.operation === 'manipulate' && checked.desiredState
+            && !states.includes(checked.desiredState)
             || checked.operation !== 'manipulate' && value.state_family !== 'none'
-            || value.kind === 'interactable' && !states.length)
+            || value.kind === 'interactable' && value.state_family !== 'none'
+                && !states.length)
             throw new BlockedAction('unsupported_contextual_state');
         if (working.getEntity(value.id).definition
             || working.getEntitiesByFilter(entity => entity.definition?.name
@@ -367,7 +367,8 @@ function createWorldEffectRegistry(legacyEffectKeys = [], capability = null) {
                 sceneOrigin: value.location_id,
                 contextualOrigin: { source: checked.source,
                     evidenceId: checked.evidenceId, concept: checked.concept },
-                ...(states.length ? { interactable: { initialState: 'unknown', transitions } } : {}) };
+                ...(states.length || value.kind === 'interactable'
+                    ? { interactable: { initialState: 'unknown', transitions } } : {}) };
             entity.state = { location: value.location_id,
                 ...(value.kind === 'item' ? { quantity: 1 } : {}),
                 ...(states.length ? { interactableState: 'unknown' } : {}),
@@ -552,17 +553,29 @@ function createWorldEffectRegistry(legacyEffectKeys = [], capability = null) {
             entity.definition?.type === 'item'
             && itemKey(entity.definition.name) === itemKey(value.item_id)
             && placement(entity) === value.from_id);
-        const resolvedId = working.getEntity(value.item_id).definition ? value.item_id
+        let resolvedId = working.getEntity(value.item_id).definition ? value.item_id
             : namedLoose.length === 1 ? namedLoose[0].definition.id : value.item_id;
+        // A prior step may have taken one unit from this registered stock.
+        // Follow that exact held split when the source ID remains the model's
+        // reference; never choose among several same-name held instances.
+        if (sourceIsActor && working.getEntity(value.item_id).definition
+            && !sourceInventory?.some(entry => entry && typeof entry === 'object'
+                && entry.id === value.item_id)) {
+            const heldSplits = (sourceInventory || []).filter(entry =>
+                entry && typeof entry === 'object' && typeof entry.id === 'string'
+                && working.getEntity(entry.id).definition?.splitFromId === value.item_id);
+            if (heldSplits.length > 1) throw new BlockedAction('ambiguous_split_item_identity');
+            if (heldSplits.length === 1) resolvedId = heldSplits[0].id;
+        }
         const itemEntity = working.getEntity(resolvedId);
         if (itemEntity.state?.expired) throw new BlockedAction('item_expired');
         const sourceItem = Array.isArray(sourceInventory)
-            ? sourceInventory.find(item => itemMatches(item, value.item_id)) : null;
+            ? sourceInventory.find(item => itemMatches(item, resolvedId)) : null;
         const transferName = itemEntity.definition?.name || itemName(sourceItem) || value.item_id;
         // Older inventories store a registered item's display name as a
         // string. Its canonical ID must still be usable on a later transfer.
-        const sourceReference = !inventoryHas(sourceInventory, value.item_id)
-            && inventoryHas(sourceInventory, transferName) ? transferName : value.item_id;
+        const sourceReference = !inventoryHas(sourceInventory, resolvedId)
+            && inventoryHas(sourceInventory, transferName) ? transferName : resolvedId;
         const sourceHasInstance = itemEntity.definition?.type === 'item'
             && Array.isArray(sourceInventory)
             && sourceInventory.some(entry => typeof entry === 'object'
@@ -1224,10 +1237,12 @@ function createWorldEffectRegistry(legacyEffectKeys = [], capability = null) {
 }
 function executeLinkedActions(plan, world, session, context = {}) {
     if (!plan || !Array.isArray(plan.actions)) throw new TypeError('invalid_linked_plan');
+    // Discovery may rewrite a speculative action after an existence check.
+    // Keep the caller's draft intact for reroll, repair and repeated fixtures.
+    plan = copy(plan);
     context = { ...context, worldId: world?.id || context.worldId,
         sessionId: session?.id || context.sessionId };
-    if (world?.gameRules?.dynamicObjectDiscovery?.enabled === true
-        && (plan.events || []).some(event => event.type === 'discovery' && !event.id)) {
+    if ((plan.events || []).some(event => event.type === 'discovery' && !event.id)) {
         plan = { ...plan, events: (plan.events || []).map((event, index) =>
             event.type === 'discovery' && !event.id
                 ? { ...event, id: `discovery_event_${session.turnCount || 1}_${index}` }
@@ -1529,7 +1544,7 @@ function executeLinkedActions(plan, world, session, context = {}) {
                 throw new BlockedAction('state_condition_not_met');
             // A model may propose a discovery, but only this engine-owned gate
             // can authorize its existence. Run it only for an actual proposal.
-            if (world?.gameRules?.dynamicObjectDiscovery?.enabled === true) {
+            {
                 const introductions = action.action_effects?.item_introduce || [];
                 for (const value of introductions) {
                     if ((value.cause || 'discovery') !== 'discovery' || value.rule_id) continue;
@@ -1860,11 +1875,15 @@ function executeLinkedActions(plan, world, session, context = {}) {
                     'event_emit', 'time_advance', 'time_skip_minutes', 'ledger_update',
                     'memory_write', 'npc_observations', 'world_events'
                 ].includes(effect.type));
-                const requiredItemEffects = (context.requiredItemEffects || []).filter(item =>
+                const requiredActionEffects = (context.requiredActionEffects
+                    || context.requiredItemEffects || []).filter(item =>
                     item.request && String(action.request || '').includes(item.request));
-                if (requiredItemEffects.some(item => !executedOperations.some(effect =>
-                    effect.type === item.type && effect.result === 'changed')))
-                    throw new Error('unverified_item_effect');
+                const missingActionEffect = requiredActionEffects.find(item =>
+                    !executedOperations.some(effect => effect.type === item.type
+                        && effect.result === 'changed'));
+                if (missingActionEffect) throw new Error(
+                    missingActionEffect.type.startsWith('item_')
+                        ? 'unverified_item_effect' : 'unverified_action_effect');
                 const completed = plan.events.filter(event => event.action_id === action.action_id
                     && event.status === 'completed');
                 const responseLinked = (!!String(action.request || '').trim()
@@ -2062,7 +2081,23 @@ function executeLinkedActions(plan, world, session, context = {}) {
                         || (itemEffectBefore.session.entityStates?.[entity.id]?.location
                             || entity.locationId || entity.startLocation) === operation.payload.from_id))
                 : [];
-            const resolvedItemId = itemCandidates.length === 1 ? itemCandidates[0].id : null;
+            const sourceInventory = operation.type === 'item_transfer' && itemEffectBefore
+                ? operation.payload.from_id === 'player'
+                    ? itemEffectBefore.session.inventory
+                    : itemEffectBefore.session.entityStates?.[operation.payload.from_id]?.inventory
+                : null;
+            const heldIds = (Array.isArray(sourceInventory) ? sourceInventory : [])
+                .filter(entry => entry
+                && typeof entry === 'object' && typeof entry.id === 'string')
+                .map(entry => entry.id);
+            const exactHeld = heldIds.filter(id => id === operation.payload?.item_id);
+            const splitHeld = heldIds.filter(id => (itemEffectBefore?.world.entities || [])
+                .some(entity => entity.id === id
+                    && entity.splitFromId === operation.payload?.item_id));
+            const heldId = exactHeld.length === 1 ? exactHeld[0]
+                : splitHeld.length === 1 ? splitHeld[0] : null;
+            const resolvedItemId = heldId || (itemCandidates.length === 1
+                ? itemCandidates[0].id : null);
             const eventIndices = events.flatMap((event, index) => event.action_id === action.action_id
                 && (operation.origin !== 'reducer' || event.id === operation.proof_event_id)
                 && witnessed(operation, [event], actionMoves) ? [index] : []);

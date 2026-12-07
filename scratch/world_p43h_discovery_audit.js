@@ -9,6 +9,14 @@ const scene = require('../worlds/scene-draft');
 const binding = require('../worlds/turn-binding');
 const rule = discovery.defaultRule(11);
 assert.equal(discovery.validateNodeDefinition(), true);
+assert.equal(discovery.validateConfig().enabled, true);
+assert.equal(discovery.validateConfig({ enabled: false,
+    allowAmbientObjects: false, allowUncertainDiscoveries: false }).enabled, true);
+assert.equal(discovery.concept('a hammer'), discovery.concept('hammer'));
+assert.equal(discovery.concept('einen Hammer'), discovery.concept('Hammer'));
+assert.equal(discovery.previousDecision({ '["drawer","a hammer"]':
+    { success: false } }, 'drawer', 'hammer', '' ).success, false,
+    'legacy decisions with an article still block the same object');
 checks.validateRules({ enabled: true, rules: [rule] }, new Set(['item_introduce']));
 const world = (era = 'modern') => ({ id: 'p43h', description: `${era} household`,
     locations: [{ id: 'kitchen', name: 'Kitchen', description: 'A furnished kitchen with chairs beside the table.',
@@ -43,6 +51,15 @@ function resolve(w, s, name, die, actor = 'player') {
 }
 {
     const w = world();
+    w.entities.push({ id: 'existing_hammer', type: 'item', name: 'a hammer',
+        locationId: 'kitchen', properties: { containerId: 'drawer' } });
+    const s = session();
+    s.entityStates.existing_hammer = { location: 'kitchen', containerId: 'drawer' };
+    assert.equal(resolve(w, s, 'hammer', 20).result.objectId, 'existing_hammer',
+        'article variation reuses the established item ID');
+}
+{
+    const w = world();
     w.locations[0].description = 'An ordinary kitchen with a drawer.';
     w.entities[0].contentsMode = 'fixed';
     assert.equal(resolve(w, session(), 'flashlight', 20).result.reason, 'container_fixed');
@@ -70,6 +87,17 @@ function resolve(w, s, name, die, actor = 'player') {
 }
 {
     const w = world();
+    w.gameRules.dynamicObjectDiscovery = { enabled: false,
+        allowAmbientObjects: false, allowUncertainDiscoveries: false };
+    w.gameRules.universalChecks.enabled = false;
+    const first = resolve(w, session(), 'flashlight', 20);
+    assert.equal(first.result.type, 'success',
+        'legacy opt-outs and optional check switch cannot disable core discovery');
+    assert.equal(first.working.prepare().session.discoveryDecisions[
+        first.result.question].objectId, 'new_flashlight');
+}
+{
+    const w = world();
     const working = workingApi.createWorkingState(w, session());
     const result = discovery.resolveDynamicObjectDiscovery({ request: { id: 'chair_1', name: 'chair' },
         actor: 'player', location: w.locations[0], world: w, worldRules: w.gameRules,
@@ -90,6 +118,9 @@ function resolve(w, s, name, die, actor = 'player') {
     assert.equal(result.type, 'blocked');
     assert.equal(result.reason, 'authored_exclusion');
     assert.equal(working.getSession('discoveryDecisions'), undefined);
+    w.locations[0].discoveryExclusions = ['hammer'];
+    assert.equal(resolve(w, session(), 'a hammer', 20).result.reason,
+        'authored_exclusion', 'an article cannot bypass an exclusion');
 }
 const proposal = () => ({ actions: [{ action_id: 'search', kind: 'observation',
     request: 'I search the drawer for a flashlight.', status: 'resolved',
@@ -152,8 +183,13 @@ const proposal = () => ({ actions: [{ action_id: 'search', kind: 'observation',
     const s = session();
     s.entityStates.linda.goal = 'find a flashlight';
     s.entityStates.linda.goalStatus = 'active';
-    const option = npcGoals.npcGoalOptions(w.entities[1], w, s)
-        .find(item => item.effect.type === 'item_introduce');
+    assert.equal(npcGoals.acceptNpcGoalProposal(w.entities[1], {
+        npc_id: 'linda', goal: s.entityStates.linda.goal,
+        label: 'search the drawer for a flashlight',
+        effect: { type: 'item_introduce', payload: {} },
+        discovery_request: { name: 'flashlight', container_id: 'drawer' }
+    }, w, s), true);
+    const option = npcGoals.decideNpcGoalStep(w.entities[1], w, s);
     assert(option);
     const result = npcGoals.executeNpcGoalStep(w.entities[1], option, w, s);
     assert.equal(result.ok, true, result.reason);

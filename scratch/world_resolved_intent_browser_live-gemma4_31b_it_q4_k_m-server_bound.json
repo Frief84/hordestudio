@@ -1,0 +1,358 @@
+{
+  "model": "gemma4:31b-it-q4_K_M",
+  "bound": true,
+  "result": {
+    "semanticRepair": {
+      "repaired": [
+        {
+          "turn": {
+            "name": "semantic_repair_0",
+            "location": "foyer",
+            "versionDelta": 1,
+            "historyDelta": 2,
+            "inputValue": "",
+            "error": "",
+            "status": [
+              "succeeded",
+              "succeeded"
+            ],
+            "outcomes": [
+              {
+                "status": "succeeded",
+                "actionId": "turn_0f1308efff502c94bb4d95f2_action_0",
+                "intent": {
+                  "protocol": "resolved_intent_v1",
+                  "steps": [
+                    {
+                      "source_quote": "Ich nehme eine der Tassen vom Holztisch",
+                      "kind": "transfer",
+                      "operation": "take",
+                      "item_id": "cups",
+                      "from_anchor_id": "table"
+                    },
+                    {
+                      "source_quote": " und stelle sie auf die Anrichte direkt neben die Gießkanne.",
+                      "kind": "transfer",
+                      "operation": "drop",
+                      "item_id": "cups",
+                      "anchor_id": "sideboard",
+                      "relation": "on",
+                      "depends_on": [
+                        {
+                          "step_index": 0,
+                          "outcome": "succeeded"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "reason": null,
+                "effects": [
+                  {
+                    "action_id": "turn_0f1308efff502c94bb4d95f2_action_0",
+                    "source": "player",
+                    "actor_id": "player",
+                    "type": "item_transfer",
+                    "payload": {
+                      "item_id": "cups",
+                      "from_id": "foyer",
+                      "to_id": "player",
+                      "quantity": 1,
+                      "from_anchor_id": "table"
+                    },
+                    "origin": "proposal",
+                    "result": "changed",
+                    "event_indices": [
+                      0
+                    ],
+                    "resolved_item_id": "cups",
+                    "item_state_before": {
+                      "location": "foyer",
+                      "quantity": 3,
+                      "anchorId": "table",
+                      "spatialRelation": "on",
+                      "observations": []
+                    },
+                    "item_state_after": {
+                      "location": "foyer",
+                      "quantity": 2,
+                      "anchorId": "table",
+                      "spatialRelation": "on",
+                      "observations": []
+                    },
+                    "split_instances": [
+                      {
+                        "id": "cups_2",
+                        "state": {
+                          "location": "",
+                          "quantity": 0,
+                          "anchorId": "",
+                          "spatialRelation": "",
+                          "observations": [],
+                          "containerId": ""
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "status": "succeeded",
+                "actionId": "turn_0f1308efff502c94bb4d95f2_action_1",
+                "reason": null,
+                "effects": [
+                  {
+                    "action_id": "turn_0f1308efff502c94bb4d95f2_action_1",
+                    "source": "player",
+                    "actor_id": "player",
+                    "type": "item_transfer",
+                    "payload": {
+                      "item_id": "cups",
+                      "from_id": "player",
+                      "to_id": "foyer",
+                      "quantity": 1,
+                      "anchor_id": "sideboard",
+                      "relation": "on"
+                    },
+                    "origin": "proposal",
+                    "result": "changed",
+                    "event_indices": [
+                      1
+                    ],
+                    "resolved_item_id": "cups_2",
+                    "item_state_before": {
+                      "location": "",
+                      "quantity": 0,
+                      "anchorId": "",
+                      "spatialRelation": "",
+                      "observations": [],
+                      "containerId": ""
+                    },
+                    "item_state_after": {
+                      "location": "foyer",
+                      "quantity": 1,
+                      "anchorId": "sideboard",
+                      "spatialRelation": "on",
+                      "observations": [],
+                      "containerId": ""
+                    },
+                    "split_instances": []
+                  }
+                ]
+              }
+            ],
+            "text": "Du greifst nach einer der Tassen auf dem Holztisch und hebst sie an.\n\nAnschließend stellst du die Tasse auf die Anrichte, direkt neben die Gießkanne.",
+            "inventory": [],
+            "coins": 5,
+            "fareLedger": [],
+            "receipt": {
+              "summary": "Du versuchst, Tassen zu nehmen.\n\nDu versuchst, Tassen zu bewegen.",
+              "action_resolution": {
+                "kind": "physical",
+                "status": "resolved",
+                "outcome": "Du versuchst, Tassen zu nehmen."
+              },
+              "scene": {
+                "player_location_id": "foyer",
+                "player_location_changed": false,
+                "present_character_ids": [
+                  "mara"
+                ]
+              },
+              "events": [
+                {
+                  "type": "inventory",
+                  "actor_id": "player",
+                  "status": "completed",
+                  "action": "take",
+                  "item": "Tassen",
+                  "action_id": "turn_0f1308efff502c94bb4d95f2_action_0",
+                  "passage_id": "turn_0f1308efff502c94bb4d95f2_action_0_p0",
+                  "id": "evt_wsess_1796641424706_1_0",
+                  "evidence": "Du versuchst, Tassen zu nehmen."
+                },
+                {
+                  "type": "inventory",
+                  "actor_id": "player",
+                  "status": "completed",
+                  "action": "drop",
+                  "item": "Tassen",
+                  "action_id": "turn_0f1308efff502c94bb4d95f2_action_1",
+                  "passage_id": "turn_0f1308efff502c94bb4d95f2_action_1_p0",
+                  "id": "evt_wsess_1796641424706_1_1",
+                  "evidence": "Du versuchst, Tassen zu bewegen."
+                }
+              ],
+              "entity_updates": [],
+              "state_updates": {},
+              "action_results": [
+                {
+                  "action_id": "turn_0f1308efff502c94bb4d95f2_action_0",
+                  "outcome": "succeeded"
+                },
+                {
+                  "action_id": "turn_0f1308efff502c94bb4d95f2_action_1",
+                  "outcome": "succeeded"
+                }
+              ],
+              "confirmed_effects": [
+                {
+                  "action_id": "turn_0f1308efff502c94bb4d95f2_action_0",
+                  "source": "player",
+                  "actor_id": "player",
+                  "type": "item_transfer",
+                  "payload": {
+                    "item_id": "cups",
+                    "from_id": "foyer",
+                    "to_id": "player",
+                    "quantity": 1,
+                    "from_anchor_id": "table"
+                  },
+                  "origin": "proposal",
+                  "result": "changed",
+                  "event_indices": [
+                    0
+                  ],
+                  "resolved_item_id": "cups",
+                  "item_state_before": {
+                    "location": "foyer",
+                    "quantity": 3,
+                    "anchorId": "table",
+                    "spatialRelation": "on",
+                    "observations": []
+                  },
+                  "item_state_after": {
+                    "location": "foyer",
+                    "quantity": 2,
+                    "anchorId": "table",
+                    "spatialRelation": "on",
+                    "observations": []
+                  },
+                  "split_instances": [
+                    {
+                      "id": "cups_2",
+                      "state": {
+                        "location": "",
+                        "quantity": 0,
+                        "anchorId": "",
+                        "spatialRelation": "",
+                        "observations": [],
+                        "containerId": ""
+                      }
+                    }
+                  ]
+                },
+                {
+                  "action_id": "turn_0f1308efff502c94bb4d95f2_action_1",
+                  "source": "player",
+                  "actor_id": "player",
+                  "type": "item_transfer",
+                  "payload": {
+                    "item_id": "cups",
+                    "from_id": "player",
+                    "to_id": "foyer",
+                    "quantity": 1,
+                    "anchor_id": "sideboard",
+                    "relation": "on"
+                  },
+                  "origin": "proposal",
+                  "result": "changed",
+                  "event_indices": [
+                    1
+                  ],
+                  "resolved_item_id": "cups_2",
+                  "item_state_before": {
+                    "location": "",
+                    "quantity": 0,
+                    "anchorId": "",
+                    "spatialRelation": "",
+                    "observations": [],
+                    "containerId": ""
+                  },
+                  "item_state_after": {
+                    "location": "foyer",
+                    "quantity": 1,
+                    "anchorId": "sideboard",
+                    "spatialRelation": "on",
+                    "observations": [],
+                    "containerId": ""
+                  },
+                  "split_instances": []
+                }
+              ],
+              "check_results": [],
+              "speech_attributions": [],
+              "passage_speakers": [
+                {
+                  "passage_id": "turn_0f1308efff502c94bb4d95f2_action_0_p0",
+                  "speaker_id": null
+                },
+                {
+                  "passage_id": "turn_0f1308efff502c94bb4d95f2_action_1_p0",
+                  "speaker_id": null
+                }
+              ],
+              "turn_id": "turn_0f1308efff502c94bb4d95f2",
+              "passages": [
+                {
+                  "id": "turn_0f1308efff502c94bb4d95f2_action_0_p0",
+                  "action_id": "turn_0f1308efff502c94bb4d95f2_action_0",
+                  "text": "Du versuchst, Tassen zu nehmen."
+                },
+                {
+                  "id": "turn_0f1308efff502c94bb4d95f2_action_1_p0",
+                  "action_id": "turn_0f1308efff502c94bb4d95f2_action_1",
+                  "text": "Du versuchst, Tassen zu bewegen."
+                }
+              ],
+              "start_scene": {
+                "player_location_id": "foyer",
+                "actor_locations": {
+                  "mara": "foyer",
+                  "wooden_stand": "foyer",
+                  "cups": "foyer",
+                  "table": "foyer",
+                  "sideboard": "foyer",
+                  "watering_can": "foyer"
+                }
+              },
+              "clock": {
+                "absolute_minutes": 485
+              }
+            },
+            "debug": null,
+            "callKinds": [
+              "resolved_intent_v1",
+              "other"
+            ],
+            "intentResponses": [
+              "{\"protocol\":\"resolved_intent_v1\",\"steps\":[{\"source_quote\":\"Ich nehme eine der Tassen vom Holztisch\",\"kind\":\"transfer\",\"item_id\":\"cups\",\"operation\":\"take\",\"from_anchor_id\":\"table\"},{\"source_quote\":\"und stelle sie auf die Anrichte direkt neben die Gießkanne.\",\"kind\":\"transfer\",\"item_id\":\"cups\",\"operation\":\"drop\",\"anchor_id\":\"sideboard\",\"relation\":\"on\",\"depends_on\":[{ \"step_index\": 0, \"outcome\": \"succeeded\"}]}]}"
+            ]
+          },
+          "stock": true,
+          "state": {
+            "location": "foyer",
+            "quantity": 2,
+            "anchorId": "table",
+            "spatialRelation": "on",
+            "observations": []
+          },
+          "placed": [
+            {
+              "id": "cups_2",
+              "state": {
+                "location": "foyer",
+                "quantity": 1,
+                "anchorId": "sideboard",
+                "spatialRelation": "on",
+                "observations": [],
+                "containerId": ""
+              }
+            }
+          ]
+        }
+      ],
+      "unsupported": null
+    }
+  }
+}

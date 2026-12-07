@@ -98,18 +98,79 @@ const root = path.resolve(__dirname, '..');
                 effect: scoutDoor.effect, reason: 'tries the door first' }] }, [], 6);
             sess.entityStates.brass_key = { location: 'store', hidden: true };
             const hidden = HordeNpcGoalActions.npcGoalOptions(npc, world, sess,
-                { knowsPlace }).some(o => o.effect.type === 'item_transfer');
+                { knowsPlace }).some(o => o.effect.type === 'item_transfer'
+                    && o.effect.payload.from_id === 'store');
             sess.entityStates.brass_key.hidden = false;
             sess.entityStates.keeper.inventory = [];
             sess.entityStates.keeper.goal = 'I need Brass key.';
             sess.entityStates.keeper.goalStatus = 'active';
             sess.turnCount = 7; runLivingWorldTick(world, sess);
             const acquiredFreeItem = record();
+            world.description = 'A modern workshop district.';
+            world.locations.find(place => place.id === 'store').description =
+                'A workshop with tools and a workbench.';
+            sess.entityStates.keeper.goal = 'Find a hammer.';
+            sess.entityStates.keeper.goalStatus = 'active';
+            sess.entityStates.keeper.goalActionProposal = null;
+            const discoveryChoice = applyWorldAgentProposals(world, sess, {
+                npc_goal_actions: [{ npc_id: 'keeper', goal: 'Find a hammer.',
+                    label: 'search for a hammer',
+                    effect: { type: 'item_introduce', payload: {} },
+                    discovery_request: { name: 'hammer' } }]
+            }, [], 7).outcomes[0].outcome;
+            sess.turnCount = 8; runLivingWorldTick(world, sess);
+            const discoveryLedger = Object.values(sess.discoveryDecisions || {});
+            const discovered = world.entities.filter(item => item.name === 'hammer');
+            const benchWorld = { id: 'bench_test', name: 'Bench test',
+                locations: [{ id: 'atelier', name: 'Atelier' }],
+                entities: [{ id: 'maker', type: 'npc', name: 'Maker' },
+                    { id: 'bench', type: 'interactable', name: 'workbench',
+                        locationId: 'atelier' },
+                    { id: 'cup', type: 'item', name: 'brass cup',
+                        locationId: 'atelier' }] };
+            const benchSession = { id: 'bench_save', playerLocation: 'atelier',
+                inventory: [], entityStates: { maker: { location: 'atelier',
+                    inventory: [{ id: 'cup', name: 'brass cup', quantity: 1 }],
+                    goal: 'Place the brass cup on the workbench.', goalStatus: 'active' },
+                    cup: { location: '', quantity: 0 },
+                    bench: { location: 'atelier' } } };
+            const benchOptions = HordeNpcGoalActions.npcGoalOptions(
+                benchWorld.entities[0], worldForSession(benchWorld, benchSession),
+                benchSession).filter(item => item.effect.type === 'item_transfer');
+            const benchForgery = HordeNpcGoalActions.acceptNpcGoalProposal(
+                benchWorld.entities[0], { npc_id: 'maker',
+                    goal: 'Place the brass cup on the workbench.',
+                    effect: { type: 'item_transfer', payload: { actor_id: 'maker',
+                        item_id: 'cup', from_id: 'maker', to_id: 'bench' } } },
+                worldForSession(benchWorld, benchSession), benchSession);
+            const previousProvider = state.globalSettings.apiProvider;
+            const previousLocalBase = state.globalSettings.localBaseUrl;
+            world.locations.find(place => place.id === 'store').description =
+                'A hammer rests on the workbench.';
+            sess.entityStates.keeper.goal = 'Find a hammer.';
+            sess.entityStates.keeper.goalStatus = 'active';
+            sess.entityStates.keeper.goalActionProposal = null;
+            sess.entityStates.keeper.goalBlockedReason = '';
+            state.globalSettings.apiProvider = 'local';
+            state.globalSettings.localBaseUrl = 'http://127.0.0.1:11434/v1';
+            const localObjectEvidence = buildWorldAgentDigest(world, sess)
+                .includes('object_evidence');
+            state.globalSettings.localBaseUrl = 'https://unknown.example.invalid/v1';
+            const remoteLocalObjectEvidence = buildWorldAgentDigest(world, sess)
+                .includes('object_evidence');
+            state.globalSettings.apiProvider = 'custom';
+            const customObjectEvidence = buildWorldAgentDigest(world, sess)
+                .includes('object_evidence');
+            state.globalSettings.apiProvider = previousProvider;
+            state.globalSettings.localBaseUrl = previousLocalBase;
             return { blocked, accept, acquired, opened, arrived, repeat, unknown, forged,
                 scoutChoice: scoutChoice.outcomes[0].outcome,
                 scoutEffect: sess.entityStates.scout.goalActionProposal?.effect?.type,
                 hidden, digestHasPersonas: digest.includes('Careful and patient.')
-                    && digest.includes('Impatient and curious.'), acquiredFreeItem };
+                    && digest.includes('Impatient and curious.'), acquiredFreeItem,
+                discoveryChoice, discoveryLedger, discovered: discovered.length,
+                benchOptions, benchForgery, localObjectEvidence,
+                remoteLocalObjectEvidence, customObjectEvidence };
         });
         assert.equal(result.blocked.location, 'store');
         assert.equal(result.blocked.status, 'active');
@@ -132,6 +193,15 @@ const root = path.resolve(__dirname, '..');
         assert.equal(result.digestHasPersonas, true);
         assert(result.acquiredFreeItem.inventory.length);
         assert.equal(result.acquiredFreeItem.location, 'store');
+        assert.equal(result.discoveryChoice, 'succeeded');
+        assert.equal(result.discoveryLedger.length, 1);
+        assert.equal(result.discovered, result.discoveryLedger[0].success ? 1 : 0);
+        assert.equal(result.benchForgery, false);
+        assert(result.benchOptions.some(item => item.effect.payload.anchor_id === 'bench'
+            && item.effect.payload.to_id === 'atelier'));
+        assert.equal(result.localObjectEvidence, true);
+        assert.equal(result.remoteLocalObjectEvidence, false);
+        assert.equal(result.customObjectEvidence, false);
         console.log('PASS free NPC goals: blocked move, simulated agent choice, item, door, arrival, reload, idempotence, unknown place');
     } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

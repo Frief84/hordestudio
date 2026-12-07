@@ -1108,7 +1108,7 @@
                                 <h2>Items &amp; Objects</h2>
                                 <button id="add-item-btn" class="btn btn-primary">+ New Item</button>
                             </div>
-                            <p>Keep possessions, evidence, equipment and notable objects separate from the cast. Items still use stable canon links.</p>
+                            <p>Authored objects and world instances appear here with their stable IDs. Instances found during play stay in their timeline and do not become catalog definitions.</p>
                         </div>
                         <div class="form-body" id="w-items-list" style="display:flex; flex-direction:column; gap:16px;"></div>
                         <div style="padding: 16px; border-top: 1px solid var(--border); display: flex; justify-content: center;">
@@ -1515,7 +1515,6 @@
                                     <label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" data-rule-module="health"> Health & defeat</label>
                                     <label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" data-rule-module="conditions"> Conditions & injuries</label>
                                     <label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" data-rule-module="checks"> Dice checks</label>
-                                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" data-rule-module="inventory"> Inventory</label>
                                     <label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" data-rule-module="equipment"> Equipment &amp; item bonuses</label>
                                     <label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" data-rule-module="commerce"> Money & commerce</label>
                                     <label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" data-rule-module="quests"> Quest engine</label>
@@ -1543,7 +1542,10 @@
                                         <label style="font-size:0.7rem; opacity:0.7;">Equipment Slots</label>
                                         <input id="w-rules-equipment-slots" class="form-input" placeholder="head, body, main-hand, off-hand, accessory">
                                         <div class="form-hint">Weapons, armor, clothing and tools may add check, stat or skill bonuses while equipped.</div>
-                                        <div class="world-item-library-head"><strong>World item library</strong><button id="w-rules-add-item" class="btn btn-ghost btn-small" type="button">+ New item</button></div>
+                                    </div>
+                                    <div style="grid-column:1/-1;">
+                                        <div class="world-item-library-head"><strong>Reusable item definitions</strong><button id="w-rules-add-item" class="btn btn-ghost btn-small" type="button">+ New item</button></div>
+                                        <p class="form-hint">Optional reusable definitions. Objects discovered during play remain world instances and do not enter this catalog automatically.</p>
                                         <div id="w-rules-item-catalog" class="world-item-catalog"></div>
                                     </div>
                                     <div data-rule-detail="commerce">
@@ -1551,11 +1553,11 @@
                                         <input id="w-rules-currency-name" class="form-input" maxlength="60" placeholder="gold">
                                     </div>
                                 </div>
-                                <div class="form-hint" style="margin-top:10px;">Core movement, memory, world canon, and NPC identity always remain active. Every mechanical module above is optional and can be changed later without deleting its saved data.</div>
+                                <div class="form-hint" style="margin-top:10px;">World Inventory System, movement, memory, world canon, and NPC identity are always active. The listed game mechanics are optional and can be changed later without deleting saved data.</div>
                             </div>
 
                             <div class="form-section"><label class="sandbox-toggle-card"><input id="w-universal-checks-enabled" type="checkbox"><span><strong>Enable Rule Checks</strong><small>Enable configurable skill checks, difficulty rules and optional random outcomes for this world.</small></span></label></div>
-                            <div class="form-section"><label class="sandbox-toggle-card"><input id="w-dynamic-object-discovery-enabled" type="checkbox"><span><strong>Dynamic Object Discovery</strong><small>Allow grounded ordinary objects and W20 discoveries in this world. Authored contents and plausibility always take priority.</small></span></label></div>
+                            <div class="form-section"><div class="sandbox-toggle-card"><span><strong>World Inventory System · always active</strong><small>Physical objects, ownership, contextual recognition, and Dynamic Object Discovery use the same persistent world state. World evidence, exclusions, plausibility, and applicable checks still govern discovery.</small></span></div></div>
                             <div class="form-section">
                                 <div class="world-kernel-card-head"><div><span class="vh-eyebrow">LIVING WORLDS</span><h3>Object rules</h3></div></div>
                                 <p class="form-hint">These rules constrain contextual objects that were not registered in the editor. Existing objects keep their authored behavior.</p>

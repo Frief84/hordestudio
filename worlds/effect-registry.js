@@ -102,29 +102,9 @@ technicalEffects.get('item_consume').npcAction = {
         item: step.effect.payload.item_id })
 };
 technicalEffects.get('item_introduce').npcAction = {
-    options: ({ npc, world, session, locationId }) => {
-        if (world.gameRules?.dynamicObjectDiscovery?.enabled !== true) return [];
-        const goal = String(session.entityStates?.[npc.id]?.goal || '');
-        const match = goal.match(/\b(?:find|search for|look for|suche nach|finde|suche)\s+(?:a|an|the|eine|einen|ein|der|die|das)?\s*([\p{L}\p{N} -]{3,80})/iu);
-        if (!match) return [];
-        const name = match[1].replace(/\s+(?:in|inside|from|im|in der|aus)\s+.*$/iu, '').trim();
-        if (!name || name.split(/\s+/).length > 5) return [];
-        const local = (world.entities || []).filter(item => item.interactable
-            && (session.entityStates?.[item.id]?.location || item.locationId
-                || item.startLocation) === locationId
-            && ['open', 'removed', 'cleared', 'broken'].includes(
-                session.entityStates?.[item.id]?.interactableState
-                || item.interactable.initialState));
-        if (local.length !== 1) return [];
-        const container = local[0];
-        const slug = name.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '_')
-            .replace(/^_+|_+$/g, '').slice(0, 40) || 'object';
-        const id = `discovery_${locationId}_${slug}_${session.turnCount || 1}`.slice(0, 119);
-        return [{ label: `search ${container.name || container.id} for ${name}`,
-            targetId: container.id, payload: { id, name, actor_id: npc.id,
-                location_id: locationId, container_id: container.id, cause: 'discovery' },
-            prerequisites: ['grounded_context', 'open_container', 'universal_check'] }];
-    },
+    // Free goals supply a model-proposed object name. The NPC goal handler
+    // validates it and the shared discovery reducer decides existence.
+    options: () => [],
     event: ({ step }) => ({ type: 'discovery', target_id: step.effect.payload.id,
         item: step.effect.payload.name }),
     satisfied: ({ step, world }) => world.entities?.some(item =>
@@ -164,9 +144,9 @@ technicalEffects.get('knowledge_share').npcAction = {
             && item.sourceObservationId === step.effect.payload.observation_id)
 };
 technicalEffects.get('knowledge_share').eventTypes = ['dialogue'];
-const effectModules = Object.freeze({ item_transfer: 'inventory', item_consume: 'inventory',
-    item_introduce: 'inventory',
-    npc_goal_set: 'livingWorld',
+// Physical object identity and ownership belong to every Living World. The
+// historical inventory module flag remains readable for old saved worlds.
+const effectModules = Object.freeze({ npc_goal_set: 'livingWorld',
     condition_change: 'conditions' });
 function moduleVerdict(effect, modules) {
     const module = effectModules[effect];

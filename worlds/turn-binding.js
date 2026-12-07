@@ -1116,9 +1116,13 @@ function bind(proposal, context, canonical) {
             const pickup = action.kind === 'physical'
                 && (/^(?:take|pick\s+up|grab|collect|nehme|nimm|hebe\s+auf|greife|schnappe\s+mir)\b/iu.test(phrase)
                     || !!inventoryEvent);
+            const objectEffect = ['item_transfer', 'item_consume',
+                'interactable_transition', 'contextual_object_introduce'].some(type =>
+                (action.effects?.[type] || []).length);
             const travel = ['travel', 'physical'].includes(action.kind)
-                && (/^(?:walk|go|move|travel|enter|gehe|laufe|betrete|reise)\b/iu.test(phrase)
-                    || !!movementEvent && !pickup);
+                && (!!movementEvent && !pickup
+                    || (action.effects?.actor_move || []).length
+                    || !objectEffect && /^(?:walk|go|move|travel|enter|gehe|laufe|betrete|reise)\b/iu.test(phrase));
             if (travel && action.kind === 'physical') {
                 action.kind = 'travel';
                 repairs.push({ type: 'classify_certain_travel', detail: `actions.${index}` });

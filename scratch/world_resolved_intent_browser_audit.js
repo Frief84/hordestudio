@@ -11,6 +11,11 @@ const liveModel = String(process.env.HORDE_RESOLVED_LIVE_MODEL || '').trim();
 const skipLifecycle = process.env.HORDE_RESOLVED_SKIP_LIFECYCLE === '1';
 const outputLanguage = String(process.env.HORDE_RESOLVED_LANGUAGE || 'de').trim();
 const generalized = process.env.HORDE_GENERALIZED_INTENT === '1';
+const contextualChain = process.env.HORDE_CONTEXTUAL_CHAIN === '1';
+const semanticRepair = process.env.HORDE_SEMANTIC_REPAIR === '1';
+const semanticCupOnly = process.env.HORDE_SEMANTIC_CUP_ONLY === '1';
+const semanticDirect = process.env.HORDE_SEMANTIC_DIRECT === '1';
+const legacyResolveFirst = process.env.HORDE_LEGACY_RESOLVE_FIRST === '1';
 
 const intents = {
     keyGateSpeech: { protocol: 'resolved_intent_v1', steps: [
@@ -122,7 +127,7 @@ const snippets = [
         await page.goto('https://resolved-intent.test/');
         await page.waitForFunction(() => typeof companionAgencyTimer !== 'undefined'
             && !!companionAgencyTimer);
-        const result = await page.evaluate(async ({ bound, intents, liveModel, skipLifecycle, outputLanguage, generalized }) => {
+        const result = await page.evaluate(async ({ bound, intents, liveModel, skipLifecycle, outputLanguage, generalized, contextualChain, semanticRepair, semanticCupOnly, semanticDirect, legacyResolveFirst }) => {
             clearInterval(companionAgencyTimer);
             clearInterval(companionAlwaysOnTimer);
             localStorage.setItem('horde_world_debug_enabled_v1', 'true');
@@ -151,7 +156,8 @@ const snippets = [
                     { id: 'mara', name: 'Mara', type: 'npc', startLocation: 'foyer' }
                 ],
                 kernel: { enabled: true, memoryMode: 'ledger', sceneDrafts: true,
-                    serverBindings: bound, sceneDraftProtocol: 'scene_draft_v3' },
+                    serverBindings: bound, sceneDraftProtocol: 'scene_draft_v3',
+                    ...(legacyResolveFirst ? { resolveFirst: false } : {}) },
                 hudConfig: { startTimeHours: 8, startTimeMinutes: 0, timeStep: 5 } };
             state.worlds = [world];
             state.worldInstances = { [world.id]: { sessions: [], activeSessionId: null } };
@@ -169,12 +175,20 @@ const snippets = [
             switchView('worldPlay'); renderWorldPlayState();
             const calls = [];
             const queue = [];
+            const contextualQueue = [];
             window.__resolvedIntentQueue = queue;
             const realFetch = window.fetch;
             window.fetch = async (url, options = {}) => {
                 if (String(url).includes('/chat/completions')) {
                     const body = JSON.parse(options.body || '{}');
                     calls.push(body);
+                    if (body.response_format?.json_schema?.name === 'contextual_object_resolution_v1') {
+                        const next = contextualQueue.shift();
+                        if (!next) throw new Error('missing_fixture_contextual_assessment');
+                        return new Response(JSON.stringify({ choices: [{ message: {
+                            content: JSON.stringify(next) } }] }), { status: 200,
+                            headers: { 'Content-Type': 'application/json' } });
+                    }
                     if (body.response_format?.json_schema?.name === 'resolved_intent_v1'
                         || body.messages?.[0]?.content?.startsWith('Return one JSON object matching this schema:')) {
                         if (window.__rejectStructuredFormat && body.response_format) {
@@ -187,6 +201,13 @@ const snippets = [
                             return new Response(JSON.stringify({ choices: [{ message: {
                                 content: JSON.stringify(intents.invalidFallback) } }] }),
                             { status: 200, headers: { 'Content-Type': 'application/json' } });
+                        }
+                        if (liveModel && window.__forceOtherIntent) {
+                            const initial = window.__forceOtherIntent;
+                            window.__forceOtherIntent = null;
+                            return new Response(JSON.stringify({ choices: [{ message: {
+                                content: JSON.stringify(initial) } }] }), { status: 200,
+                                headers: { 'Content-Type': 'application/json' } });
                         }
                         if (liveModel) {
                             body.model = liveModel;
@@ -253,6 +274,8 @@ const snippets = [
                 const setup = before();
                 if (liveModel && name === 'invalid_intent_fail_closed')
                     window.__forceInvalidIntent = true;
+                if (liveModel && semanticRepair && intent?.__repair && !semanticDirect)
+                    window.__forceOtherIntent = intent.initial;
                 if (!liveModel) {
                     if (intent?.__repair) queue.push(intent.initial, intent.repair);
                     else queue.push(intent);
@@ -287,6 +310,7 @@ const snippets = [
                 const callStart = calls.length;
                 console.log(`__resolved_turn_start__${name}`);
                 document.getElementById('world-user-input').value = input;
+                if (legacyResolveFirst) world.kernel.resolveFirst = false;
                 await executeWorldTurn();
                 world = state.worlds.find(item => item.id === 'resolved_intent_fixture');
                 session = getCurrentWorldSession();
@@ -306,7 +330,8 @@ const snippets = [
                     coins: session.playerStats?.coins,
                     fareLedger: safeJsonClone(session.resourceCostLedger || []),
                     receipt: safeJsonClone(session.worldTurnReceipts?.at(-1)?.receipt || null),
-                    debug: worldDebugEntries(world, session)[0],
+                    debug: liveModel && semanticCupOnly ? null
+                        : worldDebugEntries(world, session)[0],
                     callKinds: calls.slice(callStart).map(body => body.response_format?.json_schema?.name
                         || (body.max_tokens === 240 ? 'narration' : 'other')),
                     intentResponses: calls.slice(callStart)
@@ -328,6 +353,134 @@ const snippets = [
                 }
                 delete window.__intentTransportFault;
                 state.globalSettings.localGenerationTimeoutSeconds = savedTimeout;
+            }
+            if (semanticRepair) {
+                world.entities.find(entity => entity.id === 'brass_key').aliases = ['Messingschlüssel'];
+                world.entities.push({ id: 'wooden_stand', name: 'Wooden stand',
+                    aliases: ['Holzständer'], type: 'object', locationId: 'foyer' });
+                session.entityStates.wooden_stand = { location: 'foyer' };
+                const cases = [
+                    { input: 'I take the brass key and place it on the wooden stand.',
+                        first: 'I take the brass key',
+                        second: 'and place it on the wooden stand.' },
+                    { input: 'Ich nehme den Messingschlüssel und lege ihn auf den Holzständer.',
+                        first: 'Ich nehme den Messingschlüssel',
+                        second: 'und lege ihn auf den Holzständer.' },
+                    { input: 'Ich nehme eine der Tassen vom Holztisch und stelle sie auf die Anrichte direkt neben die Gießkanne.',
+                        first: 'Ich nehme eine der Tassen vom Holztisch',
+                        second: 'und stelle sie auf die Anrichte direkt neben die Gießkanne.',
+                        itemId: 'cups', anchorId: 'sideboard', fromAnchorId: 'table' }
+                ];
+                const repaired = [];
+                for (const [index, item] of (semanticCupOnly ? cases.slice(2) : cases).entries()) {
+                    if (item.itemId === 'cups') {
+                        world.entities.push(
+                            { id: 'cups', name: 'Tassen', aliases: ['Tasse'],
+                                type: 'item', locationId: 'foyer', quantity: 3 },
+                            { id: 'table', name: 'Holztisch', type: 'object', locationId: 'foyer' },
+                            { id: 'sideboard', name: 'Anrichte', type: 'object', locationId: 'foyer' },
+                            { id: 'watering_can', name: 'Gießkanne', type: 'item', locationId: 'foyer' });
+                        session.entityStates.cups = { location: 'foyer', quantity: 3,
+                            anchorId: 'table', spatialRelation: 'on' };
+                        session.entityStates.table = { location: 'foyer' };
+                        session.entityStates.sideboard = { location: 'foyer' };
+                        session.entityStates.watering_can = { location: 'foyer',
+                            anchorId: 'sideboard', spatialRelation: 'on' };
+                    } else session.entityStates.brass_key = { location: 'foyer' };
+                    session.inventory = [];
+                    const turn = await doTurn(`semantic_repair_${index}`, item.input,
+                        { __repair: true,
+                            initial: { protocol: 'resolved_intent_v1', steps: [
+                                { source_quote: item.input, kind: 'other' }] },
+                            repair: { protocol: 'resolved_intent_v1', steps: [
+                                { source_quote: item.first, kind: 'transfer',
+                                    operation: 'take', item_id: item.itemId || 'brass_key',
+                                    ...(item.fromAnchorId ? { from_anchor_id: item.fromAnchorId,
+                                        quantity: 1 } : {}) },
+                                { source_quote: item.second, kind: 'transfer',
+                                    operation: 'drop', item_id: item.itemId || 'brass_key',
+                                    anchor_id: item.anchorId || 'wooden_stand', relation: 'on' }
+                            ] } });
+                    repaired.push({ turn, stock: item.itemId === 'cups',
+                        state: safeJsonClone(session.entityStates[item.itemId || 'brass_key']),
+                        placed: item.itemId === 'cups' ? safeJsonClone((world.entities || [])
+                            .filter(entity => entity.splitFromId === 'cups')
+                            .map(entity => ({ id: entity.id,
+                                state: session.entityStates[entity.id] }))) : [] });
+                }
+                const unsupportedInput = 'I transform the brass key into a star.';
+                const unsupported = liveModel ? null : await doTurn('unsupported_other', unsupportedInput,
+                    { __repair: true,
+                        initial: { protocol: 'resolved_intent_v1', steps: [
+                            { source_quote: unsupportedInput, kind: 'other' }] },
+                        repair: { protocol: 'resolved_intent_v1', steps: [
+                            { source_quote: unsupportedInput, kind: 'other' }] } });
+                let disabledInventory = null;
+                if (!liveModel && bound) {
+                    world.gameRules.modules.inventory = false;
+                    normalizeWorldGameRules(world);
+                    const itemBefore = safeJsonClone(session.entityStates.brass_key);
+                    const inventoryBefore = safeJsonClone(session.inventory);
+                    const input = 'Ich nehme den Messingschlüssel.';
+                    const deniedTurn = await doTurn('disabled_inventory', input,
+                        { protocol: 'resolved_intent_v1', steps: [{ source_quote: input,
+                            kind: 'transfer', operation: 'take', item_id: 'brass_key' }] });
+                    disabledInventory = { ...deniedTurn, itemBefore, inventoryBefore,
+                        itemAfter: safeJsonClone(session.entityStates.brass_key) };
+                }
+                return { semanticRepair: { repaired, unsupported, disabledInventory,
+                    finalState: safeJsonClone(session.entityStates.brass_key) } };
+            }
+            if (contextualChain) {
+                world.locations[0].description = 'A brass lever and a ceramic tile lie in the foyer.';
+                world.entities.push({ id: 'bench', name: 'Bench', type: 'object',
+                    locationId: 'foyer' });
+                session.entityStates.bench = { location: 'foyer' };
+                const text = 'I close the brass lever, then move the ceramic tile onto the bench.';
+                const quote = world.locations[0].description;
+                const assessment = (source_quote, name, kind, operation, desired_state) => ({
+                    source_quote, name, concept_key: name, classification: 'established',
+                    kind, operation, desired_state, place_fit: 'strong', technology_level: 0,
+                    supernatural: false, special: false, evidence_id: 'author_location_foyer',
+                    evidence_quote: quote, evidence_relation: 'direct',
+                    evidence_term: name, rule_id: '', response: '' });
+                contextualQueue.push(
+                    assessment('I close the brass lever', 'brass lever',
+                        'interactable', 'manipulate', 'closed'),
+                    assessment('then move the ceramic tile onto the bench.', 'ceramic tile',
+                        'item', 'take', ''));
+                const requested = { protocol: 'resolved_intent_v1', steps: [
+                    { source_quote: 'I close the brass lever', kind: 'interaction',
+                        operation: 'close', target_id: 'brass lever' },
+                    { source_quote: 'then move the ceramic tile onto the bench.',
+                        kind: 'transfer', operation: 'move', item_id: 'ceramic tile',
+                        anchor_id: 'bench', relation: 'on',
+                        depends_on: [{ step_index: 0, outcome: 'succeeded' }] }
+                ] };
+                const turn = await doTurn('contextual_chain', text, requested);
+                world.locations[0].description += ' A silver token rests beside a stone plinth.';
+                const secondText = 'Move the silver token onto the stone plinth.';
+                const secondQuote = world.locations[0].description;
+                contextualQueue.push(
+                    { ...assessment(secondText, 'silver token', 'item', 'take', ''),
+                        evidence_quote: secondQuote },
+                    { ...assessment(secondText, 'stone plinth', 'interactable', 'search', ''),
+                        evidence_quote: secondQuote });
+                const sameStep = await doTurn('contextual_same_step', secondText,
+                    { protocol: 'resolved_intent_v1', steps: [{ source_quote: secondText,
+                        kind: 'transfer', operation: 'move', item_id: 'silver token',
+                        anchor_id: 'stone plinth', relation: 'on' }] });
+                const reuseText = 'Open the brass lever.';
+                const reused = await doTurn('contextual_reuse', reuseText,
+                    { protocol: 'resolved_intent_v1', steps: [{ source_quote: reuseText,
+                        kind: 'interaction', operation: 'open', target_id: 'brass lever' }] });
+                return { contextual: { turn,
+                    sameStep,
+                    reused,
+                    objects: world.entities.filter(entity => entity.contextualOrigin)
+                        .map(entity => ({ id: entity.id, name: entity.name,
+                            state: session.entityStates[entity.id] })),
+                    remainingAssessments: contextualQueue.length } };
             }
             if (generalized) {
                 const requireCheck = (condition, detail) => { if (!condition) throw new Error(detail); };
@@ -656,7 +809,9 @@ const snippets = [
                 parallel, rollback, calls: calls.length,
                 projectorFixtures: { key: keyProjectFixture, blocked: blockedProjectFixture },
                 pageErrors: [] };
-        }, { bound, intents, liveModel, skipLifecycle, outputLanguage, generalized });
+        }, { bound, intents, liveModel, skipLifecycle, outputLanguage,
+            generalized, contextualChain, semanticRepair, semanticCupOnly, semanticDirect,
+            legacyResolveFirst });
         if (process.env.HORDE_RESOLVED_RESULT_PATH)
             fs.writeFileSync(path.resolve(process.env.HORDE_RESOLVED_RESULT_PATH),
                 JSON.stringify({ model: liveModel || null, bound, result }, null, 2));
@@ -667,6 +822,93 @@ const snippets = [
             JSON.stringify({ model: liveModel, bound, result }, null, 2));
         }
         assert.deepEqual(errors, []);
+        if (semanticRepair) {
+            for (const { turn, state, stock, placed } of result.semanticRepair.repaired) {
+                assert.deepEqual(turn.status, ['succeeded', 'succeeded'], JSON.stringify(turn));
+                assert.equal(turn.receipt?.confirmed_effects?.filter(effect =>
+                    effect.type === 'item_transfer').length, 2, JSON.stringify(turn));
+                if (stock) {
+                    assert.equal(state.quantity, 2, JSON.stringify(state));
+                    assert.equal(state.anchorId, 'table', JSON.stringify(state));
+                    assert.equal(placed.length, 1, JSON.stringify(placed));
+                    assert.equal(placed[0].state.anchorId, 'sideboard', JSON.stringify(placed));
+                    assert.equal(placed[0].state.spatialRelation, 'on', JSON.stringify(placed));
+                    assert.equal(turn.receipt.confirmed_effects[1].resolved_item_id,
+                        placed[0].id, JSON.stringify(turn.receipt.confirmed_effects));
+                } else assert.equal(state.anchorId, 'wooden_stand', JSON.stringify(state));
+                const interpretationCalls = turn.callKinds.filter(kind =>
+                    kind === 'resolved_intent_v1').length;
+                if (semanticDirect) assert(interpretationCalls >= 1 && interpretationCalls <= 3);
+                else assert(interpretationCalls >= 2 && interpretationCalls <= 3);
+                if (legacyResolveFirst) {
+                    assert.equal(turn.debug?.pathConfig?.savedResolveFirst, false);
+                    assert.equal(turn.debug?.pathConfig?.resolveFirst, true);
+                    assert(!turn.callKinds.includes('scene_draft_v3'),
+                        'Legacy setting bypassed canonical intent execution');
+                }
+            }
+            if (!liveModel) {
+                assert.deepEqual(result.semanticRepair.unsupported.receipt?.confirmed_effects, []);
+                assert.equal(result.semanticRepair.unsupported.debug?.intentValidation?.accepted, false);
+                if (bound) {
+                    const denied = result.semanticRepair.disabledInventory;
+                    assert(!denied.receipt?.confirmed_effects?.some(effect =>
+                        effect.type === 'item_transfer'));
+                    assert.match(denied.text, /Modul inventory.*deaktiviert/u);
+                    assert.equal(denied.receipt?.action_resolution?.status, 'blocked');
+                    assert.equal(denied.receipt?.action_results?.[0]?.outcome, 'blocked');
+                    assert.deepEqual(denied.itemAfter, denied.itemBefore);
+                    assert.deepEqual(denied.inventory, denied.inventoryBefore);
+                }
+            }
+            const stockTurn = result.semanticRepair.repaired.find(entry => entry.stock);
+            if (stockTurn) {
+                await page.reload({ waitUntil: 'domcontentloaded', timeout: 60000 });
+                await page.waitForFunction(() => getCurrentWorldSession()?.worldTurnReceipts?.length >= 1);
+                const persisted = await page.evaluate(() => {
+                    const world = state.worlds.find(item => item.id === 'resolved_intent_fixture');
+                    const session = getCurrentWorldSession();
+                    const split = world.entities.find(entity => entity.splitFromId === 'cups');
+                    return { stock: session.entityStates.cups,
+                        splitId: split?.id, splitState: session.entityStates[split?.id] };
+                });
+                assert.equal(persisted.stock.quantity, 2);
+                assert.equal(persisted.splitId, stockTurn.placed[0].id);
+                assert.equal(persisted.splitState.anchorId, 'sideboard');
+                assert.equal(persisted.splitState.spatialRelation, 'on');
+            }
+            console.log(`PASS semantic intent repair (${bound ? 'server' : 'local'} binding): ${semanticCupOnly ? 'original cup request' : 'DE/EN compound transfers and cup request'}${liveModel ? semanticDirect ? ' with direct real model' : ' with real model repair' : ' plus unsupported operation'}`);
+            return;
+        }
+        if (contextualChain) {
+            assert.deepEqual(result.contextual.turn.status, ['succeeded', 'succeeded'],
+                JSON.stringify(result.contextual));
+            assert.deepEqual(result.contextual.sameStep.status, ['succeeded'],
+                JSON.stringify(result.contextual));
+            assert.deepEqual(result.contextual.reused.status, ['succeeded'],
+                JSON.stringify(result.contextual));
+            assert.equal(result.contextual.objects.length, 4, JSON.stringify(result.contextual));
+            assert.equal(result.contextual.objects.find(item => item.name === 'brass lever')
+                ?.state.interactableState, 'open');
+            assert.equal(result.contextual.objects.find(item => item.name === 'ceramic tile')
+                ?.state.anchorId, 'bench');
+            assert.equal(result.contextual.objects.find(item => item.name === 'silver token')
+                ?.state.anchorId, result.contextual.objects.find(item =>
+                    item.name === 'stone plinth')?.id);
+            assert.equal(result.contextual.remainingAssessments, 0);
+            await page.reload({ waitUntil: 'domcontentloaded', timeout: 60000 });
+            await page.waitForFunction(() => getCurrentWorldSession()?.worldTurnReceipts?.length >= 3);
+            const persisted = await page.evaluate(() => {
+                const world = state.worlds.find(item => item.id === 'resolved_intent_fixture');
+                const session = getCurrentWorldSession();
+                return (world?.entities || []).filter(item => item.contextualOrigin)
+                    .map(item => ({ id: item.id, name: item.name,
+                        state: session.entityStates?.[item.id] }));
+            });
+            assert.deepEqual(persisted, result.contextual.objects);
+            console.log('PASS contextual browser turns: compound actions, multiple references, reuse, save/reload');
+            return;
+        }
         if (generalized) {
             assert.equal(result.generalized, true);
             assert.equal(result.results.length, 8);

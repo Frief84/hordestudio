@@ -2,6 +2,8 @@
  * This module has no model, DOM, storage or mutation dependencies. */
 (function (root) {
 'use strict';
+const discoveryApi = typeof module !== 'undefined' && module.exports
+    ? require('./dynamic-object-discovery') : root.HordeDynamicObjectDiscovery;
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const key = value => String(value || '').normalize('NFKC').toLocaleLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
@@ -55,10 +57,24 @@ function objectiveText(message) {
 function evidence(world, session, locationId) {
     const place = (world?.locations || []).find(entry => entry.id === locationId);
     const result = [];
+    // World-level prose is evidence for this place only when it names the
+    // place. A global mention alone must not materialize an item everywhere.
+    const worldText = String(world?.description || '');
+    const scopedWorldText = place?.name ? worldText
+        .split(/(?<=[.!?…])\s+|\n+/u)
+        .filter(sentence => sentence.toLocaleLowerCase().includes(
+            String(place.name).toLocaleLowerCase())).join(' ') : '';
+    if (scopedWorldText)
+        result.push({ id: `author_world_${locationId}`, source: 'author',
+            text: scopedWorldText.slice(0, 4000) });
     if (place?.description) result.push({ id: `author_location_${locationId}`,
         source: 'author', text: String(place.description).slice(0, 4000) });
     if (place?.appearance) result.push({ id: `author_appearance_${locationId}`,
         source: 'author', text: String(place.appearance).slice(0, 4000) });
+    for (const [field, text] of [['sceneText', place?.sceneText],
+        ['roomDescription', place?.roomDescription]]) if (text)
+        result.push({ id: `author_${field}_${locationId}`, source: 'author',
+            text: String(text).slice(0, 4000) });
     for (const [index, event] of (session?.turnEvents || []).slice(-100).entries())
         if (event?.committed === true && event.location_id === locationId
             && ['discovery', 'environment', 'interaction', 'inventory'].includes(event.type))
@@ -100,7 +116,7 @@ function schema() {
             response: { type: 'string', maxLength: 1200 }
         } };
 }
-function resolve(proposal, { input, world, session, locationId, target }) {
+function resolve(proposal, { input, world, session, locationId, target, allowedEvidence }) {
     const denied = (reason, status = 'unknown') => ({ status, reason });
     if (!object(proposal) || typeof proposal.source_quote !== 'string'
         || !proposal.source_quote.trim() || !String(input).includes(proposal.source_quote)
@@ -114,12 +130,44 @@ function resolve(proposal, { input, world, session, locationId, target }) {
         return denied('invalid_semantic_assessment');
     const place = (world?.locations || []).find(entry => entry.id === locationId);
     if (!place) return denied('unknown_location');
+    const identity = `${world.id}|${session.id}|${locationId}|${key(proposal.concept_key)}`;
+    const contextualId = `ctx_${hash(identity)}`;
+    const previouslyMaterialized = (world?.entities || []).find(entry => entry.id === contextualId);
+    if (previouslyMaterialized) {
+        if (!previouslyMaterialized.contextualOrigin)
+            return denied('contextual_id_collision', 'ambiguous');
+        const state = session?.entityStates?.[contextualId] || {};
+        if (state.expired || state.quantity === 0) return denied('object_no_longer_present', 'absent');
+        if (proposal.existing_id === contextualId
+            || [proposal.name, target].some(label => [previouslyMaterialized.name,
+                ...(previouslyMaterialized.aliases || [])].some(name => key(label) === key(name))))
+            return { status: 'existing', objectId: contextualId,
+                name: previouslyMaterialized.name, kind: previouslyMaterialized.type };
+        return denied('possible_existing_alias', 'ambiguous');
+    }
     const entities = (world?.entities || []).filter(entry => entry.id && entry.name
         && ['item', 'interactable'].includes(entry.type)
-        && (session?.entityStates?.[entry.id]?.location || entry.locationId
-            || entry.startLocation) === locationId);
+        && (Object.hasOwn(session?.entityStates?.[entry.id] || {}, 'location')
+            ? session.entityStates[entry.id].location : entry.locationId
+                || entry.startLocation) === locationId
+        && session?.entityStates?.[entry.id]?.quantity !== 0);
     const named = entities.filter(entry => [entry.name, ...(entry.aliases || [])]
         .some(label => key(label) === key(proposal.name) || key(label) === key(target)));
+    const movedFromHere = (world?.entities || []).filter(entry => entry.id
+        && ['item', 'interactable'].includes(entry.type)
+        && (entry.sceneOrigin || entry.locationId || entry.startLocation) === locationId
+        && Object.hasOwn(session?.entityStates?.[entry.id] || {}, 'location')
+        && session.entityStates[entry.id].location !== locationId
+        && session.entityStates[entry.id].quantity !== 0
+        && [entry.name, ...(entry.aliases || [])].some(label =>
+            key(label) === key(proposal.name) || key(label) === key(target)));
+    if (movedFromHere.length > 1) return denied('ambiguous_existing_object', 'ambiguous');
+    if (movedFromHere.length && named.length && !proposal.existing_id)
+        return denied('ambiguous_existing_object', 'ambiguous');
+    if (movedFromHere.length === 1 && (!named.length
+        || proposal.existing_id === movedFromHere[0].id)) return { status: 'existing',
+        objectId: movedFromHere[0].id, name: movedFromHere[0].name,
+        kind: movedFromHere[0].type };
     const exact = proposal.existing_id
         ? entities.filter(entry => entry.id === proposal.existing_id) : named;
     if (exact.length > 1 || named.length > 1 && !proposal.existing_id)
@@ -146,7 +194,15 @@ function resolve(proposal, { input, world, session, locationId, target }) {
     const exception = policy.exceptions.find(matchesRule);
     if (proposal.classification === 'ambiguous') return denied('ambiguous_object', 'ambiguous');
     if (proposal.classification === 'incompatible') return denied('world_incompatible', 'excluded');
-    const sources = evidence(world, session, locationId);
+    const allSources = evidence(world, session, locationId);
+    // NPC proposals may cite only the small, currently perceivable excerpts
+    // supplied for that actor. The original source must still contain each
+    // excerpt, so an old packet cannot establish a changed description.
+    const sources = Array.isArray(allowedEvidence) ? allSources.flatMap(entry =>
+        allowedEvidence.filter(scope => scope?.id === entry.id
+            && typeof scope.text === 'string' && scope.text.trim()
+            && entry.text.includes(scope.text))
+            .map(scope => ({ ...entry, text: scope.text }))) : allSources;
     const cited = sources.find(entry => entry.id === proposal.evidence_id
         && typeof proposal.evidence_quote === 'string'
         && proposal.evidence_quote.trim()
@@ -179,14 +235,25 @@ function resolve(proposal, { input, world, session, locationId, target }) {
     // A new ordinary object is a possibility, not a player entitlement. The
     // stable decision prevents rerolling the same request across turns.
     const concept = key(proposal.concept_key);
-    const identity = `${world.id}|${session.id}|${locationId}|${concept}`;
     const prior = session?.contextualObjectDecisions?.[identity];
+    const discoveryConcept = discoveryApi?.concept(proposal.name,
+        [world?.description, place.description].join(' '));
+    const discoveryLedger = session?.discoveryDecisions || {};
+    const discoveryContext = [world?.description, place.description].join(' ');
+    const priorDiscovery = discoveryApi?.previousDecision(discoveryLedger,
+        locationId, discoveryConcept, discoveryContext)
+        || discoveryApi?.previousDecision(discoveryLedger,
+            locationId, discoveryConcept, discoveryContext, true);
+    if (!established && priorDiscovery?.success === false)
+        return denied('previous_discovery_not_found', 'absent');
+    if (!established && priorDiscovery?.success === true)
+        return denied('prior_discovery_instance_unavailable', 'ambiguous');
     const chance = proposal.place_fit === 'strong' ? 0.85 : 0.5;
     const present = established || !!exception || prior?.present === true
         || (!prior && parseInt(hash(identity), 36) / 0x100000000 < chance);
     if (!present) return denied('ordinary_object_not_found', 'absent');
     return { status: established ? 'established' : 'plausible',
-        objectId: `ctx_${hash(identity)}`, name: proposal.name.trim(),
+        objectId: contextualId, name: proposal.name.trim(),
         concept, kind: proposal.kind, operation: proposal.operation,
         desiredState: String(proposal.desired_state || '').trim(),
         response: String(proposal.response || '').trim().slice(0, 1200),
