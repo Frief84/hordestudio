@@ -16,6 +16,15 @@ const semanticRepair = process.env.HORDE_SEMANTIC_REPAIR === '1';
 const semanticCupOnly = process.env.HORDE_SEMANTIC_CUP_ONLY === '1';
 const semanticDirect = process.env.HORDE_SEMANTIC_DIRECT === '1';
 const legacyResolveFirst = process.env.HORDE_LEGACY_RESOLVE_FIRST === '1';
+const lw029 = process.env.HORDE_LW029 === '1';
+const lw029World = lw029 ? JSON.parse(fs.readFileSync(
+    process.env.HORDE_LW029_WORLD_PATH || path.join(__dirname, 'lw029_apfelbaum.horde_world'),
+    'utf8')) : null;
+const lw029Registered = process.env.HORDE_LW029_REGISTERED === '1';
+const lw029Assert = process.env.HORDE_LW029_ASSERT === '1';
+const lw029Input = process.env.HORDE_LW029_INPUT
+    || 'Ich nehme eine der Tassen vom Holztisch und stelle sie auf die Anrichte neben die Gießkanne.';
+const localModelBase = process.env.HORDE_LW029_OLLAMA_BASE || 'http://127.0.0.1:11434';
 
 const intents = {
     keyGateSpeech: { protocol: 'resolved_intent_v1', steps: [
@@ -71,10 +80,21 @@ const snippets = [
 ];
 
 (async () => {
-    if (liveModel) await require('../worlds/model-client').prepareLocalModel({
-        url: 'http://127.0.0.1:11434/v1/chat/completions', model: liveModel,
-        signal: AbortSignal.timeout(180000), onLoading: () => console.log(`Loading ${liveModel}`)
-    });
+    if (liveModel) {
+        if (localModelBase.endsWith(':11434')) await require('../worlds/model-client').prepareLocalModel({
+            url: `${localModelBase}/v1/chat/completions`, model: liveModel,
+            signal: AbortSignal.timeout(180000), onLoading: () => console.log(`Loading ${liveModel}`)
+        });
+        else {
+            console.log(`Loading ${liveModel} on isolated Ollama`);
+            const response = await fetch(`${localModelBase}/api/chat`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ model: liveModel, messages: [], stream: false }),
+                signal: AbortSignal.timeout(300000)
+            });
+            if (!response.ok) throw new Error(`Ollama load failed: ${response.status}`);
+        }
+    }
     const browser = await chromium.launch(launchOptions);
     try {
         const context = await browser.newContext();
@@ -83,7 +103,7 @@ const snippets = [
             if ((url.hostname === 'resolved-intent.test' && url.pathname === '/ollama-proxy')
                 || (liveModel && url.pathname.includes('/chat/completions'))) {
                 try {
-                    const response = await fetch('http://127.0.0.1:11434/v1/chat/completions', {
+                    const response = await fetch(`${localModelBase}/v1/chat/completions`, {
                         method: 'POST', headers: { 'content-type': 'application/json' },
                         signal: AbortSignal.timeout(60000), body: route.request().postData()
                     });
@@ -127,7 +147,7 @@ const snippets = [
         await page.goto('https://resolved-intent.test/');
         await page.waitForFunction(() => typeof companionAgencyTimer !== 'undefined'
             && !!companionAgencyTimer);
-        const result = await page.evaluate(async ({ bound, intents, liveModel, skipLifecycle, outputLanguage, generalized, contextualChain, semanticRepair, semanticCupOnly, semanticDirect, legacyResolveFirst }) => {
+        const result = await page.evaluate(async ({ bound, intents, liveModel, skipLifecycle, outputLanguage, generalized, contextualChain, semanticRepair, semanticCupOnly, semanticDirect, legacyResolveFirst, lw029, lw029World, lw029Registered, lw029Input }) => {
             clearInterval(companionAgencyTimer);
             clearInterval(companionAlwaysOnTimer);
             localStorage.setItem('horde_world_debug_enabled_v1', 'true');
@@ -159,14 +179,39 @@ const snippets = [
                     serverBindings: bound, sceneDraftProtocol: 'scene_draft_v3',
                     ...(legacyResolveFirst ? { resolveFirst: false } : {}) },
                 hudConfig: { startTimeHours: 8, startTimeMinutes: 0, timeStep: 5 } };
+            if (lw029) {
+                world = safeJsonClone(lw029World);
+                world.model = liveModel;
+                world.outputLanguage = outputLanguage;
+                world.kernel = { ...(world.kernel || {}), enabled: true,
+                    sceneDrafts: true, serverBindings: bound,
+                    sceneDraftProtocol: 'scene_draft_v3' };
+                if (lw029Registered) world.entities.push(
+                    { id: 'cups', name: 'Tassen', aliases: ['Tasse'], type: 'item',
+                        locationId: 'loc_kueche', quantity: 3 },
+                    { id: 'table', name: 'Holztisch', type: 'object', locationId: 'loc_kueche' },
+                    { id: 'sideboard', name: 'Anrichte', type: 'object', locationId: 'loc_kueche' },
+                    { id: 'watering_can', name: 'Gießkanne', type: 'item',
+                        locationId: 'loc_kueche' });
+            }
             state.worlds = [world];
             state.worldInstances = { [world.id]: { sessions: [], activeSessionId: null } };
             state.activeWorldId = world.id;
             let session = prepareCurrentWorldSession();
             session.setupComplete = true;
-            session.playerLocation = 'foyer';
+            session.playerLocation = lw029 ? 'loc_kueche' : 'foyer';
             session.entityStates ||= {};
-            session.entityStates.mara = { location: 'foyer' };
+            if (lw029) {
+                session.entityStates.player = { location: 'loc_kueche' };
+                if (lw029Registered) Object.assign(session.entityStates, {
+                    cups: { location: 'loc_kueche', quantity: 3,
+                        anchorId: 'table', spatialRelation: 'on' },
+                    table: { location: 'loc_kueche' },
+                    sideboard: { location: 'loc_kueche' },
+                    watering_can: { location: 'loc_kueche', anchorId: 'sideboard',
+                        spatialRelation: 'on' }
+                });
+            } else session.entityStates.mara = { location: 'foyer' };
             session.playerStats = { coins: 5 };
             const setLocation = id => {
                 session.playerLocation = id;
@@ -182,7 +227,7 @@ const snippets = [
                 if (String(url).includes('/chat/completions')) {
                     const body = JSON.parse(options.body || '{}');
                     calls.push(body);
-                    if (body.response_format?.json_schema?.name === 'contextual_object_resolution_v1') {
+                    if (!liveModel && body.response_format?.json_schema?.name === 'contextual_object_resolution_v1') {
                         const next = contextualQueue.shift();
                         if (!next) throw new Error('missing_fixture_contextual_assessment');
                         return new Response(JSON.stringify({ choices: [{ message: {
@@ -246,10 +291,13 @@ const snippets = [
                     }
                     if (liveModel) {
                         body.model = liveModel;
-                        return realFetch('https://resolved-intent.test/ollama-proxy', {
+                        const response = await realFetch('https://resolved-intent.test/ollama-proxy', {
                             method: 'POST', headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify(body)
                         });
+                        try { calls[calls.length - 1].resolvedIntentResponse = await response.clone().json(); }
+                        catch { calls[calls.length - 1].resolvedIntentResponse = { status: response.status }; }
+                        return response;
                     }
                     if (window.__sceneDraftProposal) {
                         const draft = window.__sceneDraftProposal;
@@ -312,7 +360,7 @@ const snippets = [
                 document.getElementById('world-user-input').value = input;
                 if (legacyResolveFirst) world.kernel.resolveFirst = false;
                 await executeWorldTurn();
-                world = state.worlds.find(item => item.id === 'resolved_intent_fixture');
+                world = state.worlds.find(item => item.id === (lw029 ? lw029World.id : 'resolved_intent_fixture'));
                 session = getCurrentWorldSession();
                 const msg = session.history.at(-1);
                 console.log(`__resolved_turn_done__${name}`);
@@ -330,6 +378,7 @@ const snippets = [
                     coins: session.playerStats?.coins,
                     fareLedger: safeJsonClone(session.resourceCostLedger || []),
                     receipt: safeJsonClone(session.worldTurnReceipts?.at(-1)?.receipt || null),
+                    callAudit: safeJsonClone(msg?.callAudit || {}),
                     debug: liveModel && semanticCupOnly ? null
                         : worldDebugEntries(world, session)[0],
                     callKinds: calls.slice(callStart).map(body => body.response_format?.json_schema?.name
@@ -338,6 +387,20 @@ const snippets = [
                         .filter(body => body.resolvedIntentResponse)
                         .map(body => body.resolvedIntentResponse?.choices?.[0]?.message?.content || null) };
             };
+            if (lw029) {
+                const turn = await doTurn('lw029_apfelbaum', lw029Input, null);
+                const request = calls.find(call => call.response_format?.json_schema?.name
+                    === 'resolved_intent_v1');
+                const responseSummary = calls.map(call => ({
+                    kind: call.response_format?.json_schema?.name || 'narration',
+                    content: call.resolvedIntentResponse?.choices?.[0]?.message?.content || null
+                }));
+                return { lw029: { turn, systemPrompt: request?.messages?.map(message =>
+                    message.role === 'system' ? message.content : null).filter(Boolean),
+                    userPrompt: request?.messages?.find(message => message.role === 'user')?.content,
+                    responses: responseSummary, entityStates: safeJsonClone(session.entityStates),
+                    entities: safeJsonClone(world.entities) } };
+            }
             if (!liveModel) {
                 const savedTimeout = state.globalSettings.localGenerationTimeoutSeconds;
                 for (const fault of ['network', 'timeout', 'http', 'invalid_json', 'invalid_intent_json', 'truncated']) {
@@ -811,7 +874,60 @@ const snippets = [
                 pageErrors: [] };
         }, { bound, intents, liveModel, skipLifecycle, outputLanguage,
             generalized, contextualChain, semanticRepair, semanticCupOnly, semanticDirect,
-            legacyResolveFirst });
+            legacyResolveFirst, lw029, lw029World, lw029Registered, lw029Input });
+        if (lw029) {
+            assert.deepEqual(errors, []);
+            const test = result.lw029;
+            const debug = test.turn.debug || {};
+            console.log(JSON.stringify({ bound, registered: lw029Registered,
+                language: outputLanguage, input: lw029Input,
+                references: test.userPrompt?.slice(0, 1300),
+                responses: test.responses,
+                turn: { status: test.turn.status, error: test.turn.error,
+                    text: test.turn.text, callKinds: test.turn.callKinds,
+                    intent: debug.intent, intentValidation: debug.intentValidation,
+                    audit: debug.audit && { accepted: debug.audit.accepted,
+                        rejected: debug.audit.rejected },
+                    callAudit: { resolvedIntentRepair: test.turn.callAudit?.resolvedIntentRepair,
+                        objectResolutions: test.turn.callAudit?.objectResolutions,
+                        resolvedIntentValidation: test.turn.callAudit?.resolvedIntentValidation,
+                        calls: test.turn.callAudit?.calls?.map(call => ({ kind: call.kind,
+                            outcome: call.outcome })) },
+                    effects: test.turn.receipt?.confirmed_effects?.map(effect => ({
+                        type: effect.type, result: effect.result,
+                        resolved_item_id: effect.resolved_item_id,
+                        payload: effect.payload })) },
+                entities: test.entities.map(entity => ({ id: entity.id,
+                    name: entity.name, type: entity.type, splitFromId: entity.splitFromId })),
+                entityStates: Object.fromEntries(Object.entries(test.entityStates)
+                    .filter(([id]) => !id.startsWith('npc_') && id !== 'player')) }, null, 2));
+            if (lw029Assert) {
+                assert.deepEqual(test.turn.status, ['succeeded', 'succeeded']);
+                const transfers = test.turn.receipt?.confirmed_effects
+                    ?.filter(effect => effect.type === 'item_transfer') || [];
+                assert.equal(transfers.length, 2);
+                assert.equal(transfers[0].result, 'changed');
+                assert.equal(transfers[1].result, 'changed');
+                const movedId = transfers[1].resolved_item_id;
+                assert(movedId && test.entities.some(entity => entity.id === movedId));
+                const savedPosition = test.entityStates[movedId];
+                assert(savedPosition?.anchorId && savedPosition.location === 'loc_kueche');
+                await page.reload({ waitUntil: 'domcontentloaded', timeout: 60000 });
+                await page.waitForFunction(() => getCurrentWorldSession()
+                    ?.worldTurnReceipts?.length >= 1);
+                const reloaded = await page.evaluate(id => {
+                    const session = getCurrentWorldSession();
+                    const world = state.worlds.find(item => item.id === state.activeWorldId);
+                    return { state: session.entityStates?.[id],
+                        instances: (world?.entities || []).filter(entity => entity.id === id).length };
+                }, movedId);
+                assert.deepEqual(reloaded.state, savedPosition);
+                assert.equal(reloaded.instances, 1);
+                console.log(`PASS LW-029 real Gemma ${lw029Registered ? 'registered' : 'prose-only'} ${bound ? 'server' : 'local'} ${outputLanguage}: two confirmed transfers and stable reload`);
+            }
+            await context.close();
+            return;
+        }
         if (process.env.HORDE_RESOLVED_RESULT_PATH)
             fs.writeFileSync(path.resolve(process.env.HORDE_RESOLVED_RESULT_PATH),
                 JSON.stringify({ model: liveModel || null, bound, result }, null, 2));
@@ -852,13 +968,12 @@ const snippets = [
                 assert.equal(result.semanticRepair.unsupported.debug?.intentValidation?.accepted, false);
                 if (bound) {
                     const denied = result.semanticRepair.disabledInventory;
-                    assert(!denied.receipt?.confirmed_effects?.some(effect =>
+                    assert(denied.receipt?.confirmed_effects?.some(effect =>
                         effect.type === 'item_transfer'));
-                    assert.match(denied.text, /Modul inventory.*deaktiviert/u);
-                    assert.equal(denied.receipt?.action_resolution?.status, 'blocked');
-                    assert.equal(denied.receipt?.action_results?.[0]?.outcome, 'blocked');
-                    assert.deepEqual(denied.itemAfter, denied.itemBefore);
-                    assert.deepEqual(denied.inventory, denied.inventoryBefore);
+                    assert.equal(denied.receipt?.action_resolution?.status, 'resolved');
+                    assert.equal(denied.receipt?.action_results?.[0]?.outcome, 'succeeded');
+                    assert.notDeepEqual(denied.itemAfter, denied.itemBefore);
+                    assert.notDeepEqual(denied.inventory, denied.inventoryBefore);
                 }
             }
             const stockTurn = result.semanticRepair.repaired.find(entry => entry.stock);

@@ -20,7 +20,7 @@ const root=path.resolve(__dirname,'..');
    await saveWorld();return{id:state.editingWorld.id,chosen,modules};});
   assert.equal(result.chosen,profile);ids.push({...result,profile});
  }
- assert.equal(ids[0].modules.checks,false);assert.equal(ids[0].modules.inventory,false);
+ assert.equal(ids[0].modules.checks,false);assert.equal(ids[0].modules.inventory,true);
  assert.equal(ids[2].modules.checks,true);assert.equal(ids[2].modules.inventory,true);
  await page.reload();await page.waitForFunction(ids=>ids.every(x=>state.worlds.some(w=>w.id===x.id)),ids);
  const stored=await page.evaluate(ids=>ids.map(x=>({id:x.id,profile:state.worlds.find(w=>w.id===x.id)?.gameRules?.profileId})),ids);

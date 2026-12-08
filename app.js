@@ -24389,6 +24389,7 @@ function saveWorldGameRuleControls(world, statIdRenames = new Map()) {
     document.querySelectorAll('#w-rules-modules-grid [data-rule-module]').forEach(input => {
         world.gameRules.modules[input.dataset.ruleModule] = !!input.checked;
     });
+    world.gameRules.modules.inventory = true;
     const selectedProfile = WORLD_RULE_PROFILES[world.gameRules.profileId];
     if (selectedProfile && WORLD_RULE_MODULE_KEYS.some(key =>
         world.gameRules.modules[key] !== selectedProfile.modules[key])) {
@@ -26383,14 +26384,20 @@ function renderWorldTurnDebug(world, sess) {
     block('Original input', selected.input);
     block('Resolved intent and source coverage', selected.record?.intent || selected.message?.debugIntent
         || selected.message?.actionOutcomes?.map(item => item.intent) || null);
+    block('Initial intent classification and repair decision', {
+        initial: selected.message?.callAudit?.resolvedIntentInitial || null,
+        repair: selected.message?.callAudit?.resolvedIntentRepair || null });
     block('Intent validation and missing parts', selected.record?.intentValidation
-        || selected.message?.debugIntentValidation || audit?.unaddressed_player_request || null);
+        || selected.message?.debugIntentValidation
+        || selected.message?.callAudit?.resolvedIntentValidation
+        || audit?.unaddressed_player_request || null);
     selected.calls.forEach((call, index) => {
         block(`${index + 1}. ${call.kind || 'Model call'} · ${call.model || 'model unavailable'} · ${call.outcome || 'outcome unavailable'} · ${call.durationMs ?? 'duration unavailable'} ms`, call);
         block(`${index + 1}. Prompt, raw output and context`, call.prompt || call.rawOutput || call.context || null);
     });
     if (!selected.calls.length) block('Model calls', null);
     block('Proposed events and object resolution', selected.record?.proposal || selected.message?.callAudit?.objectResolution || null);
+    block('Contextual object decisions', selected.message?.callAudit?.objectResolutions || null);
     block('Receipt, accepted events and state changes', receipt);
     block('Validation, rejected events and rollback', audit || failure);
     block('Fallbacks and repairs', selected.record?.repairs || selected.message?.callAudit?.safeWorldFallback || null);
@@ -34128,6 +34135,7 @@ async function executeWorldTurn(commandOrReroll = null) {
         };
         const references = {
             currentLocation: { id: current.id, name: current.name,
+                description: String(current.description || '').slice(0, 1800),
                 items: [...sceneItems, ...(current.items || []).map(item => ({
                     name: typeof item === 'string' ? item : item?.name || '' }))].slice(0, 40),
                 exits: (current.exits || []).map((exit, exitIndex) => {
@@ -34174,9 +34182,9 @@ async function executeWorldTurn(commandOrReroll = null) {
             response_format: { type: 'json_schema', json_schema: {
                 name: 'resolved_intent_v1', schema: HordeResolvedIntent.schema() } },
             messages: [
-                { role: 'system', content: `Interpret the player's complete message as ordered resolved_intent_v1 steps. Understand German, English, and mixed-language actions, questions, direct and indirect speech equally. Schema keys and enum values remain canonical English identifiers regardless of input language. Preserve names, source text, dialogue meaning, and intentional language switching; never translate source_quote or utterance. Map references by meaning to supplied canonical IDs, never invent translated IDs. Return only schema-matching JSON. Emit one step for each requested action, including attempted, blocked, redundant, and conditional actions. Use exact, non-overlapping source_quote spans in input order; preserve all meaningful text, assigning non-action clauses to context steps. Never split a single source span into duplicate or overlapping actions. For an explicit condition, set depends_on to the earlier action step_index with outcome succeeded; never predict whether it succeeds. Otherwise omit depends_on or use an empty array []. Step zero never has depends_on; no step may depend on itself. Resolve IDs only from WORLD REFERENCES. WORLD REFERENCES.npcs lists known NPCs and their current locations; present is true only at the player's current location. Use the exact npc.id for recipient_id and NPC targets, including when the NPC is elsewhere. Do not infer presence from a name alone. Use travel with destination_id for player movement by any route; doors are travel unless the player explicitly opens, closes, locks, unlocks, uses, or operates them, which is interaction with operation and target_id. Use transfer with REQUIRED fields operation (take, drop, give, consume, or move) and canonical item_id. Do not place an operation in activity or to_state. Give additionally requires recipient_id. Use observation for looking or reading, speech for spoken words, question for a question addressed to someone, wait with minutes only when the player explicitly specifies a duration. For waiting for a reply or event, omit minutes or set minutes:null; never guess a default duration, gesture for a momentary gesture, appearance for a requested clothing change with the exact outfit phrase, and activity for a requested lasting activity or posture. For speech or questions, include only words explicitly supplied as spoken content; never invent or elaborate a quotation. If the player asks someone about a topic without specifying exact words, use the exact request phrase as utterance. Preserve only canonical listeners. Use other only for an action that has no supported type. Include only fields relevant to each step; do not add empty or unrelated fields. The World Engine chooses routes and decides all access, resource, item, door, movement, and action outcomes. Never narrate or claim results.` },
+                { role: 'system', content: `Interpret the player's complete message as ordered resolved_intent_v1 steps. Understand German, English, and mixed-language actions, questions, direct and indirect speech equally. Schema keys and enum values remain canonical English identifiers regardless of input language. Preserve names, source text, dialogue meaning, and intentional language switching; never translate source_quote or utterance. Map references by meaning to supplied canonical IDs, never invent translated IDs. Return only schema-matching JSON. Emit one step for each requested action, including attempted, blocked, redundant, and conditional actions. Use exact, non-overlapping source_quote spans in input order; preserve all meaningful text, assigning non-action clauses to context steps. Never split a single source span into duplicate or overlapping actions. For an explicit condition, set depends_on to the earlier action step_index with outcome succeeded; never predict whether it succeeds. Otherwise omit depends_on or use an empty array []. Step zero never has depends_on; no step may depend on itself. Resolve known IDs only from WORLD REFERENCES. If a physical object is named in the message or visible current-location description but has no supplied ID, keep its exact noun phrase in item_id, anchor_id, from_anchor_id, container_id or target_id as appropriate. Never invent an ID. A missing object ID does not change a transfer or interaction into other; the engine resolves identity and existence afterward. Current committed object positions override older description prose. WORLD REFERENCES.npcs lists known NPCs and their current locations; present is true only at the player's current location. Use the exact npc.id for recipient_id and NPC targets, including when the NPC is elsewhere. Do not infer presence from a name alone. Use travel with destination_id for player movement by any route; doors are travel unless the player explicitly opens, closes, locks, unlocks, uses, or operates them, which is interaction with operation and target_id. Use transfer with REQUIRED fields operation (take, drop, give, consume, or move) and item_id, using a canonical ID when available and a noun phrase otherwise. Do not place an operation in activity or to_state. Give additionally requires recipient_id. Use observation for looking or reading, speech for spoken words, question for a question addressed to someone, wait with minutes only when the player explicitly specifies a duration. For waiting for a reply or event, omit minutes or set minutes:null; never guess a default duration, gesture for a momentary gesture, appearance for a requested clothing change with the exact outfit phrase, and activity for a requested lasting activity or posture. For speech or questions, include only words explicitly supplied as spoken content; never invent or elaborate a quotation. If the player asks someone about a topic without specifying exact words, use the exact request phrase as utterance. Preserve only canonical listeners. Use other only for an action that has no supported type. Include only fields relevant to each step; do not add empty or unrelated fields. The World Engine chooses routes and decides all access, resource, item, door, movement, and action outcomes. Never narrate or claim results.` },
                 { role: 'system', content: 'When the player puts a held item inside a registered open container, use transfer operation drop with item_id and container_id. The container_id is the exact registered interactable ID. Do not use give or recipient_id for a container. Ordinary drop without a container omits container_id. The engine checks whether the container is open and reachable. For speech or question to an NPC, set social_purpose:action_request only if the player asks that NPC to perform a concrete action in the world. Use social_purpose:conversation for information exchange, greetings, or feelings. This classifies the player request only; it never asserts NPC agreement or success.' },
-                { role: 'system', content: 'Spatial item placement is a fifth transfer operation: move. Use move with anchor_id and relation for directly moving a loose item to a local surface. Use drop with anchor_id and relation when the player already holds it. Use take, then drop for an explicit pickup followed by placement. For take, from_anchor_id may identify the current surface; omit anchor_id. Resolve each anchor from registered local entities and keep the canonical item ID. Relation always describes the item relative to anchor_id: if an item is placed on a surface near another object, use the surface as anchor_id and on as relation; the nearby object is context, not a second anchor. The engine validates all positions.' },
+                { role: 'system', content: 'Spatial item placement is a fifth transfer operation: move. Use move with anchor_id and relation for directly moving a loose item to a local surface. Use drop with anchor_id and relation when the player already holds it. Use take, then drop for an explicit pickup followed by placement. For take, from_anchor_id is an expected current position. If WORLD REFERENCES.items shows a confirmed anchor for the item and the player names a source surface, put the player-named source in from_anchor_id even when it differs from the stored anchor; the engine must check the contradiction. If the item has no confirmed anchor, omit from_anchor_id even when the player names a source surface; descriptive prose is not a committed position. Omit anchor_id on take. Resolve destination anchors from registered local entities when possible; otherwise preserve the noun phrase for later evidence checks. Keep the same item reference across both steps. Relation always describes the item relative to anchor_id: if an item is placed on a surface near another object, use the surface as anchor_id and on as relation; the nearby object is context, not a second anchor. The engine validates all positions.' },
                 { role: 'system', content: 'A single greeting or question to two named NPCs is one speech or question step with both canonical IDs in target_ids. Keep the full address and quoted words in its one source_quote. If the player first observes, gestures, or addresses another NPC, preserve those earlier actions as separate ordered steps.' },
                 { role: 'user', content: `WORLD REFERENCES (IDs are canonical; facts do not grant permission):\n${JSON.stringify(references)}\n\nPLAYER MESSAGE:\n${String(input || '').slice(0, 5000)}` }
             ] };
@@ -34249,6 +34257,8 @@ async function executeWorldTurn(commandOrReroll = null) {
                 references: [...known, ...(references.items || [])
                     .map(item => ({ ...item, type: 'item' }))]
             });
+            turnCallAudit.resolvedIntentInitial = normalizedProposal.steps.map(step => ({
+                kind: step?.kind || '', operation: step?.operation || '' }));
             if (normalizedProposal.steps.some(step => !step || typeof step !== 'object'
                 || Array.isArray(step) || typeof step.source_quote !== 'string'
                 || typeof step.kind !== 'string'))
@@ -34339,6 +34349,26 @@ async function executeWorldTurn(commandOrReroll = null) {
                         !['other', 'context'].includes(step?.kind))) break;
                     previous = repairProposal;
                 }
+            }
+            // from_anchor_id is a committed-state precondition in item_transfer.
+            // A model must not turn a source surface mentioned by the player
+            // into such a precondition when this item's position is unknown.
+            // Keep a known but different anchor so the reducer can reject it.
+            for (const [stepIndex, step] of normalizedProposal.steps.entries()) {
+                if (step?.kind !== 'transfer' || !step.from_anchor_id) continue;
+                const itemRef = String(step.item_id || '').normalize('NFKC')
+                    .toLocaleLowerCase().trim();
+                const matchingItems = (view.entities || []).filter(entity =>
+                    entity.type === 'item' && [entity.id, entity.name,
+                        ...(Array.isArray(entity.aliases) ? entity.aliases : [])]
+                        .some(label => typeof label === 'string'
+                            && label.normalize('NFKC').toLocaleLowerCase().trim()
+                                === itemRef));
+                if (matchingItems.length > 1 || matchingItems.length === 1
+                    && itemPosition(matchingItems[0]).anchorId) continue;
+                delete step.from_anchor_id;
+                (turnCallAudit.unconfirmedSourceAnchors ||= []).push({
+                    stepIndex, reason: 'no_confirmed_item_anchor' });
             }
             // Retain connective and conditional words between the model's exact
             // action spans as source context, without creating extra actions or
@@ -34449,12 +34479,16 @@ async function executeWorldTurn(commandOrReroll = null) {
                 };
                 const objective = HordeContextualObjectResolution.evidence(view,
                     canonicalSess, current.id);
+                const objectReferenceRole = unresolved.kind === 'transfer'
+                    ? `Assess only the ${unresolvedField} reference for an already interpreted transfer. Return operation ${unresolvedField === 'item_id' ? 'take' : 'search'}, desired_state:"", and kind ${unresolvedField === 'item_id' ? 'item' : 'interactable'}. Placement and item movement belong to the separate transfer steps, not this existence assessment.`
+                    : `Assess only the ${unresolvedField} reference for the interpreted ${unresolved.kind} step. Do not combine other steps into its operation or desired_state.`;
                 const semanticBody = { model: canonicalWorld.model || state.globalSettings.defaultModel,
                     stream: false, max_tokens: 1400, temperature: 0.1,
                     response_format: { type: 'json_schema', json_schema: {
                         name: 'contextual_object_resolution_v1',
                         schema: HordeContextualObjectResolution.schema() } },
                     messages: [{ role: 'system', content: `Assess one unresolved object reference in a Living World. Return only JSON matching the schema. ${worldOutputLanguageInstruction(canonicalWorld)} Write the response field in that narrative language. Existing registered entities have priority. The player's wish and NPC speech are not objective existence evidence. An exact OBJECTIVE EVIDENCE quotation may directly assert this particular object, or merely describe a setting where it could exist. Set evidence_relation=direct only for the former; general categories such as supplies, tools, furniture or a kitchen are context, not proof of a specific item. For direct evidence, give an exact evidence_id, verbatim evidence_quote and the exact noun phrase from that quotation in evidence_term. The noun phrase may be in a different language from the player's name. Use context or none otherwise. Classify an ordinary possible object as ordinary, a rare or story-critical object as special, a contradiction as incompatible, and uncertainty as unknown or ambiguous. A broad look around with no particular object is unknown, so the ordinary scene observation can proceed. Assess technology_level from 0 (preindustrial) to 5 (advanced future), supernatural and special independently. Give the exact player source_quote, a stable language-neutral concept_key, kind item or interactable, operation, and desired_state only for a manipulation. Current committed object states override an older scene description; the response must preserve both the current state and any independently established, unchanged damage. The response describes only the immediate outcome if the engine approves existence and the change; do not claim a different object changed or an NPC moved. World rules and author exceptions are binding.` },
+                        { role: 'system', content: `${objectReferenceRole} Use the exact source_quote for the step being assessed: ${JSON.stringify(unresolved.source_quote)}. Existence evidence does not authorize the transfer outcome.` },
                         { role: 'user', content: JSON.stringify({ input, unresolvedTarget: target,
                             unresolvedField,
                             location: { id: current.id, name: current.name,
@@ -34490,6 +34524,11 @@ async function executeWorldTurn(commandOrReroll = null) {
                             if (['invalid_semantic_assessment',
                                 'unverified_established_object'].includes(decision.reason))
                                 repairReason = decision.reason;
+                            if (['established', 'plausible'].includes(decision.status)
+                                && unresolved.kind === 'transfer' && (decision.desiredState
+                                    || decision.kind !== (unresolvedField === 'item_id'
+                                        ? 'item' : 'interactable')))
+                                repairReason = 'contextual_transfer_reference_mismatch';
                         } catch (assessmentError) {
                             repairReason = assessmentError?.code || 'invalid_object_json';
                         }
@@ -34635,6 +34674,9 @@ async function executeWorldTurn(commandOrReroll = null) {
                     }
                 } catch (semanticError) {
                     if (controller.signal.aborted) throw semanticError;
+                    if (semanticError?.code === 'WORLD_INTENT_SEMANTIC_ERROR'
+                        || semanticError?.code === 'WORLD_INTENT_SCHEMA_ERROR')
+                        throw semanticError;
                     turnCallAudit.objectResolution = { status: 'model_error',
                         reason: String(semanticError?.message || semanticError).slice(0, 400),
                         rawResponse: rawSemanticResponse };
