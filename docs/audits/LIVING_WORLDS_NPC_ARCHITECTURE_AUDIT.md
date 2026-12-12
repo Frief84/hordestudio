@@ -508,3 +508,45 @@ flowchart LR
   T -. Away-Time .-> B[Background-Catch-up: Uhr + Schedule]
   B -.-> X[kein vollständiger Goal-/Sozial-Tick]
 ```
+
+## 21. Fehlerbehebung vom 12. Dezember 2026
+
+Dieser Abschnitt beschreibt die Änderungen nach dem Audit vom 11. Dezember. Die damaligen Befunde und Teststände oben bleiben als historische Diagnose stehen. Geändert wurden ausschließlich Living-Worlds-Code, zwei gezielte Tests, die Route-Closure-Fixture und dieses Audit. Weltdefinitionen, `.liv_world`-Dateien und sonstige lokale Änderungen wurden nicht geschrieben; es gab keine Versionsänderung, keinen Commit und keinen Push.
+
+### Änderungen
+
+| Befund | Änderung |
+|---|---|
+| Ankunft ohne Zielraum-Cast | `worldArrivalSceneFrame` bildet den Zielraum aus dem bestätigten Timeline-Zustand. Direkte Bewegungsnarration und `resolvedIntentNarration` verwenden diesen Frame für Ort, Beschreibung und wahrnehmbare NPCs; auch der allgemeine Turnpfad gleicht vor dem Speichern einer bestätigten Ankunft seinen Ausgabetext damit ab. Fallbacks ergänzen fehlende Namen und gespeicherte Tätigkeiten deterministisch, ohne eine Tätigkeit aus Goal oder Schedule abzuleiten. Verborgene, tote/entfernte oder explizit unsichtbare NPCs werden nicht in den Ankunfts-Cast aufgenommen; `activityPrivate`/`activityVisible:false` unterdrücken Tätigkeitstext. Bei bloßer Ankunft gehen private Goals, Erinnerungen und Persona nicht in den Narrations-Frame; bei angesprochener Person bleibt der vorhandene Dialogkontext verfügbar. Die frühere 10-Personen-Grenze im Ziel-Cast wurde entfernt. Keine zusätzlichen LLM-Aufrufe. |
+| „Consume ration“ | `decideNpcGoalStep` trennt benanntes Zielobjekt vom Handlungsverb und wählt unter mehreren Aktionen auf dasselbe Objekt nur eine eindeutig passende Operation. Unklare Verben bleiben unentschieden. |
+| Widersprüchliche Tätigkeitstexte | Receipt-Aktivitäten erhalten `currentActivitySource:'receipt'` und eine kurze Turn-Gültigkeit; Schedule überschreibt sie erst danach. Schedule- und Journey-Schreiber setzen ihre Quelle. Eine bestätigte Goal-Aktion räumt einen veralteten Schedule-Text für diesen Turn auf; Goal-Fortschritt allein erzeugt keine angebliche Tätigkeit. Diese Metadaten liegen im bestehenden `entityStates`-Objekt, ohne neues Activity-System. |
+| Legacy-Goal-News | Nicht durch Linked-Effekt belegte `goalSteps` werden nicht mehr als ausgeführte Handlungen veröffentlicht. Die Legacy-Abschlussmeldung nennt ausdrücklich, dass keine konkrete Handlung bestätigt wurde. Freie Goals ohne ausführbaren Schritt bleiben offen und erzeugen keine Handlungs-News. |
+| Route-Closure-Test | Die Fixture legt `locationStates.causeway` vor dem Setzen von `conditions` an. |
+
+### Alexis-Reproduktion anhand vorhandener Spielstandkopie
+
+**REPRODUCED für das gemeldete Symptom und den konkreten Pfad.** Die vorhandene `.liv_world`-Timeline `wsess_1796762683014` wurde nur gelesen. History-Eintrag 77 enthält „I go to Cell 1.“; Eintrag 78 hat `stateSource:'engine_preflight_linked'`, `actionOutcomes[0].status:'succeeded'` und `deterministicNarrationValidation.accepted:true`. Die akzeptierte Antwort beginnt „Du erreichst Cell 1.“ und erwähnt Alexis nicht. In derselben Timeline steht `ent_alexis.location:'loc_cell_1'`. `currentActivity` ist für Alexis nicht gespeichert; ihre `goalSteps` sind keine beobachtete Tätigkeit und werden deshalb nicht als solche ausgegeben. Ein erneuter Live-LLM-Turn auf dieser Timeline wurde bewusst nicht ausgeführt. Der isolierte Ankunftstest reproduziert die fehlende Erwähnung mit „You reach Cell 1.“ und prüft die deterministische Ergänzung.
+
+### Frisch ausgeführte Regressionen
+
+| Test | Ergebnis |
+|---|---|
+| `node --check app.js`, `node --check worlds/npc-goal-actions.js`, `git diff --check` | PASS |
+| `node scratch/world_npc_arrival_regression.js` | PASS: Alexis-Kopie, Zielraum-Cast, gespeicherte Tätigkeit, verborgener NPC/private Tätigkeit, JSON-Roundtrip, neuer VM-Kontext, zweite Timeline |
+| `node scratch/world_npc_goal_decision_audit.js`, `world_npc_goal_actions_audit.js`, `world_npc_goal_progress_audit.js` | PASS |
+| `node scratch/worlds2_look_arrival_audit.js` | PASS: präcommittierte Exit-Ankunft verwechselt Ausgangsort-Prosa nicht mit einer Rückbewegung |
+| `node scratch/world_npc_multi_goal_browser_audit.js` | PASS: „Consume ration“, konkurrierende NPCs, Unterbrechung, Reload und Idempotenz |
+| `node scratch/worlds2_route_closure_browser_audit.js` | PASS: blockierter Weg, Umweg, Wiederöffnung, Desktop/Mobil |
+| `node scratch/world_npc_goal_tick_browser_audit.js` | PASS: bestätigte Schritte, Blockierung, Wiederaufnahme und Pause |
+| `node scratch/world_npc_activity_persistence_browser_audit.js` | PASS: Schedule/Receipt-Vorrang, IndexedDB-Reload, neuer Browser-Tab als App-Neustart, zwei Timelines und keine Handlungs-News für unbestätigtes freies Goal |
+| `node scratch/worlds2_persistence_browser_audit.js` | PASS: World-Shards und Reload |
+| `node scratch/world_session_boundary_audit.js`, `world_turn_transaction_audit.js` | PASS: Timeline-Grenzen und Transaktions-Guards |
+
+Die Browser-Tests verwendeten das installierte Chrome über `HORDE_BROWSER_EXECUTABLE`. Erste Aufrufe ohne Browserpfad scheiterten wegen fehlender Playwright-Headless-Binary; der Sandbox-Prozessstart gab zunächst `EPERM` zurück. Die genannten erfolgreichen Läufe fanden danach mit erlaubtem Chrome-Prozessstart statt. Eine erste Erweiterung der Legacy-Fixture erwartete fälschlich einen abgeschlossenen freien Goal-Schritt; der tatsächliche Engine-Zustand blieb korrekt `active/awaiting_goal_decision`. Die Fixture wurde auf diesen bestätigten Sollzustand korrigiert und bestand anschließend.
+
+### Offen / nicht verifiziert
+
+- **NOT VERIFIED:** Ein neuer vollständiger Alexis-Turn mit realem Modell und tatsächlicher Spielstand-Persistenz nach der Korrektur. Der konkrete alte Fehler ist in der Kopie belegt; die Korrektur wurde isoliert und in Browser-Fixtures geprüft.
+- **NOT VERIFIED:** Alle möglichen sprachlichen Umschreibungen von NPC-Tätigkeiten durch ein Modell. Die deterministische Ergänzung verwendet bei Bedarf den gespeicherten Text; semantisch erfundene Tätigkeiten in ansonsten akzeptierter Modellprosa sind durch die vorhandene Konfliktprüfung nicht vollständig ausschließbar.
+- **NOT VERIFIED:** Vollständiger Reroll-/Löschpfad und mehrtägiger Away-Time-Tick mit zwei echten Spielständen. Die gezielten Timeline-, Reload- und Neustarttests decken diese End-to-End-Fälle nicht ab.
+- **BEGRENZUNG:** Für einen NPC ohne gespeicherte Tätigkeit wird nur seine Präsenz genannt. Die Änderungen implementieren weder NPC Basic Needs noch ein allgemeines NPC Activity System.

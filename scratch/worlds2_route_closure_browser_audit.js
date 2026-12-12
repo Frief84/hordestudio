@@ -51,6 +51,8 @@ const fixture = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures',
             const getButton = (id, text) => [...document.querySelectorAll(`#${id} button`)]
                 .find(button => button.textContent.includes(text));
 
+            sess.locationStates ||= {};
+            sess.locationStates.causeway ||= {};
             sess.locationStates.causeway.conditions = [{ id: 'rain', label: 'Flooded' }];
             renderWorldPlayState();
             const wetOnly = {

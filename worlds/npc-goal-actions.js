@@ -479,7 +479,13 @@ function decideNpcGoalStep(npc, world, session, context = {}) {
         const name = String(target?.name || '').normalize('NFKC').toLocaleLowerCase();
         return name.length >= 3 && goal.includes(name);
     }).filter(option => option.effect.type !== 'interactable_transition');
-    return matches.length === 1 ? { ...matches[0], source: 'exact_named_target' } : null;
+    if (matches.length === 1) return { ...matches[0], source: 'exact_named_target' };
+    // The noun identifies the object; the verb identifies the operation on it.
+    // Never choose a different operation merely because it names the same item.
+    const verb = goal.match(/^(consume|eat|drink|take|pick up|drop|put down|give|move|go to)\b/u)?.[1];
+    const action = verb === 'eat' || verb === 'drink' ? 'consume' : verb === 'drop' ? 'put down' : verb;
+    const intended = action && matches.filter(option => option.label.toLocaleLowerCase().startsWith(`${action} `));
+    return intended?.length === 1 ? { ...intended[0], source: 'exact_named_target' } : null;
 }
 
 function acceptNpcGoalProposal(npc, proposal, world, session, context = {}) {

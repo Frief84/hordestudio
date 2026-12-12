@@ -11983,7 +11983,11 @@ function applyWorldEntityPatches(world, sess, patches) {
         }
         const entState = sess.entityStates?.[patch.entity_id];
         if (!entState) return;
-        if (patch.activity) entState.currentActivity = patch.activity;
+        if (patch.activity) {
+            entState.currentActivity = patch.activity;
+            entState.currentActivitySource = 'receipt';
+            entState.currentActivityUntilTurn = (sess.turnCount || 1) + 2;
+        }
         if (patch.interacting_with?.length || Array.isArray(patch.interacting_with)) {
             entState.interactingWith = [...patch.interacting_with];
         }
@@ -33995,8 +33999,11 @@ function buildWorldResolvedIntentDraft(world, session, input, rawIntent, bound =
 
 function worldResolvedIntentPeople(world, beforeSession, afterSession, input, excludedMessageId = null) {
     return sessionNpcs(world, afterSession).filter(npc =>
-        afterSession.entityStates?.[npc.id]?.location === afterSession.playerLocation)
-        .slice(0, 10).map(npc => {
+        afterSession.entityStates?.[npc.id]?.location === afterSession.playerLocation
+        && isNpcActive(afterSession.entityStates[npc.id])
+        && afterSession.entityStates[npc.id].visible !== false
+        && afterSession.entityStates[npc.id].hidden !== true
+        && npc.visible !== false).map(npc => {
             const npcState = afterSession.entityStates?.[npc.id] || {};
             const observations = (npcState.observations || []).map(item =>
                 typeof item === 'string' ? { text: item } : item)
@@ -34018,11 +34025,46 @@ function worldResolvedIntentPeople(world, beforeSession, afterSession, input, ex
                     && npcState.hidden !== true,
                 reachable: npcState.reachable !== false,
                 persona: String(npc.persona || '').slice(0, 800),
-                activity: npcState.currentActivity ?? npcState.activity ?? null,
+                activity: npcState.activityVisible === false || npcState.activityPrivate === true
+                    ? null : npcState.currentActivity ?? npcState.activity ?? null,
                 goal: npcState.goal || npc.goal || '',
                 relationship: npcState.relationshipToPlayer || '',
                 knowledge: selectWorldNpcKnowledge(observations, knowledgeQuery, 8), conversation };
         });
+}
+
+// One post-move scene frame feeds both narration routes and their fallbacks.
+// Only timeline state, never a schedule or an uncommitted goal, supplies activity.
+function worldArrivalSceneFrame(world, beforeSession, afterSession, input,
+    excludedMessageId = null, conversationNeeded = false) {
+    const view = worldForSession(world, afterSession);
+    const location = getLocationRef(view, afterSession.playerLocation);
+    const people = worldResolvedIntentPeople(world, beforeSession, afterSession,
+        input, excludedMessageId);
+    return { locationId: afterSession.playerLocation,
+        locationName: location?.name || '',
+        scene: String(location?.description || '').slice(0, 400),
+        presentPeople: conversationNeeded ? people : people.map(person => ({
+            id: person.id, name: person.name, visible: person.visible,
+            reachable: person.reachable, activity: person.activity,
+            persona: '', goal: '', relationship: '', knowledge: [], conversation: [] })) };
+}
+
+function worldNarrationWithArrivalPeople(world, beforeSession, afterSession, input, narrative) {
+    if (beforeSession.playerLocation === afterSession.playerLocation) return narrative;
+    const people = worldArrivalSceneFrame(world, beforeSession, afterSession, input)
+        .presentPeople.filter(person => person.visible);
+    const prose = String(narrative).normalize('NFKC').toLocaleLowerCase();
+    const named = name => new RegExp(`(?<![\\p{L}\\p{N}])${name.normalize('NFKC')
+        .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'iu').test(prose);
+    const missing = people.filter(person => !named(person.name)
+        || person.activity && !prose.includes(String(person.activity).normalize('NFKC').toLocaleLowerCase()));
+    if (!missing.length) return narrative;
+    const lines = missing.map(person => `${person.name}${person.activity
+        ? ` — ${String(person.activity).slice(0, 180)}` : ''}`);
+    const heading = ({ en: 'Present here', de: 'Hier anwesend',
+        fr: 'Personnes présentes', es: 'Presentes aquí' })[worldOutputLanguage(world)];
+    return `${narrative}\n\n${heading}: ${lines.join('; ')}.`;
 }
 
 // A linked dialogue must contain the NPC's own witnessed words or a specific,
@@ -35412,11 +35454,16 @@ async function executeWorldTurn(commandOrReroll = null) {
     const narrateConfirmedMovement = async (preflight, input, fallback,
         confirmedSession = canonicalSess, originSession = canonicalSess) => {
         if (controller.signal.aborted) throw controller.signal.reason;
+        const arrival = worldArrivalSceneFrame(canonicalWorld, originSession,
+            confirmedSession, input);
+        const complete = narrative => preflight.status === 'succeeded'
+            ? worldNarrationWithArrivalPeople(canonicalWorld, originSession,
+                confirmedSession, input, narrative) : narrative;
         const safeFallback = (reason, conflicts = []) => {
             turnCallAudit.deterministicNarrationValidation = { accepted: false, reason,
                 conflicts: conflicts.map(item => ({ reason: item.reason,
                     detail: String(item.detail || '').slice(0, 120) })) };
-            return fallback;
+            return complete(fallback);
         };
         if (!hasApiCredentials()) return safeFallback('model_unavailable');
         const view = worldForSession(canonicalWorld, originSession);
@@ -35438,8 +35485,9 @@ async function executeWorldTurn(commandOrReroll = null) {
             origin: origin ? { id: origin.id, name: origin.name,
                 scene: String(origin.description || '').slice(0, 180) } : null,
             target: target ? { id: target.id, name: target.name,
-                scene: preflight.status === 'succeeded'
-                    ? String(target.description || '').slice(0, 180) : '' } : null,
+                scene: preflight.status === 'succeeded' ? arrival.scene : '' } : null,
+            presentPeople: preflight.status === 'succeeded' ? arrival.presentPeople.map(person => ({
+                id: person.id, name: person.name, activity: person.activity })) : [],
             confirmedOutcome: preflight.status,
             confirmedSentence: fallback,
             route: { accessible: preflight.status === 'succeeded',
@@ -35455,7 +35503,7 @@ async function executeWorldTurn(commandOrReroll = null) {
             model: canonicalWorld.model || state.globalSettings.defaultModel,
             stream: false, max_tokens: 140, temperature: 0.7,
             messages: [
-                { role: 'system', content: `The World has already decided this movement. ${worldOutputLanguageInstruction(canonicalWorld)} Write one or two natural, atmospheric player-facing sentences. You may vary the wording and describe a harmless gesture or mood. If confirmedSpeech is present, include the player's exact quoted words once after the move; do not invent a reply. Only mention physical objects actually present in the supplied scene facts; light or warmth does not imply a lamp. Respect confirmedOutcome, origin, target, route, and supplied scene facts. Do not invent another move, item, key, NPC action, opened door, injury, cost, or lasting change. Do not call tools, output JSON, request a receipt, or decide mechanics.` },
+                { role: 'system', content: `The World has already decided this movement. ${worldOutputLanguageInstruction(canonicalWorld)} Write one or two natural, atmospheric player-facing sentences. If the move succeeded, mention every person in presentPeople and only their supplied activity, when any. You may vary the wording while keeping all described actions grounded in the supplied scene facts. If confirmedSpeech is present, include the player's exact quoted words once after the move; do not invent a reply. Only mention physical objects actually present in the supplied scene facts; light or warmth does not imply a lamp. Respect confirmedOutcome, origin, target, route, and supplied scene facts. Do not invent another move, item, key, NPC action, opened door, injury, cost, or lasting change. Do not call tools, output JSON, request a receipt, or decide mechanics.` },
                 { role: 'user', content: JSON.stringify(packet) }
             ]
         };
@@ -35482,7 +35530,7 @@ async function executeWorldTurn(commandOrReroll = null) {
                 originSession, confirmedSession, preflight, visible);
             if (conflicts.length) return safeFallback('canonical_conflict', conflicts);
             turnCallAudit.deterministicNarrationValidation = { accepted: true };
-            return visible;
+            return complete(visible);
         } catch (error) {
             if (controller.signal.aborted) throw error;
             return safeFallback('model_error');
@@ -35490,6 +35538,9 @@ async function executeWorldTurn(commandOrReroll = null) {
     };
     const narrateResolvedIntent = async (intent, compiled, linked, input,
         beforeSession, afterSession, fallback) => {
+        const arrival = worldArrivalSceneFrame(canonicalWorld, beforeSession,
+            afterSession, input, isReroll ? canonicalSess.history.at(-1)?.id : null,
+            intent.steps.some(step => ['speech', 'question'].includes(step.kind)));
         const witnessedMovement = worldNpcMovementNarration(canonicalWorld,
             beforeSession, afterSession).filter(note => !(linked.events || [])
                 .some(event => event.actor_id === note.actorId && event.type === 'movement'
@@ -35498,8 +35549,9 @@ async function executeWorldTurn(commandOrReroll = null) {
             const passages = String(narrative || '').split(/\n\s*\n/u).filter(Boolean);
             const unique = passages.filter((passage, index) => index === 0
                 || passage.trim() !== passages[index - 1].trim());
-            return [witnessedMovement.map(note => note.text).join(' '),
-                unique.join('\n\n')].filter(Boolean).join('\n\n');
+            return worldNarrationWithArrivalPeople(canonicalWorld, beforeSession,
+                afterSession, input, [witnessedMovement.map(note => note.text).join(' '),
+                    unique.join('\n\n')].filter(Boolean).join('\n\n'));
         };
         if (['committed_contextual_state', 'semantic_contextual_observation',
             'counted_inventory_state']
@@ -35612,8 +35664,8 @@ async function executeWorldTurn(commandOrReroll = null) {
                 .slice(0, 40).map(entity => ({ id: entity.id, name: entity.name,
                     state: afterSession.entityStates?.[entity.id]?.interactableState
                         || entity.interactable.initialState || '' })),
-            currentLocation: afterSession.playerLocation,
-            currentLocationName: getLocationRef(sceneView, afterSession.playerLocation)?.name || '',
+            currentLocation: arrival.locationId,
+            currentLocationName: arrival.locationName,
             playerActivity: String(afterSession.playerActivity || '').slice(0, 180),
             recentPlayerEvents: (afterSession.turnEvents || []).filter(event =>
                 event?.committed === true && event.actor_id === 'player'
@@ -35622,11 +35674,8 @@ async function executeWorldTurn(commandOrReroll = null) {
                     activity: String(event.activity || '').slice(0, 180),
                     to_location_id: event.to_location_id || '' })),
             scene: (beforeSession.playerLocation !== afterSession.playerLocation
-                || intent.steps.some(step => step.kind === 'observation'))
-                ? String(getLocationRef(worldForSession(canonicalWorld, afterSession),
-                    afterSession.playerLocation)?.description || '').slice(0, 400) : '',
-            presentPeople: worldResolvedIntentPeople(canonicalWorld, beforeSession, afterSession, input,
-                isReroll ? canonicalSess.history.at(-1)?.id : null)
+                || intent.steps.some(step => step.kind === 'observation')) ? arrival.scene : '',
+            presentPeople: arrival.presentPeople
         };
         worldDebugActivity(canonicalWorld, canonicalSess, 'npc_narration_context', {
             people: evidence.presentPeople.map(person => ({ npcId: person.id,
@@ -35638,7 +35687,7 @@ async function executeWorldTurn(commandOrReroll = null) {
             stream: false, max_tokens: 400, temperature: 0.72,
             messages: [
                 { role: 'system', content: `The World Engine has already resolved this turn. ${worldOutputLanguageInstruction(canonicalWorld)} Tell the result in concise, vivid prose (one to three short paragraphs). Use confirmedEvents, confirmedEffects and witnessedNpcMovement as the only evidence of this turn's state changes. The witnessedNpcMovement sentences are already presented to the player, so do not repeat them. In outcomes, state_change:false means no persistent world change, even when the action succeeded as speech, observation or another effect-free action. Respect each action outcome: blocked, failed, already_satisfied, skipped and unresolved actions did not succeed. Use playerInventory and itemPositions as authoritative ownership and location. A request, promise, offer, agreement or attempt never transfers an item; only a changed item_transfer effect does. Using a loose item does not pick it up. Use currentInteractables as the authoritative current object states; a blocked attempt to open an already open object does not close it. Preserve supplied direct playerSpeech verbatim and do not invent dialogue for the player; indirect requests remain indirect. Only presentPeople can respond directly. Their visible and reachable fields come from canonical state. Do not describe a visible, reachable person as absent without a confirmed obstruction. When a present person audibly answers or speaks in a conversation the player follows, give their actual words where possible; silence, refusal, evasion and inaudibility remain possible. Do not merely announce that someone answered or repeat the player's request as the outcome. A present NPC may give an in-character reply without performing an unconfirmed physical action. Continue their witnessed conversation and knowledge; do not grant unseen knowledge or treat hearsay as fact. Intentional language switching in dialogue is allowed; the configured narrative language still governs narration. You may describe atmosphere from scene and conversational replies from presentPeople, but do not invent a state change, item, route, movement, injury, cost, physical NPC action, or completed player action. Do not output JSON, instructions, receipts or analysis.` },
-                { role: 'system', content: 'Process orderedIntent in sequence. For each question addressed to a present, reachable NPC, show that NPC answering, refusing, or visibly declining to answer; do not stop after describing an earlier observation or repeating the player\'s question. A spoken suggestion also deserves an in-character acknowledgement when that NPC is present, without treating the suggested physical action as completed. Keep currentLocationName and playerActivity consistent with the ending scene. RecentPlayerEvents are confirmed prior actions: use them for short scene continuity when no later action supersedes them, without inventing a lasting posture. Do not repeat an unchanged room or inventory description unless the player asks about it or it directly matters to this action.' },
+                { role: 'system', content: 'Process orderedIntent in sequence. On arrival, mention every person in presentPeople and only their supplied activity, when any. For each question addressed to a present, reachable NPC, show that NPC answering, refusing, or visibly declining to answer; do not stop after describing an earlier observation or repeating the player\'s question. A spoken suggestion also deserves an in-character acknowledgement when that NPC is present, without treating the suggested physical action as completed. Keep currentLocationName and playerActivity consistent with the ending scene. RecentPlayerEvents are confirmed prior actions: use them for short scene continuity when no later action supersedes them, without inventing a lasting posture. Do not repeat an unchanged room or inventory description unless the player asks about it or it directly matters to this action.' },
                 { role: 'user', content: JSON.stringify(evidence) }
             ] };
         const narrationPromptCharacters = JSON.stringify(body.messages).length;
@@ -40772,6 +40821,11 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
             // leaving canonical state exactly where validated events put it.
             const startLocation = turnSnapshot?.session?.playerLocation;
             const movedThisTurn = !!startLocation && sess.playerLocation !== startLocation;
+            if (movedThisTurn) {
+                cleanText = worldNarrationWithArrivalPeople(world, turnSnapshot.session,
+                    sess, latestActionText, cleanText);
+                textTarget.textContent = cleanText;
+            }
             const startOutfit = turnSnapshot?.session?.outfit;
             const outfitChangedThisTurn = startOutfit !== undefined && sess.outfit !== startOutfit;
             const narratedLocationCandidate = shouldAuditNarratedWorldLocation(command, turnSnapshot, movedThisTurn)
@@ -46538,6 +46592,14 @@ function runLivingWorldTick(world, sess, options = {}) {
             Object.assign(world, result.candidate.world);
             Object.assign(sess, result.candidate.session);
             const state = sess.entityStates[npc.id];
+            // A confirmed goal effect supersedes a timetable description for
+            // this turn; the next schedule sync may resume the authored block.
+            if (state.currentActivitySource === 'schedule'
+                && result.events?.length) {
+                state.currentActivity = '';
+                state.currentActivitySource = 'goal';
+                state.currentActivityUntilTurn = turn;
+            }
             if (authoredActions) state.goalActionIndex = index + 1;
             else {
                 state.goalActionProposal = null;
@@ -46658,20 +46720,11 @@ function runLivingWorldTick(world, sess, options = {}) {
             completionProof: null
         }, { turn, worldMinute: simulationMinute });
 
-        // An advancing agenda must leave a CONCRETE trace, not a progress bar.
-        // Authored goalSteps are the beats of that agenda; each beat is reported
-        // exactly once, in order, as the specific thing the NPC did — so it can
-        // be discovered later as a fact rather than improvised on the spot.
-        // goalStepReported tracks the last beat announced (-1 = none yet), which
-        // is what lets the opening beat surface at all.
-        const lastReported = Number.isFinite(entState.goalStepReported) ? entState.goalStepReported : -1;
-        const freshSteps = [];
+        // Legacy progress has no confirmed effect. Keep authored steps as
+        // intentions only; they cannot become witnessed facts or world news.
         if (entState.goalSteps.length > 0) {
             const stepSize = 100 / entState.goalSteps.length;
             entState.goalStepIndex = livingClamp(Math.floor(Math.max(0, entState.goalProgress - 0.001) / stepSize), 0, entState.goalSteps.length - 1);
-            for (let index = lastReported + 1; index <= entState.goalStepIndex; index++) {
-                if (entState.goalSteps[index]) freshSteps.push({ index, text: entState.goalSteps[index] });
-            }
         }
         const crossedMilestone = Math.floor(previous / 25) < Math.floor(entState.goalProgress / 25);
         const stepLocation = world.locations.find(item => item.id === entState.location);
@@ -46679,22 +46732,9 @@ function runLivingWorldTick(world, sess, options = {}) {
         const finalIndex = entState.goalSteps.length - 1;
         const completing = entState.goalProgress >= 100;
 
-        // Beats that landed this tick. On the completing tick the last beat is
-        // folded into the completion line instead of being announced twice.
-        // The actor always knows what they did; anyone sharing the room may have
-        // seen it, which is where the rumour starts.
         const beatWitnesses = witnessesAt(npcIndex, sess, entState.location, npc.id, turn);
-        freshSteps
-            .filter(step => !(completing && step.index === finalIndex))
-            .forEach(step => {
-                addWorldNews(sess, `${npc.name}${whereabouts}: ${step.text}`, {
-                    id: `news_goal_step_${npc.id}_${step.index}_${turn}`,
-                    locationId: entState.location, type: 'npc_goal', playerVisible: false,
-                    knownBy: beatWitnesses
-                });
-            });
         if (entState.goalSteps.length > 0) {
-            entState.goalStepReported = completing ? finalIndex : Math.max(lastReported, entState.goalStepIndex);
+            entState.goalStepReported = completing ? finalIndex : entState.goalStepIndex;
         }
 
         if (completing) {
@@ -46706,14 +46746,7 @@ function runLivingWorldTick(world, sess, options = {}) {
                 completionProof: entState.goalCompletionProof || null,
                 source: 'legacy_progress_completion'
             }, { turn, worldMinute: simulationMinute });
-            // Fold the closing beat into the completion line only when it lands
-            // on this same tick; otherwise it was already reported and repeating
-            // it verbatim reads as an echo in the news feed.
-            const finalStep = entState.goalSteps.length ? entState.goalSteps[finalIndex] : '';
-            const closedNow = freshSteps.some(step => step.index === finalIndex);
-            addWorldNews(sess, finalStep && closedNow
-                ? `${npc.name}${whereabouts}: ${finalStep} — completing their aim to ${entState.goal}.`
-                : `${npc.name}${whereabouts} finished what they set out to do: ${entState.goal}.`, {
+            addWorldNews(sess, `${npc.name}${whereabouts} has concluded their pursuit of: ${entState.goal}. No specific action was confirmed.`, {
                 id: `news_goal_complete_${npc.id}_${turn}`, locationId: entState.location, type: 'npc_goal', playerVisible: false,
                 knownBy: beatWitnesses
             });
@@ -47691,6 +47724,7 @@ function advanceNpcJourney(world, sess, npc, absoluteMinute) {
         if (!worldNpcJourneyEdge(view, sess, npc.id, fromId, toId, journey.explore === true && index === 0)) {
             actor.location = getLocationRef(view, fromId)?.id || getLocationRef(view, journey.originId)?.id || null;
             actor.currentActivity = `Travel interrupted: route to ${toId} is closed or unknown.`;
+            actor.currentActivitySource = 'journey';
             actor.scheduleBlockedReason = actor.currentActivity;
             worldDebugActivity(world, sess, 'npc_movement_interrupted', {
                 npcId: npc.id, originId: journey.originId,
@@ -47711,6 +47745,7 @@ function advanceNpcJourney(world, sess, npc, absoluteMinute) {
     const destination = getLocationRef(view, journey.destinationId);
     actor.location = destination?.id || getLocationRef(view, path[index])?.id || null;
     actor.currentActivity = destination ? journey.activity : 'Travel interrupted: destination no longer exists.';
+    actor.currentActivitySource = destination ? journey.source || 'journey' : 'journey';
     if (destination && journey.pinOnArrival) actor.pinnedUntilTurn = (sess.turnCount || 1) + 6;
     else if (destination && actor.location === sess.playerLocation)
         actor.pinnedUntilTurn = Math.max(Number(actor.pinnedUntilTurn) || 0,
@@ -47751,9 +47786,11 @@ function startNpcJourney(world, sess, npc, destination, activity, absoluteMinute
     actor.journey = { originId, destinationId: destination.id, path, legTravelMinutes,
         progressIndex: 0, explore: options.explore === true,
         departureMinute: absoluteMinute, arrivalMinute: absoluteMinute + minutes, activity: activity || '',
+        source: options.source || 'journey',
         pinOnArrival: options.pinOnArrival === true };
     actor.location = null;
     actor.currentActivity = `Travelling to ${destination.name}.`;
+    actor.currentActivitySource = 'journey';
     worldDebugActivity(world, sess, 'npc_movement_started', {
         npcId: npc.id, originId, destinationId: destination.id,
         path, departureMinute: absoluteMinute,
@@ -47843,10 +47880,17 @@ function syncNPCSchedules(world, sess, options = {}) {
                 // An existing journey and all later turns still advance.
                 if (options.deferNpcDepartureIds?.has(ent.id)
                     && entState.location === sess.playerLocation) return;
-                if (startNpcJourney(world, sess, ent, loc, activeBlock.activity, time.currentTotalMinutes)) moveCount++;
+                if (startNpcJourney(world, sess, ent, loc, activeBlock.activity,
+                    time.currentTotalMinutes, { source: 'schedule' })) moveCount++;
             } else if (loc) {
                 delete entState.scheduleBlockedReason;
+                if (entState.currentActivitySource === 'receipt'
+                    && (entState.currentActivityUntilTurn || 0) >= (sess.turnCount || 1)) return;
+                if (entState.currentActivitySource === 'goal'
+                    && (entState.currentActivityUntilTurn || 0) >= (sess.turnCount || 1)) return;
                 entState.currentActivity = activeBlock.activity || '';
+                entState.currentActivitySource = 'schedule';
+                delete entState.currentActivityUntilTurn;
             }
         }
     });
