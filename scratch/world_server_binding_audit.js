@@ -44,7 +44,8 @@ function compile(proposal, custom = {}) {
     assert(compiled.ok, JSON.stringify(compiled.errors));
     const session = structuredClone(custom.session || initial);
     const executed = linked.executeLinkedActions(compiled.linkedPlan, world, session,
-        { worldActionIds: bound.binding.worldActionIds });
+        { worldActionIds: bound.binding.worldActionIds,
+            ...(custom.executionContext || {}) });
     return { bound, compiled, executed, session };
 }
 async function main() {
@@ -58,6 +59,14 @@ async function main() {
     assert(groundedSit.ok, JSON.stringify(groundedSit.errors));
     assert(groundedSit.draft.events.some(event => event.type === 'activity'
         && event.actor_id === 'player' && event.status === 'completed'));
+    const compoundTravel = binding.bind({ protocol: 'scene_draft_v3', actions: [{
+        request: 'I open the gate and enter the path.', kind: 'travel', status: 'resolved',
+        effects: [], response: [{ text: 'You enter the path.' }]
+    }] }, { ...context, input: 'I open the gate and enter the path.',
+        playerLocation: 'stone', references: [{ id: 'path', name: 'path', type: 'location' }] },
+    canonical);
+    assert(!compoundTravel.ok && compoundTravel.errors.some(error =>
+        error.reason === 'missing_player_movement_proof'), JSON.stringify(compoundTravel));
     const absentSit = binding.bind(sitProposal, { ...context, input: sitRequest,
         playerLocation: 'stone', references: [] }, canonical);
     assert(absentSit.ok && !absentSit.draft.events.length,
@@ -722,6 +731,20 @@ He shifts slightly on his sun-warmed stone.
         'unwitnessed_relation_effect', 'the event must match the actual absolute score change');
     const emptyNpc = dialogue(); emptyNpc.reactions = [{ text: 'Lorne smiles.', effects: [] }];
     assert(compile(emptyNpc).executed.ok, 'an autonomous NPC reaction needs no invented effect');
+    const blockedCompanion = compile({ protocol: 'scene_draft_v3', actions: [{
+        request: 'I enter the path.', kind: 'travel', status: 'resolved',
+        effects: { actor_move: [{ actor_id: 'player', to_location_id: 'path' }] },
+        response: [{ text: 'You enter the path.', events: [{ type: 'movement',
+            actor_id: 'player', status: 'completed', from_location_id: 'stone',
+            to_location_id: 'path' }] }]
+    }], reactions: [{ text: 'Lorne follows you through the door.',
+        after_action_index: 0 }] }, { input: 'I enter the path.', playerLocation: 'stone',
+        references: [{ id: 'path', name: 'path', type: 'location' }],
+        executionContext: { canMove: () => ({ ok: false, reason: 'denied' }) } });
+    assert(blockedCompanion.executed.ok);
+    assert.equal(blockedCompanion.executed.outcomes.get('turn_stable_action_0'), 'blocked');
+    assert(!blockedCompanion.executed.narrative.includes('Lorne follows'),
+        'an effect-free reaction cannot narrate a companion arrival after blocked travel');
     const unrequested = dialogue(); unrequested.reactions = [{ text: 'You decide to leave.',
         effects: { actor_move: [{ actor_id: 'player', to_location_id: 'path' }] } }];
     assert(binding.bind(unrequested, context, canonical).errors.some(error =>

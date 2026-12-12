@@ -45,6 +45,47 @@ const ambiguousFirstName = intent.normalizeProposal({ protocol: 'resolved_intent
         { id: 'npc_elif_2', name: 'Elif Kaya', type: 'npc' }] });
 assert.deepEqual(ambiguousFirstName.steps[0].target_ids, [],
     'An ambiguous first name must not silently bind an NPC');
+for (const input of ['Setz dich.', 'Sofort!', 'Auf den Stuhl!', 'Nein, auf den anderen.']) {
+    const continued = intent.normalizeProposal({ protocol: 'resolved_intent_v1', steps: [
+        { source_quote: input, kind: 'activity', activity: input }] }, {
+        input, activeAddresseeIds: ['npc_mara'],
+        references: [{ id: 'npc_mara', name: 'Mara', type: 'npc' },
+            { id: 'npc_jonas', name: 'Jonas', type: 'npc' }] });
+    assert.equal(continued.steps[0].kind, 'speech', input);
+    assert.deepEqual(continued.steps[0].target_ids, ['npc_mara'], input);
+    assert.equal(continued.steps[0].actor_id, undefined, input);
+}
+const continuedSelfAction = intent.normalizeProposal({ protocol: 'resolved_intent_v1', steps: [
+    { source_quote: 'Ich setze mich.', kind: 'activity', activity: 'sitting' }] }, {
+    input: 'Ich setze mich.', activeAddresseeIds: ['npc_mara'] });
+assert.equal(continuedSelfAction.steps[0].kind, 'activity');
+const mistakenPlayerImperative = intent.normalizeProposal({ protocol: 'resolved_intent_v1', steps: [
+    { source_quote: 'Sit down.', kind: 'activity', actor_id: 'player',
+        activity: 'Sit down.' }] }, {
+    input: 'Sit down.', activeAddresseeIds: ['npc_mara'],
+    references: [{ id: 'npc_mara', name: 'Mara', type: 'npc' }] });
+assert.equal(mistakenPlayerImperative.steps[0].kind, 'speech');
+assert.deepEqual(mistakenPlayerImperative.steps[0].target_ids, ['npc_mara']);
+const changedAddressee = intent.normalizeProposal({ protocol: 'resolved_intent_v1', steps: [
+    { source_quote: 'Jonas, setz dich.', kind: 'activity', activity: 'sitting' }] }, {
+    input: 'Jonas, setz dich.', activeAddresseeIds: ['npc_mara'],
+    references: [{ id: 'npc_mara', name: 'Mara', type: 'npc' },
+        { id: 'npc_jonas', name: 'Jonas', type: 'npc' }] });
+assert.deepEqual(changedAddressee.steps[0].target_ids, ['npc_jonas']);
+const multipleAddressees = intent.normalizeProposal({ protocol: 'resolved_intent_v1', steps: [
+    { source_quote: 'Sofort!', kind: 'activity', activity: 'hurry' }] }, {
+    input: 'Sofort!', activeAddresseeIds: ['npc_mara', 'npc_jonas'] });
+assert.equal(multipleAddressees.steps[0].kind, 'activity');
+const renamedNpc = intent.normalizeProposal({ protocol: 'resolved_intent_v1', steps: [
+    { source_quote: 'Lina, setz dich.', kind: 'activity', activity: 'sitting' }] }, {
+    input: 'Lina, setz dich.', references: [{ id: 'npc_fairchild',
+        name: 'Linda Fairchild', aliases: ['Lina'], type: 'npc' }] });
+assert.deepEqual(renamedNpc.steps[0].target_ids, ['npc_fairchild']);
+const noInventedAlias = intent.normalizeProposal({ protocol: 'resolved_intent_v1', steps: [
+    { source_quote: 'Lina, setz dich.', kind: 'activity', activity: 'sitting' }] }, {
+    input: 'Lina, setz dich.', references: [{ id: 'npc_fairchild',
+        name: 'Linda Fairchild', type: 'npc' }] });
+assert.equal(noInventedAlias.steps[0].kind, 'activity');
 const aboutElif = '„Mara, was macht Elif heute?“';
 const addressedMara = intent.normalizeProposal({ protocol: 'resolved_intent_v1',
     steps: [{ source_quote: aboutElif, kind: 'question', target_ids: [],
@@ -236,7 +277,7 @@ const fallback = failureBuilder(failedInput, {}, true);
 assert.equal(fallback.safeFallback, true);
 assert.equal(Object.keys(fallback.draft.actions[0].effects).length, 0);
 assert.equal(fallback.draft.actions[0].response[0].events, undefined);
-assert.match(fallback.draft.actions[0].response[0].text, /verändert sich nichts/u);
+assert.match(fallback.draft.actions[0].response[0].text, /keine bestätigte Auswirkung/u);
 const boundFallback = binding.bind(fallback.draft, { ...fixture.context,
     input: failedInput, turnId: 'resolved_intent_fail_closed', playerName: '',
     prepareCertainEffects: true }, fixture.canonical);
@@ -289,5 +330,33 @@ const compiledCompoundFallback = scene.compile(boundCompoundFallback.draft, { in
     locations: fixture.context.references.filter(ref => ref.type === 'location').map(ref => ref.name),
     now: fixture.context.now, linkedRequired: true, contract: fixture.canonical });
 assert(compiledCompoundFallback.ok, JSON.stringify(compiledCompoundFallback.errors));
+
+const addressedAction = 'Linda, setz dich.';
+const addressedReferences = [{ id: 'npc_linda', name: 'Linda Fairchild', type: 'npc' },
+    { id: 'npc_lina', name: 'Lina Fairchild', type: 'npc' }];
+for (const kind of ['appearance', 'activity']) {
+    const proposal = { protocol: 'resolved_intent_v1', steps: [{
+        source_quote: addressedAction, kind,
+        ...(kind === 'appearance' ? { outfit: 'dich' } : { activity: addressedAction }),
+        actor_id: 'player' }] };
+    const normalized = intent.normalizeProposal(proposal, { input: addressedAction,
+        references: addressedReferences });
+    assert.equal(normalized.steps[0].kind, 'speech');
+    assert.deepEqual(normalized.steps[0].target_ids, ['npc_linda']);
+    assert.equal(normalized.steps[0].social_purpose, 'action_request');
+    assert(intent.validate(normalized, { input: addressedAction,
+        references: addressedReferences }).ok);
+}
+const npcAction = intent.validate({ protocol: 'resolved_intent_v1', steps: [{
+    source_quote: 'Linda setzt sich.', kind: 'activity', actor_id: 'npc_linda',
+    activity: 'setzt sich' }] }, { input: 'Linda setzt sich.',
+    references: addressedReferences });
+assert.equal(npcAction.ok, false);
+assert(npcAction.errors.some(error => error.reason === 'unconfirmed_npc_actor'));
+const selfAction = intent.validate({ protocol: 'resolved_intent_v1', steps: [{
+    source_quote: 'Ich setze mich.', kind: 'activity', actor_id: 'player',
+    activity: 'setze mich' }] }, { input: 'Ich setze mich.',
+    references: addressedReferences });
+assert(selfAction.ok);
 
 console.log(`PASS ResolvedIntent contract across ${cases.length} language/compound variants and invalid-reference guards`);

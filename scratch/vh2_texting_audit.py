@@ -199,7 +199,7 @@ class Texting(unittest.TestCase):
         self.assertEqual(self.state(),self.s.replay(self.w))
 
     def test_template_voice_is_bounded_optional_and_reaches_provider(self):
-        c=json.loads((fixtures.ROOT/'assets/bundled/aslyn-v18/character.json').read_text())['companion']
+        c=json.loads((fixtures.ROOT/'assets/bundled/aslyn-v18/character.json').read_text(encoding='utf-8'))['companion']
         fields={k:c[k] for k in ('textingStyle','conversationStyle','chatExamples','chatAvoid','chatLength')}
         fields['voice']=c['lifeProfile']['world']['voice']
         self.cmd('configure_expression_profile',fields=fields)

@@ -10,11 +10,31 @@ import sys
 import tempfile
 import unittest
 import zipfile
+from contextlib import contextmanager
+from unittest import mock
 
 SCRIPT = Path(__file__).resolve().parents[1] / 'scripts/portable-package.py'
 SPEC = importlib.util.spec_from_file_location('portable_package', SCRIPT)
 package = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(package)
+
+
+@contextmanager
+def symlink_fixture(link, target):
+    try:
+        link.symlink_to(target)
+    except OSError as error:
+        if getattr(error, 'winerror', None) != 1314:
+            raise
+        # Windows without SeCreateSymbolicLinkPrivilege: exercise the same
+        # rejection branch without requiring a privileged filesystem change.
+        link.write_text('fixture')
+        original = Path.is_symlink
+        with mock.patch.object(Path, 'is_symlink',
+                               lambda path: path == link or original(path)):
+            yield
+    else:
+        yield
 
 
 class PortableReleaseAudit(unittest.TestCase):
@@ -34,9 +54,9 @@ class PortableReleaseAudit(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory); source = root / 'source'; source.mkdir()
             (root / 'private.txt').write_text('fixture')
-            (source / 'linked.js').symlink_to(root / 'private.txt')
-            with self.assertRaisesRegex(ValueError, 'symlinks'):
-                package.stage_tree(source, root / 'staged')
+            with symlink_fixture(source / 'linked.js', root / 'private.txt'):
+                with self.assertRaisesRegex(ValueError, 'symlinks'):
+                    package.stage_tree(source, root / 'staged')
             self.assertFalse((root / 'staged').exists())
 
     def test_zip_is_reproducible_across_mtimes_and_preserves_launcher_modes(self):
@@ -95,7 +115,15 @@ assert m.VALUE == 42
             env['PATH'] = str(Path(sys.executable).parent) + os.pathsep + env.get('PATH', '')
             env.pop('PYTHONDONTWRITEBYTECODE', None)
             env.pop('PYTHONPYCACHEPREFIX', None)
-            result = subprocess.run(['sh', str(scripts / builder.name), 'fixture'],
+            shell = shutil.which('sh')
+            if not shell and shutil.which('git'):
+                git_root = Path(shutil.which('git')).parent.parent
+                candidate = git_root / 'usr/bin/sh.exe'
+                if candidate.is_file(): shell = str(candidate)
+            if not shell:
+                self.fail('A POSIX shell is required to exercise the portable builder')
+            env['PATH'] = str(Path(shell).parent) + os.pathsep + env['PATH']
+            result = subprocess.run([shell, str(scripts / builder.name), 'fixture'],
                                     env=env, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             with zipfile.ZipFile(root / 'dist/Horde-Studio-vfixture-portable.zip') as archive:
@@ -111,9 +139,10 @@ assert m.VALUE == 42
                 package.write_archive(staging, output)
             self.assertFalse(output.exists()); secret.unlink()
             (app / 'code.js').write_text('fixture')
-            link = app / 'linked.js'; link.symlink_to(app / 'code.js')
-            with self.assertRaisesRegex(ValueError, 'Non-public'):
-                package.write_archive(staging, output)
+            link = app / 'linked.js'
+            with symlink_fixture(link, app / 'code.js'):
+                with self.assertRaisesRegex(ValueError, 'Non-public'):
+                    package.write_archive(staging, output)
             link.unlink(); package.write_archive(staging, output)
             before = output.read_bytes()
             with self.assertRaises(FileExistsError): package.write_archive(staging, output)

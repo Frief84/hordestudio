@@ -134,7 +134,7 @@ test('nested import schemas reject malformed records', () => {
 });
 
 test('user travel is limited to a direct exit', () => {
-    const context = {};
+    const context = { isImplicitWorldContainmentEdge: () => false };
     vm.runInNewContext(`${functionSource('getExitTargetName')}\n${functionSource('canTravelDirectly')}\nthis.canTravelDirectly = canTravelDirectly;`, context);
     const hall = { id: 'hall', name: 'Great Hall', exits: ['to Garden'] };
     const garden = { id: 'garden', name: 'Garden', exits: [] };
@@ -406,7 +406,7 @@ test('New Session Setup has explicit commit and reversible dismissal paths', () 
     const end = app.indexOf('function openNpcDossier', start);
     const source = app.slice(start, end);
     assert(source.includes('closeButton.onclick = dismiss'));
-    assert(source.includes("saveButton.onclick = () => saveAndFinish(true)"));
+    assert(source.includes('saveButton.onclick = saveAndFinish'));
     assert(source.includes("switchView('worlds')"));
     assert(source.includes("saveStatus.textContent = 'Saved'"));
     assert(html.includes('class="modal modal-md session-zero-modal"'));
@@ -416,7 +416,7 @@ test('New Session Setup has explicit commit and reversible dismissal paths', () 
 
 test('world API errors do not consume the same response body twice', () => {
     const turn = functionSource('executeWorldTurn');
-    const start = turn.indexOf("let activeStream = await fetchWorldTurnStream");
+    const start = turn.indexOf('let response = activeStream.response;');
     const source = turn.slice(start, turn.indexOf('if (!response.body)', start));
     assert.match(source, /let errBody = await HordeWorldModelClient\.readText\(response, controller\.signal\)/);
     assert.match(source, /response = activeStream\.response;\s+if \(!response\.ok\)\s*\{\s*errBody = await HordeWorldModelClient\.readText/);

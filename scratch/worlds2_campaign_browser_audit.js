@@ -219,7 +219,9 @@ async function importCampaign(page, bytes, name = 'roundtrip.horde_campaign') {
                 calls++;
                 const draft = draftIndex === 0
                     ? { protocol: 'scene_draft_v3', actions: [{ kind: 'question', status: 'answered',
-                        effects: [], response: [{ text: 'Ada recalls the old map.' }] }] }
+                        effects: [], response: [{ text: 'Ada says, "The old map marks the northern road."',
+                            speech: [{ speaker: 'story_person', listeners: ['player'],
+                                quote: 'The old map marks the northern road.' }] }] }] }
                     : { protocol: 'scene_draft_v3', actions: [{ kind: 'physical', status: 'resolved',
                         effects: { outfit_set: [{ actor_id: 'player', outfit: 'red cloak' }] },
                         response: [{ text: 'You put on a red cloak.', events: [{ type: 'outfit',
@@ -233,7 +235,7 @@ async function importCampaign(page, bytes, name = 'roundtrip.horde_campaign') {
                     ? JSON.stringify({ protocol: 'resolved_intent_v1', steps: draftIndex === 0
                         ? [{ source_quote: 'What does the old map show?', kind: 'question', target_ids: ['story_person'], utterance: 'What does the old map show?' }]
                         : [{ source_quote: 'I put on a red cloak.', kind: 'appearance', outfit: 'red cloak' }] })
-                    : draftIndex === 0 ? 'Ada recalls the old map.' : 'You put on a red cloak.';
+                    : JSON.stringify(draft);
                 if (body.stream) return new Response(`data: ${JSON.stringify({ choices: [{
                     delta: { content: raw }, finish_reason: 'stop' }] })}\n\ndata: [DONE]\n\n`,
                 { headers: { 'Content-Type': 'text/event-stream' } });
@@ -554,5 +556,8 @@ async function importCampaign(page, bytes, name = 'roundtrip.horde_campaign') {
         console.log(process.env.HORDE_WORLDS_ONLY
             ? 'PASS: Worlds campaign/full-install ZIP round trips; legacy V1 continuation with NPC effects and reload; media dedup, history sharding, corruption rejection, atomic restore rollback'
             : 'PASS: campaign/full-install ZIP round trips; binary VH2 checkpoint transport; legacy JSON imports; media dedup, history sharding, corruption rejection, atomic restore rollback');
-    } finally { await browser.close(); }
+    } finally {
+        for (const context of browser.contexts()) await context.close();
+        await browser.close();
+    }
 })().catch(error => { console.error(error); process.exitCode = 1; });

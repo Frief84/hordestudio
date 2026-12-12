@@ -73,7 +73,7 @@ test('a stock key matches how transactions look items up', () => {
         'the market key will not match a purchase of the same item');
 });
 
-test('base price is captured so drift oscillates around the author\'s figure', () => {
+test('historical base price remains available without altering the authored price', () => {
     const stock = context.normalizeShopStock({ item: 'rope', price: 20 }, 0);
     assert.equal(stock.basePrice, 20);
     // An explicit base survives.

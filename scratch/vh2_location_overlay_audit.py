@@ -17,8 +17,8 @@ overlay=importlib.util.module_from_spec(spec);spec.loader.exec_module(overlay)
 
 class LocationOverlay(unittest.TestCase):
     def setUp(self):
-        self.o=json.loads((ROOT/'scripts/aslyn-v18-location-overlay.json').read_text())
-        self.c=json.loads((ROOT/'assets/bundled/aslyn-v18/character.json').read_text())['companion']
+        self.o=json.loads((ROOT/'scripts/aslyn-v18-location-overlay.json').read_text(encoding='utf-8'))
+        self.c=json.loads((ROOT/'assets/bundled/aslyn-v18/character.json').read_text(encoding='utf-8'))['companion']
 
     def test_bundle_patch_preserves_identity_media_geometry_and_other_authorship(self):
         before=copy.deepcopy(self.c);after,report=overlay.apply_overlay(self.c,self.o)

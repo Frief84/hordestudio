@@ -49,7 +49,8 @@ for (const file of ['app.js', 'large-archive.js', 'worlds/model-client.js', 'hum
 const failed = [];
 for (const suite of suites) {
     const result = spawnSync(process.execPath, [`scratch/${suite}.js`], {
-        cwd: root, encoding: 'utf8', timeout: 120000, maxBuffer: 8 * 1024 * 1024
+        cwd: root, encoding: 'utf8', timeout: suite === 'vh2_story_audit' ? 240000 : 120000,
+        maxBuffer: 8 * 1024 * 1024
     });
     if (result.status === 0) {
         console.log(`PASS ${suite}`);

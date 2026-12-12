@@ -46,8 +46,12 @@ def node_executable(root=None):
     candidates = [shutil.which(configured) or configured if configured else None,
                   str(bundled), shutil.which('node')]
     if system == 'darwin':
-        candidates.extend(('/opt/homebrew/bin/node', '/usr/local/bin/node',
-                           str(Path.home() / '.volta/bin/node')))
+        candidates.extend(('/opt/homebrew/bin/node', '/usr/local/bin/node'))
+        try:
+            candidates.append(str(Path.home() / '.volta/bin/node'))
+        except RuntimeError:
+            # A service or isolated test may not expose a home directory.
+            pass
     for candidate in candidates:
         if candidate and _supported_node(candidate):
             return str(candidate)

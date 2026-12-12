@@ -4,6 +4,8 @@
 import base64
 import errno
 import json
+import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -741,10 +743,17 @@ class McpBridgeAudit(unittest.TestCase):
                 bridge.update_provider_record("higgsfield", {
                     "tokens": {"access_token": "secret"}
                 })
-                self.assertEqual(
-                    auth_file.stat().st_mode & 0o777,
-                    0o600,
-                )
+                if os.name == "nt":
+                    # Windows st_mode reflects the read-only attribute, not
+                    # the file's access-control list.
+                    acl = subprocess.run(["icacls", str(auth_file)],
+                                         capture_output=True, text=True, check=True).stdout
+                    owner = subprocess.run(["whoami"], capture_output=True,
+                                           text=True, check=True).stdout.strip()
+                    self.assertIn(owner.casefold(), acl.casefold())
+                    self.assertNotIn("(I)", acl, "credential ACL must not inherit broad directory grants")
+                else:
+                    self.assertEqual(auth_file.stat().st_mode & 0o777, 0o600)
                 bridge.update_provider_record("higgsfield", None)
                 self.assertNotIn(
                     "higgsfield",

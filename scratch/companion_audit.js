@@ -2380,7 +2380,7 @@ test('cloud media endpoints and CSP are wired into the production paths', () => 
     assert(functionSource('generateOpenRouterSpeech').includes("'/audio/speech'"));
     assert(app.includes('https://gptproto.com'));
     assert(app.includes('https://nano-gpt.com'));
-    assert(app.includes("['openrouter', 'gptproto', 'nanogpt', 'local']"));
+    assert(app.includes("['openrouter', 'gptproto', 'nanogpt', 'horde', 'local']"));
 });
 
 test('ComfyUI generation uses the active named workflow profile', () => {

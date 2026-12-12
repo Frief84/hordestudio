@@ -19,6 +19,7 @@ const npcGoalActions = require('../worlds/npc-goal-actions.js');
 
 const context = {
     console: { log() {}, warn() {}, error() {} },
+    state: { globalSettings: { apiProvider: 'openrouter' } },
     __ruleModules: {},
     normalizeWorldGameRules() { return { modules: context.__ruleModules }; },
     isPlainObject: value => !!value && typeof value === 'object' && !Array.isArray(value),
@@ -29,7 +30,7 @@ const context = {
 // What this suite is about. Everything else these reach is resolved for us.
 buildContext(vm, [
     'normalizeLivingWorldState', 'runLivingWorldTick', 'getLivingWorldPrompt',
-    'syncNPCSchedules', 'spreadWorldKnowledge', 'driftLocationStates',
+    'syncNPCSchedules', 'spreadWorldKnowledge', 'seedLocationStatesFromWorld',
     'shouldRunWorldAgent', 'buildWorldAgentDigest', 'sanitizeWorldAgentActions',
     'parseWorldAgentPayload', 'normalizeWorldAgentConfig',
     'resolveFactionVictory', 'driftFactionRelations', 'nextFactionAim',
@@ -38,7 +39,7 @@ buildContext(vm, [
     'relationshipKey', 'livingClamp', 'livingId', 'getLocationRef',
     'getWorldTimeData', 'isVisibleToSession', 'sessionNpcs', 'isNpcActive',
     'isNpcPinned', 'queueEngineEvent', 'addWorldNews', 'isValidScheduleTime',
-    'witnessesAt', 'buildNpcLocationIndex', 'conditionPressure', 'locationPressure',
+    'witnessesAt', 'buildNpcLocationIndex',
     'questTextKey'
 ], context);
 
@@ -610,8 +611,8 @@ test('normalization repairs hostile and malformed state', () => {
     assert.equal(sess.factions[0].influence, 0);
     assert.equal(sess.factions[0].goalProgress, 0);
     assert.equal(sess.factions[0].status, 'active');
-    assert.equal(sess.locationStates.loc_a.danger, 100);
-    assert.equal(sess.locationStates.loc_a.prosperity, 0);
+    assert(!Object.hasOwn(sess.locationStates.loc_a, 'danger'));
+    assert(!Object.hasOwn(sess.locationStates.loc_a, 'prosperity'));
     assert.equal(sess.locationStates.loc_a.conditions[0].label, 'plain string');
     assert.equal(sess.npcRelationships['a|b'].score, 100);
     assert(Array.isArray(sess.worldNews));
@@ -1417,152 +1418,54 @@ test('the DM prompt states who stands with whom', () => {
     assert(/contested holding/.test(prompt), 'contested ground is invisible to the DM');
 });
 
-// ------------------------------------------------------- places that evolve
+// ------------------------------------------------------- concrete location state
 
-function placeSession(world, locState = {}) {
-    const sess = makeSession(world, {
-        locationStates: {
-            loc_a: { conditions: [], controlFactionId: '', danger: 0, prosperity: 50, resources: {}, ...locState }
-        }
-    });
-    return sess;
-}
+test('new timelines seed conditions and territory without abstract metrics', () => {
+    setModules();
+    const world = makeWorld({ locations: [
+        { id: 'loc_a', name: 'Cell', conditions: ['under quarantine'], danger: 80,
+            prosperity: 5, simulateDanger: true, simulateProsperity: true, exits: [] }
+    ] });
+    const states = context.seedLocationStatesFromWorld(world);
+    assert.equal(states.loc_a.conditions[0].label, 'under quarantine');
+    assert(!Object.hasOwn(states.loc_a, 'danger'));
+    assert(!Object.hasOwn(states.loc_a, 'prosperity'));
+});
 
-test('a harmful condition makes a place dangerous and poorer over time', () => {
+test('legacy metrics remain inert across ticks and concrete conditions remain', () => {
     setModules();
     const world = makeWorld();
-    const sess = placeSession(world, { conditions: [{ id: 'c1', label: 'Plague' }] });
+    const sess = makeSession(world, { locationStates: { loc_a: {
+        conditions: [{ id: 'c1', label: 'Siege' }], danger: 90,
+        prosperity: 5, controlFactionId: '', resources: {} } } });
     context.normalizeLivingWorldState(world, sess);
-    for (let turn = 1; turn <= 150; turn++) tickTurn(world, sess, turn);
-    const place = sess.locationStates.loc_a;
-    assert(place.danger > 10, `plague did not raise danger (got ${place.danger})`);
-    assert(place.prosperity < 50, `plague did not depress prosperity (got ${place.prosperity})`);
+    const before = JSON.stringify(sess.locationStates.loc_a.conditions);
+    for (let turn = 1; turn <= 20; turn++) tickTurn(world, sess, turn);
+    assert.equal(JSON.stringify(sess.locationStates.loc_a.conditions), before);
+    assert(!Object.hasOwn(sess.locationStates.loc_a, 'danger'));
+    assert(!Object.hasOwn(sess.locationStates.loc_a, 'prosperity'));
+    assert(!sess.worldNews.some(item => /more dangerous|visibly poorer/.test(item.text)));
+    assert(!JSON.stringify(sess.livingWorldActivity || {}).includes('location_state_drift'));
+    assert(!/danger \d+\/100|prosperity \d+\/100/.test(context.getLivingWorldPrompt(world, sess)));
 });
 
-test('a calming condition is not treated as trouble', () => {
+test('authored stock restocks at its configured rate and price does not drift', () => {
     setModules();
     const world = makeWorld();
-    const sess = placeSession(world, { conditions: [{ id: 'c1', label: 'Harvest festival' }] });
+    const sess = makeSession(world, { locationStates: { loc_a: {
+        conditions: [{ id: 'c1', label: 'Siege' }], danger: 90,
+        prosperity: 5, controlFactionId: '', resources: {} } } });
+    sess.economy = { currency: 'coin', markets: { loc_a: {
+        bread: { item: 'bread', quantity: 2, price: 10,
+            regenPerTurn: 3, maxQuantity: 20 } } } };
     context.normalizeLivingWorldState(world, sess);
-    for (let turn = 1; turn <= 150; turn++) tickTurn(world, sess, turn);
-    const place = sess.locationStates.loc_a;
-    assert.equal(place.danger, 0, 'a festival made the town dangerous');
-    assert(place.prosperity > 50, `a festival did not improve prosperity (got ${place.prosperity})`);
-});
-
-test('danger eases back to calm once the cause is gone — the world does not only ratchet', () => {
-    setModules();
-    const world = makeWorld();
-    const sess = placeSession(world, { danger: 90, prosperity: 10 });
-    context.normalizeLivingWorldState(world, sess);
-    for (let turn = 1; turn <= 400; turn++) tickTurn(world, sess, turn);
-    const place = sess.locationStates.loc_a;
-    assert(place.danger < 10, `danger never receded (stuck at ${place.danger})`);
-    assert(place.prosperity > 40, `prosperity never recovered (stuck at ${place.prosperity})`);
-});
-
-test('contested ground is dangerous ground', () => {
-    setModules();
-    const world = makeWorld();
-    const sess = placeSession(world);
-    sess.factions = [
-        { id: 'f1', name: 'Crown', territory: ['loc_a'], influence: 50 },
-        { id: 'f2', name: 'Ledger', territory: ['loc_a'], influence: 50 }
-    ];
-    context.normalizeLivingWorldState(world, sess);
-    for (let turn = 1; turn <= 150; turn++) tickTurn(world, sess, turn);
-    assert(sess.locationStates.loc_a.danger > 5,
-        `two factions claiming the same ground left it calm (${sess.locationStates.loc_a.danger})`);
-});
-
-test('firm single control settles a place; a collapsing holder does not', () => {
-    setModules();
-    const world = makeWorld();
-    const strong = placeSession(world, { danger: 40, controlFactionId: 'f1' });
-    strong.factions = [{ id: 'f1', name: 'Crown', territory: ['loc_a'], influence: 90, status: 'active' }];
-    context.normalizeLivingWorldState(world, strong);
-    for (let turn = 1; turn <= 200; turn++) tickTurn(world, strong, turn);
-
-    const weak = placeSession(world, { danger: 40, controlFactionId: 'f1' });
-    weak.factions = [{ id: 'f1', name: 'Crown', territory: ['loc_a'], influence: 20, status: 'weakened' }];
-    context.normalizeLivingWorldState(world, weak);
-    for (let turn = 1; turn <= 200; turn++) tickTurn(world, weak, turn);
-
-    assert(strong.locationStates.loc_a.danger < weak.locationStates.loc_a.danger,
-        `firm control (${strong.locationStates.loc_a.danger}) should be safer than a weakened holder (${weak.locationStates.loc_a.danger})`);
-});
-
-test('a turning tide is announced, and only to those who can see it', () => {
-    setModules();
-    const world = makeWorld();
-    const sess = placeSession(world, { conditions: [{ id: 'c1', label: 'Siege' }] });
-    sess.playerLocation = 'loc_c';
-    sess.entityStates.npc_1.location = 'loc_a';   // present to witness it
-    sess.entityStates.npc_2.location = 'loc_b';
-    context.normalizeLivingWorldState(world, sess);
-    for (let turn = 1; turn <= 200; turn++) tickTurn(world, sess, turn);
-    const notices = sess.worldNews.filter(n => n.text.includes('Town Square'));
-    assert(notices.length > 0, 'a place changed character with no word of it');
-    assert(notices.some(n => n.text.includes('dangerous')), 'the siege never registered as danger');
-    assert(notices.every(n => (n.knownBy || []).includes('npc_1')),
-        'the person standing there did not notice');
-    assert(notices.every(n => !(n.knownBy || []).includes('npc_2')),
-        'someone elsewhere somehow knew');
-});
-
-test('prices rise with danger and scarcity, and stay anchored to their base', () => {
-    setModules();
-    const world = makeWorld();
-    const sess = placeSession(world, { danger: 90, prosperity: 5, conditions: [{ id: 'c1', label: 'Siege' }] });
-    sess.economy = { currency: 'coin', markets: {
-        loc_a: { bread: { item: 'bread', quantity: 0, price: 10, regenPerTurn: 0, maxQuantity: 20 } }
-    } };
-    context.normalizeLivingWorldState(world, sess);
-    assert.equal(sess.economy.markets.loc_a.bread.basePrice, 10, 'the base rate was not captured');
-    for (let turn = 1; turn <= 300; turn++) tickTurn(world, sess, turn);
-    const bread = sess.economy.markets.loc_a.bread;
-    assert(bread.price > 10, `bread did not get dearer under siege (${bread.price})`);
-    assert(bread.price <= 20, `price drift escaped its ceiling (${bread.price})`);
-    assert.equal(bread.basePrice, 10, 'the anchor drifted with the price');
-});
-
-test('a thriving town undercuts a failing one for the same good', () => {
-    setModules();
-    const world = makeWorld();
-    const build = state => {
-        const sess = placeSession(world, state);
-        sess.economy = { currency: 'coin', markets: {
-            loc_a: { rope: { item: 'rope', quantity: 5, price: 20, regenPerTurn: 0, maxQuantity: 10 } }
-        } };
-        context.normalizeLivingWorldState(world, sess);
-        for (let turn = 1; turn <= 300; turn++) tickTurn(world, sess, turn);
-        return sess.economy.markets.loc_a.rope.price;
-    };
-    const rich = build({ danger: 0, prosperity: 95 });
-    const ruined = build({ danger: 85, prosperity: 5, conditions: [{ id: 'c1', label: 'Famine' }] });
-    assert(rich < ruined, `a thriving town (${rich}) should not be dearer than a ruined one (${ruined})`);
-});
-
-test('place drift is deterministic and skipped on a clock catch-up', () => {
-    setModules();
-    const build = () => {
-        const world = makeWorld();
-        const sess = placeSession(world, { conditions: [{ id: 'c1', label: 'Riot' }] });
-        context.normalizeLivingWorldState(world, sess);
-        return { world, sess };
-    };
-    const a = build(); const b = build();
-    for (let turn = 1; turn <= 60; turn++) tickTurn(a.world, a.sess, turn);
-    for (let turn = 1; turn <= 60; turn++) tickTurn(b.world, b.sess, turn);
-    assert.equal(JSON.stringify(a.sess.locationStates), JSON.stringify(b.sess.locationStates),
-        'place drift diverged between identical replays');
-
-    const frozen = JSON.stringify(a.sess.locationStates);
-    a.sess.bonusTimeMinutes += 600;
-    const catchUp = context.runLivingWorldTick(a.world, a.sess);
-    assert.equal(catchUp.clockCatchUpOnly, true);
-    assert.equal(JSON.stringify(a.sess.locationStates), frozen,
-        'a clock jump advanced place drift a second time');
+    tickTurn(world, sess, 1);
+    const stock = sess.economy.markets.loc_a.bread;
+    assert.equal(stock.quantity, 5);
+    assert.equal(stock.price, 10);
+    tickTurn(world, sess, 2);
+    assert.equal(stock.quantity, 8);
+    assert.equal(stock.price, 10);
 });
 
 // ------------------------------------------------------------- world agent

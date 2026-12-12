@@ -77,6 +77,7 @@ const context = {
     console,
     state: {},
     showToast() {},
+    isPlainObject(value) { return value !== null && typeof value === 'object' && !Array.isArray(value); },
     rollForScenePopulation() {},
     normalizePlayerRulesState() { return { status: 'active', conditions: [] }; },
     sessionNpcs(world) { return (world.entities || []).filter(entity => entity.type === 'npc'); },
@@ -97,15 +98,23 @@ const sources = [
     'resolveWorldExitTarget',
     'questTextKey',
     'worldExitUnlockKey', 'worldExitRequirement',
+    'worldExitLockConfig', 'worldExitLegacySealed',
     'worldLocationTravelBlock',
     'resolveWorldContainmentParent',
+    'isImplicitWorldContainmentEdge',
     'findWorldTravelPath',
+    'findWorldTravelPathCore',
+    'normalizeWorldPlayerCommandPronoun',
+    'worldDraggedCompanionIntent',
+    'worldPlayerWithCompanionIntent',
     'resolveWorldMovementTarget',
     'getExitTravelTime',
     'getLocationRef',
     'normalizeWorldTravelMode',
     'getWorldTravelLeg',
     'getWorldPathTravelTime',
+    'applyPlayerTravelDoorStates',
+    'worldDoorPassagePreference',
     'movePlayerAlongWorldPath',
     'extractUserMovementTarget'
 ].map(functionSource).join('\n');
@@ -281,7 +290,7 @@ test('movePlayerAlongWorldPath applies an outward move end-to-end', () => {
 // Studio's own edit handler creates those.
 function houseWorld() {
     return { id: 'w_house', locations: [
-        { id: 'loc_house', name: 'Smith House', exits: [] },
+        { id: 'loc_house', name: 'Smith House', exits: [{ text: 'to Bathroom', targetLocationId: 'loc_bathroom', travelTime: 0 }] },
         { id: 'loc_bathroom', name: 'Bathroom', region: 'Smith House',
           parentLocationId: 'Smith House', mapType: 'room', mapFloor: '2',
           exits: [{ text: 'to Smith House', travelTime: 0, isOneWay: false }] },

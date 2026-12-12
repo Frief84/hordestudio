@@ -78,6 +78,23 @@ function expireCreatedItems(working, elapsed = 0) {
 }
 // Only the author's structured room contents are inventory claims. Prose is
 // deliberately excluded; it can describe scenery without granting ownership.
+function parseAuthoredSceneItem(raw) {
+    let name = String(typeof raw === 'string' ? raw : raw?.name || '').trim();
+    let quantity = typeof raw === 'string' ? 1 : Number(raw?.quantity ?? 1);
+    if (typeof raw === 'string') {
+        // Legacy room lists sometimes put the stock after its supporting
+        // furniture: "Wooden table with three pairs of handcuffs".
+        const stock = name.match(/\bwith\s+(one|two|three|four|five|six|seven|eight|nine|ten|\d{1,2})\s+(pairs? of)\s+(.+)$/i);
+        const count = stock || name.match(/^(one|two|three|four|five|six|seven|eight|nine|ten|\d{1,2})\s+(pairs? of\s+)?(.+)$/i);
+        if (count) {
+            const word = count[1].toLowerCase();
+            quantity = Number(word) || ['one', 'two', 'three', 'four', 'five',
+                'six', 'seven', 'eight', 'nine', 'ten'].indexOf(word) + 1;
+            name = `${count[2] ? 'pair of ' : ''}${count[3]}`.trim();
+        }
+    }
+    return { name, quantity };
+}
 function seedAuthoredSceneItems(working, locationId, sessionId) {
     const seeded = working.getSession('sceneItemSeeds');
     if (!seeded || seeded[locationId]) return;
@@ -86,16 +103,7 @@ function seedAuthoredSceneItems(working, locationId, sessionId) {
     const entries = Array.isArray(location.items) ? location.items : [];
     const grouped = new Map();
     for (const raw of entries) {
-        let name = String(typeof raw === 'string' ? raw : raw?.name || '').trim();
-        let quantity = typeof raw === 'string' ? 1 : Number(raw?.quantity ?? 1);
-        if (typeof raw === 'string') {
-            const count = name.match(/^(one|two|three|four|five|six|seven|eight|nine|ten|\d{1,2})\s+(.+)$/i);
-            if (count) {
-                quantity = Number(count[1]) || ['one', 'two', 'three', 'four', 'five',
-                    'six', 'seven', 'eight', 'nine', 'ten'].indexOf(count[1].toLowerCase()) + 1;
-                name = count[2].replace(/^pairs of\s+/i, 'pair of ');
-            }
-        }
+        const { name, quantity } = parseAuthoredSceneItem(raw);
         if (!name || name.length > 160 || !Number.isInteger(quantity)
             || quantity < 1 || quantity > 100) continue;
         const containerId = typeof raw === 'object' ? raw.containerId || raw.container_id : undefined;
@@ -132,7 +140,7 @@ function seedAuthoredSceneItems(working, locationId, sessionId) {
         working.writeEntity(id, entity => {
             entity.definition = { id, name, type: 'item', description:
                 String(description || '').slice(0, 500),
-                sessionOrigin: sessionId, sceneOrigin: locationId,
+                sessionOrigin: sessionId, sceneOrigin: locationId, startLocation: locationId,
                 sceneSourceKey: sourceKey,
                 ...(reachable === false ? { properties: { reachable: false } } : {}) };
             entity.state = { location: locationId, quantity,
@@ -144,6 +152,29 @@ function seedAuthoredSceneItems(working, locationId, sessionId) {
     working.writeSession('sceneItemSeeds', field => {
         field.value ||= {}; field.value[locationId] = true;
     });
+}
+function previewAuthoredSceneItems(world, session, locationId) {
+    if (!session?.sceneItemSeeds || session.sceneItemSeeds[locationId]) return null;
+    const working = workingApi.createWorkingState(world, session);
+    seedAuthoredSceneItems(working, locationId, session.id);
+    const candidate = working.prepare();
+    working.rollback();
+    return candidate;
+}
+function countItemStock(world, session, locationId, targetId) {
+    const items = (world?.entities || []).filter(entity => entity?.type === 'item');
+    const target = items.find(entity => entity.id === targetId);
+    if (!target) return null;
+    const name = String(target.name || target.id);
+    const quantity = items.filter(entity => itemKey(entity.name) === itemKey(name))
+        .reduce((total, entity) => {
+            const state = session?.entityStates?.[entity.id] || {};
+            const location = own(state, 'location') ? state.location
+                : entity.locationId || entity.location || entity.startLocation;
+            return total + (location === locationId
+                ? Math.max(0, Number(state.quantity ?? entity.quantity ?? 1) || 0) : 0);
+        }, 0);
+    return { name, quantity };
 }
 const pairKey = (a, b) => [a, b].sort().join('|');
 class BlockedAction extends Error {
@@ -166,7 +197,8 @@ function createFactRegistry() {
         return inventoryHas(inventory, expected);
     });
     register('interactable_state', (working, subject) => working.getEntity(subject).state?.interactableState
-        || (working.getSession('unlockedExits')?.[subject] ? 'open' : 'locked'));
+        || (working.getSession('unlockedExits')?.[subject] === true ? 'open'
+            : working.getSession('unlockedExits')?.[subject] || 'locked'));
     register('condition', (working, subject, expected) => {
         const conditions = subject === 'player' ? working.getSession('playerSceneConditions')
             : working.getEntity(subject).state?.conditions;
@@ -246,6 +278,32 @@ function createWorldEffectRegistry(legacyEffectKeys = [], capability = null) {
                 return { ok: connected, reason: connected ? '' : 'unreachable' };
             })();
         if (!verdict?.ok) throw new BlockedAction(verdict?.reason || 'unreachable');
+        const entryPermissions = [{ actor_id: value.actor_id,
+            permission: verdict.permission }];
+        // The confirmed passage can use the actor's carried key. Keep the
+        // opening in the same Working State transaction as the movement.
+        if (verdict.doorId && verdict.autoOpen
+            && working.getSession('unlockedExits')?.[verdict.doorId] !== true) {
+            if (verdict.requiredItem
+                && !inventoryHas(actorInventory(working, value.actor_id), verdict.requiredItem))
+                throw new BlockedAction('required_item');
+            working.writeSession('unlockedExits', field => {
+                field.value ||= {};
+                field.value[verdict.doorId] = true;
+            });
+            working.writeEvent('engineEvents', field => {
+                field.value ||= [];
+                field.value.push({ type: 'door_opened',
+                    cause: verdict.requiredItem ? 'passage_with_key' : 'passage',
+                    action_id: context.actionId || null, actor_id: value.actor_id,
+                    door_id: verdict.doorId, key: verdict.requiredItem,
+                    from_location_id: from, to_location_id: target.id });
+            });
+            context.doorOpenings?.push({ actor_id: value.actor_id,
+                target_id: verdict.doorId, to_state: 'open',
+                key: verdict.requiredItem, from_location_id: from,
+                to_location_id: target.id });
+        }
         if (value.mode === 'journey') {
             if (value.actor_id === 'player' || value.companion_ids?.length
                 || typeof context.startJourney !== 'function'
@@ -266,6 +324,8 @@ function createWorldEffectRegistry(legacyEffectKeys = [], capability = null) {
                     { accompanyingPlayer: true, mode: value.mode || 'arrival',
                         explore: value.explore === true, exitIndex: value.exit_index });
                 if (!allowed?.ok) throw new BlockedAction(allowed?.reason || 'companion_access_denied');
+                entryPermissions.push({ actor_id: companion,
+                    permission: allowed.permission });
                 if (value.mode !== 'teleport' && Number(allowed.travelTime) > 0
                     && (Number(allowed.elapsedMinutes) || 0) - (context.travelSpent?.get(companion) || 0)
                         < Number(allowed.travelTime)) throw new BlockedAction('insufficient_travel_time');
@@ -304,6 +364,35 @@ function createWorldEffectRegistry(legacyEffectKeys = [], capability = null) {
         }
         moveActor(working, value.actor_id, target.id);
         for (const companion of companions) moveActor(working, companion, target.id);
+        const startState = context.turnStartUnlockedExits?.[verdict.doorId];
+        const wasLocked = verdict.doorId && (startState === 'locked' || startState === 'sealed'
+            || startState === undefined && verdict.doorAuthoredInitiallyLocked === true);
+        if (wasLocked && value.mode !== 'teleport') {
+            const preference = context.doorPassagePreferenceFor?.(value.actor_id === 'player'
+                ? context.playerInput : context.actionRequest) || 'locked';
+            const nextState = preference === 'open' ? true
+                : preference === 'closed' ? 'closed' : 'locked';
+            working.writeSession('unlockedExits', field => {
+                field.value ||= {};
+                field.value[verdict.doorId] = nextState;
+            });
+            working.writeEvent('engineEvents', field => {
+                field.value ||= [];
+                field.value.push({ type: 'door_after_passage', action_id: context.actionId || null,
+                    actor_id: value.actor_id, door_id: verdict.doorId,
+                    state: nextState === true ? 'open' : nextState,
+                    companion_ids: [...companions] });
+            });
+            context.doorClosings?.push({ action_id: context.actionId, actor_id: value.actor_id,
+                target_id: verdict.doorId, to_state: nextState === true ? 'open' : nextState,
+                from_location_id: from, to_location_id: target.id });
+        }
+        for (const entry of entryPermissions) if (entry.permission?.allowed === false)
+            context.accessViolations?.push({ actor_id: entry.actor_id,
+                location_id: target.id, from_location_id: from,
+                reason: entry.permission.reason || 'restricted_entry',
+                rule_source: entry.permission.source || null,
+                rule_known: entry.permission.known ?? null });
         if (value.actor_id === 'player')
             seedAuthoredSceneItems(working, target.id, context.sessionId);
         if (context.travelSpent && value.mode !== 'teleport')
@@ -413,16 +502,40 @@ function createWorldEffectRegistry(legacyEffectKeys = [], capability = null) {
             });
             return;
         }
+        const sceneForDoors = working.prepare();
         const exits = working.locationIds().flatMap(locationId =>
             (working.getLocation(locationId).definition?.exits || [])
-                .filter(exit => typeof exit === 'object' && exit.doorId === value.target_id)
+                .filter(exit => typeof exit === 'object' && exit.doorId === value.target_id
+                    && (exit.physicalDoor !== false || context.isLegacySealedExit?.(
+                        sceneForDoors.world, sceneForDoors.session, exit)))
                 .map(exit => ({ locationId, exit })));
-        if (!exits.length || !['open', 'locked'].includes(value.to_state))
+        if (!exits.length || !['open', 'closed', 'locked'].includes(value.to_state))
             throw new Error('unknown_interactable_transition');
         if (!exits.some(entry => entry.locationId === actorPlace))
             throw new BlockedAction('interactable_out_of_reach');
         const requiredItem = exits.map(entry => entry.exit.requiredItem || entry.exit.lockKeyItem).find(Boolean);
-        if (requiredItem && !inventoryHas(actorInventory(working, actor), requiredItem))
+        const currentDoorState = working.getSession('unlockedExits')?.[value.target_id];
+        const legacySealed = currentDoorState === undefined && exits.some(entry =>
+            context.isLegacySealedExit?.(sceneForDoors.world,
+                sceneForDoors.session, entry.exit));
+        const initialDoorState = (legacySealed ? 'locked' : null)
+            || exits.map(entry => entry.exit.doorInitialState).find(Boolean)
+            || (exits.some(entry => ['locked', 'sealed'].includes(entry.exit.lockState)
+                || entry.exit.requiredItem || entry.exit.allowCheckUnlock
+                || context.isLegacySealedExit?.(sceneForDoors.world,
+                    sceneForDoors.session, entry.exit)) ? 'locked' : 'open');
+        const effectiveDoorState = currentDoorState === true ? 'open'
+            : (currentDoorState || initialDoorState) === 'sealed' ? 'locked'
+                : currentDoorState || initialDoorState;
+        if (value.to_state === 'locked' && effectiveDoorState === 'open')
+            throw new BlockedAction('door_open');
+        if (value.to_state === 'closed' && effectiveDoorState === 'locked')
+            throw new BlockedAction('door_locked');
+        if (value.to_state === 'open' && effectiveDoorState === 'locked'
+            && !requiredItem) throw new BlockedAction('door_locked');
+        if (requiredItem && value.to_state !== 'closed'
+            && !(value.to_state === 'open' && effectiveDoorState === 'closed')
+            && !inventoryHas(actorInventory(working, actor), requiredItem))
             throw new BlockedAction('required_item');
         if (context.canTransition) {
             const scene = working.prepare();
@@ -432,7 +545,8 @@ function createWorldEffectRegistry(legacyEffectKeys = [], capability = null) {
         working.writeSession('unlockedExits', field => {
             field.value ||= {};
             if (value.to_state === 'open') field.value[value.target_id] = true;
-            else delete field.value[value.target_id];
+            else if (value.to_state === 'closed') field.value[value.target_id] = 'closed';
+            else field.value[value.target_id] = 'locked';
         });
     });
     registerNative('npc_follow', value => safeId(value?.actor_id)
@@ -1342,6 +1456,7 @@ function executeLinkedActions(plan, world, session, context = {}) {
     const verifiedEffects = [];
     const verifiedEvents = [];
     const confirmedEffects = [];
+    const narratedDoorClosings = [];
     const generatedProofIds = new Set();
     const firedRules = new Set();
     const ruleCauses = new Set();
@@ -1539,6 +1654,9 @@ function executeLinkedActions(plan, world, session, context = {}) {
         let actionMoves = [];
         let itemEffectBefore = null;
         let itemEffectAfter = null;
+        const doorOpenings = [];
+        const doorClosings = [];
+        const accessViolations = [];
         try {
             if ((action.state_conditions || []).some(condition => !facts.test(condition, working)))
                 throw new BlockedAction('state_condition_not_met');
@@ -1817,11 +1935,15 @@ function executeLinkedActions(plan, world, session, context = {}) {
                 itemEffectBefore = working.prepare();
             const applied = effects.run(operations, working, { ...context, capability, turnTimeBudget,
                 dynamicDiscovery,
+                doorOpenings,
+                doorClosings,
+                accessViolations,
                 actionOperations: operations,
                 travelSpent,
                 actionEvents: plan.events.filter(event => event.action_id === action.action_id),
                 actionSpeech: (plan.speech || []).filter(speech => speech.action_id === action.action_id),
                 actionPassages: (plan.narrative || []).filter(passage => passage.action_id === action.action_id),
+                actionRequest: action.request,
                 consumedRelationEvents: new Set(),
                 protocol: capability.protocol, executionMode: capability.executionMode,
                 actionId: action.action_id, sessionId: session.id,
@@ -2057,6 +2179,17 @@ function executeLinkedActions(plan, world, session, context = {}) {
                 cause: error.cause || error.message }); break; }
         }
         const actual = outcomes.get(action.action_id);
+        if (actual === 'succeeded') for (const [index, violation] of accessViolations.entries()) {
+            const event = { id: `access_${action.action_id}_${index}`.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 120),
+                type: 'environment', status: 'completed',
+                action: 'access_violation', cause: 'entry_without_permission',
+                actor_id: violation.actor_id, location_id: violation.location_id,
+                from_location_id: violation.from_location_id,
+                rule_source: violation.rule_source, rule_known: violation.rule_known,
+                action_id: action.action_id, passage_id: action.response_id };
+            plan.events.push(event);
+            events.push(copy(event));
+        }
         const proposed = action.status === 'resolved' || action.status === 'answered'
             ? 'succeeded' : action.status === 'attempted' ? 'failed'
                 : action.status === 'blocked' ? 'blocked'
@@ -2122,6 +2255,21 @@ function executeLinkedActions(plan, world, session, context = {}) {
                     : {}),
                 ...(operation.cause_event_id ? { cause_event_id: operation.cause_event_id } : {}) });
         }
+        if (actual === 'succeeded') for (const opening of doorOpenings) {
+            confirmedEffects.push({ action_id: action.action_id,
+                source: opening.actor_id === 'player' ? 'player' : 'npc',
+                actor_id: opening.actor_id, type: 'interactable_transition',
+                payload: copy(opening), origin: 'reducer', result: 'changed',
+                event_indices: [] });
+        }
+        if (actual === 'succeeded') for (const closing of doorClosings) {
+            narratedDoorClosings.push(closing);
+            confirmedEffects.push({ action_id: action.action_id,
+                source: closing.actor_id === 'player' ? 'player' : 'npc',
+                actor_id: closing.actor_id, type: 'interactable_transition',
+                payload: copy(closing), origin: 'reducer', result: 'changed',
+                event_indices: [] });
+        }
         if (actual === 'succeeded' && appliedOperations.length) {
             const supported = appliedOperations.filter(operation => witnessed(operation, actionEvents,
                 actionMoves));
@@ -2156,7 +2304,20 @@ function executeLinkedActions(plan, world, session, context = {}) {
             source: 'worlds/working-state.js', stage: 'post_action_invariants',
         cause: error.message }], outcomes, verifiedEffects: [], verifiedEvents: [], confirmedEffects: [] };
     }
+    const blockedTravelWithoutMove = plan.actions.some(action => action.kind === 'travel'
+        && outcomes.get(action.action_id) === 'blocked')
+        && !confirmedEffects.some(effect => effect.type === 'actor_move'
+            && effect.result === 'changed');
     const visiblePassages = (plan.narrative || []).flatMap(passage => {
+        // A free-form world reaction may be placed after a requested journey
+        // that the reducer later blocks. With no verified effect, event or
+        // attributed speech, it cannot establish a companion's arrival.
+        if (blockedTravelWithoutMove
+            && (context.worldActionIds || []).includes(passage.action_id)
+            && !confirmedEffects.some(effect => effect.action_id === passage.action_id)
+            && !events.some(event => event.action_id === passage.action_id
+                && event.status === 'completed')
+            && !(plan.speech || []).some(item => item.action_id === passage.action_id)) return [];
         const outcome = outcomes.get(passage.action_id);
         const action = plan.actions.find(item => item.action_id === passage.action_id);
         const preflight = preflightResults.get(passage.action_id);
@@ -2200,10 +2361,23 @@ function executeLinkedActions(plan, world, session, context = {}) {
                 .map(effect => effect.type),
             event_ids: events.filter(event => event.action_id === check.action_id)
                 .map(event => event.id).filter(Boolean) })),
-        narrative: visiblePassages.map(passage => passage.text).join('\n\n'),
+        narrative: visiblePassages.map(passage => {
+            const changes = narratedDoorClosings.filter(door => door.action_id === passage.action_id)
+                .map(door => door.to_state === 'locked'
+                    ? world.outputLanguage === 'en'
+                        ? 'The door closes behind the travellers and locks again.'
+                        : 'Die Tür schließt sich hinter den Durchgehenden und verriegelt wieder.'
+                    : door.to_state === 'closed'
+                        ? world.outputLanguage === 'en'
+                            ? 'The door closes behind the travellers and remains unlocked.'
+                            : 'Die Tür schließt sich hinter den Durchgehenden und bleibt unverschlossen.'
+                        : '');
+            return [passage.text, ...changes.filter(Boolean)].join(' ');
+        }).join('\n\n'),
         skipped: [...outcomes].filter(([, result]) => result === 'skipped').map(([id]) => id) };
 }
-const api = { createFactRegistry, createWorldEffectRegistry, executeLinkedActions, BlockedAction };
+const api = { createFactRegistry, createWorldEffectRegistry, executeLinkedActions,
+    parseAuthoredSceneItem, previewAuthoredSceneItems, countItemStock, BlockedAction };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 root.HordeLinkedWorldActions = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

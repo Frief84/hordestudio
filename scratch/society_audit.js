@@ -162,8 +162,7 @@ test('the prompt carries the evidence a judgement needs', () => {
     const prompt = context.buildCalibrationPrompt(society(), 'society');
     assert(/Married to Emily Smith/.test(prompt), 'the description that settles the pair was not sent');
     assert(/share a home/.test(prompt), 'the model is not told why a pair was raised');
-    assert(/The Mine Road/.test(prompt), 'a place with nothing set was not offered for judgement');
-    assert(!/Village Square/.test(prompt), 'a place the author already described was asked about again');
+    assert(!/PLACES WITH NOTHING SET/.test(prompt), 'obsolete location metrics were requested');
 });
 
 test('Society is offered as a pass in its own right', () => {
@@ -203,13 +202,10 @@ test('nonsense pairs are refused rather than shown', () => {
         'a self-directed pair, an unknown person, or an unlabelled score reached the author');
 });
 
-test('a place the author already described is left alone', () => {
+test('legacy place metrics are ignored by Society calibration', () => {
     const findings = context.calibrationFindingsFromSociety(society(), payload);
     const places = findings.filter(f => f.type === 'set_location_state');
-    assert.deepEqual(places.map(f => f.patch.locationId), ['l_road'],
-        'the pass would overwrite a place the author had already set');
-    assert.equal(places[0].patch.danger, 70);
-    assert.equal(places[0].severity, 'warning', 'a dangerous road was filed as a mere suggestion');
+    assert.equal(places.length, 0, 'old place metrics became new findings');
 });
 
 test('a proposed faction and the membership into it both appear, in that order', () => {
@@ -266,7 +262,7 @@ test('applying the whole set in order leaves a consistent world', () => {
     assert(ferrymen, 'the faction was not created');
     assert.equal(world.entities.find(e => e.id === 'e_sarah').factionId, ferrymen.id,
         'the member was not joined to the faction created alongside them');
-    assert.equal(world.locations[1].danger, 70);
+    assert.equal(world.locations[1].danger, undefined);
 });
 
 // --- seeding into play -------------------------------------------------------
@@ -297,10 +293,13 @@ test('one pair cannot hold two standings', () => {
     assert.equal(world.relationships.length, 1, 'the same pair was stored twice, in both orders');
 });
 
-test('an authored place opens in the state it was written in', () => {
-    const states = context.seedLocationStatesFromWorld(society());
-    assert.equal(states.l_square.danger, 10);
-    assert.equal(states.l_square.prosperity, 70);
+test('legacy authored metrics do not seed new timelines', () => {
+    const world = society();
+    world.locations[1].conditions = ['under curfew'];
+    const states = context.seedLocationStatesFromWorld(world);
+    assert.equal(states.l_road.conditions[0].label, 'under curfew');
+    assert(!Object.hasOwn(states.l_road, 'danger'));
+    assert(!Object.hasOwn(states.l_road, 'prosperity'));
     assert.equal(states.l_house, undefined, 'a place that says nothing was given a state anyway');
 });
 
@@ -327,13 +326,13 @@ test('syncing adds to a running timeline without disturbing it', () => {
         npcRelationships: { [context.relationshipKey('e_greg', 'e_emily')]: { score: -90, label: 'estranged', reason: 'the fire' } },
         locationStates: { l_square: { danger: 95, prosperity: 5, conditions: [], controlFactionId: '', resources: {} } }
     };
-    world.locations[1].danger = 70; world.locations[1].prosperity = 20;
+    world.locations[1].conditions = ['under curfew'];
     context.syncRelationshipsWithWorld(world, sess);
     context.syncLocationStatesWithWorld(world, sess);
     assert.equal(sess.npcRelationships[context.relationshipKey('e_greg', 'e_emily')].score, -90,
         'what happened at the table was reset to the authored figure');
-    assert.equal(sess.locationStates.l_square.danger, 95, 'a place\'s history was overwritten by the editor');
-    assert.equal(sess.locationStates.l_road.danger, 70, 'a newly described place never reached the timeline');
+    assert.equal(sess.locationStates.l_square.danger, 95, 'a saved legacy field was overwritten by syncing');
+    assert.equal(sess.locationStates.l_road.conditions[0].label, 'under curfew');
 });
 
 test('syncing is idempotent', () => {
@@ -376,7 +375,8 @@ test('stored society data is repaired on load', () => {
     const repair = functionSource('normalizeAuthoredWorld');
     assert(/normalizeWorldRelationships\(world\)/.test(repair),
         'a standing naming a deleted NPC is never repaired');
-    assert(/location\.danger = livingClamp/.test(repair), 'an out-of-range danger is never repaired');
+    assert(!/location\.danger = livingClamp/.test(repair), 'obsolete metrics are still normalized');
+    assert(/location\.conditions/.test(repair), 'concrete conditions are no longer normalized');
     assert(/normalizeAuthoredWorld\(world\)/.test(functionSource('repairLoadedState')),
         'the repair never runs on load');
 });
@@ -389,13 +389,11 @@ test('the Society pass is reachable from the calibration UI', () => {
 });
 
 test('the manual editors exist for the cases calibration should not own', () => {
-    ['loc-danger', 'loc-prosperity', 'loc-conditions', 'clear-loc-state',
-     'ent-add-relation', 'rel-label', 'rel-score', 'del-rel'].forEach(control => {
+    ['ent-add-relation', 'rel-label', 'rel-score', 'del-rel'].forEach(control => {
         assert(app.includes(control), `the ${control} control is missing from the editor`);
     });
-    // The point of Tier 3 is that hand-editing hundreds of people is not the plan.
-    assert(/Calibrate → Society/.test(app),
-        'nothing points the author at the automated path when the cast is large');
+    ['loc-danger', 'loc-prosperity', 'loc-conditions', 'clear-loc-state'].forEach(control =>
+        assert(!app.includes(control), `the ${control} obsolete control remains`));
 });
 
 // --- factions and membership, batched -----------------------------------

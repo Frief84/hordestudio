@@ -3784,36 +3784,36 @@ function createThronefallSandboxWorld() {
         id, name, region, mapType, description, exits, ...extra
     });
     const locations = [
-        loc('vs_green', 'Dunmere Village Green', 'Dunmere Vale', 'area', 'A muddy commons around an ancient linden, bounded by crofts, the alehouse and a reeve hall. Most lives here are measured in lambing, rent day and the harvest.', ['to Barley Field', 'to The Bent Sheaf', { text: 'east to Old King’s Road', travelTime: 25 }], { population: 286, prosperity: 41, danger: 12, food: 68, simulateSettlement: true, controlFactionId: 'fac_crown' }),
-        loc('vs_field', 'Barley Field', 'Dunmere Vale', 'outdoor', 'Long wet furrows below the village. Larks rise over seed grain that must feed both the village and its lord.', ['to Dunmere Village Green', 'to Alderwood Verge'], { prosperity: 34, danger: 8 }),
+        loc('vs_green', 'Dunmere Village Green', 'Dunmere Vale', 'area', 'A muddy commons around an ancient linden, bounded by crofts, the alehouse and a reeve hall. Most lives here are measured in lambing, rent day and the harvest.', ['to Barley Field', 'to The Bent Sheaf', { text: 'east to Old King’s Road', travelTime: 25 }], { population: 286, food: 68, simulateSettlement: true, controlFactionId: 'fac_crown' }),
+        loc('vs_field', 'Barley Field', 'Dunmere Vale', 'outdoor', 'Long wet furrows below the village. Larks rise over seed grain that must feed both the village and its lord.', ['to Dunmere Village Green', 'to Alderwood Verge'], { }),
         loc('vs_sheaf', 'The Bent Sheaf', 'Dunmere Vale', 'building', 'A low alehouse smelling of peat, onions and damp wool. News reaches the benches before it reaches any court.', ['to Dunmere Village Green'], { shop: [{ item: 'brown bread and cheese', price: 1, quantity: 20, maxQuantity: 25, regenPerTurn: 2 }, { item: 'ale', price: 1, quantity: 30, maxQuantity: 40, regenPerTurn: 4 }] }),
-        loc('vs_alder', 'Alderwood Verge', 'Dunmere Vale', 'outdoor', 'Coppiced woodland, charcoal pits and half-hidden paths used by poachers, lovers and tax men avoiding one another.', ['to Barley Field', { text: 'north to Blackbriar Camp', travelTime: 35 }, { text: 'west to Stagwatch Manor', travelTime: 30 }], { danger: 31, prosperity: 26 }),
-        loc('vs_manor', 'Stagwatch Manor', 'Dunmere Vale', 'building', 'A fortified manor of grey stone above tenant fields. The hall is warm; the rent rolls are warmer.', ['to Alderwood Verge', { text: 'south to Old King’s Road', travelTime: 25 }], { population: 74, prosperity: 58, danger: 9, simulateSettlement: true, controlFactionId: 'fac_house_vale' }),
-        loc('vs_road', 'Old King’s Road', 'Crownlands', 'route', 'Rutted imperial paving between hedges and leaning milestones. Pilgrims, drovers, soldiers and thieves share it uneasily.', [{ text: 'west to Dunmere Village Green', travelTime: 25 }, { text: 'north to Greyhaven South Gate', travelTime: 120 }, { text: 'east to Whitebridge', travelTime: 80 }, { text: 'south to Red Fen Causeway', travelTime: 110 }], { danger: 25, prosperity: 45 }),
-        loc('vs_blackbriar', 'Blackbriar Camp', 'The Alderwild', 'outdoor', 'Hide tents and smokeless fires under a thorn-choked ridge. Every face has a reason not to visit a sheriff.', [{ text: 'south to Alderwood Verge', travelTime: 35 }, { text: 'north to Wolfscar Pass', travelTime: 100 }], { population: 43, prosperity: 18, danger: 66, unrest: 48, simulateSettlement: true, controlFactionId: 'fac_blackbriar' }),
-        loc('vs_grey_gate', 'Greyhaven South Gate', 'Greyhaven', 'area', 'A barbican before the capital, thick with carts, toll clerks, petitioners and guards checking seals more carefully than faces.', [{ text: 'south to Old King’s Road', travelTime: 120 }, 'to Greyhaven Market', 'to Low Ward'], { population: 850, prosperity: 63, danger: 18, simulateSettlement: true, controlFactionId: 'fac_crown' }),
-        loc('vs_market', 'Greyhaven Market', 'Greyhaven', 'area', 'Canvas awnings fill a square beneath the cathedral bells. Grain prices, royal proclamations and public punishments compete for attention.', ['to Greyhaven South Gate', 'to Guildhall Row', 'to High Ward'], { population: 2400, prosperity: 74, danger: 23, food: 52, simulateSettlement: true, controlFactionId: 'fac_crown', shop: [{ item: 'day rations', price: 2, quantity: 80, maxQuantity: 100, regenPerTurn: 5 }, { item: 'wool cloak', price: 12, quantity: 12, maxQuantity: 18, regenPerTurn: 1 }, { item: 'iron knife', price: 9, quantity: 10, maxQuantity: 15, regenPerTurn: 1 }] }),
-        loc('vs_lowward', 'Low Ward', 'Greyhaven', 'area', 'Tanners, crowded tenements, shrines at street corners and alleys that change allegiance after sunset.', ['to Greyhaven South Gate', 'to Guildhall Row', 'to River Quays'], { population: 6100, prosperity: 32, danger: 49, unrest: 45, simulateSettlement: true, controlFactionId: 'fac_crown' }),
-        loc('vs_guild', 'Guildhall Row', 'Greyhaven', 'area', 'Stone counting houses where masters regulate apprentices, prices, contracts and sometimes the council itself.', ['to Greyhaven Market', 'to Low Ward', 'to River Quays'], { population: 980, prosperity: 82, danger: 14, simulateSettlement: true, controlFactionId: 'fac_guilds' }),
-        loc('vs_highward', 'High Ward', 'Greyhaven', 'area', 'Walled gardens and noble compounds climbing toward the royal keep, guarded by liveried men who remember every insult.', ['to Greyhaven Market', 'to Sunspire Cathedral', 'to Crownfast Keep'], { population: 730, prosperity: 91, danger: 8, simulateSettlement: true, controlFactionId: 'fac_crown' }),
-        loc('vs_cathedral', 'Sunspire Cathedral', 'Greyhaven', 'building', 'A forest of pale columns, votive smoke and tombs of kings. Sanctuary is law here until someone powerful decides otherwise.', ['to High Ward'], { population: 210, prosperity: 71, danger: 5, simulateSettlement: true, controlFactionId: 'fac_church' }),
-        loc('vs_keep', 'Crownfast Keep', 'Greyhaven', 'building', 'The royal citadel: council chambers, barracks, kitchens, treasury vaults and a throne room built to make petitioners feel small.', ['to High Ward', 'to Royal Council Chamber', 'to Crownfast Yard'], { population: 1200, prosperity: 86, danger: 10, simulateSettlement: true, controlFactionId: 'fac_crown' }),
+        loc('vs_alder', 'Alderwood Verge', 'Dunmere Vale', 'outdoor', 'Coppiced woodland, charcoal pits and half-hidden paths used by poachers, lovers and tax men avoiding one another.', ['to Barley Field', { text: 'north to Blackbriar Camp', travelTime: 35 }, { text: 'west to Stagwatch Manor', travelTime: 30 }], { }),
+        loc('vs_manor', 'Stagwatch Manor', 'Dunmere Vale', 'building', 'A fortified manor of grey stone above tenant fields. The hall is warm; the rent rolls are warmer.', ['to Alderwood Verge', { text: 'south to Old King’s Road', travelTime: 25 }], { population: 74, simulateSettlement: true, controlFactionId: 'fac_house_vale' }),
+        loc('vs_road', 'Old King’s Road', 'Crownlands', 'route', 'Rutted imperial paving between hedges and leaning milestones. Pilgrims, drovers, soldiers and thieves share it uneasily.', [{ text: 'west to Dunmere Village Green', travelTime: 25 }, { text: 'north to Greyhaven South Gate', travelTime: 120 }, { text: 'east to Whitebridge', travelTime: 80 }, { text: 'south to Red Fen Causeway', travelTime: 110 }], { }),
+        loc('vs_blackbriar', 'Blackbriar Camp', 'The Alderwild', 'outdoor', 'Hide tents and smokeless fires under a thorn-choked ridge. Every face has a reason not to visit a sheriff.', [{ text: 'south to Alderwood Verge', travelTime: 35 }, { text: 'north to Wolfscar Pass', travelTime: 100 }], { population: 43, unrest: 48, simulateSettlement: true, controlFactionId: 'fac_blackbriar' }),
+        loc('vs_grey_gate', 'Greyhaven South Gate', 'Greyhaven', 'area', 'A barbican before the capital, thick with carts, toll clerks, petitioners and guards checking seals more carefully than faces.', [{ text: 'south to Old King’s Road', travelTime: 120 }, 'to Greyhaven Market', 'to Low Ward'], { population: 850, simulateSettlement: true, controlFactionId: 'fac_crown' }),
+        loc('vs_market', 'Greyhaven Market', 'Greyhaven', 'area', 'Canvas awnings fill a square beneath the cathedral bells. Grain prices, royal proclamations and public punishments compete for attention.', ['to Greyhaven South Gate', 'to Guildhall Row', 'to High Ward'], { population: 2400, food: 52, simulateSettlement: true, controlFactionId: 'fac_crown', shop: [{ item: 'day rations', price: 2, quantity: 80, maxQuantity: 100, regenPerTurn: 5 }, { item: 'wool cloak', price: 12, quantity: 12, maxQuantity: 18, regenPerTurn: 1 }, { item: 'iron knife', price: 9, quantity: 10, maxQuantity: 15, regenPerTurn: 1 }] }),
+        loc('vs_lowward', 'Low Ward', 'Greyhaven', 'area', 'Tanners, crowded tenements, shrines at street corners and alleys that change allegiance after sunset.', ['to Greyhaven South Gate', 'to Guildhall Row', 'to River Quays'], { population: 6100, unrest: 45, simulateSettlement: true, controlFactionId: 'fac_crown' }),
+        loc('vs_guild', 'Guildhall Row', 'Greyhaven', 'area', 'Stone counting houses where masters regulate apprentices, prices, contracts and sometimes the council itself.', ['to Greyhaven Market', 'to Low Ward', 'to River Quays'], { population: 980, simulateSettlement: true, controlFactionId: 'fac_guilds' }),
+        loc('vs_highward', 'High Ward', 'Greyhaven', 'area', 'Walled gardens and noble compounds climbing toward the royal keep, guarded by liveried men who remember every insult.', ['to Greyhaven Market', 'to Sunspire Cathedral', 'to Crownfast Keep'], { population: 730, simulateSettlement: true, controlFactionId: 'fac_crown' }),
+        loc('vs_cathedral', 'Sunspire Cathedral', 'Greyhaven', 'building', 'A forest of pale columns, votive smoke and tombs of kings. Sanctuary is law here until someone powerful decides otherwise.', ['to High Ward'], { population: 210, simulateSettlement: true, controlFactionId: 'fac_church' }),
+        loc('vs_keep', 'Crownfast Keep', 'Greyhaven', 'building', 'The royal citadel: council chambers, barracks, kitchens, treasury vaults and a throne room built to make petitioners feel small.', ['to High Ward', 'to Royal Council Chamber', 'to Crownfast Yard'], { population: 1200, simulateSettlement: true, controlFactionId: 'fac_crown' }),
         loc('vs_council', 'Royal Council Chamber', 'Greyhaven', 'room', 'A round table beneath maps weighted with knives. Grain, war, marriage, taxes and mercy become orders here.', ['to Crownfast Keep'], { controlFactionId: 'fac_crown' }),
         loc('vs_yard', 'Crownfast Yard', 'Greyhaven', 'area', 'Training rings, stables and barracks surrounding a rain-dark well. Every retinue watches every other.', ['to Crownfast Keep'], { shop: [{ item: 'spear', price: 18, quantity: 20, maxQuantity: 30, regenPerTurn: 1 }, { item: 'mail shirt', price: 90, quantity: 4, maxQuantity: 6, regenPerTurn: 0 }] }),
-        loc('vs_quays', 'River Quays', 'Greyhaven', 'area', 'Cranes and warehouses along the broad Avel. Barges carry more truth about the harvest than court reports do.', ['to Low Ward', 'to Guildhall Row', { text: 'downriver to Saltmere Harbor', travelTime: 240 }], { population: 1800, prosperity: 68, danger: 33, simulateSettlement: true, controlFactionId: 'fac_guilds' }),
-        loc('vs_whitebridge', 'Whitebridge', 'Eastern March', 'area', 'A fortified town around the only stone crossing for fifty miles. Whoever holds its bridge controls an army’s road.', [{ text: 'west to Old King’s Road', travelTime: 80 }, { text: 'east to Ash March Camp', travelTime: 90 }, { text: 'north to Ironwood Abbey', travelTime: 70 }], { population: 1900, prosperity: 57, danger: 47, unrest: 31, simulateSettlement: true, controlFactionId: 'fac_march' }),
-        loc('vs_marchcamp', 'Ash March Camp', 'Eastern March', 'outdoor', 'Ditches, cookfires and patched pavilions before a disputed border. Veterans drill beside levies still wearing farm boots.', [{ text: 'west to Whitebridge', travelTime: 90 }, { text: 'east to Broken Watchtower', travelTime: 55 }], { population: 780, prosperity: 30, danger: 72, food: 42, unrest: 25, simulateSettlement: true, controlFactionId: 'fac_march' }),
-        loc('vs_watchtower', 'Broken Watchtower', 'Eastern March', 'building', 'A roofless frontier tower overlooking burned pasture and the road into Veyr. Signal braziers wait under oiled hides.', [{ text: 'west to Ash March Camp', travelTime: 55 }], { danger: 81, prosperity: 11, controlFactionId: 'fac_march' }),
-        loc('vs_abbey', 'Ironwood Abbey', 'Northwood', 'building', 'A wealthy monastery among iron-dark pines. Its scriptorium preserves land grants that could ruin three noble houses.', [{ text: 'south to Whitebridge', travelTime: 70 }, { text: 'north to Wolfscar Pass', travelTime: 140 }], { population: 330, prosperity: 69, danger: 13, food: 76, simulateSettlement: true, controlFactionId: 'fac_church', shop: [{ item: 'healing salve', price: 14, quantity: 8, maxQuantity: 12, regenPerTurn: 1 }, { item: 'ink and parchment', price: 5, quantity: 20, maxQuantity: 24, regenPerTurn: 2 }] }),
-        loc('vs_wolfscar', 'Wolfscar Pass', 'North March', 'route', 'A high road between black cliffs, snowbound in hard winters and watched by cairns older than the realm.', [{ text: 'south to Blackbriar Camp', travelTime: 100 }, { text: 'south-east to Ironwood Abbey', travelTime: 140 }, { text: 'north to Frosthold', travelTime: 120 }], { danger: 63, prosperity: 17 }),
-        loc('vs_frosthold', 'Frosthold', 'North March', 'building', 'A wind-cut fortress above the pass. Its garrison is loyal, underpaid and surrounded by clans who respect strength more than seals.', [{ text: 'south to Wolfscar Pass', travelTime: 120 }], { population: 640, prosperity: 38, danger: 55, food: 39, unrest: 28, simulateSettlement: true, controlFactionId: 'fac_north' }),
-        loc('vs_fen', 'Red Fen Causeway', 'The Red Fens', 'route', 'A raised road over red-brown water. Toll huts stand every league; some belong to the crown and some merely claim to.', [{ text: 'north to Old King’s Road', travelTime: 110 }, { text: 'south to Mirecross', travelTime: 70 }, { text: 'west to Saint Orra’s Priory', travelTime: 50 }], { danger: 52, prosperity: 24 }),
-        loc('vs_mirecross', 'Mirecross', 'The Red Fens', 'area', 'A stilt-town of eel smoke, reed boats and houses joined by narrow planks. Smugglers and royal customs officers share cousins.', [{ text: 'north to Red Fen Causeway', travelTime: 70 }, { text: 'south to Saltmere Harbor', travelTime: 160 }], { population: 820, prosperity: 47, danger: 44, unrest: 39, simulateSettlement: true, controlFactionId: 'fac_fen' }),
-        loc('vs_priory', 'Saint Orra’s Priory', 'The Red Fens', 'building', 'A modest house of healers on a dry island, famous for fever cures and for asking no fugitive’s name before dawn.', [{ text: 'east to Red Fen Causeway', travelTime: 50 }], { population: 88, prosperity: 42, danger: 18, food: 58, simulateSettlement: true, controlFactionId: 'fac_church' }),
-        loc('vs_saltmere', 'Saltmere Harbor', 'South Coast', 'area', 'Sea walls, fish markets and deepwater piers beneath a merchant citadel. Foreign coin buys influence faster here than blood does.', [{ text: 'upriver to River Quays', travelTime: 240 }, { text: 'north to Mirecross', travelTime: 160 }, { text: 'east to Sea Gate', travelTime: 20 }], { population: 9200, prosperity: 84, danger: 37, food: 61, unrest: 29, simulateSettlement: true, controlFactionId: 'fac_guilds', shop: [{ item: 'salt fish', price: 2, quantity: 120, maxQuantity: 150, regenPerTurn: 8 }, { item: 'crossbow', price: 55, quantity: 8, maxQuantity: 12, regenPerTurn: 1 }, { item: 'foreign spice', price: 20, quantity: 16, maxQuantity: 20, regenPerTurn: 1 }] }),
-        loc('vs_seagate', 'Sea Gate', 'South Coast', 'area', 'Chain towers guard the harbor mouth. Beyond them lie islands, rival kingdoms, storms and fortunes.', [{ text: 'west to Saltmere Harbor', travelTime: 20 }, { text: 'by coastal road to Gullwatch', travelTime: 100 }], { danger: 40, prosperity: 67 }),
-        loc('vs_gullwatch', 'Gullwatch', 'South Coast', 'building', 'A coastal castle overlooking reefs used by wreckers and privateers. Its beacon has gone dark twice this month.', [{ text: 'west to Sea Gate', travelTime: 100 }], { population: 410, prosperity: 45, danger: 61, food: 50, simulateSettlement: true, controlFactionId: 'fac_house_vale' }),
-        loc('vs_ruins', 'Thorn King’s Ruins', 'The Alderwild', 'outdoor', 'Root-split walls of the realm before the realm, avoided by foresters after sunset. Old roads converge beneath the bracken.', [{ text: 'east to Alderwood Verge', travelTime: 75 }, { text: 'north to Wolfscar Pass', travelTime: 130 }], { danger: 70, prosperity: 5 })
+        loc('vs_quays', 'River Quays', 'Greyhaven', 'area', 'Cranes and warehouses along the broad Avel. Barges carry more truth about the harvest than court reports do.', ['to Low Ward', 'to Guildhall Row', { text: 'downriver to Saltmere Harbor', travelTime: 240 }], { population: 1800, simulateSettlement: true, controlFactionId: 'fac_guilds' }),
+        loc('vs_whitebridge', 'Whitebridge', 'Eastern March', 'area', 'A fortified town around the only stone crossing for fifty miles. Whoever holds its bridge controls an army’s road.', [{ text: 'west to Old King’s Road', travelTime: 80 }, { text: 'east to Ash March Camp', travelTime: 90 }, { text: 'north to Ironwood Abbey', travelTime: 70 }], { population: 1900, unrest: 31, simulateSettlement: true, controlFactionId: 'fac_march' }),
+        loc('vs_marchcamp', 'Ash March Camp', 'Eastern March', 'outdoor', 'Ditches, cookfires and patched pavilions before a disputed border. Veterans drill beside levies still wearing farm boots.', [{ text: 'west to Whitebridge', travelTime: 90 }, { text: 'east to Broken Watchtower', travelTime: 55 }], { population: 780, food: 42, unrest: 25, simulateSettlement: true, controlFactionId: 'fac_march' }),
+        loc('vs_watchtower', 'Broken Watchtower', 'Eastern March', 'building', 'A roofless frontier tower overlooking burned pasture and the road into Veyr. Signal braziers wait under oiled hides.', [{ text: 'west to Ash March Camp', travelTime: 55 }], { controlFactionId: 'fac_march' }),
+        loc('vs_abbey', 'Ironwood Abbey', 'Northwood', 'building', 'A wealthy monastery among iron-dark pines. Its scriptorium preserves land grants that could ruin three noble houses.', [{ text: 'south to Whitebridge', travelTime: 70 }, { text: 'north to Wolfscar Pass', travelTime: 140 }], { population: 330, food: 76, simulateSettlement: true, controlFactionId: 'fac_church', shop: [{ item: 'healing salve', price: 14, quantity: 8, maxQuantity: 12, regenPerTurn: 1 }, { item: 'ink and parchment', price: 5, quantity: 20, maxQuantity: 24, regenPerTurn: 2 }] }),
+        loc('vs_wolfscar', 'Wolfscar Pass', 'North March', 'route', 'A high road between black cliffs, snowbound in hard winters and watched by cairns older than the realm.', [{ text: 'south to Blackbriar Camp', travelTime: 100 }, { text: 'south-east to Ironwood Abbey', travelTime: 140 }, { text: 'north to Frosthold', travelTime: 120 }], { }),
+        loc('vs_frosthold', 'Frosthold', 'North March', 'building', 'A wind-cut fortress above the pass. Its garrison is loyal, underpaid and surrounded by clans who respect strength more than seals.', [{ text: 'south to Wolfscar Pass', travelTime: 120 }], { population: 640, food: 39, unrest: 28, simulateSettlement: true, controlFactionId: 'fac_north' }),
+        loc('vs_fen', 'Red Fen Causeway', 'The Red Fens', 'route', 'A raised road over red-brown water. Toll huts stand every league; some belong to the crown and some merely claim to.', [{ text: 'north to Old King’s Road', travelTime: 110 }, { text: 'south to Mirecross', travelTime: 70 }, { text: 'west to Saint Orra’s Priory', travelTime: 50 }], { }),
+        loc('vs_mirecross', 'Mirecross', 'The Red Fens', 'area', 'A stilt-town of eel smoke, reed boats and houses joined by narrow planks. Smugglers and royal customs officers share cousins.', [{ text: 'north to Red Fen Causeway', travelTime: 70 }, { text: 'south to Saltmere Harbor', travelTime: 160 }], { population: 820, unrest: 39, simulateSettlement: true, controlFactionId: 'fac_fen' }),
+        loc('vs_priory', 'Saint Orra’s Priory', 'The Red Fens', 'building', 'A modest house of healers on a dry island, famous for fever cures and for asking no fugitive’s name before dawn.', [{ text: 'east to Red Fen Causeway', travelTime: 50 }], { population: 88, food: 58, simulateSettlement: true, controlFactionId: 'fac_church' }),
+        loc('vs_saltmere', 'Saltmere Harbor', 'South Coast', 'area', 'Sea walls, fish markets and deepwater piers beneath a merchant citadel. Foreign coin buys influence faster here than blood does.', [{ text: 'upriver to River Quays', travelTime: 240 }, { text: 'north to Mirecross', travelTime: 160 }, { text: 'east to Sea Gate', travelTime: 20 }], { population: 9200, food: 61, unrest: 29, simulateSettlement: true, controlFactionId: 'fac_guilds', shop: [{ item: 'salt fish', price: 2, quantity: 120, maxQuantity: 150, regenPerTurn: 8 }, { item: 'crossbow', price: 55, quantity: 8, maxQuantity: 12, regenPerTurn: 1 }, { item: 'foreign spice', price: 20, quantity: 16, maxQuantity: 20, regenPerTurn: 1 }] }),
+        loc('vs_seagate', 'Sea Gate', 'South Coast', 'area', 'Chain towers guard the harbor mouth. Beyond them lie islands, rival kingdoms, storms and fortunes.', [{ text: 'west to Saltmere Harbor', travelTime: 20 }, { text: 'by coastal road to Gullwatch', travelTime: 100 }], { }),
+        loc('vs_gullwatch', 'Gullwatch', 'South Coast', 'building', 'A coastal castle overlooking reefs used by wreckers and privateers. Its beacon has gone dark twice this month.', [{ text: 'west to Sea Gate', travelTime: 100 }], { population: 410, food: 50, simulateSettlement: true, controlFactionId: 'fac_house_vale' }),
+        loc('vs_ruins', 'Thorn King’s Ruins', 'The Alderwild', 'outdoor', 'Root-split walls of the realm before the realm, avoided by foresters after sunset. Old roads converge beneath the bracken.', [{ text: 'east to Alderwood Verge', travelTime: 75 }, { text: 'north to Wolfscar Pass', travelTime: 130 }], { })
     ];
 
     const npc = (id, name, startLocation, factionId, description, persona, goal, schedule, extra = {}) => ({
@@ -3967,7 +3967,7 @@ function createBellwether2005World() {
     };
     const slug = value => String(value).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
 
-    add('bw_crossroads', 'Bellwether Central Crossroads', 'Bellwether', 'area', 'The practical center of a thirty-four-thousand-person American town: four lanes, too many turn arrows, a clock that runs two minutes slow, and signs toward every version of local life.', { population: 34612, prosperity: 64, danger: 13, food: 72, unrest: 18, simulateSettlement: true, controlFactionId: 'bw_town' });
+    add('bw_crossroads', 'Bellwether Central Crossroads', 'Bellwether', 'area', 'The practical center of a thirty-four-thousand-person American town: four lanes, too many turn arrows, a clock that runs two minutes slow, and signs toward every version of local life.', { population: 34612, food: 72, unrest: 18, simulateSettlement: true, controlFactionId: 'bw_town' });
     const districts = [
         ['maple', 'Maple Ridge', ['Juniper Lane', 'Morningside Drive', 'Cedar Court'], 'Split-levels, basketball hoops and ambitious lawns built in the late seventies. Everyone knows which kitchen was remodeled and whose college sticker is new.'],
         ['brook', 'Brookside', ['Willow Bend', 'Creekview Road', 'Heather Circle'], 'A comfortable maze of colonials around a drainage creek children insist is a river. Block parties and low-grade rivalries survive every weather forecast.'],
@@ -3978,11 +3978,11 @@ function createBellwether2005World() {
     const homeIds = [];
     districts.forEach(([key, name, streets, description], districtIndex) => {
         const hubId = `bw_${key}`;
-        add(hubId, name, name, 'area', description, { population: 3800 + districtIndex * 430, prosperity: 48 + districtIndex * 8, danger: 8 + districtIndex, food: 70, unrest: 12 + districtIndex * 3, simulateSettlement: true, controlFactionId: districtIndex === 4 ? 'bw_hoa' : 'bw_town' });
+        add(hubId, name, name, 'area', description, { population: 3800 + districtIndex * 430, food: 70, unrest: 12 + districtIndex * 3, simulateSettlement: true, controlFactionId: districtIndex === 4 ? 'bw_hoa' : 'bw_town' });
         connect('bw_crossroads', hubId, 8 + districtIndex * 2);
         streets.forEach((street, streetIndex) => {
             const streetId = `bw_${key}_${slug(street)}`;
-            add(streetId, street, name, 'route', `${street} is ${['lined with mature trees and cracked sidewalks', 'a looping residential road where garage doors function as social calendars', 'quiet except for lawn equipment, bicycles and the occasional argument carried through a screen door'][streetIndex]}.`, { danger: 5 + streetIndex, prosperity: 45 + districtIndex * 9 });
+            add(streetId, street, name, 'route', `${street} is ${['lined with mature trees and cracked sidewalks', 'a looping residential road where garage doors function as social calendars', 'quiet except for lawn equipment, bicycles and the occasional argument carried through a screen door'][streetIndex]}.`, { });
             connect(hubId, streetId, 3);
             for (let house = 1; house <= 8; house++) {
                 const number = 100 + districtIndex * 200 + streetIndex * 20 + house * 2;
@@ -3997,14 +3997,14 @@ function createBellwether2005World() {
                     'A welcoming home whose back door is used more often than the front and whose neighbors rarely knock first.',
                     'A house in the middle of a long, expensive improvement project that has become part of the family personality.'
                 ];
-                add(id, `${number} ${street}`, name, 'building', details[(house + streetIndex + districtIndex) % details.length], { parentLocationId: streetId, simulateSettlement: false, prosperity: 40 + districtIndex * 10, danger: 4 });
+                add(id, `${number} ${street}`, name, 'building', details[(house + streetIndex + districtIndex) % details.length], { parentLocationId: streetId, simulateSettlement: false});
                 connect(streetId, id, 1); homeIds.push(id);
             }
         });
     });
 
     const facilities = [
-        ['downtown', 'Downtown Bellwether', 'Old Bellwether', 'area', 'Six walkable blocks of brick storefronts, offices, parking meters and locally famous shortcuts.', 'bw_crossroads', 5, { population: 2600, prosperity: 61, danger: 18, food: 62, unrest: 23, simulateSettlement: true, controlFactionId: 'bw_merchants' }],
+        ['downtown', 'Downtown Bellwether', 'Old Bellwether', 'area', 'Six walkable blocks of brick storefronts, offices, parking meters and locally famous shortcuts.', 'bw_crossroads', 5, { population: 2600, food: 62, unrest: 23, simulateSettlement: true, controlFactionId: 'bw_merchants' }],
         ['townhall', 'Bellwether Town Hall', 'Downtown Bellwether', 'building', 'A limestone municipal building containing permits, grudges, fluorescent lighting and a council chamber with unreliable microphones.', 'downtown', 2, { simulateSettlement: true, population: 94, controlFactionId: 'bw_town' }],
         ['council', 'Town Council Chamber', 'Bellwether Town Hall', 'room', 'A semicircle of desks facing thirty folding chairs and a local cable camera whose red light changes everyone’s personality.', 'townhall', 1, { parentLocationId: 'bw_townhall' }],
         ['police', 'Bellwether Police Station', 'Civic Center', 'building', 'A compact station of scuffed tile, ringing phones, old coffee and a dispatch room that knows where almost everybody is.', 'downtown', 3, { simulateSettlement: true, population: 72, controlFactionId: 'bw_safety' }],
@@ -4024,35 +4024,35 @@ function createBellwether2005World() {
         ['bank', 'Bellwether Community Bank', 'Downtown Bellwether', 'building', 'Carpet, brass rails and loan officers who can be friendly while changing the course of a family’s year.', 'downtown', 2, { controlFactionId: 'bw_business' }],
         ['garage', 'Frank’s Auto & Tire', 'Route 17', 'building', 'Four bays, talk radio and a waiting room vending machine older than several employees.', 'bw_crossroads', 8, { shop: [{ item: 'basic car repair', price: 120, quantity: 8, maxQuantity: 12, regenPerTurn: 1 }] }],
         ['gas', 'QuickFill Gas & Mart', 'Route 17', 'building', 'Eight pumps, burnt coffee, lottery tickets and a counter view of everyone arriving or leaving town.', 'bw_crossroads', 8, { shop: [{ item: 'tank of gas', price: 32, quantity: 200, maxQuantity: 250, regenPerTurn: 20 }, { item: 'road snacks', price: 6, quantity: 80, maxQuantity: 100, regenPerTurn: 8 }] }],
-        ['hospital', 'Bellwether General Hospital', 'North Medical Campus', 'building', 'A regional hospital expanded in mismatched decades, busy enough for anonymity and small enough for staff to know surnames.', 'bw_crossroads', 10, { simulateSettlement: true, population: 720, prosperity: 67, danger: 22, controlFactionId: 'bw_health' }],
+        ['hospital', 'Bellwether General Hospital', 'North Medical Campus', 'building', 'A regional hospital expanded in mismatched decades, busy enough for anonymity and small enough for staff to know surnames.', 'bw_crossroads', 10, { simulateSettlement: true, population: 720, controlFactionId: 'bw_health' }],
         ['er', 'Bellwether General Emergency Department', 'North Medical Campus', 'room', 'Curtains, monitors and an admissions desk where ordinary nights become family history.', 'hospital', 1, { parentLocationId: 'bw_hospital' }],
         ['clinic', 'Brookside Family Clinic', 'Brookside', 'building', 'A six-room clinic with paper charts, fish in the waiting room and appointments scheduled by pencil.', 'bw_brook', 3, { controlFactionId: 'bw_health' }],
         ['church', 'First Community Church', 'Old Bellwether', 'building', 'A red-brick church with a fellowship hall, youth room and signboard whose weekly sayings are locally scrutinized.', 'bw_oldtown', 3, { simulateSettlement: true, population: 240, controlFactionId: 'bw_faith' }],
         ['stannes', 'Saint Anne Parish', 'Brookside', 'building', 'A stone church, school gym and busy parish office connected by bake sales, carpools and long institutional memory.', 'bw_brook', 3, { simulateSettlement: true, population: 310, controlFactionId: 'bw_faith' }],
         ['synagogue', 'Beth Shalom Center', 'Maple Ridge', 'building', 'A modern synagogue and community center with classrooms, a kitchen and a calendar that never has enough empty squares.', 'bw_maple', 4, { simulateSettlement: true, population: 190, controlFactionId: 'bw_faith' }],
-        ['park', 'Founders Park', 'Central Bellwether', 'outdoor', 'Softball diamonds, picnic shelters, a duck pond and a playground that becomes several different social worlds over one day.', 'bw_crossroads', 4, { simulateSettlement: true, population: 350, prosperity: 58, danger: 10 }],
+        ['park', 'Founders Park', 'Central Bellwether', 'outdoor', 'Softball diamonds, picnic shelters, a duck pond and a playground that becomes several different social worlds over one day.', 'bw_crossroads', 4, { simulateSettlement: true, population: 350}],
         ['pool', 'Bellwether Municipal Pool', 'Central Bellwether', 'outdoor', 'Concrete decks, sun-faded rules and a snack window that employs half the town’s lifeguards each summer.', 'park', 1, { shop: [{ item: 'pool admission', price: 4, quantity: 300, maxQuantity: 350, regenPerTurn: 30 }] }],
-        ['lakepark', 'Lake Bellwether Public Beach', 'Lake Bellwether', 'outdoor', 'A modest beach, boat ramp and concession hut across the water from Lakeview’s private docks.', 'bw_lake', 4, { simulateSettlement: true, population: 260, danger: 14 }],
+        ['lakepark', 'Lake Bellwether Public Beach', 'Lake Bellwether', 'outdoor', 'A modest beach, boat ramp and concession hut across the water from Lakeview’s private docks.', 'bw_lake', 4, { simulateSettlement: true, population: 260}],
         ['bowling', 'Kingpin Lanes', 'Route 17', 'building', 'Twenty lanes, cosmic-bowling lights on Fridays and a lounge hosting leagues with elaborate internal politics.', 'bw_crossroads', 8, { shop: [{ item: 'bowling game and shoes', price: 8, quantity: 120, maxQuantity: 150, regenPerTurn: 12 }] }],
         ['cinema', 'Starview 8 Cinemas', 'Bellwether Mall', 'building', 'Eight screens, patterned carpet and a concession counter where weekend plans are made in line.', 'bw_crossroads', 7, { shop: [{ item: 'movie ticket', price: 8, quantity: 400, maxQuantity: 500, regenPerTurn: 40 }] }],
         ['rink', 'Galaxy Roller Rink', 'Industrial Road', 'building', 'A lacquered floor beneath colored lights, rental skates and a DJ booth with strict opinions about requests.', 'bw_crossroads', 9, { shop: [{ item: 'skate admission', price: 7, quantity: 180, maxQuantity: 220, regenPerTurn: 15 }] }],
         ['arcade', 'Pixel Palace Arcade', 'Bellwether Mall', 'building', 'Cabinets, racing games, ticket prizes and the lingering belief that one machine is secretly beatable.', 'bw_crossroads', 7, { shop: [{ item: 'arcade tokens', price: 5, quantity: 500, maxQuantity: 600, regenPerTurn: 50 }] }],
         ['gym', 'BodyWorks Fitness', 'Westgate Plaza', 'building', 'Cardio machines facing silent televisions, a weight room and group classes announced on a dry-erase board.', 'bw_crossroads', 6, {}],
         ['salon', 'Shear Luck Salon', 'Downtown Bellwether', 'building', 'Six chairs, glossy magazines and conversations that outrun the local paper by days.', 'downtown', 2, { shop: [{ item: 'haircut', price: 24, quantity: 30, maxQuantity: 36, regenPerTurn: 3 }] }],
-        ['plant', 'Northridge Components Plant', 'Industrial Park', 'building', 'A sprawling supplier plant running two shifts while rumors about overseas contracts move faster than official memos.', 'bw_crossroads', 12, { simulateSettlement: true, population: 980, prosperity: 53, unrest: 41, controlFactionId: 'bw_business' }],
+        ['plant', 'Northridge Components Plant', 'Industrial Park', 'building', 'A sprawling supplier plant running two shifts while rumors about overseas contracts move faster than official memos.', 'bw_crossroads', 12, { simulateSettlement: true, population: 980, unrest: 41, controlFactionId: 'bw_business' }],
         ['warehouse', 'Bellwether Distribution Center', 'Industrial Park', 'building', 'Loading docks, pallet racks and scanners connecting local shift work to a national supply chain.', 'plant', 3, { simulateSettlement: true, population: 410, controlFactionId: 'bw_business' }],
-        ['apartments', 'Westgate Garden Apartments', 'Westgate', 'area', 'Six beige buildings around a pool and leasing office, home to students, young families, divorced parents and several overlapping parking disputes.', 'bw_crossroads', 6, { population: 1400, prosperity: 42, danger: 24, food: 57, unrest: 31, simulateSettlement: true, controlFactionId: 'bw_town' }],
-        ['trailer', 'Meadow Run Mobile Home Park', 'South Bellwether', 'area', 'Neat lots along two loops, a storm shelter and a resident committee far more effective than outsiders assume.', 'bw_crossroads', 11, { population: 620, prosperity: 36, danger: 19, food: 60, unrest: 27, simulateSettlement: true, controlFactionId: 'bw_town' }],
-        ['woods', 'Briar Creek Woods', 'Bellwether Greenbelt', 'outdoor', 'Municipal woods crossed by unofficial bike trails, old drainage works and generations of teenage landmarks.', 'bw_pine', 6, { danger: 28, prosperity: 12 }],
-        ['water', 'Old Water Tower Hill', 'Bellwether Greenbelt', 'outdoor', 'A fenced water tower above town, visible from nearly everywhere and visited after dark by people who ignore fences.', 'woods', 4, { danger: 34 }],
-        ['cemetery', 'Bellwether Memorial Cemetery', 'Old Bellwether', 'outdoor', 'Rolling stones, clipped grass and family names repeated from mailboxes, storefronts and school plaques.', 'bw_oldtown', 5, { danger: 5 }]
+        ['apartments', 'Westgate Garden Apartments', 'Westgate', 'area', 'Six beige buildings around a pool and leasing office, home to students, young families, divorced parents and several overlapping parking disputes.', 'bw_crossroads', 6, { population: 1400, food: 57, unrest: 31, simulateSettlement: true, controlFactionId: 'bw_town' }],
+        ['trailer', 'Meadow Run Mobile Home Park', 'South Bellwether', 'area', 'Neat lots along two loops, a storm shelter and a resident committee far more effective than outsiders assume.', 'bw_crossroads', 11, { population: 620, food: 60, unrest: 27, simulateSettlement: true, controlFactionId: 'bw_town' }],
+        ['woods', 'Briar Creek Woods', 'Bellwether Greenbelt', 'outdoor', 'Municipal woods crossed by unofficial bike trails, old drainage works and generations of teenage landmarks.', 'bw_pine', 6, { }],
+        ['water', 'Old Water Tower Hill', 'Bellwether Greenbelt', 'outdoor', 'A fenced water tower above town, visible from nearly everywhere and visited after dark by people who ignore fences.', 'woods', 4, { }],
+        ['cemetery', 'Bellwether Memorial Cemetery', 'Old Bellwether', 'outdoor', 'Rolling stones, clipped grass and family names repeated from mailboxes, storefronts and school plaques.', 'bw_oldtown', 5, { }]
     ];
     facilities.forEach(([key, name, region, type, description, anchor, minutes, extra]) => {
         add(`bw_${key}`, name, region, type, description, extra);
         connect(String(anchor).startsWith('bw_') ? anchor : `bw_${anchor}`, `bw_${key}`, minutes);
     });
 
-    add('bw_mall', 'Bellwether Mall', 'Commercial Belt', 'area', 'A climate-controlled town square with two department-store anchors, a fountain, food court, pay phones and the social geography of 2005.', { population: 4300, prosperity: 66, danger: 16, food: 74, unrest: 15, simulateSettlement: true, controlFactionId: 'bw_mall_faction' });
+    add('bw_mall', 'Bellwether Mall', 'Commercial Belt', 'area', 'A climate-controlled town square with two department-store anchors, a fountain, food court, pay phones and the social geography of 2005.', { population: 4300, food: 74, unrest: 15, simulateSettlement: true, controlFactionId: 'bw_mall_faction' });
     connect('bw_crossroads', 'bw_mall', 7);
     const mallUnits = [
         ['department', 'Harrington Department Store', 'clothing, housewares and a cosmetics counter'], ['music', 'Sound Circuit', 'CD listening stations, band shirts and music arguments'], ['books', 'PageTurner Books', 'new releases, magazines and a café corner'], ['games', 'Game Galaxy', 'console games, strategy guides and trade-ins'], ['electronics', 'FutureNow Electronics', 'cameras, televisions, computers and extended warranties'], ['fashion', 'Mode 21', 'fast fashion under aggressively bright lighting'], ['denim', 'Blue Rail Outfitters', 'denim walls and carefully distressed displays'], ['shoes', 'Step Up Shoes', 'sneakers displayed like trophies'], ['sports', 'Varsity Sports', 'team gear, equipment and local league sponsorships'], ['jewelry', 'Golden Hour Jewelers', 'glass cases and nervous gift buyers'], ['photo', 'QuickPic Studio', 'family portraits and one-hour developing'], ['cell', 'Connect Wireless', 'flip phones, plans, accessories and coverage maps'], ['toys', 'Wonder Box Toys', 'action figures, dolls and birthday panic'], ['cards', 'Paper Moon Gifts', 'cards, candles and seasonal decorations'], ['salonmall', 'Cuts & Curls', 'walk-in haircuts and makeover promises'], ['pretzel', 'Twist Pretzels', 'butter, salt and the smell that reaches the escalator'], ['burger', 'Burger Barn Food Court', 'trays, booths and the cheap center of teenage social life'], ['noodles', 'Wok Express', 'steam-table noodles and reliable samples'], ['icecream', 'Polar Scoop', 'ice cream, birthday shifts and sticky counters'], ['security', 'Mall Security Office', 'monitors, lost-property shelves and incident forms'], ['loading', 'Mall Service Corridor', 'delivery doors, concrete halls and the unseen route behind every storefront'], ['fountain', 'Mall Fountain Court', 'benches, indoor trees and a fountain full of pennies and dares'], ['parking', 'Bellwether Mall Parking Lot', 'endless lanes, cart corrals and arguments about where the car was left'], ['bus', 'Mall Bus Stop', 'a shelter connecting the mall to downtown, apartments and schools']
@@ -4068,7 +4068,7 @@ function createBellwether2005World() {
     ];
     schools.forEach(([key, name, rooms, population], schoolIndex) => {
         const id = `bw_school_${key}`;
-        add(id, name, 'Bellwether School District', 'area', `${name} is a complete daily ecosystem of classes, sports, buses, clubs, staff politics, friendships and family expectations.`, { population, prosperity: 58, danger: 11, food: 69, unrest: 22 + schoolIndex * 3, simulateSettlement: true, controlFactionId: 'bw_schools' });
+        add(id, name, 'Bellwether School District', 'area', `${name} is a complete daily ecosystem of classes, sports, buses, clubs, staff politics, friendships and family expectations.`, { population, food: 69, unrest: 22 + schoolIndex * 3, simulateSettlement: true, controlFactionId: 'bw_schools' });
         connect('bw_crossroads', id, 7 + schoolIndex * 2);
         rooms.forEach((room, index) => { const rid = `${id}_${slug(room)}`; add(rid, `${name} — ${room}`, name, /field|lot|loop|playground|circle/i.test(room) ? 'outdoor' : 'room', `${room} has the specific rhythms, sounds and territorial habits expected of a busy public school in 2005.`, { parentLocationId: id, mapFloor: index > 2 && index < 6 ? '1' : '' }); connect(id, rid, 1); });
     });
@@ -4518,7 +4518,7 @@ function addWorldMediaAsset(world, data, kind, label = '', metadata = {}) {
         throw new Error('World media must be embedded image data so exported worlds remain portable.');
     }
     if (source.length > WORLD_MEDIA_ASSET_BYTES_LIMIT) {
-        throw new Error('The normalized image is still too large for a portable world asset.');
+        throw new Error('This image is too large for a portable world asset (8 MB encoded limit).');
     }
     const hash = worldMediaHash(source);
     const existing = world.mediaAssets.find(asset => asset.hash === hash);
@@ -12467,6 +12467,9 @@ function scrubNarrativeArtifacts(text) {
     // Legacy/system tag echoes copied from context
     t = t.replace(/\[(?:STATEUPDATE|LEDGERUPDATE)[^\]]*\]/gi, '')
          .replace(/^\s*\[(?:ENGINE EVENTS?|MANDATE|FINAL MANDATE|SYSTEM)[^\]]*\]\s*$/gim, '');
+    // A cut-off streamed scene draft can leave its JSON array/object seam
+    // attached to the final prose passage. This suffix is protocol, not story.
+    t = t.replace(/(?:\}\]\}\s*,\s*\{)+\s*$/u, '');
     // Collapse the gaps scrubbing leaves behind
     return t.replace(/\n{3,}/g, '\n\n')
         .replace(/(?:^|\n)\s*(?:\*{3,}|-{3,}|_{3,})\s*$/, '')
@@ -12873,7 +12876,7 @@ function worldLockedExitClaimConflict(world, sess, text) {
     if (!current) return null;
     const locked = (current.exits || []).filter(exit => exit && typeof exit === 'object'
         && (exit.allowCheckUnlock === true || String(exit.requiredItem || '').trim())
-        && !worldExitRequirement(sess, exit, current.id).ok);
+        && !worldExitRequirement(sess, exit, current.id, '', world).ok);
     if (!locked.length) return null;
     const sentences = worldNarrativeSentences(stripSpokenDialogue(String(text || '')));
     const claim = sentences.find(sentence => {
@@ -13123,7 +13126,11 @@ function worldPassagePresenceConflicts(world, beforeSession, receipt) {
         }
     }
     const conflicts = [];
+    const outcomes = new Map((receipt.action_results || []).map(result =>
+        [result.action_id, result.outcome]));
+    const movedActors = new Set();
     const applyMove = event => {
+        movedActors.add(event.actor_id);
         if (event.actor_id === 'player') phase.playerLocation = event.to_location_id;
         else {
             phase.entityStates ||= {};
@@ -13132,6 +13139,8 @@ function worldPassagePresenceConflicts(world, beforeSession, receipt) {
         }
     };
     for (const passage of receipt.passages) {
+        if (passage.action_id && outcomes.has(passage.action_id)
+            && !['succeeded', 'failed', 'pending'].includes(outcomes.get(passage.action_id))) continue;
         const moves = receipt.events.filter(event => event.type === 'movement'
             && event.status === 'completed' && event.passage_id === passage.id);
         // An arrival makes the actor visible in its arrival passage. A departure
@@ -13144,6 +13153,19 @@ function worldPassagePresenceConflicts(world, beforeSession, receipt) {
             .filter(hit => !moves.some(move => move.actor_id === hit.id
                 && move.to_location_id !== phase.playerLocation))
             .forEach(hit => conflicts.push({ reason: 'uncommitted_npc_departure_claim', detail: hit.evidence }));
+        const prose = stripSpokenDialogue(passage.text);
+        for (const npc of sessionNpcs(world, phase)) {
+            if (phase.entityStates?.[npc.id]?.location !== phase.playerLocation
+                || movedActors.has(npc.id)
+                || moves.some(move => move.actor_id === npc.id)) continue;
+            const named = narratedNpcNameVariants(world, phase, npc).some(variant => {
+                const escaped = variant.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                return new RegExp(`\\b${escaped}\\b`, 'iu').test(prose);
+            });
+            if (named && (/\b(?:folgt|begleitet|tritt|geht|läuft|schreitet|follows|accompanies|steps|walks|enters)\b[^.!?\n]{0,100}\b(?:durch|through|into)\b[^.!?\n]{0,55}\b(?:tor|tür|pforte|schwelle|durchgang|gate|door|portal|threshold|entrance|exit)\b/iu.test(prose)
+                || /\b(?:folgt|begleitet|follows|accompanies)\b[^.!?\n]{0,110}(?:\b(?:betret\w*|enter\w*)\b[^.!?\n]{0,45}\b(?:raum|zimmer|halle|ort|room|hall|place)\b|\b(?:raum|zimmer|halle|ort|room|hall|place)\b[^.!?\n]{0,45}\b(?:betret\w*|enter\w*)\b)/iu.test(prose)))
+                conflicts.push({ reason: 'uncommitted_npc_passage_claim', detail: npc.id });
+        }
         for (const move of moves) applyMove(move);
     }
     return conflicts;
@@ -16943,6 +16965,7 @@ function setupWorldStudioLogic() {
     document.getElementById('w-fetch-model-btn').onclick = fetchWorldModelSettings;
 
     const sandboxBindings = {
+        'w-sandbox-door-access': ['doorAccess', 'checked'],
         'w-sandbox-enabled': ['enabled', 'checked'],
         'w-sandbox-politics': ['politics', 'checked'],
         'w-sandbox-conflict': ['conflict', 'checked'],
@@ -18061,19 +18084,29 @@ function ensureWorldDoorIds(world, sess = null) {
         const baseId = `door:${sortedIds.map(encodeURIComponent).join('::')}`;
         const previousIds = [edge.exit.doorId, paired?.exit.doorId]
             .map(value => String(value || '').trim()).filter(Boolean);
+        const physicalDoor = worldExitPhysicalDoor(edge.exit)
+            || !!(paired && worldExitPhysicalDoor(paired.exit));
         const id = previousIds[0]
             || (paired ? baseId : `${baseId}:${encodeURIComponent(edge.from.id)}:${edge.index}`);
         edge.exit.doorId = id;
+        edge.exit.physicalDoor = physicalDoor;
         handled.add(edge.exit);
         if (paired) {
             paired.exit.doorId = id;
+            paired.exit.physicalDoor = physicalDoor;
             handled.add(paired.exit);
+            const initialState = edge.exit.doorInitialState || paired.exit.doorInitialState;
+            if (['open', 'closed', 'locked', 'sealed'].includes(initialState)) {
+                edge.exit.doorInitialState = initialState === 'sealed' ? 'locked' : initialState;
+                paired.exit.doorInitialState = edge.exit.doorInitialState;
+            }
             const key = String(edge.exit.requiredItem || paired.exit.requiredItem || '').trim();
             if (key) {
                 if (!String(edge.exit.requiredItem || '').trim()) edge.exit.requiredItem = key;
                 if (!String(paired.exit.requiredItem || '').trim()) paired.exit.requiredItem = key;
             }
-            if (edge.exit.lockState === 'locked' || paired.exit.lockState === 'locked') {
+            if (['locked', 'sealed'].includes(edge.exit.lockState)
+                || ['locked', 'sealed'].includes(paired.exit.lockState)) {
                 edge.exit.lockState = 'locked';
                 paired.exit.lockState = 'locked';
             }
@@ -18090,7 +18123,15 @@ function ensureWorldDoorIds(world, sess = null) {
                 ] : [])
             ].filter(Boolean);
             const oldKeys = [...new Set([...legacy, ...previousIds])].filter(key => key !== id);
-            if (oldKeys.some(key => sess.unlockedExits[key] === true)) sess.unlockedExits[id] = true;
+            const oldState = oldKeys.map(key => sess.unlockedExits[key])
+                .find(value => [true, 'closed', 'locked', 'sealed'].includes(value));
+            if (oldState === 'sealed' || sess.unlockedExits[id] === 'sealed') {
+                edge.exit.physicalDoor = true;
+                if (paired) paired.exit.physicalDoor = true;
+            }
+            if (oldState !== undefined && sess.unlockedExits[id] === undefined)
+                sess.unlockedExits[id] = oldState === 'sealed' ? 'locked' : oldState;
+            if (sess.unlockedExits[id] === 'sealed') sess.unlockedExits[id] = 'locked';
             oldKeys.forEach(key => { delete sess.unlockedExits[key]; });
         }
     }
@@ -18121,30 +18162,79 @@ function worldExitDoorKeys(world, from, to, exit) {
 }
 
 function worldExitLockConfig(exit) {
-    const configuredLock = exit?.lockable === true && exit?.lockState === 'locked';
+    const configuredLock = exit?.lockable === true;
     return {
         requiredItem: String(exit?.requiredItem || (configuredLock ? exit.lockKeyItem : '') || '').trim().slice(0, 160),
         allowCheckUnlock: exit?.allowCheckUnlock === true || (configuredLock && exit.lockAllowCheckUnlock === true)
     };
 }
 
-function worldExitRequirement(sess, exit, fromLocationId = '', npcId = '') {
+function worldExitLegacySealed(sess, exit, world) {
+    const target = world && resolveWorldExitTarget(world, exit);
+    const turn = Math.max(1, Number(sess?.turnCount) || 1);
+    return !!(target && (sess?.locationStates?.[target.id]?.conditions || []).some(condition => {
+        const item = typeof condition === 'string' ? { label: condition } : condition;
+        return /^sealed$/i.test(String(item?.label || '').trim())
+            && (item.expiresTurn == null || Number(item.expiresTurn) > turn);
+    }));
+}
+
+function worldExitPhysicalDoor(exit) {
+    if (!exit || typeof exit !== 'object') return false;
+    if (typeof exit.physicalDoor === 'boolean') return exit.physicalDoor;
+    return !!(exit.doorInitialState || exit.requiredItem || exit.allowCheckUnlock
+        || exit.lockState === 'locked' || exit.lockable === true
+        || exit.doorId && !String(exit.doorId).startsWith('door:'));
+}
+
+function worldDoorPassagePreference(input) {
+    const text = String(input || '').normalize('NFKC').toLocaleLowerCase();
+    if (/\b(?:leave|keep)\b[^.!?]{0,60}\b(?:door|gate|it)\b[^.!?]{0,25}\bopen\b|\bwithout\s+closing\b|\b(?:lasse|lassen|lass|halte|halten)\b[^.!?]{0,60}\boffen\b|\bohne\b[^.!?]{0,40}\bzu\s+schlie(?:ß|ss)en\b|\bnicht\s+schlie(?:ß|ss)en\b/i.test(text)) return 'open';
+    if (/\b(?:leave|keep)\b[^.!?]{0,60}\b(?:door|gate|it)\b[^.!?]{0,25}\bunlocked\b|\bwithout\s+locking\b|\b(?:lasse|lassen|lass|halte|halten)\b[^.!?]{0,60}\b(?:unverschlossen|unverriegelt)\b|\bohne\b[^.!?]{0,40}\b(?:abzuschlie(?:ß|ss)en|zu\s+verriegeln)\b|\bnicht\s+(?:abschlie(?:ß|ss)en|verriegeln)\b/i.test(text)) return 'closed';
+    return 'locked';
+}
+
+function worldExitRequirement(sess, exit, fromLocationId = '', npcId = '', world = null) {
+    if (world?.sandboxConfig?.doorAccess === false)
+        return { ok: true, requiredItem: '', allowCheckUnlock: false, disabled: true };
+    const legacySealed = worldExitLegacySealed(sess, exit, world);
+    if (exit?.physicalDoor === false && !legacySealed
+        && sess?.unlockedExits?.[exit?.doorId] !== 'sealed')
+        return { ok: true, requiredItem: '', allowCheckUnlock: false, passage: true };
     const { requiredItem, allowCheckUnlock } = worldExitLockConfig(exit);
     const unlockKey = worldExitUnlockKey(fromLocationId,
         typeof exit === 'object' ? (exit?.targetLocationId || getExitTargetName(exit)) : getExitTargetName(exit));
     const doorId = String(exit?.doorId || '').trim();
-    const unlocked = !!((requiredItem || allowCheckUnlock || exit?.lockState === 'locked')
+    const rawState = doorId ? sess?.unlockedExits?.[doorId] : undefined;
+    const savedState = rawState === 'sealed' ? 'locked' : rawState;
+    const initialLocked = ['locked', 'sealed'].includes(exit?.doorInitialState)
+        || ['locked', 'sealed'].includes(exit?.lockState)
+        || legacySealed && savedState === undefined;
+    if (savedState === true || savedState === undefined
+        && exit?.doorInitialState === 'open' && !initialLocked)
+        return { ok: true, requiredItem: '', allowCheckUnlock: false,
+            open: true, unlocked: true };
+    if (savedState === 'closed' || savedState === undefined
+        && exit?.doorInitialState === 'closed' && !initialLocked)
+        return { ok: true, requiredItem: '', allowCheckUnlock: false,
+            closed: true, canOpen: true, unlocked: false };
+    const unlocked = !!((requiredItem || allowCheckUnlock || initialLocked)
         && ((doorId && sess?.unlockedExits?.[doorId] === true)
             || (unlockKey && sess?.unlockedExits?.[unlockKey] === true)));
     if (unlocked) return { ok: true, requiredItem, allowCheckUnlock, unlocked: true };
-    if (!requiredItem && !allowCheckUnlock && exit?.lockState !== 'locked') return { ok: true, requiredItem: '', allowCheckUnlock: false };
+    if (savedState !== 'locked' && !initialLocked
+        && !requiredItem && !allowCheckUnlock)
+        return { ok: true, requiredItem: '', allowCheckUnlock: false };
     const key = questTextKey(requiredItem);
     const carried = npcId ? sess?.entityStates?.[npcId]?.inventory : sess?.inventory;
     const held = !!requiredItem && Array.isArray(carried) && carried.some(item => {
         const name = globalThis.HordeRpgMechanics?.itemName(item) || String(item || '');
         return questTextKey(name) === key && (typeof item !== 'object' || Number(item.quantity ?? 1) > 0);
     });
-    return { ok: !!held, requiredItem, allowCheckUnlock, unlocked: false,
+    // A held matching key authorizes opening as part of a confirmed passage.
+    // The passage executor records the shared door state in that same turn.
+    return { ok: held, requiredItem, allowCheckUnlock, unlocked: false, legacySealed,
+        canUnlock: held,
         reason: held ? '' : requiredItem ? 'required_item' : 'locked_exit' };
 }
 
@@ -18153,10 +18243,11 @@ function worldLocationTravelBlock(sess, locationId) {
     return (sess?.locationStates?.[locationId]?.conditions || []).find(condition => {
         const item = typeof condition === 'string' ? { label: condition } : condition;
         if (!item || (item.expiresTurn != null && Number(item.expiresTurn) <= turn)) return false;
-        if (item.blocksTravel === true) return true;
         const label = String(item.label || '').trim();
+        if (/^sealed$/i.test(label)) return false;
+        if (item.blocksTravel === true) return true;
         if (/\bimpassable\b/i.test(label)) return true;
-        if (/^(?:sealed|washed[ -]?out|cut[ -]?off)$/i.test(label)) return true;
+        if (/^(?:washed[ -]?out|cut[ -]?off)$/i.test(label)) return true;
         const passage = '(?:route|road|path|trail|bridge|causeway|passage|gate|entrance|exit|crossing|way)';
         const closure = '(?:blocked|closed|sealed|washed[ -]?out|cut[ -]?off|severed|gone|vanished|obliterated|destroyed|collapsed|(?:just[ -]?)?stops?[ -]?(?:in|at)[ -]?(?:the[ -]?)?water)';
         return new RegExp(`\\b${passage}\\b[^.!?]{0,30}\\b${closure}\\b|\\b${closure}\\b[^.!?]{0,30}\\b${passage}\\b`, 'i').test(label);
@@ -18286,7 +18377,7 @@ function findWorldTravelPathCore(world, fromLocationId, toLocationId, options = 
         if (!current) continue;
         const neighbors = new Map();
         for (const exit of current.exits || []) {
-            if (!options.ignoreRequirements && !worldExitRequirement(options.session, exit, current.id, options.npcId).ok) continue;
+            if (!options.ignoreRequirements && !worldExitRequirement(options.session, exit, current.id, options.npcId, world).ok) continue;
             if (!options.ignoreRequirements && String(exit?.cost || '').trim()) continue;
             if (!options.ignoreRequirements && exit?.fare) {
                 const fare = exit.fare;
@@ -18311,7 +18402,6 @@ function findWorldTravelPathCore(world, fromLocationId, toLocationId, options = 
             if (!neighbors.has(target.id)) neighbors.set(target.id, { target, minutes: 0, paidEdges: 0 });
         }
         for (const { target, minutes, paidEdges } of neighbors.values()) {
-            if (options.npcId && !worldNpcAccess(world, options.npcId, target.id, options.session).ok) continue;
             if (options.npcId && globalThis.HordeWorldLore
                 && !globalThis.HordeWorldLore.placeAwareness(world, options.npcId, target.id, options.session).known
                 && !(options.explore === true && current.id === from.id && target.id === to.id)) continue;
@@ -18345,7 +18435,7 @@ function resolveWorldMovementTarget(world, fromLocationId, targetPhrase, allowPr
     const isPureDirection = /^(?:north|south|east|west|northeast|northwest|southeast|southwest|up|down|upstairs|downstairs|inside|outside|in|out|enter|exit|leave)$/.test(query);
     if (!isPureDirection) {
         const authoredDirectTarget = findFuzzyLocation(targetPhrase, (from.exits || [])
-            .filter(exit => worldExitRequirement(session, exit, from.id).ok)
+            .filter(exit => worldExitRequirement(session, exit, from.id, '', world).ok)
             .map(exit => resolveWorldExitTarget(world, exit)).filter(Boolean));
         if (authoredDirectTarget) return authoredDirectTarget;
         const authoredGlobalTarget = findFuzzyLocation(targetPhrase, world.locations);
@@ -18367,7 +18457,7 @@ function resolveWorldMovementTarget(world, fromLocationId, targetPhrase, allowPr
                 candidates.push(location);
             }
         };
-        (from.exits || []).filter(exit => worldExitRequirement(session, exit, from.id).ok)
+        (from.exits || []).filter(exit => worldExitRequirement(session, exit, from.id, '', world).ok)
             .forEach(exit => add(resolveWorldExitTarget(world, exit)));
         (world.locations || []).forEach(location => {
             const parent = resolveWorldContainmentParent(world, location);
@@ -18442,7 +18532,7 @@ function resolveWorldMovementTarget(world, fromLocationId, targetPhrase, allowPr
             if (query === 'downstairs') return direction === 'down';
             if (isOutwardQuery) return outwardAliases.has(direction);
             return false;
-        }).filter(exit => worldExitRequirement(session, exit, from.id).ok)
+        }).filter(exit => worldExitRequirement(session, exit, from.id, '', world).ok)
             .map(exit => resolveWorldExitTarget(world, exit)).filter(Boolean);
         if (matches.length === 1) return matches[0];
         if (matches.length > 1) return null;
@@ -18455,7 +18545,7 @@ function resolveWorldMovementTarget(world, fromLocationId, targetPhrase, allowPr
             // direction or hierarchy metadata. A sole valid exit is safe and
             // deterministic; multiple exits remain intentionally ambiguous.
             const soleTargets = [...new Map((from.exits || [])
-                .filter(exit => worldExitRequirement(session, exit, from.id).ok)
+                .filter(exit => worldExitRequirement(session, exit, from.id, '', world).ok)
                 .map(exit => resolveWorldExitTarget(world, exit))
                 .filter(Boolean)
                 .map(location => [location.id, location])).values()];
@@ -18467,7 +18557,7 @@ function resolveWorldMovementTarget(world, fromLocationId, targetPhrase, allowPr
     // Prefer direct neighbors for short/partial descriptions, then allow a
     // unique reachable destination elsewhere in the graph.
     const directTargets = [...new Map((from.exits || [])
-        .filter(exit => worldExitRequirement(session, exit, from.id).ok)
+        .filter(exit => worldExitRequirement(session, exit, from.id, '', world).ok)
         .map(exit => resolveWorldExitTarget(world, exit))
         .filter(Boolean)
         .map(location => [location.id, location])).values()];
@@ -18478,7 +18568,7 @@ function resolveWorldMovementTarget(world, fromLocationId, targetPhrase, allowPr
         if (!direction || !query.startsWith(`${direction} `)) return false;
         const rest = query.slice(direction.length).trim();
         return /^(?:and|then|door|exit|way|path|passage|stairs)\b/.test(rest);
-    }).filter(exit => worldExitRequirement(session, exit, from.id).ok)
+    }).filter(exit => worldExitRequirement(session, exit, from.id, '', world).ok)
         .map(exit => resolveWorldExitTarget(world, exit)).filter(Boolean);
     if (directionalMatches.length === 1) return directionalMatches[0];
     const global = findFuzzyLocation(targetPhrase, world.locations);
@@ -18489,7 +18579,7 @@ function resolveWorldMovementTarget(world, fromLocationId, targetPhrase, allowPr
         const parent = resolveWorldContainmentParent(world, from);
         if (parent) return parent;
         const soleTargets = [...new Map((from.exits || [])
-            .filter(exit => worldExitRequirement(session, exit, from.id).ok)
+            .filter(exit => worldExitRequirement(session, exit, from.id, '', world).ok)
             .map(exit => resolveWorldExitTarget(world, exit))
             .filter(Boolean)
             .map(location => [location.id, location])).values()];
@@ -18715,6 +18805,11 @@ function syncExitConnection(sourceLoc, exitText, isOneWay, travelTime, isDeleted
             cost: String(sourceExit?.cost || '').slice(0, 120),
             requiredItem: String(sourceExit?.requiredItem || '').trim().slice(0, 160),
             allowCheckUnlock: sourceExit?.allowCheckUnlock === true,
+            ...(typeof sourceExit?.physicalDoor === 'boolean'
+                ? { physicalDoor: sourceExit.physicalDoor } : {}),
+            ...(sourceExit?.doorId ? { doorId: sourceExit.doorId } : {}),
+            ...(sourceExit?.doorInitialState ? { doorInitialState: sourceExit.doorInitialState } : {}),
+            ...(sourceExit?.lockState ? { lockState: sourceExit.lockState } : {}),
             isOneWay: false
         };
         if (sourceExit?.lockable !== undefined) {
@@ -18737,6 +18832,11 @@ function syncExitConnection(sourceLoc, exitText, isOneWay, travelTime, isDeleted
                 targetLoc.exits[existingIndex].cost = reverseExitObj.cost;
                 targetLoc.exits[existingIndex].requiredItem = reverseExitObj.requiredItem;
                 targetLoc.exits[existingIndex].allowCheckUnlock = reverseExitObj.allowCheckUnlock;
+                if (typeof reverseExitObj.physicalDoor === 'boolean')
+                    targetLoc.exits[existingIndex].physicalDoor = reverseExitObj.physicalDoor;
+                if (reverseExitObj.doorId) targetLoc.exits[existingIndex].doorId = reverseExitObj.doorId;
+                if (reverseExitObj.doorInitialState) targetLoc.exits[existingIndex].doorInitialState = reverseExitObj.doorInitialState;
+                if (reverseExitObj.lockState) targetLoc.exits[existingIndex].lockState = reverseExitObj.lockState;
                 if (reverseExitObj.lockable !== undefined) {
                     targetLoc.exits[existingIndex].lockable = reverseExitObj.lockable;
                     targetLoc.exits[existingIndex].lockKeyItem = reverseExitObj.lockKeyItem;
@@ -19223,7 +19323,14 @@ function upgradeWorldSchemaData(sourceWorld, { source = 'manual' } = {}) {
 
 function upgradeBundledWorldDefinition(world) {
     try {
-        return upgradeWorldSchemaData(world, { source: 'bundled' }).world;
+        const bundled = upgradeWorldSchemaData(world, { source: 'bundled' }).world;
+        (bundled.locations || []).forEach(location => {
+            delete location.danger;
+            delete location.prosperity;
+            delete location.simulateDanger;
+            delete location.simulateProsperity;
+        });
+        return bundled;
     } catch (error) {
         console.error(`Bundled world “${world?.name || 'Untitled'}” could not be upgraded:`, error);
         return world;
@@ -19291,6 +19398,9 @@ function normalizeWorldDirectoryData(world) {
         entity.type = ['item', 'object', 'prop'].includes(authoredType) ? 'item'
             : authoredType === 'interactable' ? 'interactable' : 'npc';
         entity.persona = String(entity.persona || '').slice(0, 6000);
+        // Older worlds did not have this opt-in. Never infer playability from
+        // importance, a persona, or the simulation tier.
+        entity.playable = entity.type === 'npc' && entity.playable === true;
         const inferredDepth = entity.isMajor ? 'core'
             : (entity.persona || entity.goal || (entity.schedule || []).length ? 'recurring' : 'background');
         entity.simulationDepth = WORLD_DIRECTORY_DEPTHS.includes(entity.simulationDepth)
@@ -19387,7 +19497,7 @@ function renderWorldInspectorTabs(kind, record) {
     const tabs = kind === 'region'
         ? [['overview', 'Overview'], ['locations', 'Locations'], ['travel', 'Travel links']]
         : kind === 'location'
-        ? [['overview', 'Overview'], ['access', 'Access'], ['map', 'Rooms & map'], ['connections', 'Connections'], ['simulation', 'Opening state'], ['commerce', 'Commerce'], ['secrets', 'Secrets'], ['visuals', 'Visuals']]
+        ? [['overview', 'Overview'], ['access', 'Access'], ['map', 'Rooms & map'], ['connections', 'Connections'], ['commerce', 'Commerce'], ['secrets', 'Secrets'], ['visuals', 'Visuals']]
         : record?.type !== 'npc'
             ? [['overview', 'Overview'], ['placement', 'Placement'], ['secrets', 'Knowledge & secrets']]
         : [['overview', 'Overview'], ['persona', 'Persona & voice'], ['relationships', 'Relationships'], ['simulation', 'Life & autonomy'], ['secrets', 'Knowledge & secrets'], ['visuals', 'Visuals']];
@@ -19891,7 +20001,7 @@ function renderWorldRegionInspector() {
                 <p class="form-hint">Unknown by default. These rules can also apply to places inside the region.</p>
                 <label style="display:flex;align-items:center;gap:8px;margin:8px 0;"><input type="checkbox" class="region-awareness-children" ${region.placeAwareness?.includeChildren ? 'checked' : ''}>Include places inside this area</label>
                 <strong>Factions</strong><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px;margin:8px 0;">${(world.factions || []).map(faction => `<label>${escapeHTML(faction.name || faction.id)}<select class="form-select region-awareness-faction" data-faction-id="${escapeHTML(faction.id)}"><option value="inherit" ${!region.placeAwareness?.factions?.[faction.id] ? 'selected' : ''}>Default</option><option value="know" ${region.placeAwareness?.factions?.[faction.id] === 'know' ? 'selected' : ''}>Knows</option><option value="unknown" ${region.placeAwareness?.factions?.[faction.id] === 'unknown' ? 'selected' : ''}>Does not know</option></select></label>`).join('') || '<span class="form-hint">No factions yet.</span>'}</div>
-                <strong>People</strong><input type="search" class="form-input region-awareness-search" placeholder="Find a person…" aria-label="Filter people by name" style="margin:8px 0;"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px;margin:8px 0;">${(world.entities || []).filter(person => person.type !== 'item').map(person => `<label class="region-awareness-row">${escapeHTML(person.name || person.id)}<select class="form-select region-awareness-person" data-person-id="${escapeHTML(person.id)}"><option value="inherit" ${!region.placeAwareness?.npcs?.[person.id] ? 'selected' : ''}>Default</option><option value="know" ${region.placeAwareness?.npcs?.[person.id] === 'know' ? 'selected' : ''}>Knows</option><option value="unknown" ${region.placeAwareness?.npcs?.[person.id] === 'unknown' ? 'selected' : ''}>Does not know</option></select></label>`).join('') || '<span class="form-hint">No people yet.</span>'}</div>
+                <strong>People</strong><input type="search" class="form-input region-awareness-search" placeholder="Find a person…" aria-label="Filter people by name" style="margin:8px 0;"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px;margin:8px 0;">${(world.entities || []).filter(person => person.type === 'npc').map(person => `<label class="region-awareness-row">${escapeHTML(person.name || person.id)}<select class="form-select region-awareness-person" data-person-id="${escapeHTML(person.id)}"><option value="inherit" ${!region.placeAwareness?.npcs?.[person.id] ? 'selected' : ''}>Default</option><option value="know" ${region.placeAwareness?.npcs?.[person.id] === 'know' ? 'selected' : ''}>Knows</option><option value="unknown" ${region.placeAwareness?.npcs?.[person.id] === 'unknown' ? 'selected' : ''}>Does not know</option></select></label>`).join('') || '<span class="form-hint">No people yet.</span>'}</div>
             </div></details>
             <div class="world-region-stat-row"><span><b>${locations.length}</b> locations</span><span><b>${travelLinks.length}</b> outgoing travel links</span></div>
             <button type="button" class="btn btn-danger region-delete">Delete region</button>
@@ -19985,7 +20095,7 @@ function renderWorldLocationDirectory(world, container) {
     ensureWorldDirectoryState(world);
     const view = worldStudioListState.locations;
     const query = view.query.trim().toLowerCase();
-    const filter = view.filter || 'all';
+    const filter = ['background', 'recurring'].includes(view.filter) ? 'standard' : view.filter || 'all';
     const matches = world.locations.filter(location => {
         const region = world.regions.find(item => item.id === location.regionId);
         const search = [location.name, location.id, location.region, location.mapType, location.description, ...(location.tags || []), region?.name, region?.description, ...(region?.tags || [])].join(' ').toLowerCase();
@@ -20116,6 +20226,10 @@ function renderWorldLocations() {
     }
     const selected = world.locations.find(location => location.id === worldRecordInspector.id);
     if (!selected) return closeWorldRecordInspector();
+    const exitDoorLinks = new Map();
+    for (const link of globalThis.HordeMapEditor?.connections(world) || [])
+        for (const entry of link.entries)
+            if (entry.from.id === selected.id) exitDoorLinks.set(entry.index, link);
     const pageData = { view: worldStudioListState.locations, filtered: [selected], pages: 1, items: [selected] };
     
     // Update global datalist for location references across the entire app
@@ -20207,6 +20321,11 @@ function renderWorldLocations() {
                         <label class="form-label" style="font-size:0.75rem;">Visible Description (to Player)</label>
                         <textarea class="form-textarea loc-desc" rows="3" placeholder="What the player sees...">${escapeHTML(loc.description)}</textarea>
                     </div>
+                    <div style="margin-top:10px;">
+                        <label class="form-label" style="font-size:0.75rem;">Initial room contents (JSON array)</label>
+                        <textarea class="form-textarea loc-items" rows="4" spellcheck="false">${escapeHTML(JSON.stringify(Array.isArray(loc.items) ? loc.items : [], null, 2))}</textarea>
+                        <p class="form-hint">Legacy room entries are starting stock. Use Items for objects with a stable ID, description, placement and quantity. Changes here apply to new sessions.</p>
+                    </div>
                 </div>
                 <div class="world-inspector-section" data-inspector-section="secrets">
                     <div>
@@ -20247,7 +20366,7 @@ function renderWorldLocations() {
                     <div style="margin-top:12px;">
                         <strong style="display:block;font-size:12px;margin-bottom:6px;">Individual people</strong>
                         <div class="loc-access-people" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px;">
-                            ${world.entities.filter(person => person.type !== 'item').map(person => {
+                            ${world.entities.filter(person => person.type === 'npc').map(person => {
                                 const decision = loc.access?.npcs?.[person.id];
                                 return `<label style="display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid var(--border);border-radius:8px;font-size:12px;">
                                     <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHTML(person.name || person.id)}</span>
@@ -20270,7 +20389,7 @@ function renderWorldLocations() {
                     <strong style="display:block;font-size:12px;margin-bottom:6px;">Individual knowledge</strong>
                     <input type="search" class="form-input loc-awareness-search" placeholder="Find a person…" aria-label="Filter people by name" style="margin-bottom:8px;">
                     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px;">
-                        ${world.entities.filter(person => person.type !== 'item').map(person => `<label class="loc-awareness-row" style="display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid var(--border);border-radius:8px;font-size:12px;"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHTML(person.name || person.id)}</span><select class="form-select loc-awareness-person" data-person-id="${escapeHTML(person.id)}" aria-label="Place knowledge for ${escapeHTML(person.name || person.id)}" style="width:auto;min-width:110px;padding:5px;"><option value="inherit" ${!loc.placeAwareness?.npcs?.[person.id] ? 'selected' : ''}>Default</option><option value="know" ${loc.placeAwareness?.npcs?.[person.id] === 'know' ? 'selected' : ''}>Knows</option><option value="unknown" ${loc.placeAwareness?.npcs?.[person.id] === 'unknown' ? 'selected' : ''}>Does not know</option></select></label>`).join('') || '<span class="form-hint">Add people to set individual knowledge.</span>'}
+                        ${world.entities.filter(person => person.type === 'npc').map(person => `<label class="loc-awareness-row" style="display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid var(--border);border-radius:8px;font-size:12px;"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHTML(person.name || person.id)}</span><select class="form-select loc-awareness-person" data-person-id="${escapeHTML(person.id)}" aria-label="Place knowledge for ${escapeHTML(person.name || person.id)}" style="width:auto;min-width:110px;padding:5px;"><option value="inherit" ${!loc.placeAwareness?.npcs?.[person.id] ? 'selected' : ''}>Default</option><option value="know" ${loc.placeAwareness?.npcs?.[person.id] === 'know' ? 'selected' : ''}>Knows</option><option value="unknown" ${loc.placeAwareness?.npcs?.[person.id] === 'unknown' ? 'selected' : ''}>Does not know</option></select></label>`).join('') || '<span class="form-hint">Add people to set individual knowledge.</span>'}
                     </div></div></details>
                 </div>
 
@@ -20285,6 +20404,7 @@ function renderWorldLocations() {
                             <input class="loc-background-input" type="file" accept="image/*" hidden>
                             <button class="tool-btn loc-background-upload" type="button">Upload</button>
                             <button class="tool-btn loc-background-generate" type="button">✨ Generate</button>
+                            ${loc.visuals?.backgroundAssetId ? '<button class="tool-btn loc-background-download" type="button">Download</button>' : ''}
                             <button class="tool-btn loc-background-clear" type="button" ${loc.visuals?.backgroundAssetId ? '' : 'disabled'}>Clear</button>
                         </div>
                     </div>
@@ -20349,8 +20469,9 @@ function renderWorldLocations() {
                             const mode = isString ? 'walk' : (ex.mode || 'walk');
                             const routeName = isString ? '' : (ex.routeName || '');
                             const cost = isString ? '' : (ex.cost || '');
-                            const requiredItem = isString ? '' : (ex.requiredItem || '');
-                            const allowCheckUnlock = !isString && ex.allowCheckUnlock === true;
+                            const doorLink = exitDoorLinks.get(exIdx);
+                            const door = globalThis.HordeMapEditor?.connectionLock(doorLink) ||
+                                { lockable: false, key: '', locked: false, allowCheckUnlock: false };
 
                             return `
                                 <div class="world-exit-row">
@@ -20369,49 +20490,12 @@ function renderWorldLocations() {
                                     </div>
                                     <button class="tool-btn del-exit" data-idx="${exIdx}">✕</button>
                                 </div>
-                                <div class="world-exit-details"><input class="form-input exit-route" data-idx="${exIdx}" value="${escapeHTML(routeName)}" placeholder="Route or service name (optional)"><input class="form-input exit-cost" data-idx="${exIdx}" value="${escapeHTML(cost)}" placeholder="Cost (optional)"><input class="form-input exit-required-item" data-idx="${exIdx}" value="${escapeHTML(requiredItem)}" aria-label="Item required to use this exit" placeholder="Requires item (e.g. tower key; optional)"><label class="world-exit-check-gate" style="display:flex;align-items:center;gap:6px;min-height:34px;font-size:11px;color:var(--text-2);"><input type="checkbox" class="exit-check-unlock" data-idx="${exIdx}" ${allowCheckUnlock ? 'checked' : ''}> Locked; a successful check can open it</label></div>
+                                <div class="world-exit-details"><input class="form-input exit-route" data-idx="${exIdx}" value="${escapeHTML(routeName)}" placeholder="Route or service name (optional)"><input class="form-input exit-cost" data-idx="${exIdx}" value="${escapeHTML(cost)}" placeholder="Cost (optional)"><label><input type="checkbox" class="exit-lockable" data-idx="${exIdx}" ${door.lockable ? 'checked' : ''}> Lockable</label><label>Key / item <input class="form-input exit-lock-key" data-idx="${exIdx}" maxlength="160" value="${escapeHTML(door.key)}" ${door.lockable ? '' : 'disabled'}></label><label><input type="checkbox" class="exit-locked-initially" data-idx="${exIdx}" ${door.locked ? 'checked' : ''} ${door.lockable ? '' : 'disabled'}> Locked initially</label><label><input type="checkbox" class="exit-check-unlock" data-idx="${exIdx}" ${door.allowCheckUnlock ? 'checked' : ''} ${door.lockable ? '' : 'disabled'}> Can unlock with a check</label></div>
                                 <span class="ref-hint ${checkExitTarget(val) ? 'valid' : 'invalid'}" style="margin-top:-6px; margin-bottom:4px; display:block;">${checkExitTarget(val) ? '✓ Verified Connection' : (isExitFormat(val) ? '⚠ Broken Connection' : 'Hint: Use \"Direction to Location\"')}</span>
                             `;
                         }).join('')}
                     </div>
                     <button class="btn btn-ghost btn-full add-exit-btn" style="margin-top:8px; font-size:0.75rem;">+ Add Exit</button>
-                </div>
-
-                <div class="secret-group world-inspector-section" data-inspector-section="simulation" style="border-color:var(--border);">
-                    <div class="secret-title" style="color:var(--text-2); margin-bottom:6px;">🌡️ Opening state — how this place reads before anything happens</div>
-                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-                        <div>
-                            <label style="display:block; font-size:10px; color:var(--text-3);">Danger <span class="loc-danger-out" style="color:var(--accent);">${loc.danger == null || loc.danger === '' ? 'unset' : loc.danger}</span></label>
-                            <input type="range" class="loc-danger" min="0" max="100" value="${escapeHTML(String(loc.danger == null || loc.danger === '' ? 0 : loc.danger))}" style="width:100%;">
-                        </div>
-                        <div>
-                            <label style="display:block; font-size:10px; color:var(--text-3);">Prosperity <span class="loc-prosperity-out" style="color:var(--accent);">${loc.prosperity == null || loc.prosperity === '' ? 'unset' : loc.prosperity}</span></label>
-                            <input type="range" class="loc-prosperity" min="0" max="100" value="${escapeHTML(String(loc.prosperity == null || loc.prosperity === '' ? 50 : loc.prosperity))}" style="width:100%;">
-                        </div>
-                    </div>
-                    <label style="display:block; font-size:10px; color:var(--text-3); margin-top:8px;">Standing conditions <span style="opacity:0.7;">— one per line, e.g. "under curfew"</span></label>
-                    <textarea class="form-textarea loc-conditions" rows="2" placeholder="under curfew">${escapeHTML((Array.isArray(loc.conditions) ? loc.conditions : []).map(c => typeof c === 'string' ? c : (c && c.label) || '').filter(Boolean).join('\n'))}</textarea>
-                    <details class="loc-community-settings" ${loc.simulateSettlement === true ? 'open' : ''}>
-                        <summary><span><strong>Living population</strong><small>Advanced · usually leave on Automatic</small></span><span class="world-setting-state">${loc.simulateSettlement === true ? 'Enabled' : loc.simulateSettlement === false ? 'Disabled' : 'Automatic'}</span></summary>
-                        <p class="form-hint">This creates an independent population, economy and political simulation for a town, district, camp or similarly important community. Do not enable it for every building or room—contained places inherit the nearest simulated parent.</p>
-                        <label class="world-community-mode-label"><span>Population simulation</span><select class="form-select loc-community-mode">
-                            <option value="auto" ${loc.simulateSettlement == null ? 'selected' : ''}>Automatic (recommended)</option>
-                            <option value="enabled" ${loc.simulateSettlement === true ? 'selected' : ''}>Enable for this place</option>
-                            <option value="disabled" ${loc.simulateSettlement === false ? 'selected' : ''}>Never simulate this place</option>
-                        </select></label>
-                        <div class="loc-society-seed ${loc.simulateSettlement === true ? '' : 'hidden'}" style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:7px; margin-top:8px;">
-                            <label style="font-size:10px; color:var(--text-3);">Population<input type="number" class="form-input loc-population" min="1" value="${escapeHTML(String(loc.population ?? 100))}"></label>
-                            <label style="font-size:10px; color:var(--text-3);">Food 0–100<input type="number" class="form-input loc-food" min="0" max="100" value="${escapeHTML(String(loc.food ?? 60))}"></label>
-                            <label style="font-size:10px; color:var(--text-3);">Unrest 0–100<input type="number" class="form-input loc-unrest" min="0" max="100" value="${escapeHTML(String(loc.unrest ?? 10))}"></label>
-                            <label style="font-size:10px; color:var(--text-3);">Starting ruler
-                                <select class="form-select loc-control-faction">
-                                    <option value="">No single controller</option>
-                                    ${(world.factions || []).map(faction => `<option value="${escapeHTML(faction.id)}" ${loc.controlFactionId === faction.id ? 'selected' : ''}>${escapeHTML(faction.name)}</option>`).join('')}
-                                </select>
-                            </label>
-                        </div>
-                    </details>
-                    ${loc.danger == null || loc.danger === '' ? `<div class="form-hint" style="margin-top:4px;">Unset — this place opens unremarkable. Run Calibrate → Society to have these judged from the fiction rather than filling in every location by hand.</div>` : `<button class="btn btn-ghost clear-loc-state" style="margin-top:6px; font-size:0.7rem; padding:3px 8px;">Clear opening state</button>`}
                 </div>
 
                 <div class="secret-group world-inspector-section" data-inspector-section="commerce" style="border-color:var(--border);">
@@ -20458,7 +20542,9 @@ function renderWorldLocations() {
                 const file = event.target.files?.[0];
                 if (!file) return;
                 try {
-                    const image = await normalizeUploadedImage(file, 1600, 0.78);
+                    // Keep the uploaded bytes and MIME type. The portable
+                    // asset limit is checked by addWorldMediaAsset.
+                    const image = await readImageFile(file);
                     loc.visuals.backgroundAssetId = addWorldMediaAsset(world, image, 'location_background', loc.name);
                     pruneWorldMediaAssets(world);
                     renderWorldLocations();
@@ -20483,69 +20569,27 @@ function renderWorldLocations() {
                     button.textContent = '✨ Generate';
                 }
             };
+            const downloadBackground = div.querySelector('.loc-background-download');
+            if (downloadBackground) downloadBackground.onclick = () => {
+                const source = worldMediaSource(world, loc.visuals?.backgroundAssetId);
+                if (!source) {
+                    showToast('This location background is unavailable in the world media library.', 'error');
+                    return;
+                }
+                const mime = /^data:(image\/[a-z0-9.+-]+)[;,]/i.exec(source)?.[1]?.toLowerCase() || '';
+                const extension = ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp',
+                    'image/gif': 'gif', 'image/svg+xml': 'svg', 'image/avif': 'avif' })[mime] || mime.split('/')[1] || 'img';
+                const name = String(loc.name || 'location').trim().replace(/[^a-z0-9_-]+/gi, '_').replace(/^_+|_+$/g, '') || 'location';
+                const anchor = document.createElement('a');
+                anchor.href = source;
+                anchor.download = `${name}_background.${extension}`;
+                anchor.click();
+            };
             div.querySelector('.loc-background-clear').onclick = () => {
                 loc.visuals.backgroundAssetId = '';
                 pruneWorldMediaAssets(world);
                 renderWorldLocations();
             };
-
-            // --- Opening state ---
-            // Touching either slider commits both, so a place never ends up
-            // dangerous-but-unset — the pair is what the engine reads.
-            [['danger', 0], ['prosperity', 50]].forEach(([field, fallback]) => {
-                const slider = div.querySelector(`.loc-${field}`);
-                const output = div.querySelector(`.loc-${field}-out`);
-                slider.oninput = () => {
-                    loc[field] = livingClamp(parseInt(slider.value) || 0, 0, 100);
-                    const other = field === 'danger' ? 'prosperity' : 'danger';
-                    if (loc[other] == null || loc[other] === '') {
-                        loc[other] = field === 'danger' ? 50 : 0;
-                    }
-                    output.textContent = loc[field];
-                };
-                slider.onchange = () => renderWorldLocations();   // reveal the clear button
-                if (loc[field] == null || loc[field] === '') slider.value = fallback;
-            });
-            div.querySelector('.loc-conditions').oninput = (e) => {
-                const lines = String(e.target.value || '').split('\n')
-                    .map(line => line.trim().slice(0, 120)).filter(Boolean).slice(0, 20);
-                if (lines.length) loc.conditions = lines;
-                else delete loc.conditions;
-                updateWorldTokenCount();
-            };
-            div.querySelector('.loc-community-mode').onchange = event => {
-                if (event.target.value === 'enabled') loc.simulateSettlement = true;
-                else if (event.target.value === 'disabled') loc.simulateSettlement = false;
-                else delete loc.simulateSettlement;
-                div.querySelector('.loc-society-seed').classList.toggle('hidden', loc.simulateSettlement !== true);
-                div.querySelector('.world-setting-state').textContent = loc.simulateSettlement === true
-                    ? 'Enabled' : loc.simulateSettlement === false ? 'Disabled' : 'Automatic';
-                updateWorldTokenCount();
-            };
-            const bindSocietyNumber = (selector, field, min, max) => {
-                div.querySelector(selector).onchange = event => {
-                    loc[field] = livingClamp(event.target.value, min, max);
-                    event.target.value = loc[field];
-                    updateWorldTokenCount();
-                };
-            };
-            bindSocietyNumber('.loc-population', 'population', 1, 10000000);
-            bindSocietyNumber('.loc-food', 'food', 0, 100);
-            bindSocietyNumber('.loc-unrest', 'unrest', 0, 100);
-            div.querySelector('.loc-control-faction').onchange = event => {
-                loc.controlFactionId = event.target.value;
-                updateWorldTokenCount();
-            };
-            const clearState = div.querySelector('.clear-loc-state');
-            if (clearState) {
-                clearState.onclick = () => {
-                    delete loc.danger;
-                    delete loc.prosperity;
-                    delete loc.conditions;
-                    renderWorldLocations();
-                    updateWorldTokenCount();
-                };
-            }
 
             // --- Shop ---
             div.querySelector('.add-shop-item-btn').onclick = () => {
@@ -20664,6 +20708,22 @@ function renderWorldLocations() {
                 renderWorldArchitectMap();
             };
             div.querySelector('.loc-desc').oninput = (e) => { loc.description = e.target.value; updateWorldTokenCount(); };
+            div.querySelector('.loc-items').onchange = e => {
+                try {
+                    const entries = JSON.parse(e.target.value);
+                    if (!Array.isArray(entries) || entries.length > 100
+                        || entries.some(entry => typeof entry !== 'string'
+                            && (!entry || typeof entry !== 'object' || Array.isArray(entry)
+                                || typeof entry.name !== 'string')))
+                        throw new Error('Expected up to 100 strings or named objects');
+                    loc.items = entries;
+                    e.target.setCustomValidity('');
+                    updateWorldTokenCount();
+                } catch (error) {
+                    e.target.setCustomValidity(error.message);
+                    e.target.reportValidity();
+                }
+            };
             div.querySelector('.loc-hidden-desc').oninput = (e) => { loc.hiddenDescription = e.target.value; updateWorldTokenCount(); };
             div.querySelector('.loc-tags').onchange = e => {
                 loc.tags = [...new Set(e.target.value.split(',').map(tag => tag.trim()).filter(Boolean))].slice(0, 30);
@@ -20675,7 +20735,7 @@ function renderWorldLocations() {
                 if (access.default === 'restricted') {
                     access.npcs = access.npcs && typeof access.npcs === 'object' ? access.npcs : {};
                     access.factions = access.factions && typeof access.factions === 'object' ? access.factions : {};
-                    world.entities.filter(person => person.type !== 'item').forEach(person => {
+                    world.entities.filter(person => person.type === 'npc').forEach(person => {
                         if (!access.npcs[person.id]) access.npcs[person.id] = 'deny';
                     });
                     (world.factions || []).forEach(faction => {
@@ -20811,6 +20871,26 @@ function renderWorldLocations() {
                     if (typeof renderWorldArchitectMap === 'function') renderWorldArchitectMap();
                 };
             });
+            div.querySelectorAll('.exit-lockable, .exit-lock-key, .exit-locked-initially, .exit-check-unlock').forEach(input => {
+                input.onchange = event => {
+                    const index = Number(event.target.dataset.idx);
+                    const details = event.target.closest('.world-exit-details');
+                    const link = globalThis.HordeMapEditor?.connections(world).find(candidate =>
+                        candidate.entries.some(entry => entry.from.id === loc.id && entry.index === index));
+                    if (!link) return;
+                    globalThis.HordeMapEditor.setConnectionLock(world, link, {
+                        lockable: details.querySelector('.exit-lockable').checked,
+                        key: details.querySelector('.exit-lock-key').value,
+                        locked: details.querySelector('.exit-locked-initially').checked,
+                        allowCheckUnlock: details.querySelector('.exit-check-unlock').checked
+                    });
+                    ensureWorldDoorIds(world);
+                    queueWorldStructureSync(world);
+                    updateWorldTokenCount();
+                    renderWorldLocations();
+                    renderWorldArchitectMap();
+                };
+            });
             div.querySelectorAll('.exit-time').forEach(inp => {
                 inp.onchange = (e) => {
                     const idx = e.target.dataset.idx;
@@ -20850,28 +20930,6 @@ function renderWorldLocations() {
                     if (typeof loc.exits[index] === 'string') loc.exits[index] = { text: loc.exits[index] };
                     loc.exits[index].cost = event.target.value.slice(0, 120);
                     syncExitConnection(loc, loc.exits[index].text, loc.exits[index].isOneWay, loc.exits[index].travelTime, false);
-                };
-            });
-            div.querySelectorAll('.exit-required-item').forEach(input => {
-                input.onchange = event => {
-                    const index = Number(event.target.dataset.idx);
-                    if (typeof loc.exits[index] === 'string') loc.exits[index] = { text: loc.exits[index] };
-                    loc.exits[index].requiredItem = event.target.value.trim().slice(0, 160);
-                    if (loc.exits[index].lockable !== undefined) loc.exits[index].lockKeyItem = loc.exits[index].requiredItem;
-                    syncExitConnection(loc, loc.exits[index].text,
-                        loc.exits[index].isOneWay, loc.exits[index].travelTime, false);
-                    renderWorldLocations();
-                };
-            });
-            div.querySelectorAll('.exit-check-unlock').forEach(input => {
-                input.onchange = event => {
-                    const index = Number(event.target.dataset.idx);
-                    if (typeof loc.exits[index] === 'string') loc.exits[index] = { text: loc.exits[index] };
-                    loc.exits[index].allowCheckUnlock = event.target.checked;
-                    if (loc.exits[index].lockable !== undefined) loc.exits[index].lockAllowCheckUnlock = event.target.checked;
-                    syncExitConnection(loc, loc.exits[index].text,
-                        loc.exits[index].isOneWay, loc.exits[index].travelTime, false);
-                    renderWorldLocations();
                 };
             });
             div.querySelectorAll('.exit-oneway').forEach(inp => {
@@ -20952,6 +21010,7 @@ function addWorldEntity(type = 'npc') {
         name: '',
         type: entityType,
         isMajor: false,
+        playable: false,
         simulationDepth: 'recurring',
         description: '',
         persona: '',
@@ -21789,6 +21848,7 @@ function renderSemanticWorldMap(container, world, options = {}) {
                 ensureWorldDoorIds(world);
                 queueWorldStructureSync(world);
                 updateWorldTokenCount();
+                if (worldRecordInspector.kind === 'location') renderWorldLocations();
             },
             createLocation: name => {
                 if (!options.architect) throw new Error('This map is read-only.');
@@ -22125,7 +22185,7 @@ function worldEntityDirectoryGroups(world, entities, groupBy, mode = 'people') {
     };
     entities.forEach(entity => {
         if (groupBy === 'all') return add(mode === 'items' ? 'All items' : 'All people', entity);
-        if (groupBy === 'depth') return add(`${entity.simulationDepth || 'background'} cast`, entity);
+        if (groupBy === 'depth') return add(entity.simulationDepth === 'core' ? 'Priority cast' : 'Standard cast', entity);
         if (groupBy === 'location') return add(mode === 'items'
             ? worldStudioItemPlacement(world, entity)
             : getLocationRef(world, entity.homeLocation || entity.startLocation)?.name
@@ -22249,14 +22309,14 @@ function renderWorldEntityDirectory(world, container, mode = 'people') {
         const linkedGroups = (entity.groupIds || []).map(id => world.groups.find(group => group.id === id)?.name || '').join(' ');
         const search = [entity.name, entity.id, entity.type, entity.description, entity.persona, entity.goal, linkedGroups, ...(entity.tags || [])].join(' ').toLowerCase();
         return (!query || search.includes(query))
-            && (filter === 'all' || entity.simulationDepth === filter);
+            && (filter === 'all' || (filter === 'standard' ? entity.simulationDepth !== 'core' : entity.simulationDepth === filter));
     });
     const directory = document.createElement('div');
     directory.className = 'world-directory';
     directory.innerHTML = `<div class="world-directory-toolbar">
         <input type="search" class="form-input world-directory-search" value="${escapeHTML(view.query)}" placeholder="${isItems ? 'Search item names, descriptions, locations or tags…' : 'Search names, personas, groups, goals or tags…'}" aria-label="Search ${isItems ? 'items' : 'people'}">
-        ${isItems ? '' : `<select class="form-select world-directory-filter" aria-label="Filter people"><option value="all">All people</option><option value="core" ${filter === 'core' ? 'selected' : ''}>Core cast</option><option value="recurring" ${filter === 'recurring' ? 'selected' : ''}>Recurring</option><option value="background" ${filter === 'background' ? 'selected' : ''}>Background</option></select>`}
-        <select class="form-select world-directory-group" aria-label="Group ${isItems ? 'items' : 'people'} by">${isItems ? `<option value="location" ${groupBy === 'location' ? 'selected' : ''}>Group: location</option>` : `<option value="household" ${groupBy === 'household' ? 'selected' : ''}>Group: households</option><option value="organization" ${groupBy === 'organization' ? 'selected' : ''}>Group: organizations</option><option value="location" ${groupBy === 'location' ? 'selected' : ''}>Group: home</option><option value="depth" ${groupBy === 'depth' ? 'selected' : ''}>Group: simulation depth</option>`}<option value="all" ${groupBy === 'all' ? 'selected' : ''}>No grouping</option></select>
+        ${isItems ? '' : `<select class="form-select world-directory-filter" aria-label="Filter people by scene priority"><option value="all">All people</option><option value="core" ${filter === 'core' ? 'selected' : ''}>Priority cast</option><option value="standard" ${filter === 'standard' ? 'selected' : ''}>Standard</option></select>`}
+        <select class="form-select world-directory-group" aria-label="Group ${isItems ? 'items' : 'people'} by">${isItems ? `<option value="location" ${groupBy === 'location' ? 'selected' : ''}>Group: location</option>` : `<option value="household" ${groupBy === 'household' ? 'selected' : ''}>Group: households</option><option value="organization" ${groupBy === 'organization' ? 'selected' : ''}>Group: organizations</option><option value="location" ${groupBy === 'location' ? 'selected' : ''}>Group: home</option><option value="depth" ${groupBy === 'depth' ? 'selected' : ''}>Group: scene priority</option>`}<option value="all" ${groupBy === 'all' ? 'selected' : ''}>No grouping</option></select>
         <span class="world-directory-summary">${matches.length} of ${source.length} ${isItems ? 'items' : 'people'}</span>
     </div>`;
     const grouped = worldEntityDirectoryGroups(world, matches, groupBy, mode);
@@ -22278,7 +22338,7 @@ function renderWorldEntityDirectory(world, container, mode = 'people') {
             card.innerHTML = `<div class="world-directory-card-media" ${image ? `style="background-image:url('${cssUrl(image)}')"` : ''}>${image ? '' : escapeHTML((entity.name || '?').split(/\s+/).map(part => part[0]).join('').slice(0, 2).toUpperCase())}</div>
                 <div class="world-directory-card-copy"><h3>${escapeHTML(entity.name || 'Unnamed record')}</h3>
                 <p>${escapeHTML(isItems ? (entity.description || 'No item description yet.') : (entity.persona || entity.description || 'No personality or description yet.'))}</p>
-                <div class="world-directory-badges"><span class="world-directory-badge ${depth === 'core' ? 'is-core' : ''}">${escapeHTML(isItems ? 'item' : depth)}</span>${isItems ? `<span class="world-directory-badge">${entity.sessionOrigin ? entity.contextualOrigin ? 'Contextual world instance' : 'World instance' : 'Authored object'}</span><span class="world-directory-badge">${escapeHTML(itemPlacement)}</span>` : home ? `<span class="world-directory-badge">⌂ ${escapeHTML(home.name)}</span>` : ''}${!isItems && !entity.persona ? '<span class="world-directory-badge is-warning">persona missing</span>' : ''}</div></div>`;
+                <div class="world-directory-badges"><span class="world-directory-badge ${depth === 'core' ? 'is-core' : ''}">${escapeHTML(isItems ? 'item' : depth === 'core' ? 'priority cast' : 'standard')}</span>${isItems ? `<span class="world-directory-badge">${entity.sessionOrigin ? entity.contextualOrigin ? 'Contextual world instance' : 'World instance' : 'Authored object'}</span><span class="world-directory-badge">${escapeHTML(itemPlacement)}</span>` : home ? `<span class="world-directory-badge">⌂ ${escapeHTML(home.name)}</span>` : ''}${!isItems && !entity.persona ? '<span class="world-directory-badge is-warning">persona missing</span>' : ''}${!isItems && entity.playable === true ? '<span class="world-directory-badge is-core">playable</span>' : ''}</div></div>`;
             card.onclick = () => openWorldRecordInspector('entity', entity.id, 'overview', mode);
             grid.appendChild(card);
         });
@@ -22337,10 +22397,10 @@ function renderWorldEntities(mode = 'people') {
                 <input type="text" class="form-input ent-name" style="flex:1" value="${escapeHTML(ent.name)}" placeholder="${ent.type !== 'npc' ? 'Object name' : 'Person name'}">
                 <span class="mini-tag" style="padding:8px 12px;">${ent.type !== 'npc' ? ent.sessionOrigin ? 'World instance' : 'Authored object' : 'Person'}</span>
                 ${ent.type === 'npc' ? `
-                    <select class="form-select ent-simulation-depth" style="width:170px;" title="Controls simulation and context priority; every person keeps a persona.">
-                        <option value="background" ${ent.simulationDepth === 'background' ? 'selected' : ''}>Background</option>
-                        <option value="recurring" ${ent.simulationDepth === 'recurring' ? 'selected' : ''}>Recurring</option>
-                        <option value="core" ${ent.simulationDepth === 'core' ? 'selected' : ''}>Core cast</option>
+                    <span class="form-hint">Scene priority</span>
+                    <select class="form-select ent-simulation-depth" style="width:170px;" aria-label="Scene priority" title="Priority characters are favored when a crowded scene cannot include everyone. This does not change autonomy or background simulation.">
+                        <option value="recurring" ${ent.simulationDepth !== 'core' ? 'selected' : ''}>Standard</option>
+                        <option value="core" ${ent.simulationDepth === 'core' ? 'selected' : ''}>Priority cast</option>
                     </select>
                 ` : ''}
                 <button class="tool-btn tool-btn-danger del-ent">✕</button>
@@ -22348,6 +22408,7 @@ function renderWorldEntities(mode = 'people') {
 
             <div style="display:flex; flex-direction:column; gap:12px;">
                 <div class="world-inspector-section" data-inspector-section="overview">
+                    ${ent.type === 'npc' ? `<label class="sandbox-toggle-card"><input class="ent-playable" type="checkbox" ${ent.playable === true ? 'checked' : ''}><span><strong>Playable Character</strong><small>Enabled: selectable when starting a new session. Until then this person remains an autonomous member of the world. Disabled: always an NPC.</small></span></label>` : ''}
                     <label class="form-label" style="font-size:0.75rem;">${ent.type !== 'npc' ? 'Description & purpose' : 'Appearance & public impression'}</label>
                     <textarea class="form-textarea ent-desc" rows="2" placeholder="${ent.type !== 'npc' ? 'What the object looks like, what it does and why it matters…' : 'What another person notices: appearance, role, visible condition and reputation…'}">${escapeHTML(ent.description)}</textarea>
                     <label class="form-label" style="font-size:.72rem;margin-top:10px;">Search tags <span class="form-hint">(classification only—not relationships)</span></label>
@@ -22383,7 +22444,7 @@ function renderWorldEntities(mode = 'people') {
                     <div class="world-inspector-section" data-inspector-section="persona">
                         <label class="form-label" style="font-size:0.75rem; color:var(--red);">Persona &amp; voice</label>
                         <textarea class="form-textarea ent-persona" rows="6" placeholder="Temperament, values, contradictions, mannerisms, speech rhythm, boundaries and how they behave under pressure…">${escapeHTML(ent.persona || '')}</textarea>
-                        <p class="form-hint">Every person has a persona. Simulation depth controls priority—not whether their personality exists.</p>
+                        <p class="form-hint">Personality applies at either priority. Priority cast is favored when a crowded scene cannot include everyone.</p>
                         <div class="ent-voice-settings" ${state.globalSettings.ttsProvider !== 'kokoro' ? 'hidden' : ''} style="margin-top:16px; padding:14px; border:1px solid var(--border); border-radius:12px;">
                             <h3 style="margin:0 0 8px;">Voice designer · Kokoro</h3>
                             <label class="form-label">Voice source</label>
@@ -22516,7 +22577,17 @@ function renderWorldEntities(mode = 'people') {
                     <label style="display:block; font-size: 10px; color: var(--text-3); margin-bottom: 2px;">Home Location · Canon Link</label>
                     <select class="form-select ent-home"><option value="">No home location</option>${world.locations.map(location => `<option value="${escapeHTML(location.id)}" ${getLocationRef(world, ent.homeLocation)?.id === location.id ? 'selected' : ''}>${escapeHTML(location.name || location.id)}</option>`).join('')}</select>
                 </div>
-            </div>` : `<div class="world-inspector-section" data-inspector-section="placement" style="margin-top:12px;">
+            </div>` : ent.sessionOrigin ? `<div class="world-inspector-section" data-inspector-section="overview" style="margin-top:12px;">
+                <p class="form-hint">Generated in this timeline. Current quantity: ${escapeHTML(String(state.worldInstances[world.id]?.sessions?.find(session => session.id === ent.sessionOrigin)?.entityStates?.[ent.id]?.quantity ?? ent.quantity ?? 1))}.</p>
+            </div><div class="world-inspector-section" data-inspector-section="placement" style="margin-top:12px;">
+                <label class="form-label">Current session placement</label>
+                <p>${escapeHTML(worldStudioItemPlacement(world, ent))}</p>
+                <p class="form-hint">This object has no authored starting placement. Its position and quantity belong to the session.</p>
+            </div>` : `<div class="world-inspector-section" data-inspector-section="overview" style="margin-top:12px;">
+                <label class="form-label">Initial quantity</label>
+                <input class="form-input ent-quantity" type="number" min="1" max="100" step="1" value="${escapeHTML(String(ent.quantity ?? 1))}">
+                <p class="form-hint">The starting number of this authored item. Transfers update the session stock.</p>
+            </div><div class="world-inspector-section" data-inspector-section="placement" style="margin-top:12px;">
                 <label class="form-label">Located at · Canon Link</label>
                 <select class="form-select ent-loc"><option value="">Unplaced item</option>${world.locations.map(location => `<option value="${escapeHTML(location.id)}" ${getLocationRef(world, ent.startLocation)?.id === location.id ? 'selected' : ''}>${escapeHTML(location.name || location.id)}</option>`).join('')}</select>
                 <label class="form-label" style="margin-top:10px;">Contents of this container</label>
@@ -22642,6 +22713,10 @@ function renderWorldEntities(mode = 'people') {
             div.querySelector('.ent-simulation-depth').onchange = (e) => {
                 ent.simulationDepth = WORLD_DIRECTORY_DEPTHS.includes(e.target.value) ? e.target.value : 'background';
                 ent.isMajor = ent.simulationDepth === 'core';
+                updateWorldTokenCount();
+            };
+            div.querySelector('.ent-playable').onchange = (event) => {
+                ent.playable = event.target.checked;
                 updateWorldTokenCount();
             };
             const personaInput = div.querySelector('.ent-persona');
@@ -23085,8 +23160,20 @@ function renderWorldEntities(mode = 'people') {
             else delete ent.factionId;
             renderWorldFactions();   // member counts on the faction cards
         };
-        div.querySelector('.ent-loc').onchange = (e) => { ent.startLocation = e.target.value; updateWorldTokenCount(); };
-        if (ent.type === 'item') {
+        const placementControl = div.querySelector('.ent-loc');
+        if (placementControl) placementControl.onchange = (e) => {
+            ent.startLocation = e.target.value; updateWorldTokenCount();
+        };
+        if (ent.type === 'item' && !ent.sessionOrigin) {
+            div.querySelector('.ent-quantity').onchange = event => {
+                const quantity = Number(event.target.value);
+                if (!Number.isInteger(quantity) || quantity < 1 || quantity > 100) {
+                    event.target.value = String(ent.quantity ?? 1);
+                    return showToast('Initial quantity must be between 1 and 100.', 'error');
+                }
+                ent.quantity = quantity;
+                updateWorldTokenCount();
+            };
             div.querySelector('.ent-contents-mode').onchange = event => {
                 ent.contentsMode = event.target.value;
                 updateWorldTokenCount();
@@ -23101,6 +23188,12 @@ function renderWorldEntities(mode = 'people') {
         const homeControl = div.querySelector('.ent-home');
         if (homeControl) homeControl.onchange = (e) => { ent.homeLocation = e.target.value; updateWorldTokenCount(); };
         div.querySelector('.del-ent').onclick = () => {
+            const playerTimelines = (state.worldInstances?.[world.id]?.sessions || [])
+                .filter(session => session.playerEntityId === ent.id);
+            if (playerTimelines.length) {
+                showToast(`This person is the player character in ${playerTimelines.length} timeline${playerTimelines.length === 1 ? '' : 's'}. Remove or reset those timelines before deleting the person.`, 'error');
+                return;
+            }
             const usedBy = worldDirectoryUsedBy('entity', ent.id);
             if (usedBy.length && !confirm(`“${ent.name || ent.id}” has ${usedBy.length} authored connection${usedBy.length === 1 ? '' : 's'}:\n\n${usedBy.slice(0, 8).join('\n')}\n\nDelete this record and clear those connections?`)) return;
             state.editingWorld.entities.splice(idx, 1);
@@ -23425,6 +23518,7 @@ function renderWorldSandboxStudio() {
     const config = normalizeWorldSandboxConfig(world);
     const setChecked = (id, value) => { const input = document.getElementById(id); if (input) input.checked = !!value; };
     setChecked('w-sandbox-enabled', config.enabled);
+    setChecked('w-sandbox-door-access', config.doorAccess);
     setChecked('w-sandbox-politics', config.politics);
     setChecked('w-sandbox-conflict', config.conflict);
     setChecked('w-sandbox-law', config.law);
@@ -23811,11 +23905,35 @@ function worldNpcAccess(world, npcId, locationId, sess = null) {
     return globalThis.HordeWorldLore?.access(world, npcId, locationId) || { ok: true };
 }
 
+function worldActorEntryPermission(world, sess, actorId, locationId) {
+    if (world?.sandboxConfig?.doorAccess === false) return { allowed: true, disabled: true };
+    if (sess?.placeAccessGrants?.[locationId]?.[actorId])
+        return { allowed: true, source: 'game_grant' };
+    if (actorId !== 'player') {
+        const verdict = worldNpcAccess(world, actorId, locationId, sess);
+        return { allowed: verdict.ok !== false, source: verdict.source || null,
+            reason: verdict.reason || '', known: null };
+    }
+    const lore = globalThis.HordeWorldLore;
+    const place = lore?.get?.(world, 'location', locationId);
+    const ruleRow = place && [place, ...(lore?.lineage?.(world, place) || [])]
+        .find((row, depth) => row.data?.access
+            && (!depth || row.data.access.includeChildren === true));
+    const rule = ruleRow?.data?.access;
+    if (!rule) return { allowed: true, source: null };
+    const individual = rule.npcs?.player;
+    const allowed = individual === 'allow' || individual !== 'deny'
+        && ['open', 'everyone'].includes(rule.default);
+    return { allowed, source: ruleRow.source,
+        reason: individual || `Place default: ${rule.default || 'restricted'}`,
+        known: null };
+}
+
 function worldNpcCanMove(world, sess, npcId, destinationId, teleport = false, explore = false) {
     const view = worldForSession(world, sess);
     const origin = sess.entityStates?.[npcId]?.location || sess.entityStates?.[npcId]?.journey?.originId;
     if (origin === destinationId) return true;
-    if (!worldNpcAccess(view, npcId, destinationId, sess).ok) return false;
+    // Entry permissions are social rules; route and awareness still apply.
     if (globalThis.HordeWorldLore && !globalThis.HordeWorldLore.placeAwareness(view, npcId, destinationId, sess).known && !explore) return false;
     return teleport || (!!origin && !!findWorldTravelPath(view, origin, destinationId, { npcId, session: sess, explore }));
 }
@@ -23842,7 +23960,7 @@ function buildWorldMovementOptions(world, sess, presentNpcIds = [], userInput = 
                 edges = (origin.exits || []).map(exit => ({ exit, to: resolveWorldExitTarget(view, exit) }))
                     .filter(({ exit, to }) => to && (!routeIds || routeIds.has(to.id))
                         && !worldLocationTravelBlock(sess, to.id)
-                        && worldExitRequirement(sess, exit, origin.id).ok)
+                        && worldExitRequirement(sess, exit, origin.id, '', view).ok)
                     .map(({ exit, to }) => ({ to: to.id,
                         mode: String(exit?.mode || 'walk').slice(0, 32),
                         minutes: Math.max(0, Number(exit?.travelTime) || 0) }));
@@ -23902,7 +24020,7 @@ function buildLinkedSceneContext(world, sess, input = '') {
         const exits = (location.exits || []).map(exit => {
             const target = resolveWorldExitTarget(view, exit);
             if (!target) return null;
-            const requirement = worldExitRequirement(sess, exit, location.id);
+            const requirement = worldExitRequirement(sess, exit, location.id, '', view);
             return { to_location_id: target.id, door_id: String(exit?.doorId || ''),
                 state: requirement.ok ? 'passable' : 'blocked',
                 reason: requirement.reason || '', required_item: requirement.requiredItem || '' };
@@ -24860,7 +24978,7 @@ function worldManualCheckExitUnlock(world, sess, label) {
     if (!current) return null;
     const candidates = (current.exits || []).filter(exit => exit && typeof exit === 'object'
         && exit.allowCheckUnlock === true
-        && !worldExitRequirement(sess, exit, current.id).ok
+        && !worldExitRequirement(sess, exit, current.id, '', view).ok
         && resolveWorldExitTarget(view, exit));
     if (candidates.length !== 1) return null;
     const target = resolveWorldExitTarget(view, candidates[0]);
@@ -25171,8 +25289,8 @@ function setupMultiplayerHub() {
 
 function currentMultiplayerPersona() {
     const inWorld = !document.getElementById('world-play-view')?.classList.contains('hidden');
-    const sessionPersonaId = inWorld ? getCurrentWorldSession()?.personaId : '';
-    const persona = state.personas.find(item => item.id === (sessionPersonaId || state.activePersonaId)) || null;
+    const persona = inWorld ? getTimelinePersona(getCurrentWorldSession())
+        : state.personas.find(item => item.id === state.activePersonaId) || null;
     if (!persona) return {};
     const normalized = normalizePersona(persona);
     return {
@@ -26570,7 +26688,13 @@ function renderWorldDirectorPanel(world, sess) {
         debugEntries.forEach(entry => {
             const details = document.createElement('details');
             details.className = 'world-director-receipt';
-            details.appendChild(text('summary', `${entry.commitStatus || 'unknown'} · ${new Date(entry.at).toLocaleString()} · ${entry.turnId || '?'} · ${entry.model || 'model unknown'}`));
+            const execution = entry.validation?.actionExecution?.status
+                || entry.receipt?.action_results?.length && (entry.receipt.action_results
+                    .every(item => item.outcome === 'succeeded') ? 'succeeded'
+                    : entry.receipt.action_results.some(item => item.outcome === 'succeeded')
+                        ? 'partial' : entry.receipt.action_results.some(item =>
+                            item.outcome === 'unresolved') ? 'unresolved' : 'failed_or_blocked');
+            details.appendChild(text('summary', `${entry.commitStatus || 'unknown'}${execution ? ` · action ${execution}` : ''} · ${new Date(entry.at).toLocaleString()} · ${entry.turnId || '?'} · ${entry.model || 'model unknown'}`));
             details.appendChild(text('p', `Provider ${entry.provider || 'unknown'} · state v${entry.start?.version ?? '?'} → v${entry.end?.version ?? '?'} · ${Math.max(0, Number(entry.durationMs) || 0)}ms`, 'world-director-fact'));
             const payload = document.createElement('pre');
             payload.className = 'world-director-fact';
@@ -26624,8 +26748,26 @@ function renderWorldDirectorPanel(world, sess) {
         const rejectedCount = rejections.length || Math.max(0, Number(audit?.rejected) || 0);
         const details = document.createElement('details');
         details.className = 'world-director-receipt';
-        const summary = text('summary', `Turn ${turn ?? receipt?.turn_id ?? '?'}${audit?.turnResolution?.status ? ` · ${audit.turnResolution.status}` : ''} · ${audit?.accepted || 0} committed · ${rejectedCount} rejected`);
+        const results = Array.isArray(receipt?.action_results)
+            ? receipt.action_results : [];
+        const execution = audit?.actionExecution?.status || (results.length
+            ? results.every(item => item.outcome === 'succeeded') ? 'succeeded'
+                : results.some(item => item.outcome === 'succeeded') ? 'partial'
+                    : results.some(item => item.outcome === 'unresolved') ? 'unresolved'
+                        : 'failed_or_blocked' : '');
+        const summary = text('summary', `Turn ${turn ?? receipt?.turn_id ?? '?'}${audit?.turnResolution?.status ? ` · ${audit.turnResolution.status}` : ''}${execution ? ` · action ${execution}` : ''} · ${audit?.accepted || 0} committed · ${rejectedCount} rejected`);
         details.appendChild(summary);
+        if (results.length) details.appendChild(text('p',
+            `Action results: ${results.map(item => `${item.action_id || '?'}: ${item.outcome || 'unknown'}${item.reason ? ` (${item.reason})` : ''}`).join(' · ')}`,
+            'world-director-fact'));
+        if (audit?.actionExecution?.intentValidation?.accepted === false)
+            details.appendChild(text('p', `Intent validation: ${audit.actionExecution.intentValidation.message
+                || audit.actionExecution.intentValidation.reason || 'rejected'}`,
+            'world-director-fact is-rejected'));
+        if (audit?.actionExecution?.intentRepair)
+            details.appendChild(text('p',
+                `Intent repair: ${JSON.stringify(audit.actionExecution.intentRepair)}`,
+                'world-director-fact'));
         (receipt?.check_results || []).forEach(check => details.appendChild(text('p',
             `Check ${check.rule_id} · ${check.result_id} (${check.kind}) · ${check.total ?? '—'} vs ${check.difficulty} · random ${check.random ?? 'none'} · actor ${check.actor_id} · target ${check.target_id || 'none'} · values ${JSON.stringify(check.values)} · modifiers ${JSON.stringify(check.modifiers)} · effects ${(check.effect_types || []).join(', ') || 'none'} · events ${(check.event_ids || []).join(', ') || 'none'} · receipt ${check.receipt_id || receipt.turn_id || '?'}`,
             'world-director-fact')));
@@ -27512,6 +27654,21 @@ function removeWorldTimelineOwnedContent(world, id) {
     });
 }
 
+function seedAuthoredItemStates(world, sess) {
+    const places = new Set((world.locations || []).map(location => location.id));
+    for (const item of world.entities || []) {
+        if (item.type !== 'item' || item.sessionOrigin) continue;
+        const location = item.startLocation || item.locationId || item.location;
+        if (!places.has(location)) continue;
+        const quantity = Number(item.quantity ?? 1);
+        if (!Number.isInteger(quantity) || quantity < 1 || quantity > 100) continue;
+        sess.entityStates[item.id] = { location, quantity,
+            ...(item.properties?.containerId ? { containerId: item.properties.containerId } : {}),
+            ...(item.properties?.anchorId ? { anchorId: item.properties.anchorId,
+                spatialRelation: item.properties.spatialRelation || 'on' } : {}) };
+    }
+}
+
 function resetWorldTimeline(world, sess) {
     const id = sess.id;
     const name = sess.name;
@@ -27588,6 +27745,7 @@ function resetWorldTimeline(world, sess) {
         const location = world.locations.find(item => item.id === npc.startLocation || item.name === npc.startLocation);
         sess.entityStates[npc.id] = { location: location?.id || defaultStartId, observations: [] };
     });
+    seedAuthoredItemStates(world, sess);
     (world.hudConfig?.stats || []).forEach(stat => { sess.playerStats[stat.id] = stat.value; });
     normalizePlayerRulesState(world, sess);
     normalizeWorldSocietyState(world, sess);
@@ -29333,6 +29491,7 @@ async function createNewWorldSession() {
             };
         }
     });
+    seedAuthoredItemStates(world, newSess);
 
     // Init stats from config
     (world.hudConfig?.stats || []).forEach(s => {
@@ -29378,8 +29537,7 @@ function renderSessionRoleSetup(world, sess, persona) {
     const rules = normalizeWorldGameRules(world);
     const capabilities = normalizeWorldCapabilities(world);
     const life = (world.startingLives || []).find(item => item.id === sess.originId) || null;
-    const hasSetup = rules.modules.stats || capabilities.skills.length || capabilities.perks.length
-        || capabilities.flaws.length || (life?.inventory || []).length;
+    const hasSetup = capabilities.customizable;
     section.classList.toggle('hidden', !hasSetup);
     if (!hasSetup) return;
     const publicIdentity = document.getElementById('sz-public-identity');
@@ -29394,18 +29552,26 @@ function renderSessionRoleSetup(world, sess, persona) {
     const lifePerks = byName(life?.perks);
     const lifeFlaws = byName(life?.flaws);
     const option = (entry, checked, prefix = '') => `<label class="session-role-option"><input type="checkbox" value="${escapeHTML(prefix + entry.name)}" ${checked ? 'checked' : ''} ${capabilities.customizable ? '' : 'disabled'}><span><strong>${escapeHTML(entry.name)}</strong>${entry.description ? `<small>${escapeHTML(entry.description)}</small>` : ''}</span><b>${prefix ? '+' : '−'}${entry.cost}</b></label>`;
+    document.getElementById('sz-skill-section').hidden = !capabilities.skills.length;
+    document.getElementById('sz-trait-section').hidden = !(capabilities.perks.length || capabilities.flaws.length);
+    document.getElementById('sz-equipment-section').hidden = !(life?.inventory || []).length;
     document.getElementById('sz-skill-list').innerHTML = capabilities.skills.length
         ? capabilities.skills.map(entry => option(entry, lifeSkills.has(entry.name.toLowerCase()))).join('')
-        : '<span class="form-hint">This World defines no selectable skills.</span>';
+        : '';
     document.getElementById('sz-trait-list').innerHTML = capabilities.perks.map(entry => option(entry, lifePerks.has(entry.name.toLowerCase())))
         .concat(capabilities.flaws.map(entry => option(entry, lifeFlaws.has(entry.name.toLowerCase()), 'flaw:'))).join('')
-        || '<span class="form-hint">This World defines no perks or flaws.</span>';
+        || '';
     document.getElementById('sz-equipment-list').innerHTML = (life?.inventory || []).length
         ? life.inventory.map(item => `<label class="session-role-option"><input type="checkbox" value="${escapeHTML(item)}" checked ${capabilities.customizable ? '' : 'disabled'}><span>${escapeHTML(item)}</span></label>`).join('')
-        : '<span class="form-hint">No optional starting equipment.</span>';
+        : '';
 
     const attributeList = document.getElementById('sz-attribute-list');
     const rollable = rules.modules.stats ? (world.hudConfig?.stats || []).filter(stat => worldStatRollConfig(stat).enabled).slice(0, 20) : [];
+    attributeList.hidden = !rollable.length;
+    document.querySelector('#sz-role-section .session-role-columns').hidden = !(capabilities.skills.length
+        || capabilities.perks.length || capabilities.flaws.length || (life?.inventory || []).length);
+    document.getElementById('sz-points-status').hidden = !(rollable.length || capabilities.skills.length
+        || capabilities.perks.length || capabilities.flaws.length);
     attributeList.innerHTML = rollable.length
         ? `<label class="form-label">Attributes</label>${rollable.map(stat => {
             const baseline = Number(life?.statOverrides?.[stat.id] ?? stat.value) || 0;
@@ -29451,9 +29617,6 @@ function openSessionZero(onDone) {
     const originList = document.getElementById('sz-origin-list');
     const personaSelect = document.getElementById('sz-persona-select');
     const personaPreview = document.getElementById('sz-persona-preview');
-    const lifeSeedOption = document.getElementById('sz-life-seed-option');
-    const lifeSeedEnabled = document.getElementById('sz-life-seed-enabled');
-    const lifeSeedStatus = document.getElementById('sz-life-seed-status');
     const world = state.worlds.find(item => item.id === state.activeWorldId);
     const isFirstRun = typeof onDone === 'function';
     // Every control in this modal is provisional until an explicit Begin/Save.
@@ -29465,57 +29628,102 @@ function openSessionZero(onDone) {
     focusInput.value = prefs.focus || '';
     pacingInput.value = prefs.pacing || '';
     notesInput.value = prefs.notes || '';
-    skipButton.textContent = isFirstRun ? 'Start without life setup' : 'Cancel';
+    skipButton.textContent = 'Cancel';
+    skipButton.classList.toggle('hidden', isFirstRun);
     saveButton.textContent = isFirstRun ? 'Begin Adventure' : 'Save Preferences';
     closeButton.title = 'Close without saving';
     saveStatus.textContent = Object.values(prefs).some(Boolean) ? 'Saved preferences loaded' : '';
 
+    const playable = (world?.entities || []).filter(person => person.type === 'npc'
+        && (person.playable === true || (sess.setupComplete && person.id === sess.playerEntityId))
+        && !person.sessionOrigin);
     const storedPersonaId = sess.personaId !== undefined ? sess.personaId : (state.activePersonaId || '');
-    personaSelect.innerHTML = '<option value="">No Persona — use only the Starting Life</option>'
-        + state.personas.map(persona => `<option value="${escapeHTML(persona.id)}">${escapeHTML(persona.name || 'Unnamed Persona')}</option>`).join('');
-    personaSelect.value = state.personas.some(persona => persona.id === storedPersonaId) ? storedPersonaId : '';
-    const renderPersonaPreview = () => {
-        const selected = state.personas.find(persona => persona.id === personaSelect.value);
-        personaPreview.textContent = selected && personaPromptText(selected).trim()
-            ? personaPromptText(selected)
-            : 'No Persona selected. The Starting Life will be the only identity source.';
-        renderSessionRoleSetup(world, sess, selected);
+    personaSelect.innerHTML = [
+        playable.length ? `<optgroup label="Play an existing character">${playable.map(person => `<option value="world:${escapeHTML(person.id)}">${escapeHTML(person.name || 'Unnamed person')}</option>`).join('')}</optgroup>` : '',
+        state.personas.length ? `<optgroup label="Use my own Persona">${state.personas.map(persona => `<option value="persona:${escapeHTML(persona.id)}">${escapeHTML(persona.name || 'Unnamed Persona')}</option>`).join('')}</optgroup>` : '',
+        world?.startingLives?.length ? '<option value="life">Start with a defined Starting Life</option>' : '',
+        !playable.length && !state.personas.length && !world?.startingLives?.length ? '<option value="none">Start at the world opening (unnamed character)</option>' : ''
+    ].join('');
+    const defaultSource = sess.playerEntityId ? `world:${sess.playerEntityId}`
+        : storedPersonaId && state.personas.some(item => item.id === storedPersonaId) ? `persona:${storedPersonaId}`
+        : world?.startingLives?.length ? 'life' : personaSelect.options[0]?.value || 'none';
+    personaSelect.value = [...personaSelect.options].some(option => option.value === defaultSource) ? defaultSource : personaSelect.options[0]?.value || 'none';
+    const selectedPerson = () => playable.find(person => `world:${person.id}` === personaSelect.value) || null;
+    const selectedPersona = () => state.personas.find(persona => `persona:${persona.id}` === personaSelect.value) || null;
+    const summary = document.getElementById('sz-session-summary');
+    const situation = document.getElementById('sz-starting-situation');
+    const renderSummary = () => {
+        const person = selectedPerson();
+        const life = personaSelect.value === 'life' ? world.startingLives?.find(item => item.id === sess.originId) : null;
+        const location = getLocationRef(world, person?.startLocation || person?.homeLocation
+            || life?.startLocationId || world.startLocationId);
+        const home = getLocationRef(world, person?.homeLocation || life?.homeLocationId);
+        const relationships = person ? readWorldRelationships(world)
+            .filter(item => item.a === person.id || item.b === person.id)
+            .map(item => {
+                const otherId = item.a === person.id ? item.b : item.a;
+                const other = (world.entities || []).find(entity => entity.id === otherId);
+                return `${other?.name || otherId}${item.label ? ` (${item.label})` : ''}`;
+            }) : authoredStartingRelationshipSeeds(world, life).map(item =>
+                `${item.npc.name}${item.label ? ` (${item.label})` : ''}`);
+        const ties = relationships.length;
+        const identity = person?.name || selectedPersona()?.name || life?.name || 'Unnamed character';
+        const role = person?.role || life?.role || '';
+        const rank = person?.socialRank || life?.socialRank || '';
+        const groupIds = person?.groupIds || life?.groupIds || [];
+        const groups = groupIds.map(id => (world.groups || []).find(item => item.id === id)?.name).filter(Boolean);
+        const factionId = person?.factionId || life?.factionId || '';
+        const faction = (world.factions || []).find(item => item.id === factionId)?.name || factionId;
+        const obligations = person?.obligations || life?.obligations || [];
+        const reputation = person?.reputation || selectedPersona()?.reputation || '';
+        personaPreview.textContent = person
+            ? [person.name, person.description, person.persona, person.backstory, person.background].filter(Boolean).join(' · ')
+            : selectedPersona() ? personaPromptText(selectedPersona()) : life ? `${life.name} · ${life.description || life.role || ''}` : 'An unnamed character begins at the world opening.';
+        situation.innerHTML = `<strong>Starting Situation</strong><br>Location: ${escapeHTML(location?.name || 'World opening')}${role ? ` · Role: ${escapeHTML(role)}` : ''}${home ? ` · Home: ${escapeHTML(home.name)}` : ''}${rank ? ` · Status: ${escapeHTML(rank)}` : ''}${groups.length || faction ? `<br>Affiliations: ${escapeHTML([...groups, faction].filter(Boolean).join(', '))}` : ''}${ties ? `<br>Relationships: ${escapeHTML(relationships.slice(0, 4).join(', '))}${ties > 4 ? ` and ${ties - 4} more` : ''}` : ''}${reputation ? `<br>Reputation: ${escapeHTML(reputation)}` : ''}${obligations.length || person?.goal ? `<br>Responsibilities: ${escapeHTML([...obligations, person?.goal].filter(Boolean).join('; '))}` : ''}`;
+        const roleSection = document.getElementById('sz-role-section');
+        const selection = isFirstRun && !person && !roleSection.classList.contains('hidden')
+            ? sessionRoleSelections(world, sess) : null;
+        const equipment = selection ? selection.inventory : person?.inventory || life?.inventory || sess.inventory || [];
+        const details = [identity, location?.name || 'World opening',
+            equipment.length ? `${equipment.length} possessions` : 'No starting equipment'];
+        const customization = selection ? [
+            selection.publicIdentity ? `Public identity: ${selection.publicIdentity}` : '',
+            selection.reputation ? `Public reputation: ${selection.reputation}` : '',
+            selection.skills.length ? `Skills: ${selection.skills.join(', ')}` : '',
+            selection.perks.length ? `Perks: ${selection.perks.join(', ')}` : '',
+            selection.flaws.length ? `Flaws: ${selection.flaws.join(', ')}` : '',
+            Object.keys(selection.stats).length ? `Attributes: ${Object.entries(selection.stats)
+                .map(([id, value]) => `${(world.hudConfig?.stats || []).find(stat => stat.id === id)?.name || id} ${value}`).join(', ')}` : ''
+        ].filter(Boolean) : [];
+        const preferences = [toneInput.value && `Tone: ${toneInput.value}`,
+            focusInput.value && `Focus: ${focusInput.value}`,
+            pacingInput.value && `Pacing: ${pacingInput.value}`,
+            notesInput.value.trim() && `Notes: ${notesInput.value.trim()}`].filter(Boolean);
+        summary.innerHTML = `<strong>Session Summary</strong><br>${details.map(escapeHTML).join(' · ')}`
+            + (customization.length ? `<br>${customization.map(escapeHTML).join(' · ')}` : '')
+            + (preferences.length ? `<br>${preferences.map(escapeHTML).join(' · ')}` : '')
+            + `<br><small>${isFirstRun ? 'Begin Adventure saves this timeline and starts the opening turn.'
+                : 'Save Preferences updates this timeline without restarting it.'}</small>`;
     };
-    personaSelect.onchange = () => { renderPersonaPreview(); refreshLifeSeedStatus(); saveStatus.textContent = 'Unsaved identity change'; };
-    renderPersonaPreview();
+    personaSelect.onchange = event => {
+        originSection.classList.toggle('hidden', !canChooseOrigin || personaSelect.value !== 'life');
+        if (personaSelect.value === 'life' && !world.startingLives?.some(item => item.id === sess.originId)) applyStartingLifeToSession(world, sess, world.startingLives[0].id);
+        const rolePreview = personaSelect.value === 'life' ? sess : { ...sess, originId: '', playerIdentity: {} };
+        renderSessionRoleSetup(world, rolePreview, selectedPersona());
+        document.getElementById('sz-role-section').classList.toggle('hidden', !!selectedPerson());
+        renderSummary();
+        if (event) saveStatus.textContent = 'Unsaved identity change';
+    };
     const alreadyInitialized = !!sess.lifeSeed?.initialized;
-    personaSelect.disabled = alreadyInitialized;
-    personaSelect.title = alreadyInitialized
-        ? 'This Persona is locked to the initialized timeline. Create a new timeline to seed a different life.' : '';
-    // Optional paid enrichment must be chosen, not silently run before a new
-    // game. Authored identity, relationships and quests still apply normally.
-    lifeSeedEnabled.checked = false;
-    lifeSeedEnabled.disabled = alreadyInitialized || !isFirstRun;
-    lifeSeedOption.classList.toggle('hidden', alreadyInitialized || !isFirstRun);
-    const refreshLifeSeedStatus = () => {
-        if (alreadyInitialized) {
-            lifeSeedStatus.textContent = `Active life initialized: ${sess.lifeSeed.summary || `${sess.lifeSeed.people?.length || 0} persistent people`}`;
-            return;
-        }
-        if (!isFirstRun) { lifeSeedStatus.textContent = ''; return; }
-        if (!lifeSeedEnabled.checked) {
-            lifeSeedStatus.textContent = 'Start with the authored world and your selected identity. No extra setup model call. Enable enrichment if you want additional home and social connections generated before play.';
-            return;
-        }
-        const selectedPersona = state.personas.find(persona => persona.id === personaSelect.value) || null;
-        const selectedOrigin = (world.startingLives || []).find(life => life.id === sess.originId) || null;
-        lifeSeedStatus.textContent = minimalTimelineOriginPlan(world, sess, selectedPersona, selectedOrigin)
-            ? 'This outsider start has no authored home or prior local ties. It starts immediately from the selected facts; no model request or provider credits are needed for life setup.'
-            : `Life setup calls ${structuredModelFor(world)} once and may use provider credits. If it cannot finish, a deterministic initializer preserves the authored facts. It will not regenerate this timeline later.`;
-    };
-    lifeSeedEnabled.onchange = refreshLifeSeedStatus;
+    personaSelect.disabled = alreadyInitialized || !!sess.setupComplete;
+    personaSelect.title = personaSelect.disabled ? 'Character selection is fixed for this timeline. Create another timeline to change it.' : '';
 
     normalizeWorldSandboxConfig(world);
     const canChooseOrigin = !!(originSection && originList && world?.startingLives?.length
         && (!sess.history?.length || !sess.originId));
-    originSection?.classList.toggle('hidden', !canChooseOrigin);
+    originSection?.classList.toggle('hidden', !canChooseOrigin || personaSelect.value !== 'life');
     if (canChooseOrigin) {
-        if (!sess.originId || !world.startingLives.some(life => life.id === sess.originId)) {
+        if (personaSelect.value === 'life' && (!sess.originId || !world.startingLives.some(life => life.id === sess.originId))) {
             applyStartingLifeToSession(world, sess, world.startingLives[0].id);
         }
         const renderOrigins = () => {
@@ -29540,17 +29748,22 @@ function openSessionZero(onDone) {
                 card.onclick = () => {
                     applyStartingLifeToSession(world, sess, life.id);
                     renderOrigins();
-                    renderSessionRoleSetup(world, sess, state.personas.find(persona => persona.id === personaSelect.value) || null);
-                    refreshLifeSeedStatus();
+                    renderSessionRoleSetup(world, sess, selectedPersona());
+                    renderSummary();
                     saveStatus.textContent = `Starting as ${life.name}`;
                 };
                 originList.appendChild(card);
             });
         };
         renderOrigins();
-        renderSessionRoleSetup(world, sess, state.personas.find(persona => persona.id === personaSelect.value) || null);
+        renderSessionRoleSetup(world, sess, selectedPersona());
     }
-    refreshLifeSeedStatus();
+    personaSelect.onchange();
+    if (!isFirstRun && sess.setupComplete) {
+        originSection.classList.add('hidden');
+        document.getElementById('sz-role-section').classList.add('hidden');
+        renderSummary();
+    }
 
     overlay.classList.remove('hidden');
     const close = () => overlay.classList.add('hidden');
@@ -29578,10 +29791,13 @@ function openSessionZero(onDone) {
     const markDirty = () => {
         if (!saving) saveStatus.textContent = 'Unsaved changes';
     };
-    toneInput.onchange = markDirty;
-    focusInput.onchange = markDirty;
-    pacingInput.onchange = markDirty;
-    notesInput.oninput = markDirty;
+    const refreshSummary = () => { markDirty(); renderSummary(); };
+    document.getElementById('sz-role-section').oninput = refreshSummary;
+    document.getElementById('sz-role-section').onchange = refreshSummary;
+    toneInput.onchange = refreshSummary;
+    focusInput.onchange = refreshSummary;
+    pacingInput.onchange = refreshSummary;
+    notesInput.oninput = refreshSummary;
 
     const finish = () => {
         if (finished) return;
@@ -29589,7 +29805,7 @@ function openSessionZero(onDone) {
         close();
         if (onDone) onDone();
     };
-    const savePreferences = async (seedLife = true) => {
+    const savePreferences = async () => {
         if (saving) return false;
         saving = true;
         skipButton.disabled = true;
@@ -29605,9 +29821,24 @@ function openSessionZero(onDone) {
             closeButton.disabled = false;
             return false;
         }
-        s.storyPrefs = readPreferences();
-        s.personaId = personaSelect.value || '';
-        const selectedPersona = state.personas.find(persona => persona.id === s.personaId) || null;
+        if (!isFirstRun && s.setupComplete) {
+            try {
+                s.storyPrefs = readPreferences();
+                await saveWorldsState();
+                saveStatus.textContent = 'Saved';
+                return true;
+            } catch (error) {
+                console.error('Story preferences failed to save:', error);
+                saveStatus.textContent = 'Save failed — try again';
+                showToast('Story preferences were not saved. Check available browser storage.', 'error');
+                return false;
+            } finally {
+                saving = false;
+                skipButton.disabled = false;
+                saveButton.disabled = false;
+                closeButton.disabled = false;
+            }
+        }
         const roleSection = document.getElementById('sz-role-section');
         if (roleSection && !roleSection.classList.contains('hidden') && typeof roleSection._remainingPoints === 'function'
             && roleSection._remainingPoints() < 0) {
@@ -29619,15 +29850,46 @@ function openSessionZero(onDone) {
             closeButton.disabled = false;
             return false;
         }
+        // Starting-Life cards are previews. Discard their provisional state
+        // when a different identity source is chosen.
+        if (personaSelect.value !== 'life' && isFirstRun && !sessionSetupSnapshot.setupComplete) {
+            Object.keys(s).forEach(key => delete s[key]);
+            Object.assign(s, safeJsonClone(sessionSetupSnapshot));
+        }
+        s.storyPrefs = readPreferences();
+        const person = selectedPerson();
+        const persona = selectedPersona();
+        if (person) adoptWorldPerson(world, s, person);
+        else if (persona) {
+            s.playerEntityId = '';
+            s.personaId = persona.id;
+            s.originId = '';
+            s.playerIdentity = {};
+            s.inventory = [];
+            s.playerLocation = world.startLocationId || world.locations?.[0]?.id || '';
+            (world.hudConfig?.stats || []).forEach(stat => { s.playerStats[stat.id] = stat.value; });
+        } else if (personaSelect.value === 'life') {
+            s.playerEntityId = '';
+            s.personaId = '';
+            if (!s.originId || !world.startingLives.some(item => item.id === s.originId))
+                applyStartingLifeToSession(world, s, world.startingLives[0].id);
+        } else {
+            s.playerEntityId = '';
+            s.personaId = '';
+            s.originId = '';
+            s.playerIdentity = {};
+        }
         const role = sessionRoleSelections(world, s);
         s.playerIdentity = isPlainObject(s.playerIdentity) ? s.playerIdentity : {};
-        s.playerIdentity.personaName = selectedPersona?.name || '';
-        s.playerIdentity.age = selectedPersona?.age || '';
-        s.playerIdentity.pronouns = selectedPersona?.pronouns || '';
-        s.playerIdentity.appearance = selectedPersona?.appearance || '';
-        s.playerIdentity.publicIdentity = role.publicIdentity || selectedPersona?.publicIdentity || '';
-        s.playerIdentity.reputation = role.reputation || selectedPersona?.reputation || '';
-        if (!document.getElementById('sz-role-section')?.classList.contains('hidden')) {
+        if (!person) {
+            s.playerIdentity.personaName = persona?.name || '';
+            s.playerIdentity.age = persona?.age || '';
+            s.playerIdentity.pronouns = persona?.pronouns || '';
+            s.playerIdentity.appearance = persona?.appearance || '';
+            s.playerIdentity.publicIdentity = role.publicIdentity || persona?.publicIdentity || '';
+            s.playerIdentity.reputation = role.reputation || persona?.reputation || '';
+        }
+        if (!person && !document.getElementById('sz-role-section')?.classList.contains('hidden')) {
             s.playerIdentity.skills = [...role.skills];
             s.playerIdentity.perks = [...role.perks];
             s.playerIdentity.flaws = [...role.flaws];
@@ -29636,27 +29898,19 @@ function openSessionZero(onDone) {
             s.inventory = [...role.inventory];
             Object.entries(role.stats).forEach(([id, value]) => { s.playerStats[id] = value; });
         }
-        s.personaSnapshot = selectedPersona ? normalizePersona(JSON.parse(JSON.stringify(selectedPersona))) : null;
+        s.personaSnapshot = person ? worldPersonPersona(person) : persona ? normalizePersona(JSON.parse(JSON.stringify(persona))) : null;
         s.setupSnapshot = {
             version: 1,
             createdAt: Date.now(),
             persona: s.personaSnapshot ? JSON.parse(JSON.stringify(s.personaSnapshot)) : null,
             originId: s.originId || '',
+            playerEntityId: s.playerEntityId || '',
             playerIdentity: JSON.parse(JSON.stringify(s.playerIdentity)),
             playerStats: JSON.parse(JSON.stringify(s.playerStats || {})),
             inventory: [...(s.inventory || [])]
         };
         s.setupComplete = true;
         try {
-            if (seedLife && isFirstRun && lifeSeedEnabled.checked && !s.lifeSeed?.initialized) {
-                saveStatus.textContent = 'Initializing home and social life…';
-                const startingOrigin = (world.startingLives || []).find(life => life.id === s.originId) || null;
-                lifeSeedStatus.textContent = minimalTimelineOriginPlan(world, s, selectedPersona, startingOrigin)
-                    ? 'Applying the Starting Life without a model request…'
-                    : 'Building a validated household, routine and social graph from your selections…';
-                const result = await initializeTimelineLife(world, s, selectedPersona);
-                lifeSeedStatus.textContent = result.summary;
-            }
             // Only a never-played timeline receives authored starting quests.
             // Reopening setup or reloading a saved timeline must not recreate
             // completed objectives or pay its rewards again.
@@ -29669,7 +29923,7 @@ function openSessionZero(onDone) {
         } catch (error) {
             console.error('New Session Setup failed to save:', error);
             saveStatus.textContent = 'Save failed — try again';
-            showToast('Story preferences were not saved. Check available browser storage.', 'error');
+            showToast('New Session Setup was not saved. Check available browser storage.', 'error');
             return false;
         } finally {
             saving = false;
@@ -29678,15 +29932,15 @@ function openSessionZero(onDone) {
             closeButton.disabled = false;
         }
     };
-    const saveAndFinish = async (seedLife = true) => {
-        if (await savePreferences(seedLife)) finish();
+    const saveAndFinish = async () => {
+        if (await savePreferences()) finish();
     };
 
     // Only the labeled action buttons commit. X and Escape are always safe,
     // reversible dismissal paths and never initialize a life behind the user's back.
-    skipButton.onclick = isFirstRun ? () => saveAndFinish(false) : dismiss;
+    skipButton.onclick = dismiss;
     closeButton.onclick = dismiss;
-    saveButton.onclick = () => saveAndFinish(true);
+    saveButton.onclick = saveAndFinish;
 }
 
 /**
@@ -30346,7 +30600,7 @@ function renderWorldPlayState() {
             const isObj = typeof exit === 'object';
             const exitText = isObj ? (exit.text || "") : exit;
             const oneWay = isObj ? exit.isOneWay : false;
-            const requirement = worldExitRequirement(sess, exit, loc.id);
+            const requirement = worldExitRequirement(sess, exit, loc.id, '', playWorldView);
             const destination = resolveWorldExitTarget(playWorldView, exit);
             const travelBlock = destination && worldLocationTravelBlock(sess, destination.id);
             const unresolvedFare = typeof exit === 'object' && String(exit.cost || '').trim();
@@ -30694,7 +30948,7 @@ function renderWorldPlayState() {
         if (locState) {
             const controller = sess.factions.find(faction => faction.id === locState.controlFactionId);
             const conditions = (locState.conditions || []).map(condition => condition.label);
-            cards.push(`📍 ${conditions.length ? conditions.join(', ') : 'Stable'} · danger ${locState.danger} · prosperity ${locState.prosperity}${controller ? ` · ${controller.name} controls this area` : ''}`);
+            cards.push(`📍 ${conditions.length ? conditions.join(', ') : 'Stable'}${controller ? ` · ${controller.name} controls this area` : ''}`);
         }
         const activeSchedules = ruleModules.schedules
             ? sessionNpcs(world, sess).filter(npc => {
@@ -31202,11 +31456,13 @@ function worldPlayerMessageForReply(sess, replyIndex) {
 
 function worldPlayerSpeechParts(world,sess,message) {
     if (!message || !window.HordeKokoro || state.globalSettings.ttsProvider !== 'kokoro') return [];
-    const persona = state.personas.find(item => item.id === (sess?.personaId || state.activePersonaId));
-    const player = {id:`player:${persona?.id || sess?.personaId || 'default'}`,
-        name:persona?.name || 'Player',
+    const worldPerson = (world?.entities || []).find(item => item.id === sess?.playerEntityId && item.type === 'npc');
+    const persona = getTimelinePersona(sess);
+    const player = {id:`player:${worldPerson?.id || persona?.id || 'default'}`,
+        name:worldPerson?.name || persona?.name || 'Player',
         persona:[persona?.pronouns,persona?.text].filter(Boolean).join('. '),
-        voice_profile:persona?.voice_profile,voice_source:'custom'};
+        voice_profile:worldPerson?.voice_profile || persona?.voice_profile,
+        voice_source:worldPerson?.voice_source || 'custom'};
     const narratorProfile = window.HordeKokoro.getNarratorProfile(world);
     const playerProfile = window.HordeKokoro.getWorldTurnProfileFor(player,world);
     const take = message.currentVersion ?? (message.versions?.length || 1) - 1;
@@ -31293,9 +31549,11 @@ async function playWorldSpeechParts(parts,worldId,sessionId,button = null) {
 }
 
 function renderWorldPlayerMessageHtml(sess, text) {
-    const persona = state.personas.find(item => item.id === (sess?.personaId || state.activePersonaId));
+    const persona = getTimelinePersona(sess);
     const name = persona?.name || 'You';
-    const avatar = persona?.avatar || '';
+    const world = state.worlds.find(item => item.id === state.activeWorldId);
+    const person = (world?.entities || []).find(item => item.id === sess?.playerEntityId);
+    const avatar = worldMediaSource(world, person?.visuals?.portraitAssetId) || persona?.avatar || '';
     const initials = String(name).split(/\s+/).map(part => part[0]).join('').slice(0, 2).toUpperCase() || 'YOU';
     const color = cssColor(persona?.color || '#4A90E2', '#4A90E2');
     return `<div class="world-npc-dialogue world-player-dialogue" style="--speaker-color:${color}">
@@ -32636,15 +32894,26 @@ function worldDraggedCompanionIntent(userInput) {
     const input = normalizeWorldPlayerCommandPronoun(String(userInput || '').replace(/[*_~]/g, ' ')).trim();
     if (!input || /^["'“‘]/.test(input)) return null;
     const actionText = input.replace(/[“"][^”"]*[”"]/g, '. ');
-    const coordinated = /(?:^|[.!?]\s+)(?:i|we|you|youyou)\s+(?:grab(?:bed)?|gab|seiz(?:e|ed)|take|took)\s+([^,.;!?]{1,80}?)\s+(?:by\s+the\s+(?:hand|arm|wrist|shoulder)\s+)?(?:,?\s*(?:and|then)\s+)(?:drag(?:ged)?|pull(?:ed)?|carr(?:y|ied)|haul(?:ed)?|lead|led)\s+(?:him|her|them)\s+(?:to|into|through)\s+([^,.;!?]+)/i.exec(actionText);
+    const coordinated = /(?:^|[.!?]\s+)(?:(?:and\s+)?then\s+)?(?:i|we|you|youyou)\s+(?:grab(?:bed)?|gab|seiz(?:e|ed)|take|took)\s+([^,.;!?]{1,80}?)\s+(?:by\s+the\s+(?:hand|arm|wrist|shoulder)\s+)?(?:,?\s*(?:and|then)\s+)(?:drag(?:ged)?|pull(?:ed)?|carr(?:y|ied)|haul(?:ed)?|lead|led)\s+(?:him|her|them)\s+(?:to|into|through)\s+([^,.;!?]+)/i.exec(actionText);
     if (coordinated) return { index: coordinated.index, person: coordinated[1].trim(), target: coordinated[2].trim() };
-    const direct = /(?:^|[.!?]\s+)(?:i|we|you|youyou)\s+(?:drag(?:ged)?|pull(?:ed)?|carr(?:y|ied)|haul(?:ed)?|lead|led|escort(?:ed)?)\s+([^,.;!?]{1,80}?)\s+(?:to|into|through)\s+([^,.;!?]+)/i.exec(actionText);
+    const direct = /(?:^|[.!?]\s+)(?:(?:and\s+)?then\s+)?(?:i|we|you|youyou)\s+(?:try\s+to\s+)?(?:drag(?:ged)?|pull(?:ed)?|push(?:ed)?|carr(?:y|ied)|haul(?:ed)?|lead|led|escort(?:ed)?)\s+([^,.;!?]{1,80}?)\s+(?:to|toward|towards|into|through)\s+([^,.;!?]+)/i.exec(actionText);
     if (direct) return { index: direct.index, person: direct[1].trim(), target: direct[2].trim() };
+    const german = /(?:^|[.!?]\s+)(?:(?:und\s+)?dann\s+)?(?:ich|wir)\s+(?:zieh\w*|schieb\w*|trag\w*|schlepp\w*|zerr\w*|führ\w*)\s+([^,.;!?]{1,80}?)\s+(?:mit\s+mir\s+)?(?:in|ins|durch|nach|zum|zur)\s+([^,.;!?]+)/iu.exec(actionText);
+    if (german) return { index: german.index, person: german[1].trim(), target: german[2].trim() };
     // "You take Linda to the Round Room" commits the same accompanied trip.
     // An article-led object such as "the key" belongs to carrying, not escort.
     const taking = /(?:^|[.!?]\s+)(?:i|we|you|youyou)\s+(?:take|took|bring|brought)\s+([^,.;!?]{1,80}?)\s+(?:to|into|through)\s+([^,.;!?]+)/i.exec(actionText);
     if (!taking || /^(?:the|a|an|my|our|your|this|that)\s+/i.test(taking[1])) return null;
     return { index: taking.index, person: taking[1].trim(), target: taking[2].trim() };
+}
+
+function worldPhysicalTransportCandidates(world, sess, userInput) {
+    const attempt = worldDraggedCompanionIntent(userInput);
+    if (!attempt) return [];
+    return sessionNpcs(world, sess).filter(npc => new RegExp(
+        `(^|[^\\p{L}\\p{N}])${String(npc.name || npc.id)
+            .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^\\p{L}\\p{N}]|$)`, 'iu')
+        .test(attempt.person));
 }
 
 function worldPlayerWithCompanionIntent(userInput) {
@@ -32792,11 +33061,8 @@ function applyPlayerKeyDoorOpening(world, sess, userInput, keyPhrase = userInput
     if (namedKey && requiredKey && questTextKey(namedKey) !== questTextKey(requiredKey))
         return { matched: true, committed: false, reason: 'wrong_key',
             targetName: to.name, requiredItem: requiredKey, providedItem: namedKey };
-    const blockedRoute = worldLocationTravelBlock(sess, to.id);
-    if (blockedRoute) return { matched: true, committed: false, reason: 'sealed_route',
-        targetName: to.name, detail: blockedRoute.label };
-    const requirement = worldExitRequirement(sess, exit, from.id);
-    if (!requirement.ok) return { matched: true, committed: false,
+    const requirement = worldExitRequirement(sess, exit, from.id, '', view);
+    if (!requirement.ok && !requirement.canUnlock) return { matched: true, committed: false,
         reason: requirement.reason, targetName: to.name, requiredItem: requirement.requiredItem,
         allowCheckUnlock: requirement.allowCheckUnlock };
     if (!isPlainObject(sess.unlockedExits)) sess.unlockedExits = {};
@@ -32998,10 +33264,10 @@ function applyUserDirectedMovement(world, sess, userInput, microCandidate = null
                 const from = getLocationRef(view, openWithoutRequirement[index]);
                 const exit = (from?.exits || []).find(exit =>
                     resolveWorldExitTarget(view, exit)?.id === id
-                    && !worldExitRequirement(sess, exit, from.id).ok);
+                    && !worldExitRequirement(sess, exit, from.id, '', view).ok);
                 return exit ? { exit, fromId: from.id } : null;
             }).find(Boolean);
-            const requirement = worldExitRequirement(sess, guardedLeg?.exit, guardedLeg?.fromId);
+            const requirement = worldExitRequirement(sess, guardedLeg?.exit, guardedLeg?.fromId, '', view);
             showToast(requirement.requiredItem
                 ? `${knownButBlocked.name} requires ${requirement.requiredItem}${requirement.allowCheckUnlock ? ' or a successful check' : ''}.`
                 : requirement.allowCheckUnlock ? `${knownButBlocked.name} is locked. Describe how you try to open it.`
@@ -33030,13 +33296,17 @@ function applyUserDirectedMovement(world, sess, userInput, microCandidate = null
         }
         return '';
     }
+    // The legacy pre-commit route has no NPC resistance or carrying outcome.
+    // A physical attempt must be resolved by a scene turn before anyone moves.
+    if (worldPhysicalTransportCandidates(view, sess, userInput).length)
+        return `\n[SYSTEM: The player attempts to move a named character physically. No movement has been committed. Resolve contact, resistance and physical feasibility before describing an outcome; do not claim arrival.]`;
     const companionIds = requestedWorldTravelCompanionIds(view, sess, userInput);
     if ((worldDraggedCompanionIntent(userInput) || worldPlayerWithCompanionIntent(userInput)) && !companionIds.length) {
         showToast('The named companion is not here or cannot be identified for this move.', 'info');
         return `\n[SYSTEM: The player tried to travel with a named companion to ${targetLoc.name}, but that person is not present or cannot be identified. No one moved. Explain the obstacle; do not narrate arrival.]`;
     }
     const result = movePlayerAlongWorldPath(world, sess, targetLoc, {
-        companionIds, relockLastDoor: userRequestsWorldDoorRelock(userInput)
+        companionIds, relockLastDoor: userRequestsWorldDoorRelock(userInput), playerInput: userInput
     });
     if (!result.ok) {
         showToast(result.reason === 'impassable_destination'
@@ -33121,7 +33391,7 @@ function worldMovementFallback(status, targetName, world) {
             conflicting_narrative: 'The DM’s final scene conflicted with the saved world state, so its story text was discarded. The verified state changes remain; check the current World state, then Reroll this response if needed.',
             no_readable_scene: 'The world state was committed, but the DM sent no readable scene. Review the World state and continue or Reroll.',
             provider_timeout: ' The provider timed out while verifying the reply.' },
-        de: { succeeded: `Du erreichst ${name}.`, blocked: `Der Weg nach ${name} ist derzeit nicht zugänglich.`,
+        de: { succeeded: `Du erreichst ${name}.`, blocked: `„${name}“ ist von hier aus derzeit nicht erreichbar.`,
             blocked_action: 'Die Handlung ist unter den aktuellen Bedingungen nicht möglich.',
             unresolved_action: 'Das Ergebnis dieser Handlung ist nicht bestätigt.',
             already_satisfied: `Du bist bereits hier: ${name}.`,
@@ -33163,7 +33433,7 @@ function worldSpeechFallback(quote, world) {
 
 function worldOutputLanguageInstruction(world) {
     const names = { en: 'English', de: 'German', fr: 'French', es: 'Spanish' };
-    return `Write the player-facing narration in ${names[worldOutputLanguage(world)]}. This World output language takes precedence over the language of the latest player input.`;
+    return `Write player-facing narration and NPC dialogue in ${names[worldOutputLanguage(world)]}. This World output language takes precedence over the language of character definitions, goals, lore, and the latest player input. Preserve proper names and expressly authored language traits.`;
 }
 
 function resolveWorldStructuredExitIntentP0(world, sess, action) {
@@ -33182,7 +33452,7 @@ function resolveWorldStructuredExitIntentP0(world, sess, action) {
     if (target.id === from.id) return { path: 'deterministic', status: 'already_satisfied',
         intent, targetName: target.name, reason: 'player_already_at_destination' };
     const route = worldLocationTravelBlock(sess, target.id);
-    const requirement = worldExitRequirement(sess, exit, from.id);
+    const requirement = worldExitRequirement(sess, exit, from.id, '', view);
     if (route || !requirement.ok) return { path: 'deterministic', status: 'blocked',
         intent, targetName: target.name,
         reason: route ? 'sealed_route' : requirement.reason || 'locked_exit' };
@@ -33443,6 +33713,21 @@ function buildWorldResolvedIntentDraft(world, session, input, rawIntent, bound =
             ? `Du beginnst: ${step.activity}.` : `You settle into: ${step.activity}.`;
         if (step.kind === 'observation') return language === 'de'
             ? 'Du nimmst deine Umgebung aufmerksam wahr.' : 'You take in your surroundings.';
+        if (step.kind === 'interaction' && ['use', 'interact'].includes(step.operation)) {
+            const objectName = view.entities?.find(entity => entity.id === step.target_id)?.name
+                || step.target_id || (language === 'de' ? 'die Vorrichtung' : 'the device');
+            if (step.to_state === 'on') return language === 'de'
+                ? `Du schaltest ${objectName} ein.` : `You switch ${objectName} on.`;
+            if (step.to_state === 'off') return language === 'de'
+                ? `Du schaltest ${objectName} aus.` : `You switch ${objectName} off.`;
+            if (step.to_state === 'open') return language === 'de'
+                ? `Du öffnest ${objectName}.` : `You open ${objectName}.`;
+            if (step.to_state === 'closed') return language === 'de'
+                ? `Du schließt ${objectName}.` : `You close ${objectName}.`;
+            return language === 'de'
+                ? `Du bedienst ${objectName}; danach steht es auf „${step.to_state}“.`
+                : `You operate ${objectName}; it is now “${step.to_state}”.`;
+        }
         return language === 'de' ? 'Du gehst der Handlung nach.' : 'You follow through on the action.';
     };
     let currentLocation = projected.playerLocation;
@@ -33584,7 +33869,6 @@ function buildWorldResolvedIntentDraft(world, session, input, rawIntent, bound =
                 const mappedDoor = (view.locations || []).some(location =>
                     (location.exits || []).some(exit => typeof exit === 'object'
                         && !!exit.doorId && exit.doorId === objectId));
-                if (mappedDoor && step.operation === 'close' && !step.to_state) return null;
                 const toState = step.to_state || (step.operation === 'open' || step.operation === 'unlock'
                     ? 'open' : step.operation === 'close' ? 'closed' : 'locked');
                 effect.interactable_transition = [{ target_id: objectId,
@@ -33594,10 +33878,36 @@ function buildWorldResolvedIntentDraft(world, session, input, rawIntent, bound =
                 if (toState === 'open') {
                     projected.unlockedExits ||= {};
                     projected.unlockedExits[objectId] = true;
-                } else if (toState === 'locked') delete projected.unlockedExits?.[objectId];
+                } else if (toState === 'closed') {
+                    projected.unlockedExits ||= {};
+                    projected.unlockedExits[objectId] = 'closed';
+                } else if (toState === 'locked') {
+                    projected.unlockedExits ||= {};
+                    projected.unlockedExits[objectId] = 'locked';
+                }
             } else if (step.operation === 'interact' || step.operation === 'use') {
-                localEvents.push({ type: 'interaction', actor_id: 'player',
-                    status: 'completed', action: step.source_quote.slice(0, 160) });
+                const target = view.entities?.find(entity => entity.id === step.target_id);
+                if (target?.interactable) {
+                    const currentState = projected.entityStates?.[target.id]?.interactableState
+                        || target.interactable.initialState;
+                    const available = (target.interactable.transitions || []).filter(transition =>
+                        transition.from === currentState);
+                    const toState = step.to_state || (available.length === 1
+                        ? available[0].to : '');
+                    if (!toState || !available.some(transition => transition.to === toState))
+                        return null;
+                    step.to_state = toState;
+                    effect.interactable_transition = [{ target_id: target.id,
+                        to_state: toState, actor_id: 'player' }];
+                    localEvents.push({ type: 'environment', actor_id: 'player',
+                        target_id: target.id, status: 'completed', action: step.source_quote.slice(0, 160) });
+                    projected.entityStates ||= {};
+                    projected.entityStates[target.id] ||= {};
+                    projected.entityStates[target.id].interactableState = toState;
+                } else {
+                    localEvents.push({ type: 'interaction', actor_id: 'player',
+                        status: 'completed', action: step.source_quote.slice(0, 160) });
+                }
             } else return null;
         } else if (step.kind === 'wait') {
             if (step.minutes) {
@@ -33719,6 +34029,203 @@ function worldResolvedIntentPeople(world, beforeSession, afterSession, input, ex
 // visible nonverbal response. Player speech and a status label alone are not
 // evidence that the addressee reacted. This runs before binding and again for
 // every repair proposal, while the whole turn is still detached.
+// Keep the model's voluntary NPC decision, but execute the already validated
+// player door/travel intent through the ordinary linked action transaction.
+// A one-trip companion is recorded on the move, without permanent follow state.
+function worldComposeNpcTravelDraft(modelDraft, intent, compiledDraft, world, session) {
+    if (!Array.isArray(modelDraft?.actions) || !Array.isArray(compiledDraft?.actions)) return null;
+    const request = (intent?.steps || []).filter(step =>
+        ['speech', 'question'].includes(step.kind)
+        && step.social_purpose === 'action_request');
+    if (request.length !== 1 || !compiledDraft.actions.some(action =>
+        (action.effects?.actor_move || action.action_effects?.actor_move || []).length)) return null;
+    const npcIds = [...new Set([...(request[0].target_ids || []), request[0].recipient_id]
+        .filter(id => world.entities?.some(entity => entity.id === id
+            && entity.type === 'npc') && session.entityStates?.[id]?.location
+                === session.playerLocation))];
+    if (!npcIds.length) return null;
+    const speechAction = modelDraft.actions.find(action =>
+        ['speech', 'question'].includes(action.kind));
+    const localDraft = Array.isArray(compiledDraft.narrative);
+    const modelAnswers = localDraft
+        ? modelDraft.narrative?.filter(passage => passage.action_id === speechAction?.action_id
+            || passage.id === speechAction?.response_id) || []
+        : speechAction?.response || [];
+    const answer = modelAnswers.find(response =>
+        typeof response?.text === 'string'
+        && /[„«“"][^„“«»”"]{2,240}[“»”"]|\b(?:schweigt|antwortet nicht|silent|refuses)\b/iu
+            .test(response.text));
+    if (!answer) return null;
+    const quotes = [...answer.text.matchAll(/[„«“"]([^„“«»”"]{2,240})[“»”"]/gu)]
+        .map(match => match[1]);
+    const affirmative = /\b(?:begleit\w*|folg\w*|komm\w*\s+mit|geh\w*\s+mit|ich\s+bin\s+dabei|an\s+deiner\s+seite|i['’]ll\s+(?:come|follow|go)|i\s+(?:will|can)\s+(?:come|follow|go)|i['’]m\s+coming|(?:right|directly)\s+behind\s+you)\b/iu;
+    const refusal = /\b(?:nein|nicht|bleib\w*|no|not|cannot|can't|won't|stay|refus\w*)\b/iu;
+    const decisions = npcIds.map(npcId => {
+        const npcName = String(world.entities.find(entity => entity.id === npcId)?.name || npcId);
+        const explicit = (localDraft ? modelDraft.speech || [] : answer.speech || [])
+            .find(item => item.speaker === npcId && typeof item.quote === 'string'
+                && answer.text.includes(item.quote));
+        const candidateQuotes = quotes.filter(item => item.trim() !== request[0].utterance?.trim()
+            && !item.trim().toLocaleLowerCase().startsWith(`${npcName.toLocaleLowerCase()},`)
+            && (npcIds.length === 1 || (() => {
+                const index = answer.text.indexOf(item);
+                const lead = answer.text.slice(Math.max(0, index - 55), index).toLocaleLowerCase();
+                const lastNamed = npcIds.map(id => ({ id,
+                    index: lead.lastIndexOf(String(world.entities.find(entity => entity.id === id)?.name || id)
+                        .toLocaleLowerCase()) })).sort((a, b) => b.index - a.index)[0];
+                return lastNamed?.id === npcId && lastNamed.index >= 0;
+            })()));
+        const words = (explicit?.quote || candidateQuotes.join(' ')).normalize('NFKC').toLocaleLowerCase();
+        const refused = refusal.test(words)
+            || npcIds.length === 1 && !candidateQuotes.length
+                && /\b(?:schüttelt\s+.*kopf|shakes?\s+.*head|refuses?)\b/iu.test(answer.text);
+        const agreed = !refused && affirmative.test(words);
+        const quote = explicit?.quote || (refused
+            ? candidateQuotes.find(item => refusal.test(item))
+            : candidateQuotes.find(item => affirmative.test(item))) || candidateQuotes[0] || '';
+        return { npcId, npcName, agreed, refused, quote };
+    });
+    if (decisions.some(item => !item.agreed && !item.refused)) return null;
+    const draft = safeJsonClone(compiledDraft);
+    const speechIndex = draft.actions.findIndex(action =>
+        ['speech', 'question'].includes(action.kind));
+    if (speechIndex < 0) return null;
+    if (localDraft) {
+        const speechDraft = draft.actions[speechIndex];
+        const passage = draft.narrative.find(item => item.id === speechDraft.response_id);
+        if (!passage) return null;
+        const playerSpeech = draft.speech.filter(item => item.action_id === speechDraft.action_id
+            && item.speaker === 'player').map(item => item.quote).filter(Boolean);
+        const npcAnswer = decisions.map(item => item.quote
+            ? `${item.npcName} ${worldOutputLanguage(world) === 'de' ? 'sagt' : 'says'} “${item.quote}”.`
+            : '').filter(Boolean).join(' ') || answer.text;
+        passage.text = `${playerSpeech.map(words => `“${words}”`).join(' ')} ${npcAnswer}`.trim();
+        for (const item of decisions) if (item.quote)
+            draft.speech.push({ speaker: item.npcId, listeners: ['player'],
+                quote: item.quote, action_id: speechDraft.action_id,
+                passage_id: passage.id });
+    } else {
+        draft.reactions = [{ after_action_index: speechIndex,
+            text: answer.text,
+            speech: decisions.filter(item => item.quote).map(item => ({
+                speaker: item.npcId, listeners: ['player'], quote: item.quote })) }];
+    }
+    const german = worldOutputLanguage(world) === 'de';
+    const gate = (intent.steps || []).some(step => step.kind === 'interaction'
+        && /\b(?:gate|tor)\b/iu.test(step.source_quote || ''));
+    for (const action of draft.actions) {
+        const effects = localDraft ? action.action_effects : action.effects;
+        const response = localDraft
+            ? draft.narrative.find(item => item.id === action.response_id)
+            : action.response?.[0];
+        if ((effects?.interactable_transition || []).some(effect =>
+            effect.to_state === 'open') && response)
+            response.text = german
+                ? `Du öffnest ${gate ? 'das Tor' : 'die Tür'}.`
+                : `You open the ${gate ? 'gate' : 'door'}.`;
+        const destinationId = (effects?.actor_move || []).at(-1)?.to_location_id;
+        if (destinationId && response) {
+            const name = getLocationRef(world, destinationId)?.name || destinationId;
+            const companions = decisions.filter(item => item.agreed).map(item => item.npcName);
+            const staying = decisions.filter(item => item.refused).map(item => item.npcName);
+            response.text = german
+                ? `${companions.length ? 'Ihr erreicht' : 'Du erreichst'} den Ort „${name}“.${staying.length ? ` ${staying.join(', ')} ${staying.length === 1 ? 'bleibt' : 'bleiben'} zurück.` : ''}`
+                : `${companions.length ? `You and ${companions.join(', ')} enter` : 'You enter'} ${name}.${staying.length ? ` ${staying.join(', ')} ${staying.length === 1 ? 'stays' : 'stay'} behind.` : ''}`;
+        }
+    }
+    const agreedIds = decisions.filter(item => item.agreed).map(item => item.npcId);
+    if (agreedIds.length) {
+        let from = session.playerLocation;
+        for (const action of draft.actions) {
+            const moves = (localDraft ? action.action_effects : action.effects)?.actor_move || [];
+            for (const move of moves) {
+                if (move.actor_id !== 'player') continue;
+                move.companion_ids = [...new Set([...(move.companion_ids || []), ...agreedIds])];
+                const response = localDraft
+                    ? draft.narrative.find(item => item.id === action.response_id)
+                    : action.response?.[0];
+                if (localDraft) {
+                    for (const npcId of agreedIds) draft.events.push({ type: 'movement', actor_id: npcId,
+                        from_location_id: from, to_location_id: move.to_location_id,
+                        status: 'completed', action_id: action.action_id,
+                        passage_id: response?.id });
+                } else if (response) {
+                    response.events ||= [];
+                    for (const npcId of agreedIds) response.events.push({ type: 'movement', actor_id: npcId,
+                        from_location_id: from, to_location_id: move.to_location_id,
+                        status: 'completed' });
+                }
+                from = move.to_location_id;
+            }
+        }
+    }
+    return { draft, decisions: decisions.map(({ npcId, agreed }) => ({ npcId,
+        decision: agreed ? 'agreed' : 'refused' })) };
+}
+
+// A scene draft can describe a successful physical carry while emitting only
+// the player's move. Bind the named, present passenger to that same verified
+// leg; the linked reducer still checks position, route, door and travel time.
+function worldComposeForcedTravelDraft(modelDraft, input, compiledDraft, world, session) {
+    const attempt = worldDraggedCompanionIntent(input);
+    if (!attempt || !Array.isArray(modelDraft?.actions)) return null;
+    const targets = worldPhysicalTransportCandidates(world, session, input);
+    if (targets.length !== 1
+        || session.entityStates?.[targets[0].id]?.location !== session.playerLocation) return null;
+    const npc = targets[0];
+    const localDraft = Array.isArray(modelDraft.narrative);
+    if (!Array.isArray(compiledDraft?.actions)) return null;
+    const npcName = String(npc.name || npc.id);
+    const named = new RegExp(`(^|[^\\p{L}\\p{N}])${npcName
+        .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^\\p{L}\\p{N}]|$)`, 'iu');
+    const physicalSuccess = (wording, events = []) => (named.test(wording)
+            || events.some(event => event.type === 'movement'
+                && event.actor_id === npc.id && event.status === 'completed'))
+        && /\b(?:carry|carried|carrying|drag|dragged|pull|pulled|push|pushed|haul|hauled|heav\w*|hoist\w*|lift\w*|over (?:your|my|his|her|their) shoulder|in (?:your|my|his|her|their) arms|tr[aä]g\w*|zieh\w*|schieb\w*|trag\w*)\b/iu.test(wording)
+        && !/\b(?:fail\w*|cannot|can't|unable|remains?|stays?|left behind|missling\w*|scheiter\w*|bleib\w*|nicht gelungen)\b/iu.test(wording);
+    const evidence = modelDraft.actions.flatMap(action => {
+        const responses = localDraft
+            ? (modelDraft.narrative || []).filter(item => item.action_id === action.action_id
+                || item.id === action.response_id)
+            : action.response || [];
+        return responses.map(response => ({ text: String(response.text || ''),
+            moves: (localDraft ? action.action_effects : action.effects)?.actor_move || [],
+            events: localDraft ? (modelDraft.events || []).filter(event =>
+                event.action_id === action.action_id || event.passage_id === response.id)
+                : response.events || [] }));
+    }).find(item => physicalSuccess(item.text, item.events)
+        && (item.moves.some(move => move.actor_id === 'player' || move.actor_id === npc.id)
+            || item.events.some(event => event.type === 'movement'
+                && event.status === 'completed'
+                && ['player', npc.id].includes(event.actor_id))));
+    if (!evidence) return null;
+    const compiled = safeJsonClone(compiledDraft);
+    let from = session.playerLocation, amended = false;
+    for (const action of compiled.actions) {
+        const moves = (Array.isArray(compiled.narrative)
+            ? action.action_effects : action.effects)?.actor_move || [];
+        const response = Array.isArray(compiled.narrative)
+            ? compiled.narrative.find(item => item.id === action.response_id)
+            : action.response?.[0];
+        for (const move of moves) {
+            if (move.actor_id !== 'player') continue;
+            if (!move.companion_ids?.includes(npc.id)) {
+                move.companion_ids = [...new Set([...(move.companion_ids || []), npc.id])];
+                const event = { type: 'movement', actor_id: npc.id,
+                    from_location_id: from, to_location_id: move.to_location_id,
+                    status: 'completed' };
+                if (Array.isArray(compiled.narrative)) compiled.events.push({ ...event,
+                    action_id: action.action_id, passage_id: response?.id });
+                else if (response) (response.events ||= []).push(event);
+            }
+            if (response) response.text = evidence.text;
+            amended = true;
+            from = move.to_location_id;
+        }
+    }
+    return amended ? { draft: compiled, npcId: npc.id } : null;
+}
+
 function worldNpcDialogueEvidence(draft, intent, presentNpcs) {
     if (!Array.isArray(draft?.actions) || !Array.isArray(intent?.steps)) return [];
     const addressed = new Set(intent.steps.filter(step =>
@@ -33793,24 +34300,34 @@ function worldFallbackSourceSteps(input, steps) {
 
 function buildWorldResolvedIntentFailureDraft(input, world, bound = false, failure = null, proposal = null) {
     const reason = String(failure?.message || failure || '');
+    const ambiguous = /ambiguous_intent_(?:item|target|container|anchor|destination)/u.test(reason);
+    const ambiguousStep = (proposal?.steps || []).find(step => step?.item_id
+        || step?.target_id || step?.container_id || step?.anchor_id || step?.destination_id);
+    const ambiguousName = String(ambiguousStep?.item_id || ambiguousStep?.target_id
+        || ambiguousStep?.container_id || ambiguousStep?.anchor_id
+        || ambiguousStep?.destination_id || '').slice(0, 100);
     const unknownTarget = /unknown_intent_(?:target|item|container)/u.test(reason);
     const unknownPlace = /unknown_intent_destination/u.test(reason);
     const unsupportedOperation = /unsupported_intent_operation|unsupported_or_unbound_intent_operation/u.test(reason);
     const text = worldOutputLanguage(world) === 'de'
-        ? unknownTarget
+        ? ambiguous
+            ? `Bei „${ambiguousName || 'diesem Objekt'}“ sind mehrere Ziele möglich. Welches meinst du? Nenne den Standort oder ein unterscheidendes Merkmal.`
+            : unknownTarget
             ? 'Du versuchst, das beschriebene Objekt zu erreichen und zu bedienen. Hier lässt es sich nicht eindeutig als benutzbarer Gegenstand finden; sein Zustand bleibt unverändert.'
             : unknownPlace
                 ? 'Du suchst den beschriebenen Weg, findest von hier aus aber keinen eindeutig zugeordneten Zugang. Du bleibst an deinem Ort.'
-                : unsupportedOperation
-                    ? 'Für diese Handlung gibt es hier keine unterstützte Weltoperation. Der Weltzustand bleibt unverändert.'
-                : 'Du hältst einen Moment inne. Aus deiner Absicht ergibt sich hier noch keine eindeutige Handlung; in der Welt verändert sich nichts.'
-        : unknownTarget
+                    : unsupportedOperation
+                    ? 'Für diese Handlung gibt es hier keine unterstützte Weltoperation. Die angefragte Handlung hat keine bestätigte Auswirkung.'
+                : 'Aus deiner Absicht ergibt sich hier noch keine eindeutige Handlung. Die angefragte Handlung hat keine bestätigte Auswirkung.'
+        : ambiguous
+            ? `Which ${ambiguousName || 'object'} do you mean? Name its location or a distinguishing feature.`
+            : unknownTarget
             ? 'You reach for the described object, but cannot identify an accessible part to operate here. Its state remains unchanged.'
             : unknownPlace
                 ? 'You look for the described route, but cannot identify an accessible way from here. You remain where you are.'
                 : unsupportedOperation
-                    ? 'This action has no supported world operation here. The world state remains unchanged.'
-                : 'You pause for a moment. Your intention does not establish a clear action here; nothing in the world changes.';
+                    ? 'This action has no supported world operation here. The requested action has no confirmed effect.'
+                : 'Your intention does not establish a clear action here. The requested action has no confirmed effect.';
     const sourceSteps = proposal?.steps?.length
         ? worldFallbackSourceSteps(input, proposal.steps)
         : [{ source_quote: String(input || ''), kind: 'other' }];
@@ -33956,6 +34473,8 @@ async function executeWorldTurn(commandOrReroll = null) {
     let debugTurnRecorded = false;
     let turnPreflight = null;
     let resolvedIntentDraft = null;
+    let npcDialogueCompiledDraft = null;
+    let forcedTravelCompiledDraft = null;
     let resolvedIntentTravelTargets = [];
     const resolvedIntentTravelTargetClaims = new Set();
     let resolvedIntentSafeFallback = false;
@@ -34104,13 +34623,36 @@ async function executeWorldTurn(commandOrReroll = null) {
         const view = worldForSession(canonicalWorld, canonicalSess);
         const current = getLocationRef(view, canonicalSess.playerLocation);
         if (!current) return null;
-        const sceneItems = (view.entities || []).filter(entity => entity.type === 'item'
-            && (canonicalSess.entityStates?.[entity.id]?.location || entity.locationId
-                || entity.location || entity.startLocation) === current.id)
+        // Present the same authored stock that the linked executor will seed
+        // at commit. A first player action must not resolve against raw prose
+        // while later actions resolve against materialized object IDs.
+        const preview = HordeLinkedWorldActions.previewAuthoredSceneItems(
+            view, canonicalSess, current.id);
+        if (preview) view.entities = preview.world.entities;
+        const authoredReferences = preview || canonicalSess.sceneItemSeeds?.[current.id]
+            ? [] : current.items || [];
+        const sceneItems = (view.entities || []).filter(entity => {
+            const itemState = canonicalSess.entityStates?.[entity.id] || {};
+            return entity.type === 'item' && itemState.quantity !== 0
+                && (Object.hasOwn(itemState, 'location') ? itemState.location
+                    : entity.locationId || entity.location || entity.startLocation) === current.id;
+        })
             .map(entity => ({ id: entity.id, name: entity.name || entity.id }));
         const people = sessionNpcs(view, canonicalSess).filter(npc =>
             canonicalSess.entityStates?.[npc.id]?.location === current.id)
             .map(npc => ({ id: npc.id, name: npc.name }));
+        const lastAttributions = (canonicalSess.worldTurnReceipts || []).at(-1)
+            ?.receipt?.speech_attributions || [];
+        const lastPlayerSpeech = lastAttributions.filter(item => item.speaker === 'player').at(-1);
+        const addressedByPlayer = [...new Set((lastPlayerSpeech?.listeners || [])
+            .filter(id => people.some(person => person.id === id)))];
+        // Linked dialogue may record only the NPC's reply, with the player
+        // address omitted from speech_attributions. A single responding,
+        // still-present NPC is also a reliable local dialogue cue.
+        const respondingNpcs = [...new Set(lastAttributions.map(item => item.speaker)
+            .filter(id => id !== 'player' && people.some(person => person.id === id)))];
+        const activeAddresseeIds = addressedByPlayer.length ? addressedByPlayer
+            : respondingNpcs.length === 1 ? respondingNpcs : [];
         const hasItemId = (inventory, entity) => (inventory || []).some(entry => {
             if (entry && typeof entry === 'object') return entry.id === entity.id;
             return typeof entry === 'string' && entry === entity.name
@@ -34123,8 +34665,9 @@ async function executeWorldTurn(commandOrReroll = null) {
             const ownerId = hasItemId(canonicalSess.inventory, entity) ? 'player'
                 : npcOwner?.id || '';
             const itemState = canonicalSess.entityStates?.[entity.id] || {};
-            return { ownerId, locationId: ownerId ? '' : itemState.location
-                || entity.locationId || entity.location || entity.startLocation || '',
+            return { ownerId, locationId: ownerId ? '' : Object.hasOwn(itemState, 'location')
+                ? itemState.location : entity.locationId || entity.location
+                    || entity.startLocation || '',
                 containerId: Object.hasOwn(itemState, 'containerId') ? itemState.containerId
                     : entity.properties?.containerId || '',
                 anchorId: Object.hasOwn(itemState, 'anchorId') ? itemState.anchorId
@@ -34134,9 +34677,10 @@ async function executeWorldTurn(commandOrReroll = null) {
                 quantity: Number(itemState.quantity ?? entity.quantity ?? 1) };
         };
         const references = {
+            activeAddresseeIds,
             currentLocation: { id: current.id, name: current.name,
                 description: String(current.description || '').slice(0, 1800),
-                items: [...sceneItems, ...(current.items || []).map(item => ({
+                items: [...sceneItems, ...authoredReferences.map(item => ({
                     name: typeof item === 'string' ? item : item?.name || '' }))].slice(0, 40),
                 exits: (current.exits || []).map((exit, exitIndex) => {
                     const target = resolveWorldExitTarget(view, exit);
@@ -34160,7 +34704,7 @@ async function executeWorldTurn(commandOrReroll = null) {
                     .map(entity => ({ id: entity.id, name: entity.name || entity.id,
                         aliases: Array.isArray(entity.aliases) ? entity.aliases : [],
                         ...itemPosition(entity) })),
-                ...(current.items || []).map(item => typeof item === 'string'
+                ...authoredReferences.map(item => typeof item === 'string'
                     ? { name: item } : { id: item?.id || '', name: item?.name || '' }),
                 ...(canonicalSess.inventory || []).map(item => typeof item === 'string'
                     ? { name: item } : { id: item?.id || '',
@@ -34169,7 +34713,10 @@ async function executeWorldTurn(commandOrReroll = null) {
             interactables: (view.entities || []).filter(entity => entity.interactable
                 || entity.type === 'interactable').map(entity => ({ id: entity.id,
                 name: entity.name, state: canonicalSess.entityStates?.[entity.id]?.interactableState
-                    || entity.interactable?.initialState || '' })).slice(0, 60),
+                    || entity.interactable?.initialState || '',
+                transitions: (entity.interactable?.transitions || []).slice(0, 8)
+                    .map(transition => ({ from: transition.from, to: transition.to,
+                        requiredItem: transition.requiredItem || '' })) })).slice(0, 60),
             anchors: (view.entities || []).filter(entity => entity.id
                 && entity.type !== 'item' && entity.type !== 'npc'
                 && (canonicalSess.entityStates?.[entity.id]?.location
@@ -34183,9 +34730,9 @@ async function executeWorldTurn(commandOrReroll = null) {
                 name: 'resolved_intent_v1', schema: HordeResolvedIntent.schema() } },
             messages: [
                 { role: 'system', content: `Interpret the player's complete message as ordered resolved_intent_v1 steps. Understand German, English, and mixed-language actions, questions, direct and indirect speech equally. Schema keys and enum values remain canonical English identifiers regardless of input language. Preserve names, source text, dialogue meaning, and intentional language switching; never translate source_quote or utterance. Map references by meaning to supplied canonical IDs, never invent translated IDs. Return only schema-matching JSON. Emit one step for each requested action, including attempted, blocked, redundant, and conditional actions. Use exact, non-overlapping source_quote spans in input order; preserve all meaningful text, assigning non-action clauses to context steps. Never split a single source span into duplicate or overlapping actions. For an explicit condition, set depends_on to the earlier action step_index with outcome succeeded; never predict whether it succeeds. Otherwise omit depends_on or use an empty array []. Step zero never has depends_on; no step may depend on itself. Resolve known IDs only from WORLD REFERENCES. If a physical object is named in the message or visible current-location description but has no supplied ID, keep its exact noun phrase in item_id, anchor_id, from_anchor_id, container_id or target_id as appropriate. Never invent an ID. A missing object ID does not change a transfer or interaction into other; the engine resolves identity and existence afterward. Current committed object positions override older description prose. WORLD REFERENCES.npcs lists known NPCs and their current locations; present is true only at the player's current location. Use the exact npc.id for recipient_id and NPC targets, including when the NPC is elsewhere. Do not infer presence from a name alone. Use travel with destination_id for player movement by any route; doors are travel unless the player explicitly opens, closes, locks, unlocks, uses, or operates them, which is interaction with operation and target_id. Use transfer with REQUIRED fields operation (take, drop, give, consume, or move) and item_id, using a canonical ID when available and a noun phrase otherwise. Do not place an operation in activity or to_state. Give additionally requires recipient_id. Use observation for looking or reading, speech for spoken words, question for a question addressed to someone, wait with minutes only when the player explicitly specifies a duration. For waiting for a reply or event, omit minutes or set minutes:null; never guess a default duration, gesture for a momentary gesture, appearance for a requested clothing change with the exact outfit phrase, and activity for a requested lasting activity or posture. For speech or questions, include only words explicitly supplied as spoken content; never invent or elaborate a quotation. If the player asks someone about a topic without specifying exact words, use the exact request phrase as utterance. Preserve only canonical listeners. Use other only for an action that has no supported type. Include only fields relevant to each step; do not add empty or unrelated fields. The World Engine chooses routes and decides all access, resource, item, door, movement, and action outcomes. Never narrate or claim results.` },
-                { role: 'system', content: 'When the player puts a held item inside a registered open container, use transfer operation drop with item_id and container_id. The container_id is the exact registered interactable ID. Do not use give or recipient_id for a container. Ordinary drop without a container omits container_id. The engine checks whether the container is open and reachable. For speech or question to an NPC, set social_purpose:action_request only if the player asks that NPC to perform a concrete action in the world. Use social_purpose:conversation for information exchange, greetings, or feelings. This classifies the player request only; it never asserts NPC agreement or success.' },
+                { role: 'system', content: 'When the player puts a held item inside a registered open container, use transfer operation drop with item_id and container_id. The container_id is the exact registered interactable ID. Do not use give or recipient_id for a container. Ordinary drop without a container omits container_id. The engine checks whether the container is open and reachable. For a quantity request such as three pairs, set transfer.quantity to the requested number. For all or alle, use the currently available quantity of the canonical item in WORLD REFERENCES.items. For a registered interactable with an authored transition, use interaction with target_id and to_state for the requested resulting state; the engine checks the transition and any required item. If several transitions are possible and no result is specified, do not invent one. For speech or question to an NPC, set social_purpose:action_request only if the player asks that NPC to perform a concrete action in the world. Use social_purpose:conversation for information exchange, greetings, or feelings. This classifies the player request only; it never asserts NPC agreement or success.' },
                 { role: 'system', content: 'Spatial item placement is a fifth transfer operation: move. Use move with anchor_id and relation for directly moving a loose item to a local surface. Use drop with anchor_id and relation when the player already holds it. Use take, then drop for an explicit pickup followed by placement. For take, from_anchor_id is an expected current position. If WORLD REFERENCES.items shows a confirmed anchor for the item and the player names a source surface, put the player-named source in from_anchor_id even when it differs from the stored anchor; the engine must check the contradiction. If the item has no confirmed anchor, omit from_anchor_id even when the player names a source surface; descriptive prose is not a committed position. Omit anchor_id on take. Resolve destination anchors from registered local entities when possible; otherwise preserve the noun phrase for later evidence checks. Keep the same item reference across both steps. Relation always describes the item relative to anchor_id: if an item is placed on a surface near another object, use the surface as anchor_id and on as relation; the nearby object is context, not a second anchor. The engine validates all positions.' },
-                { role: 'system', content: 'A single greeting or question to two named NPCs is one speech or question step with both canonical IDs in target_ids. Keep the full address and quoted words in its one source_quote. If the player first observes, gestures, or addresses another NPC, preserve those earlier actions as separate ordered steps.' },
+                { role: 'system', content: 'A single greeting or question to two named NPCs is one speech or question step with both canonical IDs in target_ids. Keep the full address and quoted words in its one source_quote. If the player first observes, gestures, or addresses another NPC, preserve those earlier actions as separate ordered steps. WORLD REFERENCES.activeAddresseeIds contains only the last confirmed player-speech addressee who is still physically present; it is a dialogue cue, not evidence that the NPC accepted or performed anything. An imperative or short continuation addressed to that NPC is player speech with social_purpose:action_request, never the player performing that action. A statement that an NPC acts does not itself authorize a completed NPC event. For stateful player appearance and activity set actor_id:player only when the player is clearly the actor; leave genuine ambiguity unresolved.' },
                 { role: 'user', content: `WORLD REFERENCES (IDs are canonical; facts do not grant permission):\n${JSON.stringify(references)}\n\nPLAYER MESSAGE:\n${String(input || '').slice(0, 5000)}` }
             ] };
         const intentPromptCharacters = JSON.stringify({ messages: body.messages,
@@ -34254,6 +34801,7 @@ async function executeWorldTurn(commandOrReroll = null) {
             let normalizedProposal = HordeResolvedIntent.normalizeProposal(parsed, {
                 input,
                 people: references.currentLocation.people,
+                activeAddresseeIds,
                 references: [...known, ...(references.items || [])
                     .map(item => ({ ...item, type: 'item' }))]
             });
@@ -34282,6 +34830,7 @@ async function executeWorldTurn(commandOrReroll = null) {
                     && Array.isArray(repairProposal.steps)) {
                     normalizedProposal = HordeResolvedIntent.normalizeProposal(repairProposal, {
                         input, people: references.currentLocation.people,
+                        activeAddresseeIds,
                         references: [...known, ...(references.items || [])
                             .map(item => ({ ...item, type: 'item' }))]
                     });
@@ -34300,6 +34849,19 @@ async function executeWorldTurn(commandOrReroll = null) {
             // to reconsider its own proposal before any object binding.
             // The replacement still has to cover the original request and
             // pass the ordinary intent/object/effect checks below.
+            const forcedAttempt = worldDraggedCompanionIntent(input);
+            if (forcedAttempt && normalizedProposal.steps.length === 1
+                && normalizedProposal.steps[0]?.kind === 'other') {
+                const destination = resolveWorldMovementTarget(view,
+                    canonicalSess.playerLocation, forcedAttempt.target, true, canonicalSess);
+                if (destination) {
+                    normalizedProposal.steps[0] = {
+                        source_quote: normalizedProposal.steps[0].source_quote,
+                        kind: 'travel', destination_id: destination.id
+                    };
+                    turnCallAudit.resolvedIntentRecovery = 'grounded_physical_transport_destination';
+                }
+            }
             const initialOtherCount = normalizedProposal.steps.filter(step =>
                 step?.kind === 'other').length;
             const untyped = HordeResolvedIntent.validate(normalizedProposal,
@@ -34324,6 +34886,7 @@ async function executeWorldTurn(commandOrReroll = null) {
                         && Array.isArray(repairProposal.steps)
                         ? HordeResolvedIntent.normalizeProposal(repairProposal, {
                             input, people: references.currentLocation.people,
+                            activeAddresseeIds,
                             references: [...known, ...(references.items || [])
                                 .map(item => ({ ...item, type: 'item' }))]
                         }) : null;
@@ -34696,6 +35259,38 @@ async function executeWorldTurn(commandOrReroll = null) {
                     : 'intent_source_coverage_failed', checked.errors?.some(error =>
                         ['invalid_resolved_intent', 'invalid_intent_step'].includes(error.reason)) ? 'schema' : 'semantic');
             }
+            // "All" is a stock quantity, not a second object identity. Use
+            // the committed quantity once the item reference is canonical.
+            for (const step of checked.intent.steps) {
+                if (step.kind !== 'transfer' || step.operation !== 'take'
+                    || !/\b(?:all|alle|allen|alles|sämtliche|saemtliche)\b/iu
+                        .test(step.source_quote || '')) continue;
+                const item = (view.entities || []).find(entity => entity.id === step.item_id
+                    && entity.type === 'item');
+                if (!item) continue;
+                const position = itemPosition(item);
+                if (position.locationId === current.id && !position.ownerId
+                    && Number.isInteger(position.quantity) && position.quantity > 0)
+                    step.quantity = position.quantity;
+            }
+            if (checked.intent.steps.length === 1
+                && checked.intent.steps[0].kind === 'observation'
+                && /\b(?:zähle|zaehle|zähl|zaehl|wie viele|wieviele|anzahl|count|how many)\b/iu
+                    .test(checked.intent.steps[0].source_quote || '')) {
+                const targetId = checked.intent.steps[0].target_id;
+                const stock = HordeLinkedWorldActions.countItemStock(view, canonicalSess,
+                    current.id, targetId);
+                if (stock) {
+                    const text = worldOutputLanguage(canonicalWorld) === 'de'
+                        ? `Du zählst hier ${stock.quantity} × ${stock.name}.`
+                        : `You count ${stock.quantity} × ${stock.name} here.`;
+                    turnCallAudit.resolvedIntentObservation = 'counted_inventory_state';
+                    return { draft: { protocol: 'scene_draft_v3', actions: [{
+                        request: input, kind: 'observation', status: 'resolved',
+                        response: [{ text }], effects: [] }] },
+                    intent: checked.intent, travelTargets: {} };
+                }
+            }
             const contextualInScene = (view.entities || []).filter(entity =>
                 entity.contextualOrigin
                 && (canonicalSess.entityStates?.[entity.id]?.location
@@ -34906,7 +35501,8 @@ async function executeWorldTurn(commandOrReroll = null) {
             return [witnessedMovement.map(note => note.text).join(' '),
                 unique.join('\n\n')].filter(Boolean).join('\n\n');
         };
-        if (['committed_contextual_state', 'semantic_contextual_observation']
+        if (['committed_contextual_state', 'semantic_contextual_observation',
+            'counted_inventory_state']
             .includes(turnCallAudit.resolvedIntentObservation)) {
             turnCallAudit.resolvedIntentNarration = { accepted: true,
                 source: turnCallAudit.resolvedIntentObservation };
@@ -34968,11 +35564,6 @@ async function executeWorldTurn(commandOrReroll = null) {
                     && !confirmedToPlayer.has(entry.id));
                 if (item) return { index, kind: 'request', item };
             }
-            if (step.kind === 'interaction' && step.operation === 'use') {
-                const item = itemPositions.find(entry => entry.id === step.target_id
-                    && entry.owner_id !== 'player' && !confirmedToPlayer.has(entry.id));
-                if (item) return { index, kind: 'loose_use', item };
-            }
             return null;
         }).filter(Boolean);
         if (ownershipRisks.length) {
@@ -34990,9 +35581,6 @@ async function executeWorldTurn(commandOrReroll = null) {
                         ? `Du bittest ${owner} um die Rückgabe des Gegenstands „${risk.item.name}“. Der Gegenstand bleibt bei ${owner}.`
                         : `You ask ${owner} to return the item “${risk.item.name}”. It remains with ${owner}.`;
                 }
-                return german
-                    ? `Du benutzt den Gegenstand „${risk.item.name}“ an seinem Ort, ohne ihn aufzunehmen.`
-                    : `You use the item “${risk.item.name}” where it lies, without picking it up.`;
             }).join('\n\n') : fallback;
             return report('unconfirmed_item_handling', [], safe || fallback);
         }
@@ -35033,8 +35621,10 @@ async function executeWorldTurn(commandOrReroll = null) {
                 .slice(-6).map(event => ({ type: event.type, turn: event.turn,
                     activity: String(event.activity || '').slice(0, 180),
                     to_location_id: event.to_location_id || '' })),
-            scene: String(getLocationRef(worldForSession(canonicalWorld, afterSession),
-                afterSession.playerLocation)?.description || '').slice(0, 400),
+            scene: (beforeSession.playerLocation !== afterSession.playerLocation
+                || intent.steps.some(step => step.kind === 'observation'))
+                ? String(getLocationRef(worldForSession(canonicalWorld, afterSession),
+                    afterSession.playerLocation)?.description || '').slice(0, 400) : '',
             presentPeople: worldResolvedIntentPeople(canonicalWorld, beforeSession, afterSession, input,
                 isReroll ? canonicalSess.history.at(-1)?.id : null)
         };
@@ -35048,7 +35638,7 @@ async function executeWorldTurn(commandOrReroll = null) {
             stream: false, max_tokens: 400, temperature: 0.72,
             messages: [
                 { role: 'system', content: `The World Engine has already resolved this turn. ${worldOutputLanguageInstruction(canonicalWorld)} Tell the result in concise, vivid prose (one to three short paragraphs). Use confirmedEvents, confirmedEffects and witnessedNpcMovement as the only evidence of this turn's state changes. The witnessedNpcMovement sentences are already presented to the player, so do not repeat them. In outcomes, state_change:false means no persistent world change, even when the action succeeded as speech, observation or another effect-free action. Respect each action outcome: blocked, failed, already_satisfied, skipped and unresolved actions did not succeed. Use playerInventory and itemPositions as authoritative ownership and location. A request, promise, offer, agreement or attempt never transfers an item; only a changed item_transfer effect does. Using a loose item does not pick it up. Use currentInteractables as the authoritative current object states; a blocked attempt to open an already open object does not close it. Preserve supplied direct playerSpeech verbatim and do not invent dialogue for the player; indirect requests remain indirect. Only presentPeople can respond directly. Their visible and reachable fields come from canonical state. Do not describe a visible, reachable person as absent without a confirmed obstruction. When a present person audibly answers or speaks in a conversation the player follows, give their actual words where possible; silence, refusal, evasion and inaudibility remain possible. Do not merely announce that someone answered or repeat the player's request as the outcome. A present NPC may give an in-character reply without performing an unconfirmed physical action. Continue their witnessed conversation and knowledge; do not grant unseen knowledge or treat hearsay as fact. Intentional language switching in dialogue is allowed; the configured narrative language still governs narration. You may describe atmosphere from scene and conversational replies from presentPeople, but do not invent a state change, item, route, movement, injury, cost, physical NPC action, or completed player action. Do not output JSON, instructions, receipts or analysis.` },
-                { role: 'system', content: 'Process orderedIntent in sequence. For each question addressed to a present, reachable NPC, show that NPC answering, refusing, or visibly declining to answer; do not stop after describing an earlier observation or repeating the player\'s question. A spoken suggestion also deserves an in-character acknowledgement when that NPC is present, without treating the suggested physical action as completed. Keep currentLocationName and playerActivity consistent with the ending scene. RecentPlayerEvents are confirmed prior actions: use them for short scene continuity when no later action supersedes them, without inventing a lasting posture.' },
+                { role: 'system', content: 'Process orderedIntent in sequence. For each question addressed to a present, reachable NPC, show that NPC answering, refusing, or visibly declining to answer; do not stop after describing an earlier observation or repeating the player\'s question. A spoken suggestion also deserves an in-character acknowledgement when that NPC is present, without treating the suggested physical action as completed. Keep currentLocationName and playerActivity consistent with the ending scene. RecentPlayerEvents are confirmed prior actions: use them for short scene continuity when no later action supersedes them, without inventing a lasting posture. Do not repeat an unchanged room or inventory description unless the player asks about it or it directly matters to this action.' },
                 { role: 'user', content: JSON.stringify(evidence) }
             ] };
         const narrationPromptCharacters = JSON.stringify(body.messages).length;
@@ -35254,7 +35844,7 @@ async function executeWorldTurn(commandOrReroll = null) {
             submittedInput = priorInput;
             showPendingTurn();
             const response = ['committed_contextual_state',
-                'semantic_contextual_observation'].includes(
+                'semantic_contextual_observation', 'counted_inventory_state'].includes(
                     lastMsg.callAudit?.resolvedIntentObservation)
                 ? rerollLinked.narrative
                     : await narrateResolvedIntent(resolvedIntentReceipt,
@@ -35400,21 +35990,30 @@ async function executeWorldTurn(commandOrReroll = null) {
                         && step.social_purpose === 'action_request'
                         && [...(step.target_ids || []), step.recipient_id]
                             .some(id => presentNpcIds.has(id)));
+                    const forcedMovement = worldPhysicalTransportCandidates(
+                        canonicalWorld, canonicalSess, userInput).length > 0
+                        && interpreted.intent.steps.some(step => step.kind === 'travel');
                     const npcDialogue = !interpreted.safeFallback
-                        && normalizeWorldKernelConfig(canonicalWorld).serverBindings
-                        && addressedNpcIds.size > 0
-                        && (npcActionRequest || !interpreted.intent.steps.some(step =>
-                            ['travel', 'transfer', 'interaction'].includes(step.kind)));
+                        && (forcedMovement || (addressedNpcIds.size > 0
+                        && (normalizeWorldKernelConfig(canonicalWorld).serverBindings
+                            ? npcActionRequest || !interpreted.intent.steps.some(step =>
+                                ['travel', 'transfer', 'interaction'].includes(step.kind))
+                            : npcActionRequest && interpreted.intent.steps.some(step =>
+                                ['travel', 'transfer', 'interaction'].includes(step.kind)))));
                     // A failed intent interpretation has no authority to hand
                     // a physical request back to a free-form Scene Draft.
                     resolvedIntentDraft = npcDialogue ? null : interpreted.draft;
+                    npcDialogueCompiledDraft = npcDialogue && !forcedMovement
+                        ? interpreted.draft : null;
+                    forcedTravelCompiledDraft = forcedMovement ? interpreted.draft : null;
                     resolvedIntentTravelTargets = interpreted.travelTargets;
                     resolvedIntentSafeFallback = interpreted.safeFallback === true;
                     if (interpreted.failure) turnCallAudit.resolvedIntentFallback = interpreted.failure;
-                    turnPreflight = { path: npcDialogue ? 'npc_dialogue_scene_draft'
-                        : 'resolved_intent',
+                    turnPreflight = { path: forcedMovement ? 'forced_movement_scene_draft'
+                        : npcDialogue ? 'npc_dialogue_scene_draft' : 'resolved_intent',
                         intent: interpreted.intent,
-                        reason: npcDialogue ? 'npc_response_requires_linked_reaction'
+                        reason: forcedMovement ? 'physical_transport_requires_resistance_and_feasibility_outcome'
+                            : npcDialogue ? 'npc_response_requires_linked_reaction'
                             : interpreted.safeFallback ? 'intent_interpretation_failed_closed'
                                 : 'compact_interpretation_compiled_to_typed_engine_actions' };
                     preflight = turnPreflight;
@@ -35558,7 +36157,8 @@ async function executeWorldTurn(commandOrReroll = null) {
 
     // Plan the ordinary turn step on the detached snapshot before prompting.
     // Model, schedules and deadline validation then share the same clock.
-    if (linkedWorldTurn && normalizeWorldKernelConfig(world).serverBindings) {
+    if (linkedWorldTurn && !resolvedIntentSafeFallback
+        && normalizeWorldKernelConfig(world).serverBindings) {
         sess.turnCount = Math.max(1, Number(sess.turnCount) || 1) + 1;
         getWorldTimeData(world, sess);
         serverBoundTimeAdvanced = true;
@@ -35571,15 +36171,21 @@ async function executeWorldTurn(commandOrReroll = null) {
         .filter(step => ['speech', 'question'].includes(step.kind))
         .flatMap(step => [...(step.target_ids || []), step.recipient_id].filter(Boolean)));
     const turnNpcPriority = { deferNpcDepartureIds: addressedNpcIds };
-    if (command !== 'init') syncNPCSchedules(world, sess, turnNpcPriority);
+    if (command !== 'init' && !resolvedIntentSafeFallback)
+        syncNPCSchedules(world, sess, turnNpcPriority);
 
     // A turn-based living world advances exactly once per genuine player turn.
     // turnSnapshot was captured before this point, so rerolls restore and replay
     // the same deterministic tick instead of double-advancing the simulation.
-    if (command !== "init" && command !== "look" && command !== "continue") {
+    const preSimulationMinute = sess.worldClock?.absoluteMinutes ?? null;
+    if (command !== "init" && command !== "look" && command !== "continue"
+        && !resolvedIntentSafeFallback) {
         if (turnRuleModules.livingWorld) updatePlaystyleProfile(sess, userInput);
         runLivingWorldTick(world, sess, turnNpcPriority);
     }
+    turnCallAudit.clockPhases = { preSimulationMinute,
+        postSimulationMinute: sess.worldClock?.absoluteMinutes ?? null,
+        lastNpcSimulationMinute: sess.lastNpcSimulationMinute ?? null };
 
     const currentLocId = sess.playerLocation;
     evaluateQuestProgress(world, sess);
@@ -35632,20 +36238,13 @@ async function executeWorldTurn(commandOrReroll = null) {
                     ...(item.properties?.reachable === false
                         || sess.entityStates?.[item.id]?.reachable === false
                         ? { reachable: false } : {}) }));
-            const authoredStock = seeded ? [] : (Array.isArray(loc.items) ? loc.items : []).map(item => {
-                    if (typeof item !== 'string') return { name: item?.name,
-                        quantity: Number(item?.quantity ?? 1),
-                        ...(item?.containerId || item?.container_id ? { container_id:
-                            item.containerId || item.container_id } : {}),
-                        ...(item?.blockedBy || item?.blocked_by ? { blocked_by:
-                            item.blockedBy || item.blocked_by } : {}),
-                        ...(item?.reachable === false ? { reachable: false } : {}) };
-                    const count = item.trim().match(/^(one|two|three|four|five|six|seven|eight|nine|ten|\d{1,2})\s+(.+)$/i);
-                    return count ? { name: count[2].replace(/^pairs of\s+/i, 'pair of '),
-                        quantity: Number(count[1]) || ['one', 'two', 'three', 'four', 'five',
-                            'six', 'seven', 'eight', 'nine', 'ten'].indexOf(count[1].toLowerCase()) + 1 }
-                        : { name: item, quantity: 1 };
-                });
+            const authoredStock = seeded ? [] : (Array.isArray(loc.items) ? loc.items : []).map(item => ({
+                ...HordeLinkedWorldActions.parseAuthoredSceneItem(item),
+                ...(item?.containerId || item?.container_id ? { container_id:
+                    item.containerId || item.container_id } : {}),
+                ...(item?.blockedBy || item?.blocked_by ? { blocked_by:
+                    item.blockedBy || item.blocked_by } : {}),
+                ...(item?.reachable === false ? { reachable: false } : {}) }));
             const stock = [...registeredStock, ...authoredStock.filter(item =>
                 !registeredStock.some(existing => String(existing.name || '').trim().toLowerCase()
                     === String(item.name || '').trim().toLowerCase()
@@ -35681,7 +36280,7 @@ async function executeWorldTurn(commandOrReroll = null) {
             const target = getLocationRef(visibleWorld, ex.targetLocationId || getExitTargetName(ex));
             const label = target ? `${getExitDirection(ex) ? `${getExitDirection(ex)} ` : ''}to ${target.name}` : ex.text;
             const routeDetails = [formatWorldTravelMode(ex.mode), ex.routeName || '', ex.travelTime ? `${ex.travelTime}m` : '', ex.fare ? `fare ${ex.fare.amount} ${ex.fare.resourceId}` : ex.cost ? `fare ${ex.cost}` : ''].filter(Boolean);
-            const requirement = worldExitRequirement(sess, ex, loc.id);
+            const requirement = worldExitRequirement(sess, ex, loc.id, '', visibleWorld);
             return `${label}${routeDetails.length ? ` (${routeDetails.join(' · ')})` : ''}${ex.isOneWay ? ' [One-Way]' : ''}${requirement.unlocked ? ' [Unlocked by a check]' : requirement.requiredItem ? ` [Requires ${requirement.requiredItem}${requirement.ok ? ' — held' : ' — not held'}${requirement.allowCheckUnlock ? '; can unlock with check' : ''}; from ${loc.id} to ${target?.id || '?'}]` : requirement.allowCheckUnlock ? ` [Locked; can unlock with check; from ${loc.id} to ${target?.id || '?'}]` : ''}`;
         }).join(', ') : "None";
 
@@ -35879,6 +36478,7 @@ async function executeWorldTurn(commandOrReroll = null) {
 
     const persona = getTimelinePersona(sess);
     let personaContext = persona ? `\n\n[PLAYER PERSONA — AUTHORITATIVE PLAYER IDENTITY]\n${personaPromptText(persona)}` : "";
+    if (sess.playerEntityId) personaContext += `\n[PLAYER-CONTROLLED WORLD PERSON: ${sess.playerEntityId}] This is the existing authored person, not a second character. Never decide their actions, speech, movements, goals or schedule autonomously. Other people may respond to the player's actions and retain their authored relationships with this person.`;
     const playerIdentity = isPlainObject(sess.playerIdentity) ? sess.playerIdentity : {};
     const configuredPlayerName = String(playerIdentity.personaName || persona?.name || '').trim();
     const playerName = /^(?:player character|pc)$/i.test(configuredPlayerName)
@@ -35899,7 +36499,12 @@ async function executeWorldTurn(commandOrReroll = null) {
     });
     const capabilityLines = [
         playerIdentity.role ? `Starting role: ${playerIdentity.role}` : '',
+        playerIdentity.goal ? `Existing personal goal: ${playerIdentity.goal}` : '',
+        playerIdentity.agenda ? `Existing agenda: ${playerIdentity.agenda}` : '',
         playerIdentity.socialRank ? `Social rank: ${playerIdentity.socialRank}` : '',
+        playerIdentity.factionId ? `Faction: ${(world.factions || []).find(item => item.id === playerIdentity.factionId)?.name || playerIdentity.factionId}` : '',
+        playerIdentity.factionIds?.length ? `Other affiliations: ${playerIdentity.factionIds.map(id => (world.factions || []).find(item => item.id === id)?.name || id).join('; ')}` : '',
+        playerIdentity.legalStatus ? `Legal status: ${playerIdentity.legalStatus}` : '',
         playerIdentity.publicIdentity ? `Public identity: ${playerIdentity.publicIdentity}` : '',
         playerIdentity.reputation ? `Reputation: ${playerIdentity.reputation}` : '',
         playerHome ? `Authored home: ${playerHome.name}` : '',
@@ -35910,6 +36515,7 @@ async function executeWorldTurn(commandOrReroll = null) {
         playerIdentity.perks?.length ? `Perks: ${describeSelectedCapabilities(playerIdentity.perks, worldCapabilities.perks).join('; ')}` : '',
         playerIdentity.flaws?.length ? `Flaws: ${describeSelectedCapabilities(playerIdentity.flaws, worldCapabilities.flaws).join('; ')}` : '',
         playerIdentity.privileges?.length ? `Privileges: ${playerIdentity.privileges.join('; ')}` : '',
+        playerIdentity.holdings?.length ? `Holdings: ${playerIdentity.holdings.map(id => getLocationRef(world, id)?.name || id).join('; ')}` : '',
         playerIdentity.obligations?.length ? `Obligations: ${playerIdentity.obligations.join('; ')}` : ''
     ].filter(Boolean);
     if (capabilityLines.length) personaContext += `\n\n[STARTING LIFE & CAPABILITIES — WORLD-SPECIFIC CANON]\n${capabilityLines.join('\n')}\nDo not grant abilities that are absent merely because the player attempts them. Use this world's configured check mode when an uncertain action matters.`;
@@ -35973,6 +36579,7 @@ Characters in this world are NOT omniscient. They only know what they have perso
     const turnClock = getWorldTimeData(world, sess);
     const { days, hours24, mins } = turnClock;
     currentTotalMinutes = turnClock.currentTotalMinutes;
+    turnCallAudit.clockPhases.narrationMinute = currentTotalMinutes;
     const plannedWait = parseExplicitWorldWaitMinutes(userInput, currentTotalMinutes);
     const conditionalSensitiveStream = !!plannedWait && (sess.scheduledEvents || []).some(event =>
         event.status === 'scheduled' && event.dueMinute != null
@@ -36095,7 +36702,7 @@ Player Condition: ${ruleModules.health || ruleModules.conditions
 Rules Profile: ${gameRules.profileId}. Enabled modules: ${WORLD_RULE_MODULE_KEYS.filter(key => ruleModules[key]).join(', ') || 'none'}. Disabled modules: ${WORLD_RULE_MODULE_KEYS.filter(key => !ruleModules[key]).join(', ') || 'none'}.
 Special rules: vital stat "${ruleModules.health ? (gameRules.vitalStatId || 'none') : 'disabled'}"; zero-health mode "${ruleModules.health ? gameRules.zeroHpMode : 'disabled'}"; currency stat "${ruleModules.commerce ? (gameRules.currencyStatId || 'none') : 'disabled'}" (${gameRules.currencyName}).
 Check Engine: ${ruleModules.checks ? `d${diceConfig.sides}, ${diceConfig.resolution} resolution, ${diceConfig.visibility} visibility, default difficulty ${diceConfig.defaultDifficulty}, stat modifier ${diceConfig.modifierMode}. Submit at most ONE check and put every result-dependent persistent mutation inside its on_success/on_failure object; completed top-level consequences beside a check are rejected. ${diceConfig.resolution === 'player' ? 'End at the moment of uncertainty. The player must resolve the queued check before any other action; the next response receives the canonical result.' : 'The engine resolves it immediately; never invent a roll.'}${diceConfig.visibility === 'hidden' ? ' Keep the die, target and modifier out of narration; reveal only fictional consequences.' : ''}` : 'Disabled — resolve through fiction without dice.'}
-Locked mapped exits: an item requirement is enforced before travel. A player carrying the required item can open an adjacent mapped door without moving; this is applied by the engine before narration. A key also opens a traversed door; it stays unlocked unless the player explicitly re-locks it, in which case the engine closes it after the move. The engine has already applied any player-directed travel and door steps reported below; narrate their actual result, never propose them again as effects. A physically sealed route remains blocked even with a key. Only exits marked "can unlock with check" may be picked or forced. For a successful local lock check, put exit_unlocks:[{from_location_id:"${loc?.id || ''}",to_location_id:"<exact adjacent location ID>"}] inside checks[0].on_success, never at the top level or on_failure. Do not narrate travel through the gate until the successful check has opened it. Never supply a roll or force_resolve; the engine owns dice.
+Locked or sealed mapped exits require their key. A carried key opens the door during passage without a separate action; after confirmed passage the engine closes and relocks it unless the player expressly leaves it open or unlocked. A player may also explicitly open an adjacent door without moving. Narrate only confirmed door and travel results. Only exits marked "can unlock with check" may be picked or forced. For a successful local lock check, put exit_unlocks:[{from_location_id:"${loc?.id || ''}",to_location_id:"<exact adjacent location ID>"}] inside checks[0].on_success, never at the top level or on_failure. Do not narrate travel through the gate until the successful check has opened it. Never supply a roll or force_resolve; the engine owns dice.
 Player Outfit: ${sess.outfit || 'Standard attire'}
 ${questPrompt}${npcContext}${engineEventsPrompt}${threadsPrompt}${livingWorldPrompt}${societyPrompt}`;
     
@@ -36184,7 +36791,7 @@ ${questPrompt}${npcContext}${engineEventsPrompt}${threadsPrompt}${livingWorldPro
                 ? "8. Living Relationships: Persist meaningful earned shifts as completed relationship events with actor_id, target_id, change and cause."
                 : '8. Relationship scoring is DISABLED. Portray relationships naturally in prose and memory; do not invent numeric disposition or relationship updates.',
             ruleModules.livingWorld
-                ? "9. Living World: NPC agendas, future developments, location conditions, factions, scarcity, and playstyle adaptation persist and may advance off-screen. Use their matching update fields whenever durable state changes."
+                ? "9. Living World: NPC agendas, future developments, concrete location conditions, factions, market stock, and playstyle adaptation persist and may advance off-screen. Use their matching update fields whenever durable state changes."
                 : '9. Off-screen simulation is DISABLED. Do not create autonomous goals, future events, faction simulation, market regeneration, or invisible world-state changes.',
             ruleModules.schedules
                 ? "9a. NPC Schedules: Persist altered routines with 'schedule_updates'; characters follow their timetable unless the narrative pins them elsewhere."
@@ -36233,6 +36840,7 @@ ${modularMandate}
 ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the final narrative passage.' : ''}` : '';
         if (compactSceneRules) finalMandate = `\n[CURRENT TURN] Time: ${exactTimeStr} (${period}). Honor the authoritative scene, knowledge boundaries and current player request. Describe only validated outcomes; stop before the next unrequested player decision.`;
         else if (sceneDrafts) finalMandate = HordeWorldSceneDraft.alignInstructions(finalMandate);
+        finalMandate += '\nScene continuity: On an unchanged location, describe only details that affect the current action or have newly changed; do not restate the room introduction. On arrival, establish the new place and its relevant exits or features. Apply this at every narrative length and style.';
         systemPrompt = WORLD_PLAYER_INPUT_FIDELITY + '\n\n' + systemPrompt;
         if (sceneDrafts) {
             const start = systemPrompt.indexOf('[ENGINE MANDATE: CANONICAL TURN COMMIT]');
@@ -36745,13 +37353,11 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                                     remove_conditions: { type: "array", items: { type: "string" } },
                                     condition_duration_turns: { type: "integer" },
                                     control_faction_id: { type: "string", description: "Faction id/name, or empty to clear control." },
-                                    danger_change: { type: "number" },
-                                    prosperity_change: { type: "number" },
                                     resource_changes: { type: "object", additionalProperties: { type: "number" } }
                                 },
                                 required: ["location_id"]
                             },
-                            description: "Persist destruction, repairs, hazards, prosperity, resources, and territorial control at locations."
+                            description: "Persist concrete conditions, resources, and territorial control at locations."
                         },
                         npc_relationship_updates: {
                             type: "array",
@@ -37055,7 +37661,7 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
         if (linkedWorldTurn) draftInstruction += '\nA completed momentary physical interaction with no lasting effect still needs an actor-scoped completed interaction event linked to its action and passage. If completion is uncertain, mark only that step attempted or needing clarification; do not claim success in prose without the event.';
         if (linkedWorldTurn) draftInstruction += '\nFor a player speech action, include the actual spoken words in its response text and a speaker:player speech attribution. An unquoted multi-sentence declaration is one utterance; preserve every spoken clause verbatim without treating its claims as true world facts. An NPC reply alone does not certify that the player spoke. Every speech quote must occur verbatim in its own response text; use separate speech entries for separated quotations.';
         if (serverBoundTurns) draftInstruction = `[SERVER-BOUND SCENE DRAFT]\nReturn protocol:"scene_draft_v3" and actions. Interpret the whole player message. Put the NPC/world response inside each action.response, not in a separate passage table. Use effects:[] for dialogue or gestures with no lasting change. Use kind gesture for a nonpersistent bodily expression, never for travel, item transfers, door changes or lasting conditions. Each real change must use a supported typed effect and match the prose. For compound actions, keep their order and cover every request; depends_on uses an earlier zero-based action_index and succeeded/failed/blocked. A single player attempt has one actual outcome in this draft; possible alternatives are not additional completed actions. If a registered check is required, propose one pending_check action with its checks effect and stop before its outcome. An NPC's answer belongs in the action response or a justified world reaction. Preserve successful earlier steps when later steps fail; stop before a pending check result. Do not narrate an unrequested player decision. Autonomous NPC reactions and movements use reactions, with their own actual effects and events; never attribute an NPC action to the player. Use only known actors, items, routes and capabilities or their explicit introduction operations. No generated action or passage IDs. Keep prose concise and character-appropriate. Quests and timed obligations require actual player authorization and supporting evidence; ordinary dialogue never requires them.\n${sceneDraftFieldGuide}\nCurrent day: ${days}; minute of day: ${hours24 * 60 + mins}.`;
-        if (linkedWorldTurn) draftInstruction += '\nSTATE/OUTCOME/EFFECT CONTRACT: state_conditions[].fact is only one registered read-only name: actor_at, has_item, interactable_state, condition, relation. Put an exact subject_id, operator and value in separate fields. Never put a sentence, an intended action, consent, resistance or success in fact. For a requested companion, guide, pull or push, let the NPC agree, refuse or resist in the response. An attempt that does not move anyone uses status attempted, no actor_move and no completed movement event; narrate the concrete reaction. Only a completed mapped move uses actor_move with a matching completed movement event for each moved actor. Use companion_ids for a joint move and only after the NPC actually comes along. A new ongoing follower relation needs its supported status effect and escort event. Do not infer arrival from an invitation or from a started journey. Keep actions and reactions concise; cover compound requests with ordered contiguous request excerpts.';
+        if (linkedWorldTurn) draftInstruction += '\nSTATE/OUTCOME/EFFECT CONTRACT: state_conditions[].fact is only one registered read-only name: actor_at, has_item, interactable_state, condition, relation. Put an exact subject_id, operator and value in separate fields. Never put a sentence, an intended action, consent, resistance or success in fact. For a requested companion, guide, pull or push, let the NPC agree, refuse or resist in the response. A physical attempt to drag, push or carry someone is distinct from an invitation: decide contact, condition, resistance and feasibility from the current scene; refusal alone does not determine physical success or failure. If existing RPG checks are needed, use their normal pending-check flow before committing movement. An attempt that does not move anyone uses status attempted, no actor_move and no completed movement event; narrate the concrete reaction. Only a completed mapped move uses actor_move with a matching completed movement event for each moved actor. Use companion_ids for a joint move only after consent or a physically successful transport outcome; an incapacitated person may be carried without consent if feasible. A new ongoing follower relation needs its supported status effect and escort event. Do not infer arrival from an invitation or from a started journey. Keep actions and reactions concise; cover compound requests with ordered contiguous request excerpts.';
         if (linkedWorldTurn) draftInstruction += '\nATTEMPT AND REACTION: The player input states an attempt or request, never guarantees its outcome. state_conditions test facts that already exist before an action; do not use them to express a hoped-for result or an NPC decision made in this turn. In particular, picking up an item must not require has_item for the item being picked up; a completed pickup uses item_transfer and a matching completed inventory event, while a failed pickup has neither transfer nor success claim. Ordinary scenery may exist without a registered item record: a chair can be bumped into or stumbled over without creating or transferring an item. For a completed momentary physical occurrence with no lasting change, use a completed player interaction event linked to its response passage; do not add item_transfer or invent a registered object. Put an NPC reply in the linked passage or a separate reaction. For a physical attempt involving an NPC, describe the NPC\'s specific observed response when the scene supports one, such as stepping away, bracing, stumbling, resisting or cooperating; vary it with that NPC\'s character and circumstances. Do not merely repeat the player\'s intended action, and do not invent consent or refusal to satisfy a validator. An unsuccessful physical attempt uses status attempted, no lasting effect and no completed player interaction or state event. A completed local interaction needs a witnessed interaction event; a lasting change needs its validated effect and matching completed event. Do not assert an arrival, restraint or condition that the selected outcome did not commit.';
         if (linkedWorldTurn) draftInstruction += '\nSCENE ITEMS: Structured room items are confirmed stock. Reuse an existing item ID; never introduce it again. Transfer its exact name or ID with item_transfer and a completed inventory event. A completed pickup has status resolved, effects:{"item_transfer":[{"item_id":"<existing item ID>","from_id":"<current location ID>","to_id":"player"}]}, and response.events:[{"type":"inventory","actor_id":"player","status":"completed","action":"pickup","item":"<item name>"}]. Replace placeholders with exact known IDs and names. An attempted or failed pickup cannot contain that completed event or success prose. For an NPC manipulating an item, set item_transfer.actor_id to that NPC; for a player taking an NPC-held item, keep the player as actor and describe consent, resistance or a successful theft honestly. A closed container or obstacle needs a successful authored interactable_transition before extraction. Use container_id when putting an item inside an open container. Consumption uses item_consume and a completed inventory event with action consume. A new item requires item_introduce with stable ID, exact current location, actor_id, cause and a matching completed discovery event (discovery cause) or inventory event (creation cause). Discovery requires an authored discoverableItems entry, an allowed ordinary category in the location discoveryPolicy, or an exact itemCreationRules rule_id; its own event is not independent proof. Crafting, conjuration, transmutation and replication require an exact authored itemCreationRules rule_id and the engine verifies ability, inputs, tools, resources, check and expiry. Use source_item_id for transmutation. Do not claim an item or ability on failed attempts. Mere incidental prose is not stock.';
         if (linkedWorldTurn && gameRules.dynamicObjectDiscovery?.enabled === true
@@ -37072,7 +37678,8 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
             '\nLeave commitments empty unless the current player message or linked narrative passage expressly establishes a future deadline with a specific time. A wish, offer, ambition, attribution request, rhetorical question or open-ended plan is dialogue, not a scheduled event. Do not convert it into an absolute day or minute_of_day. For an actual agreed deadline, the due time must be strictly later than the current World time; never guess a future date. A pause, glance, expression or momentary reaction belongs in narrative, not a completed status, time, condition or relationship event. Claim a completed mechanical event only when its matching typed action_effects change is present and valid.\nCurrent day:');
         if (serverBoundTurns) draftInstruction = draftInstruction.replaceAll('action_effects', 'effects');
         if (serverBoundTurns) draftInstruction += '\nREGISTERED FOLLOW CONDITION: following_player is also a registered state_conditions fact. Use subject_id set to the NPC, operator:"equals", value:"true" to gate a move on that NPC already agreeing. For an ongoing escort, npc_follow is the typed effect; include the NPC\'s exact spoken agreement as speech.quote and a completed escort join event in the same action. A player invitation alone is never consent.';
-        if (serverBoundTurns) draftInstruction += '\nIN-TURN NPC DECISION: When a later player step depends on an NPC reply, put that NPC reaction after the initiating player action by setting reactions[].after_action_index to its zero-based player action index. The engine executes that reaction before later player actions. A later conditional move can require following_player:true through state_conditions. If the NPC refuses, mark the conditional move blocked with no movement effect or completed movement event. Reactions without after_action_index occur after all player actions.';
+        if (serverBoundTurns) draftInstruction += '\nIN-TURN NPC DECISION: When a later player step depends on an NPC reply, put that NPC reaction after the initiating player action by setting reactions[].after_action_index to its zero-based player action index. The engine executes that reaction before later player actions. Consent in prose alone does not set following_player. If the NPC voluntarily agrees to follow, the reaction must carry a supported npc_follow effect, a matching completed escort event, and the NPC\'s explicit consenting speech; only then may a later move require following_player:true. If the NPC refuses or no such effect is confirmed, the later move must not include the NPC. A door opening needs its own interactable_transition effect and matching completed environment event before travel. Reactions without after_action_index occur after all player actions.';
+        if (serverBoundTurns) draftInstruction += '\nCOMPOUND EFFECT SHAPE: A resolved door-opening plus travel step needs an effects OBJECT, not effects:[]: {"interactable_transition":[{"target_id":"<actual door ID>","to_state":"open"}],"actor_move":[{"actor_id":"player","to_location_id":"<actual destination ID>"}]}. Replace placeholders with existing IDs. Put the matching completed environment and movement events in that action response. A companion needs a matching movement event and either a verified follower relation or explicit companion_ids after that NPC consented. If you cannot supply these validated effects, describe the attempt without claiming the opening or arrival.';
         if (serverBoundTurns) draftInstruction += '\nNPC TASK ACCEPTANCE: An NPC request is player speech, not a completed task. If a present NPC actually accepts a concrete objective, put their quoted acceptance in a reaction after that speech action, add npc_goal_set with that NPC actor_id and concise goal, and add a completed quest event with the NPC as actor_id and action:"accept". The engine requires the NPC\'s own quoted agreement and stores the goal for later World ticks. A refusal has no npc_goal_set or completed quest event. Subsequent pickup, door and travel steps still need their own typed Effects and Events.';
         if (serverBoundTurns) draftInstruction = draftInstruction.replace(
             'If a registered check is required, propose one pending_check action with its checks effect and stop before its outcome.',
@@ -37607,6 +38214,49 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
         const commitReceiptCandidateUnchecked = async (args, source, allowSummarySalvage = true) => {
             const modelProposal = args;
             if (worldDebugEnabled()) debugLastProposal = modelProposal;
+            if (npcDialogueCompiledDraft) (turnCallAudit.npcTravelComposeAttempts ||= []).push({
+                source, path: turnPreflight?.path,
+                actionCount: npcDialogueCompiledDraft.actions?.length || 0,
+                hasMove: npcDialogueCompiledDraft.actions?.some(action =>
+                    (action.effects?.actor_move || action.action_effects?.actor_move || []).length) || false,
+                responseCount: args?.actions?.find(action =>
+                    ['speech', 'question'].includes(action.kind))?.response?.length || 0,
+                narrativeCount: args?.narrative?.length || 0,
+                requestCount: turnPreflight.intent?.steps?.filter(step =>
+                    ['speech', 'question'].includes(step.kind)
+                    && step.social_purpose === 'action_request').length || 0 });
+            if (turnPreflight?.path === 'npc_dialogue_scene_draft'
+                && npcDialogueCompiledDraft
+                && ['inline_receipt', 'tool_call', 'repair_scene_draft'].includes(source)) {
+                const composed = worldComposeNpcTravelDraft(args,
+                    turnPreflight.intent, npcDialogueCompiledDraft,
+                    canonicalWorld, canonicalSess);
+                turnCallAudit.npcTravelComposeAttempts.at(-1).composed = !!composed;
+                if (composed) {
+                    args = composed.draft;
+                    turnCallAudit.npcTravelDecision = composed.decisions.map(item => ({
+                        actorId: item.npcId, decision: item.decision,
+                        source: 'model_reply_and_resolved_intent' }));
+                } else if (npcDialogueCompiledDraft.actions.some(action =>
+                    (action.effects?.actor_move || action.action_effects?.actor_move || []).length)) {
+                    receiptValidationFeedback = [{ reason: 'missing_npc_travel_decision',
+                        detail: 'The addressed NPC must visibly agree or refuse before the companion move is resolved.' }];
+                    rejectedReceiptProposal = modelProposal;
+                    return { accepted: false,
+                        committed: { audit: { rejected: receiptValidationFeedback } }, actionResult: {} };
+                }
+            }
+            if (turnPreflight?.path === 'forced_movement_scene_draft'
+                && ['inline_receipt', 'tool_call', 'repair_scene_draft'].includes(source)) {
+                const composed = worldComposeForcedTravelDraft(args,
+                    submittedInput || userInput, forcedTravelCompiledDraft,
+                    canonicalWorld, canonicalSess);
+                if (composed) {
+                    args = composed.draft;
+                    turnCallAudit.forcedTravelCompose = { actorId: composed.npcId,
+                        decision: 'physical_transport_confirmed', source };
+                }
+            }
             let serverBinding = null;
             if (serverBoundTurns) {
                 const bindingReferences = [
@@ -37785,10 +38435,6 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                         if (Array.isArray(authored)) {
                             const local = authored.some(item => item.locationId === actorPlace);
                             if (!local) return { ok: false, reason: 'remote_door' };
-                            const targetId = authored.find(item => item.locationId === actorPlace)
-                                ?.exit?.targetLocationId;
-                            if (targetId && worldLocationTravelBlock(candidateSession, targetId))
-                                return { ok: false, reason: 'sealed_route' };
                         } else {
                             const entity = candidateWorld.entities?.find(item => item.id === proposal.target_id);
                             const location = candidateSession.entityStates?.[proposal.target_id]?.location
@@ -37824,6 +38470,8 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                             contextualObjectAuthorizations,
                             syncClockEffects,
                             canTransition,
+                             isLegacySealedExit: (candidateWorld, candidateSession, exit) =>
+                                 worldExitLegacySealed(candidateSession, exit, candidateWorld),
                             preflightTravel: (candidate, action) => {
                                 const normalizedRequest = String(action.request || '').normalize('NFKC')
                                     .toLocaleLowerCase();
@@ -37869,8 +38517,17 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                                         ? `The ${denied.module} module is disabled in this world. The action did not change the world.`
                                         : `Das Modul ${denied.module} ist in dieser Welt deaktiviert. Die Handlung hat den Weltzustand nicht verändert.`;
                                 }
-                                return decision?.targetName ? worldMovementFallback(status,
-                                    decision.targetName, canonicalWorld)
+                                const travelSteps = (turnPreflight?.intent?.steps || [])
+                                    .filter(step => step.kind === 'travel' && step.destination_id);
+                                const matchingTravel = travelSteps.find(step =>
+                                    String(action?.request || '').includes(String(step.source_quote || ''))
+                                    && String(step.source_quote || '').trim())
+                                    || (travelSteps.length === 1 ? travelSteps[0] : null);
+                                const travelName = action?.kind === 'travel' && matchingTravel
+                                    ? receiptView.locations?.find(location =>
+                                        location.id === matchingTravel.destination_id)?.name : '';
+                                return decision?.targetName || travelName ? worldMovementFallback(status,
+                                    decision?.targetName || travelName, canonicalWorld)
                                     : worldMovementFallback(status === 'blocked'
                                         ? 'blocked_action' : 'unresolved_action',
                                         '', canonicalWorld);
@@ -37880,8 +38537,8 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                                 .filter(step => String(step.source_quote || '').trim()
                                     && (step.kind === 'transfer' || step.kind === 'appearance'
                                         || step.kind === 'interaction'
-                                            && ['open', 'close', 'lock', 'unlock']
-                                                .includes(step.operation)))
+                                            && (['open', 'close', 'lock', 'unlock']
+                                                .includes(step.operation) || !!step.to_state)))
                                 .map(step => ({ request: step.source_quote,
                                     type: step.kind === 'appearance' ? 'outfit_set'
                                         : step.kind === 'interaction'
@@ -37891,6 +38548,9 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                             capability: worldEffectCapability, legacyEffectKeys,
                             applyLegacyEffect, requestPendingCheck,
                             turnId: serverBinding?.turnId || compiled.receipt.turn_id,
+                            turnStartUnlockedExits: { ...(canonicalSess.unlockedExits || {}) },
+                            playerInput: submittedInput || userInput,
+                            doorPassagePreferenceFor: worldDoorPassagePreference,
                             worldActionIds: serverBinding?.worldActionIds || [],
                             allowPartialRecovery: !!serverBinding,
                             requireEffectWitnesses: !!serverBinding,
@@ -38043,6 +38703,23 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                         turnPreflight.intent, compiled, linked, latestActionText,
                         turnSnapshot.session || canonicalSess, prepared.session,
                         linked.narrative);
+                    const passageDoorState = linked.confirmedEffects.findLast(effect =>
+                        effect.origin === 'reducer' && effect.type === 'interactable_transition'
+                        && ['locked', 'closed'].includes(effect.payload?.to_state)
+                        && linked.confirmedEffects.some(move => move.action_id === effect.action_id
+                            && move.type === 'actor_move'))?.payload?.to_state;
+                    if (passageDoorState && !/\b(?:door|gate|tür|tor)\b[^.!?]{0,80}\b(?:locks?\s+again|locked|remains?\s+unlocked|verriegelt|verschlossen|unverschlossen|abgeschlossen)\b/i.test(confirmedNarrative)) {
+                        const note = passageDoorState === 'locked'
+                            ? worldOutputLanguage(canonicalWorld) === 'en'
+                                ? 'The door closes behind the travellers and locks again.'
+                                : 'Die Tür schließt sich hinter den Durchgehenden und verriegelt wieder.'
+                            : worldOutputLanguage(canonicalWorld) === 'en'
+                                ? 'The door closes behind the travellers and remains unlocked.'
+                                : 'Die Tür schließt sich hinter den Durchgehenden und bleibt unverschlossen.';
+                        const marker = confirmedNarrative.search(/\n(?:\[MEMORY\]|<details\b)/i);
+                        confirmedNarrative = marker < 0 ? `${confirmedNarrative}\n\n${note}`
+                            : `${confirmedNarrative.slice(0, marker)}\n\n${note}${confirmedNarrative.slice(marker)}`;
+                    }
                     if (worldNarrativeClaimsEmptyAnswer(confirmedNarrative, turnPreflight?.intent)) {
                         receiptValidationFeedback = [{ type: 'narrative',
                             reason: 'empty_claimed_npc_answer',
@@ -38136,6 +38813,16 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                     const audit = { turn: Number(prepared.session.turnCount) || 1,
                         protocol: draft.protocol, actions: [...linked.outcomes].map(([action_id, outcome]) =>
                             ({ action_id, outcome })), accepted: confirmedEvents.length,
+                        actionExecution: {
+                            status: [...linked.outcomes.values()].every(outcome => outcome === 'succeeded')
+                                ? 'succeeded' : [...linked.outcomes.values()].some(outcome =>
+                                    outcome === 'succeeded') ? 'partial'
+                                    : [...linked.outcomes.values()].includes('unresolved')
+                                        ? 'unresolved' : 'failed_or_blocked',
+                            outcomes: Object.fromEntries(linked.outcomes),
+                            intentValidation: turnCallAudit.resolvedIntentValidation || null,
+                            intentRepair: turnCallAudit.resolvedIntentRepair || null
+                        },
                         informational: 0, rejected: linked.actionFailures || [],
                         world_state_version: nextVersion,
                         cast_checksum_match: true, dirtyKeys: [...working.dirtySet],
@@ -38177,7 +38864,8 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                                     prepared.session.worldClock?.absoluteMinutes || 0 },
                                 world_state_version: nextVersion }))].slice(-1200);
                     });
-                    if (!serverBoundTimeAdvanced) working.writeTime('turnCount', field => {
+                    if (!serverBoundTimeAdvanced && !resolvedIntentSafeFallback)
+                        working.writeTime('turnCount', field => {
                         field.value = Math.max(1, Number(field.value) || 1) + 1;
                     });
                     working.writeSession('lastTurnAudit', field => { field.value = audit; });
@@ -38927,6 +39615,10 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                     repairBody.messages[0].content += `\nNPC DIALOGUE CORRECTION: ${JSON.stringify(receiptValidationFeedback.filter(item => item.reason === 'missing_npc_reaction').map(item => item.detail))} is present and addressed. The previous draft only recorded the player's turn or an unsupported answer status. In the linked response, include that NPC's actual quoted reply with speaker, present listeners and a verbatim quote in the same paragraph; or describe a specific visible nonverbal reason for no answer and do not mark the question answered. Do not invent a physical effect or force a positive reply.`;
                 }
                 if (repairingScene && receiptValidationFeedback.some(item =>
+                    item.reason === 'missing_npc_travel_decision')) {
+                    repairBody.messages[0].content += '\nNPC TRAVEL DECISION: The addressed NPC must visibly agree or refuse in their own quoted response. An invitation alone cannot move them. Keep independently valid player actions; do not invent agreement.';
+                }
+                if (repairingScene && receiptValidationFeedback.some(item =>
                     item.reason === 'empty_claimed_npc_answer')) {
                     repairBody.messages[0].content += '\nINCOMPLETE NPC ANSWER: The final visible response ended by saying the NPC answers, without any words from that NPC. Keep all verified world effects and action coverage. Give the present NPC actual quoted words with a matching speech entry, or explicitly describe silence/refusal without claiming an answer. Do not invent an additional physical action.';
                 }
@@ -39319,7 +40011,7 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                     const replyBody = { model: modelId, stream: false, max_tokens: 700,
                         temperature: 0.25, response_format: { type: 'json_schema',
                             json_schema: { name: 'world_dialogue_reply_v1', schema: replySchema } },
-                        messages: [{ role: 'system', content: `Write brief, distinct in-character replies to the player's entire latest message. Return only JSON matching the schema. Reply for each named NPC who is present. Use each NPC's own knowledge and recent witnessed conversation. If the NPC cannot know a fact, express uncertainty in their words. Do not invent a completed movement, physical action, item change, or new world object. No narration, event fields or status fields.` },
+                        messages: [{ role: 'system', content: `Write brief, distinct in-character replies to the player's entire latest message. ${worldOutputLanguageInstruction(world)} NPC dialogue follows the configured output language even when character definitions and goals use another language; preserve proper names and explicitly authored language traits. Return only JSON matching the schema. Reply for each named NPC who is present. Use each NPC's own knowledge and recent witnessed conversation. If the NPC cannot know a fact, express uncertainty in their words. Do not invent a completed movement, physical action, item change, or new world object. No narration, event fields or status fields.` },
                             { role: 'user', content: JSON.stringify({ playerInput: latestActionText,
                                 location: receiptView.locations?.find(item => item.id === sess.playerLocation),
                                 knownLocations: (receiptView.locations || []).map(item => ({
@@ -39346,7 +40038,9 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
             const language = worldOutputLanguage(world);
             const paragraphs = addressed.map(npc => {
                 const quote = String(replies.find(item => item.npc_id === npc.id)?.quote || '').trim();
-                return quote ? { text: `${npc.name} sagt: „${quote}“`,
+                const speechVerb = { de: 'sagt', en: 'says', fr: 'dit', es: 'dice' }[language] || 'says';
+                const markedQuote = language === 'de' ? `„${quote}“` : `“${quote}”`;
+                return quote ? { text: `${npc.name} ${speechVerb}: ${markedQuote}`,
                     speech: [{ speaker: npc.id, listeners: ['player'], quote }] }
                     : { text: language === 'de'
                         ? `${npc.name} blickt dich einen Moment lang an und antwortet nicht.`
@@ -39364,14 +40058,21 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
             const safeDraft = { protocol: 'scene_draft_v3', actions: sourceSteps.map((step, index) => {
                 const kind = ['travel', 'speech', 'question', 'observation', 'wait', 'gesture']
                     .includes(step.kind) ? step.kind : 'physical';
+                const targetName = (receiptView.entities || []).find(entity =>
+                    entity.id === step.target_id)?.name || '';
+                const unresolvedText = kind === 'travel'
+                    ? language === 'de' ? 'Du bleibst an deinem bisherigen Ort.'
+                        : 'You remain where you are.'
+                    : targetName ? language === 'de' ? `${targetName} bleibt unverändert.`
+                        : `${targetName} remains unchanged.`
+                        : language === 'de' ? 'Daraus ergibt sich hier keine sichtbare Veränderung.'
+                            : 'Nothing visibly changes here.';
                 const response = addressed.length && index === replyStep
-                    ? paragraphs : [{ text: language === 'de'
-                        ? 'Für diesen Teil der Handlung ist kein überprüfbares Ergebnis bestätigt.'
-                        : 'No verifiable result is confirmed for this part of the action.' }];
+                    ? paragraphs : [{ text: unresolvedText }];
                 return { request: step.source_quote, kind,
                     status: index === replyStep && addressed.length
                         ? replies.length ? 'answered' : 'resolved'
-                        : kind === 'travel' ? 'blocked' : 'attempted',
+                        : 'needs_clarification',
                     response, effects: [] };
             }) };
             const candidate = await commitReceiptCandidate(safeDraft, 'safe_world_fallback');
@@ -39940,7 +40641,7 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                         ? ' The model did not record any response to your request. Your instruction is valid; no part of this draft was applied. Reroll to try again.'
                     : verificationReason === 'uncommitted_player_action'
                         ? doorAttempt?.reason === 'sealed_route'
-                            ? ` The key cannot open the door to ${doorAttempt.targetName} while that route is separately sealed (${doorAttempt.detail}).`
+                            ? ` The route to ${doorAttempt.targetName} remains blocked (${doorAttempt.detail}); do not claim a passage.`
                             : doorAttempt?.reason === 'required_item'
                                 ? ` Opening the door to ${doorAttempt.targetName} requires ${doorAttempt.requiredItem} in this timeline's inventory.`
                                 : ' The model described a completed physical action without a matching verified player action. The described change was not applied.'
@@ -39968,6 +40669,7 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
 
         // Successful turn: Increment world time ("continue" extends the same moment — no time passes)
         if (command !== "init" && command !== "look" && command !== "continue"
+            && !resolvedIntentSafeFallback
             && (!isReroll || restoredRerollSnapshot)
             && (!frozenReceiptApplied || committedMovement || committedOutfit || fallbackWaitApplied)) {
             if (!sess.turnCount) sess.turnCount = 1;
@@ -40372,6 +41074,9 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                     proposal: debugLastProposal, receipt: null,
                     failures: linkedTurnFailures, repairs: linkedRepairResults,
                     intentValidation: turnCallAudit?.resolvedIntentValidation || null,
+                    turnPreflight,
+                    npcTravelComposeAttempts: turnCallAudit?.npcTravelComposeAttempts || [],
+                    npcTravelDecision: turnCallAudit?.npcTravelDecision || null,
                     error: err?.message || String(err), calls: turnCallDetails,
                     metrics: turnCallAudit?.metrics,
                     durationMs: Date.now() - worldTurnStartedAt
@@ -40413,7 +41118,8 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
             const target = world.locations.find(location => location.id === committedMovement.destinationId);
             const movement = target ? movePlayerAlongWorldPath(world, sess, target, {
                 showTravelToast: false, companionIds: committedMovement.companionIds || [],
-                relockLastDoor: committedMovement.relockLastDoor === true }) : null;
+                relockLastDoor: committedMovement.relockLastDoor === true,
+                playerInput: submittedInput || userInput }) : null;
             if (movement?.ok && movement.moved) {
                 movementPreserved = true;
                 if (normalizeWorldGameRules(world).modules.livingWorld) {
@@ -41155,6 +41861,7 @@ function rollForScenePopulation(locationId, persist = true) {
     // 2. Get NPCs that are "eligible" to be in this room
     const availableNPCs = world.entities.filter(ent => {
         if (ent.type !== 'npc') return false;
+        if (ent.id === sess.playerEntityId) return false;
         if (!worldNpcAccess(worldForSession(world, sess), ent.id, locationId, sess).ok) return false;
         if (!isVisibleToSession(ent, sess)) return false; // other timeline's NPC
         const entState = sess.entityStates[ent.id];
@@ -41222,7 +41929,7 @@ function isVisibleToSession(item, sess) {
     return !item.sessionOrigin || (!!sess && item.sessionOrigin === sess.id);
 }
 function sessionNpcs(world, sess) {
-    return (world.entities || []).filter(e => e.type === 'npc' && isVisibleToSession(e, sess));
+    return (world.entities || []).filter(e => e.type === 'npc' && e.id !== sess?.playerEntityId && isVisibleToSession(e, sess));
 }
 
 function worldNpcMovementNarration(world, beforeSession, afterSession) {
@@ -41284,7 +41991,8 @@ function worldForSession(world, sess) {
     return {
         ...world,
         locations: sessionLocations(world, sess),
-        entities: (world.entities || []).filter(entity => isVisibleToSession(entity, sess))
+        entities: (world.entities || []).filter(entity => isVisibleToSession(entity, sess)
+            && entity.id !== sess?.playerEntityId)
     };
 }
 
@@ -41380,7 +42088,7 @@ function resolveNpcId(world, llmNpcId, sess = null) {
     if (!llmNpcId) return null;
     const rawQuery = String(llmNpcId).trim().toLowerCase();
     const query = normalizedNpcNameParts(llmNpcId).clean;
-    const pool = (sess ? world.entities.filter(e => isVisibleToSession(e, sess)) : world.entities)
+    const pool = (sess ? world.entities.filter(e => isVisibleToSession(e, sess) && e.id !== sess.playerEntityId) : world.entities)
         .filter(e => e.type === 'npc');
 
     // 1. Direct ID match
@@ -41968,7 +42676,7 @@ function processStructuredActions(args) {
                 return;
             }
             const locState = sess.locationStates[location.id] || {
-                conditions: [], controlFactionId: '', danger: 0, prosperity: 50, resources: {}
+                conditions: [], controlFactionId: '', resources: {}
             };
             const makeCondition = value => {
                 const item = typeof value === 'string' ? { label: value } : (value || {});
@@ -42000,8 +42708,6 @@ function processStructuredActions(args) {
                 const faction = sess.factions.find(item => item.id.toLowerCase() === query || item.name.toLowerCase() === query);
                 locState.controlFactionId = faction?.id || '';
             }
-            if (update.danger_change !== undefined) locState.danger = livingClamp(locState.danger + Number(update.danger_change || 0), 0, 100);
-            if (update.prosperity_change !== undefined) locState.prosperity = livingClamp(locState.prosperity + Number(update.prosperity_change || 0), 0, 100);
             if (update.resource_changes && typeof update.resource_changes === 'object') {
                 Object.entries(update.resource_changes).forEach(([key, change]) => {
                     locState.resources[String(key).slice(0, 80)] = livingClamp((locState.resources[key] || 0) + Number(change || 0), 0, 999999);
@@ -43096,7 +43802,7 @@ function getWorldTravelLeg(world, fromId, toId, session = null, npcId = '', opti
         ? [from.exits?.[options.exitIndex]].filter(Boolean) : from.exits || [];
     const exit = candidates.filter(candidate => {
         const target = resolveWorldExitTarget(world, candidate);
-        if (target?.id !== to.id || !worldExitRequirement(session, candidate, from.id, npcId).ok) return false;
+        if (target?.id !== to.id || !worldExitRequirement(session, candidate, from.id, npcId, world).ok) return false;
         if (String(candidate?.cost || '').trim()) return false;
         if (candidate?.fare) {
             const fare = candidate.fare;
@@ -43152,9 +43858,10 @@ function getWorldPathTravelTime(world, path, session = null, npcId = '') {
 
 function applyPlayerTravelDoorStates(world, sess, path, options = {}) {
     const changes = [];
+    const afterPassage = [];
     const relockRequested = options.relockLastDoor === true;
     let relocked = false;
-    if (!Array.isArray(path) || path.length < 2) return { changes, relockRequested, relocked };
+    if (!Array.isArray(path) || path.length < 2) return { changes, afterPassage, relockRequested, relocked };
     if (!isPlainObject(sess.unlockedExits)) sess.unlockedExits = {};
     for (let index = 1; index < path.length; index++) {
         const from = getLocationRef(world, path[index - 1]);
@@ -43162,26 +43869,33 @@ function applyPlayerTravelDoorStates(world, sess, path, options = {}) {
         if (!from || !to) continue;
         const candidates = (from.exits || []).filter(exit =>
             resolveWorldExitTarget(world, exit)?.id === to.id
-            && worldExitRequirement(sess, exit, from.id).ok);
+            && worldExitRequirement(sess, exit, from.id, '', world).ok);
         const exit = index === 1 && options.exit && candidates.includes(options.exit)
             ? options.exit : candidates.sort((a, b) =>
                 (Number(a?.travelTime) || 0) - (Number(b?.travelTime) || 0))[0];
-        if (!exit || typeof exit !== 'object' || !worldPlayerHoldsExitItem(sess, exit)) continue;
-        // A carried key opens the traversed door. The matching reverse edge
-        // describes the same physical door, so both directions share its state.
+        if (!exit || typeof exit !== 'object'
+            || !worldExitPhysicalDoor(exit) && !worldExitLegacySealed(sess, exit, world)) continue;
+        // A confirmed passage with the carried key opens the shared door.
         const keys = worldExitDoorKeys(world, from, to, exit);
+        const wasLocked = keys.some(key => ['locked', 'sealed'].includes(sess.unlockedExits[key]))
+            || keys.every(key => sess.unlockedExits[key] === undefined)
+                && (['locked', 'sealed'].includes(exit.doorInitialState)
+                    || worldExitLegacySealed(sess, exit, world)
+                    || !exit.doorInitialState
+                    && (['locked', 'sealed'].includes(exit.lockState) || !!exit.requiredItem));
         const fullyUnlocked = keys.every(key => sess.unlockedExits[key] === true);
         if (!fullyUnlocked) {
             keys.forEach(key => { sess.unlockedExits[key] = true; });
             changes.push({ action: 'unlocked', from_location_id: from.id, to_location_id: to.id });
         }
-        if (relockRequested && index === path.length - 1) {
-            keys.forEach(key => { delete sess.unlockedExits[key]; });
-            changes.push({ action: 'relocked', from_location_id: from.id, to_location_id: to.id });
-            relocked = true;
-        }
+        if (wasLocked || relockRequested && index === path.length - 1
+            && exit.lockable === true && worldPlayerHoldsExitItem(sess, exit))
+            afterPassage.push({ keys, state: relockRequested ? 'locked'
+                : index === path.length - 1
+                    ? worldDoorPassagePreference(options.playerInput || options.input) : 'locked',
+                from_location_id: from.id, to_location_id: to.id });
     }
-    return { changes, relockRequested, relocked };
+    return { changes, afterPassage, relockRequested, relocked };
 }
 
 function movePlayerAlongWorldPath(world, sess, targetLocation, options = {}) {
@@ -43207,7 +43921,7 @@ function movePlayerAlongWorldPath(world, sess, targetLocation, options = {}) {
             path: [] };
     }
     if (selectedExit) {
-        const requirement = worldExitRequirement(sess, chosenExit, origin.id);
+        const requirement = worldExitRequirement(sess, chosenExit, origin.id, '', travelWorld);
         if (!requirement.ok) return { ok: false, moved: false,
             reason: requirement.reason, requiredItem: requirement.requiredItem,
             allowCheckUnlock: requirement.allowCheckUnlock, path: [] };
@@ -43230,10 +43944,10 @@ function movePlayerAlongWorldPath(world, sess, targetLocation, options = {}) {
             const from = getLocationRef(travelWorld, guardedPath[index]);
             const exit = (from?.exits || []).find(exit =>
                 resolveWorldExitTarget(travelWorld, exit)?.id === id
-                && !worldExitRequirement(sess, exit, from.id).ok);
+                && !worldExitRequirement(sess, exit, from.id, '', travelWorld).ok);
             return exit ? { exit, fromId: from.id } : null;
         }).find(Boolean);
-        const requirement = worldExitRequirement(sess, blockingExit?.exit, blockingExit?.fromId);
+        const requirement = worldExitRequirement(sess, blockingExit?.exit, blockingExit?.fromId, '', travelWorld);
         return { ok: false, moved: false, reason: requirement.ok ? 'unreachable' : requirement.reason,
             requiredItem: requirement.requiredItem, allowCheckUnlock: requirement.allowCheckUnlock, path: [] };
     }
@@ -43284,9 +43998,7 @@ function movePlayerAlongWorldPath(world, sess, targetLocation, options = {}) {
             const npcState = sess.entityStates?.[npc.id];
             return (npcState?.followingPlayer === true || explicitCompanions.includes(npc.id))
                 && npcState.location === previousLocation
-                && !npcState.journey && isNpcActive(npcState)
-                && (explicitCompanions.includes(npc.id)
-                    || path.slice(1).every(id => worldNpcAccess(travelWorld, npc.id, id, sess).ok));
+                && !npcState.journey && isNpcActive(npcState);
         }).map(npc => npc.id);
     const transactions = [...fareTotals].map(([resourceId, amount]) => [resourceId, amount,
         JSON.stringify([world.id, sess.id, sess.turnCount || 1, previousLocation,
@@ -43316,6 +44028,14 @@ function movePlayerAlongWorldPath(world, sess, targetLocation, options = {}) {
         npcState.currentActivity = 'Travelling with the player.';
         npcState.pinnedUntilTurn = Math.max(Number(npcState.pinnedUntilTurn) || 0, (sess.turnCount || 1) + 6);
     });
+    for (const door of doorState.afterPassage) {
+        const state = door.state === 'open' ? true : door.state;
+        door.keys.forEach(key => { sess.unlockedExits[key] = state; });
+        doorState.changes.push({ action: state === true ? 'left_open'
+            : state === 'closed' ? 'left_unlocked' : 'relocked',
+            from_location_id: door.from_location_id, to_location_id: door.to_location_id });
+        if (state === 'locked') doorState.relocked = true;
+    }
     if (travelMinutes > 0) {
         sess.bonusTimeMinutes = (sess.bonusTimeMinutes || 0) + travelMinutes;
         if (options.showTravelToast !== false) showToast(`🕒 Travel time: +${travelMinutes}m`, 'info');
@@ -43377,7 +44097,7 @@ function normalizeShopStock(raw, index) {
         item,
         price,
         // The rate this good settles at when nothing is pressing on it, so
-        // scarcity drift oscillates around the author's figure.
+        // Keep the historical base price for save compatibility; current prices stay authored.
         basePrice: livingClamp(raw?.basePrice == null ? price : raw.basePrice, 0, 999999),
         quantity: livingClamp(raw?.quantity == null ? 1 : raw.quantity, 0, 999999),
         maxQuantity: livingClamp(raw?.maxQuantity == null ? Math.max(1, Number(raw?.quantity) || 1) : raw.maxQuantity, 0, 999999),
@@ -43663,12 +44383,10 @@ function syncRelationshipsWithWorld(world, sess) {
 // nothing is written onto a location that says nothing about itself.
 function authoredLocationState(location) {
     if (!location) return null;
-    const hasDanger = location.danger != null && location.danger !== '';
-    const hasProsperity = location.prosperity != null && location.prosperity !== '';
     const conditions = (Array.isArray(location.conditions) ? location.conditions : [])
         .map(entry => String(typeof entry === 'string' ? entry : entry?.label || '').trim())
         .filter(Boolean).slice(0, 20);
-    if (!hasDanger && !hasProsperity && !conditions.length) return null;
+    if (!conditions.length) return null;
     return {
         conditions: conditions.map((label, index) => ({
             id: livingId('condition', `${location.id}_${label || index}`),
@@ -43676,8 +44394,6 @@ function authoredLocationState(location) {
             expiresTurn: null            // authored conditions stand until play changes them
         })),
         controlFactionId: '',
-        danger: livingClamp(hasDanger ? location.danger : 0, 0, 100),
-        prosperity: livingClamp(hasProsperity ? location.prosperity : 50, 0, 100),
         resources: {}
     };
 }
@@ -43692,7 +44408,7 @@ function seedLocationStatesFromWorld(world) {
     readWorldFactions(world).forEach(faction => {
         faction.territory.forEach(locId => {
             const state = states[locId] || (states[locId] = {
-                conditions: [], controlFactionId: '', danger: 0, prosperity: 50, resources: {}
+                conditions: [], controlFactionId: '', resources: {}
             });
             if (!state.controlFactionId) state.controlFactionId = faction.id;
         });
@@ -43702,8 +44418,7 @@ function seedLocationStatesFromWorld(world) {
 
 /**
  * Bring a running timeline up to date with places described after it began.
- * A location the timeline already tracks is left alone — its danger is the
- * story of what has happened there, not a figure the editor may reset.
+ * A location the timeline already tracks is left alone.
  */
 function syncLocationStatesWithWorld(world, sess) {
     if (!sess) return 0;
@@ -43737,6 +44452,8 @@ function normalizeWorldSandboxConfig(world) {
     const raw = isPlainObject(world.sandboxConfig) ? world.sandboxConfig : {};
     world.sandboxConfig = {
         enabled: raw.enabled === true,
+        // Existing worlds retain their prior door behavior until an author opts out.
+        doorAccess: raw.doorAccess !== false,
         scale: ['local', 'regional', 'kingdom', 'continent'].includes(raw.scale) ? raw.scale : 'regional',
         calendar: String(raw.calendar || 'Four seasonal quarters').slice(0, 120),
         seasonDays: livingClamp(raw.seasonDays == null ? 30 : raw.seasonDays, 1, 365),
@@ -43825,15 +44542,13 @@ function seedWorldSocietyState(world) {
             || settlementTypes.has(String(location.mapType || '').toLowerCase())
                 && /(village|town|city|keep|castle|port|harbor|market|camp|fort|hold|court|abbey|farm|manor)/i.test(`${location.name} ${location.region || ''}`);
         if (!isSettlement) return;
-        const prosperity = livingClamp(location.prosperity == null ? 50 : location.prosperity, 0, 100);
-        const danger = livingClamp(location.danger == null ? 20 : location.danger, 0, 100);
         settlements[location.id] = {
             name: location.name,
             population: livingClamp(location.population == null ? ({ local: 120, regional: 500, kingdom: 1800, continent: 5000 }[config.scale] || 500) : location.population, 1, 10000000),
             food: livingClamp(location.food == null ? 60 : location.food, 0, 100),
-            wealth: prosperity,
-            security: livingClamp(100 - danger, 0, 100),
-            unrest: livingClamp(location.unrest || Math.round(danger / 3), 0, 100),
+            wealth: livingClamp(location.wealth ?? 50, 0, 100),
+            security: livingClamp(location.security ?? 50, 0, 100),
+            unrest: livingClamp(location.unrest ?? 10, 0, 100),
             growth: 0,
             controlFactionId: String(location.controlFactionId || '')
         };
@@ -43909,8 +44624,6 @@ function normalizeAuthoredWorld(world) {
         if (location.visuals.backgroundAssetId && !validMediaIds.has(location.visuals.backgroundAssetId)) {
             location.visuals.backgroundAssetId = '';
         }
-        if (location.danger != null && location.danger !== '') location.danger = livingClamp(location.danger, 0, 100);
-        if (location.prosperity != null && location.prosperity !== '') location.prosperity = livingClamp(location.prosperity, 0, 100);
         if (location.conditions !== undefined) {
             const conditions = (Array.isArray(location.conditions) ? location.conditions : [])
                 .map(entry => String(typeof entry === 'string' ? entry : entry?.label || '').trim())
@@ -44224,8 +44937,6 @@ function normalizeLivingWorldState(world, sess) {
         sess.locationStates[currentLocation.id] = {
             conditions: [],
             controlFactionId: '',
-            danger: 0,
-            prosperity: 50,
             resources: {}
         };
     }
@@ -44281,8 +44992,9 @@ function normalizeLivingWorldState(world, sess) {
             };
         });
         state.controlFactionId = state.controlFactionId ? String(state.controlFactionId).slice(0, 80) : '';
-        state.danger = livingClamp(state.danger == null ? 0 : state.danger, 0, 100);
-        state.prosperity = livingClamp(state.prosperity == null ? 50 : state.prosperity, 0, 100);
+        // Historical location metrics are no longer part of the active timeline.
+        delete state.danger;
+        delete state.prosperity;
         if (!state.resources || typeof state.resources !== 'object' || Array.isArray(state.resources)) state.resources = {};
         Object.keys(state.resources).forEach(key => {
             state.resources[key] = livingClamp(state.resources[key], 0, 999999);
@@ -44398,7 +45110,7 @@ function normalizeLivingWorldState(world, sess) {
         // an NPC. It becomes timeline state once and is then free to evolve.
         const authoredGoal = String(npc.goal || npc.agenda || '').trim();
         if (!entState.goal && authoredGoal) {
-            entState.goal = authoredGoal.slice(0, 200);
+            entState.goal = authoredGoal;
             entState.goalProgress = 0;
             entState.goalDifficulty = livingClamp(npc.goalDifficulty == null ? 50 : npc.goalDifficulty, 0, 100);
             entState.goalAutonomy = ['paused', 'low', 'medium', 'high'].includes(npc.goalAutonomy)
@@ -44478,8 +45190,76 @@ function stableWorldRoll(seed) {
 
 function getTimelinePersona(sess) {
     if (isPlainObject(sess?.personaSnapshot)) return sess.personaSnapshot;
+    if (sess?.playerEntityId) {
+        const world = state.worlds.find(item => item.id === state.activeWorldId);
+        const person = (world?.entities || []).find(item => item.id === sess.playerEntityId && item.type === 'npc');
+        if (person) return worldPersonPersona(person);
+    }
     const selectedId = sess?.personaId !== undefined ? sess.personaId : state.activePersonaId;
     return state.personas.find(persona => persona.id === selectedId) || null;
+}
+
+function worldPersonPersona(person) {
+    return normalizePersona({
+        id: `world_${person.id}`, name: person.name,
+        text: [person.persona, person.backstory, person.background].filter(Boolean).join('\n'),
+        appearance: person.description || person.appearance || '',
+        publicIdentity: person.publicIdentity || person.role || '',
+        reputation: person.reputation || ''
+    });
+}
+
+function adoptWorldPerson(world, sess, person) {
+    if (!person || person.type !== 'npc' || person.playable !== true) throw new Error('That world character is not playable.');
+    sess.playerEntityId = person.id;
+    sess.personaId = '';
+    sess.originId = '';
+    sess.playerLocation = getLocationRef(world, person.startLocation || person.homeLocation)?.id
+        || world.startLocationId || world.locations?.[0]?.id || '';
+    const relationships = readWorldRelationships(world).filter(item => item.a === person.id || item.b === person.id);
+    const related = relationships.map(item => {
+        const otherId = item.a === person.id ? item.b : item.a;
+        const other = (world.entities || []).find(entity => entity.id === otherId && entity.type === 'npc');
+        if (!other) return null;
+        const entityState = sess.entityStates?.[other.id] || (sess.entityStates[other.id] = { location: other.startLocation || sess.playerLocation, observations: [] });
+        entityState.relationshipToPlayer = item.label || item.reason || '';
+        entityState.disposition = livingClamp(50 + Number(item.score || 0) / 2, 0, 100);
+        return { npcId: other.id, label: item.label || item.reason || '' };
+    }).filter(Boolean);
+    sess.playerIdentity = {
+        personaName: person.name || '', role: person.role || '',
+        publicIdentity: person.publicIdentity || person.role || '',
+        reputation: person.reputation || '', socialRank: person.socialRank || '',
+        homeLocationId: getLocationRef(world, person.homeLocation)?.id || '',
+        householdId: person.householdId || '', groupIds: [...(person.groupIds || [])],
+        factionId: person.factionId || '', factionIds: [...(person.factionIds || [])],
+        legalStatus: person.legalStatus || '', holdings: [...(person.holdings || [])],
+        privileges: [...(person.privileges || [])], obligations: [...(person.obligations || [])],
+        skills: [...(person.skills || [])], perks: [...(person.perks || [])], flaws: [...(person.flaws || [])],
+        goal: person.goal || '', agenda: person.agenda || '',
+        authoredRelationships: related,
+        capabilityRanks: safeJsonClone(person.capabilityRanks || {})
+    };
+    sess.inventory = [...(person.inventory || [])];
+    sess.outfit = person.outfit || '';
+    sess.currentOutfit = person.outfit || '';
+    sess.factions = seedFactionsFromWorld(world);
+    if (person.factionId && Number.isFinite(Number(person.factionReputation))) {
+        const faction = sess.factions.find(item => item.id === person.factionId);
+        if (faction) faction.reputation = livingClamp(Number(person.factionReputation), -100, 100);
+    }
+    if (person.factionId && person.legalStatus) {
+        sess.legalStanding = isPlainObject(sess.legalStanding) ? sess.legalStanding : {};
+        sess.legalStanding[person.factionId] = {
+            status: person.legalStatus,
+            heat: /outlaw|wanted|criminal/i.test(person.legalStatus) ? 55 : 0,
+            crimes: [], lastChangedTurn: 0
+        };
+    }
+    Object.entries(person.statOverrides || {}).forEach(([id, value]) => {
+        if (Object.prototype.hasOwnProperty.call(sess.playerStats || {}, id)) sess.playerStats[id] = value;
+    });
+    sess.personaSnapshot = worldPersonPersona(person);
 }
 
 function lifeSeedSlug(value) {
@@ -44495,16 +45275,17 @@ function chooseTimelineHome(world, sourceText) {
         /house|home|apartment|flat|manor|estate|farm|cottage|quarters|keep|castle|palace|hall|residence/i
             .test(`${location.name || ''} ${location.description || ''}`)
         && !/school|store|shop|office|hospital|clinic|station|classroom/i.test(location.name || ''));
-    const pool = homes;
     const wantsWealth = /\b(rich|wealthy|affluent|upper[- ]class|privileged|luxury|estate)\b/i.test(text);
     const wantsStruggle = /\b(poor|working[- ]class|struggling|broke|tenement|peasant)\b/i.test(text);
-    return [...pool].sort((a, b) => {
-        const left = Number(a.prosperity == null ? 50 : a.prosperity);
-        const right = Number(b.prosperity == null ? 50 : b.prosperity);
-        if (wantsWealth) return right - left;
-        if (wantsStruggle) return left - right;
-        return stableWorldRoll(`${world.id}|home|${a.id}`) - stableWorldRoll(`${world.id}|home|${b.id}`);
-    })[0] || null;
+    const described = homes.filter(location => {
+        const description = String(location.description || '');
+        return wantsWealth ? /\b(affluent|wealthy|rich|luxury|estate)\b/i.test(description)
+            : wantsStruggle ? /\b(modest|poor|working[- ]class|tenement)\b/i.test(description)
+            : false;
+    });
+    const candidates = described.length ? described : homes;
+    return [...candidates].sort((a, b) =>
+        stableWorldRoll(`${world.id}|home|${a.id}`) - stableWorldRoll(`${world.id}|home|${b.id}`))[0] || null;
 }
 
 function authoredStartingRelationshipSeeds(world, origin) {
@@ -44633,7 +45414,7 @@ function fallbackTimelineLifePlan(world, sess, persona, origin) {
 async function requestTimelineLifePlan(world, sess, persona, origin) {
     if (!hasApiCredentials()) throw new Error('No configured model credentials');
     const locations = (world.locations || []).slice(0, 350).map(location =>
-        `${location.id} | ${location.name} | ${location.region || '-'} | ${location.mapType || '-'} | prosperity ${location.prosperity ?? 50}`).join('\n');
+        `${location.id} | ${location.name} | ${location.region || '-'} | ${location.mapType || '-'}`).join('\n');
     const people = (world.entities || []).filter(entity => entity.type === 'npc' && !entity.sessionOrigin).slice(0, 240).map(entity =>
         `${entity.id} | ${entity.name} | ${String(entity.description || '').slice(0, 100)} | home ${entity.homeLocation || '-'} | at ${entity.startLocation || '-'}`).join('\n');
     const authoredRelationships = authoredStartingRelationshipSeeds(world, origin);
@@ -44956,12 +45737,11 @@ function runSocietySimulationTick(world, sess, turn) {
     let changed = 0;
     const seasonPressure = { Spring: 1, Summer: 2, Autumn: 4, Winter: -5 }[society.season] || 0;
     Object.entries(society.settlements).forEach(([locationId, settlement]) => {
-        const locationState = sess.locationStates?.[locationId];
         const contested = sess.factions.filter(faction => faction.territory?.includes(locationId)).length > 1;
         const harvestRoll = stableWorldRoll(`${world.id}|${sess.id}|settlement|${locationId}|${turn}`);
         const foodDelta = config.seasons && turn % 3 === 0
             ? seasonPressure + (harvestRoll > .82 ? 3 : harvestRoll < .12 ? -4 : 0) : 0;
-        const securityDelta = contested ? -2 : (locationState?.danger > 65 ? -1 : locationState?.danger < 25 ? 1 : 0);
+        const securityDelta = contested ? -2 : 0;
         const wealthDelta = settlement.food < 25 ? -2 : settlement.security > 65 && settlement.food > 55 ? 1 : 0;
         const unrestDelta = settlement.food < 25 || settlement.security < 25 ? 2
             : settlement.food > 55 && settlement.security > 55 ? -1 : 0;
@@ -44977,10 +45757,6 @@ function runSocietySimulationTick(world, sess, turn) {
             const before = settlement.population;
             settlement.population = livingClamp(Math.round(before * (1 + settlement.growth / 10000)), 1, 10000000);
             if (settlement.population !== before) changed++;
-        }
-        if (locationState) {
-            locationState.prosperity = livingClamp(Math.round((locationState.prosperity * 3 + settlement.wealth) / 4), 0, 100);
-            locationState.danger = livingClamp(Math.round((locationState.danger * 3 + (100 - settlement.security)) / 4), 0, 100);
         }
     });
 
@@ -45242,91 +46018,6 @@ function spreadWorldKnowledge(world, npcIndex, sess, turn) {
 // Standing conditions mostly mean trouble, but not always — a harvest festival
 // is a condition too. Unrecognized labels are treated as mild disruption, which
 // is the safer default for something the narrative bothered to mark.
-const CALMING_CONDITION = /\b(festival|feast|harvest|peace|celebration|blessing|blessed|consecrated|garrison|reinforced|repaired|rebuilt|market\s?day|prosper\w*|bountiful|sanctuary|amnesty)\b/i;
-const HARMFUL_CONDITION = /\b(fire|burning|siege|besieged|plague|pestilence|famine|starv\w*|flood|riot|curfew|raid\w*|quarantine|blockade|haunt\w*|cursed|collapse|infest\w*|blight|war|unrest|lawless|ambush|bandit|occupied)\b/i;
-
-function conditionPressure(label) {
-    const text = String(label || '');
-    if (CALMING_CONDITION.test(text)) return -12;
-    // A siege or a plague should make a place properly dangerous on its own;
-    // two such conditions together should make it dire.
-    if (HARMFUL_CONDITION.test(text)) return 30;
-    return 10;
-}
-
-// Where a place is being pulled, before reversion. Positive = toward danger.
-function locationPressure(world, sess, locationId, locState) {
-    let pressure = 0;
-    (locState.conditions || []).forEach(condition => { pressure += conditionPressure(condition.label); });
-
-    const factions = Array.isArray(sess.factions) ? sess.factions : [];
-    const claimants = factions.filter(faction =>
-        !['defeated', 'disbanded'].includes(faction.status)
-        && Array.isArray(faction.territory) && faction.territory.includes(locationId));
-    // Two powers pulling at the same ground is the definition of a dangerous
-    // place, whatever either of them intends.
-    if (claimants.length > 1) pressure += 8 + (claimants.length - 1) * 4;
-
-    const holder = factions.find(faction => faction.id === locState.controlFactionId);
-    if (holder && !['defeated', 'disbanded'].includes(holder.status)) {
-        // Firm control settles a place; a weakened or waning holder invites trouble.
-        if (holder.status === 'weakened') pressure += 10;
-        else if (holder.influence >= 60) pressure -= 8;
-        else if (holder.influence <= 30) pressure += 6;
-    } else if (locState.controlFactionId) {
-        pressure += 6;   // whoever held this is gone
-    }
-    return pressure;
-}
-
-// Danger and prosperity ease toward what the world justifies, one step a tick.
-function driftLocationStates(world, sess, turn, npcIndex) {
-    const occupancy = npcIndex || buildNpcLocationIndex(world, sess);
-    let changed = 0;
-    Object.entries(sess.locationStates || {}).forEach(([locationId, locState]) => {
-        const pressure = locationPressure(world, sess, locationId, locState);
-        // Whole numbers, so a settled place rests instead of oscillating around
-        // a fractional target forever.
-        const dangerTarget = Math.round(livingClamp(pressure, 0, 100));
-        const prosperityTarget = Math.round(livingClamp(50 - pressure * 0.8, 0, 100));
-        const previousDanger = locState.danger;
-        const previousProsperity = locState.prosperity;
-
-        // Slow and seeded: places change over a stay, not between two sentences.
-        if (locState.danger !== dangerTarget
-            && stableWorldRoll(`${sess.id}|danger|${locationId}|${turn}`) < 0.35) {
-            locState.danger = livingClamp(locState.danger + Math.sign(dangerTarget - locState.danger), 0, 100);
-        }
-        if (locState.prosperity !== prosperityTarget
-            && stableWorldRoll(`${sess.id}|prosperity|${locationId}|${turn}`) < 0.25) {
-            locState.prosperity = livingClamp(locState.prosperity + Math.sign(prosperityTarget - locState.prosperity), 0, 100);
-        }
-        if (locState.danger === previousDanger && locState.prosperity === previousProsperity) return;
-        changed++;
-
-        // Only announce genuine turns of the tide, not every point.
-        const band = value => value >= 70 ? 3 : value >= 40 ? 2 : value >= 15 ? 1 : 0;
-        const place = world.locations.find(item => item.id === locationId);
-        if (!place) return;
-        const dangerBandChanged = band(previousDanger) !== band(locState.danger);
-        const prosperityBandChanged = band(previousProsperity) !== band(locState.prosperity);
-        if (!dangerBandChanged && !prosperityBandChanged) return;
-        const rising = dangerBandChanged
-            ? locState.danger > previousDanger
-            : locState.prosperity < previousProsperity;
-        addWorldNews(sess, dangerBandChanged
-            ? (rising ? `${place.name} has become a more dangerous place to be.`
-                      : `${place.name} has settled; people move more freely there again.`)
-            : (rising ? `${place.name} is visibly poorer than it was.`
-                      : `${place.name} is doing better than it was.`), {
-            id: `news_place_${locationId}_${turn}`, locationId, type: 'world', playerVisible: false,
-            // Whoever is standing there can see it for themselves.
-            knownBy: occupancy.get(locationId) || []
-        });
-    });
-    return changed;
-}
-
 function updatePlaystyleProfile(sess, input) {
     const text = String(input || '').toLowerCase();
     if (!sess || !text.trim()) return;
@@ -45655,7 +46346,7 @@ function runLivingWorldTick(world, sess, options = {}) {
 
         if (!event.reportedWarning && event.conditionOnTrigger && event.locationId) {
             const locState = sess.locationStates[event.locationId] || {
-                conditions: [], controlFactionId: '', danger: 0, prosperity: 50, resources: {}
+                conditions: [], controlFactionId: '', resources: {}
             };
             const conditionId = livingId('condition', `${event.id}_${event.conditionOnTrigger}`);
             const existing = locState.conditions.find(condition => condition.id === conditionId);
@@ -45823,14 +46514,11 @@ function runLivingWorldTick(world, sess, options = {}) {
                     canMove: (candidateWorld, candidateSession, actorId, fromId, toId, moveOptions) =>
                         worldLinkedMovementVerdict(candidateWorld, candidateSession,
                             actorId, fromId, toId, moveOptions, startMinute),
-                    canTransition: (candidateWorld, candidateSession, proposal) => {
-                        const actorPlace = candidateSession.entityStates?.[proposal.actor_id]?.location;
-                        const targetId = candidateWorld.locations?.find(place => place.id === actorPlace)
-                            ?.exits?.find(exit => typeof exit === 'object'
-                                && exit.doorId === proposal.target_id)?.targetLocationId;
-                        return { ok: !targetId || !worldLocationTravelBlock(candidateSession, targetId),
-                            reason: 'sealed_route' };
-                    }
+                    // A location seal blocks passage, not a local door's own
+                    // confirmed opening or unlocking transition.
+                    canTransition: () => ({ ok: true }),
+                    isLegacySealedExit: (candidateWorld, candidateSession, exit) =>
+                        worldExitLegacySealed(candidateSession, exit, candidateWorld)
                 });
             if (!result?.ok) {
                 if (result?.reason === 'discovery_not_found' && result.candidate) {
@@ -46201,40 +46889,17 @@ function runLivingWorldTick(world, sess, options = {}) {
         factionCount += driftFactionRelations(world, sess, turn);
     }
 
-    // Places have their own momentum. Danger and prosperity answer to what is
-    // actually true of a location — its standing conditions, whether one faction
-    // holds it or several are pulling at it — and, absent any of that, they ease
-    // back toward normal. Without that reversion a world only ever ratchets
-    // worse, because every source of pressure is additive.
-    const placeCount = clockCatchUpOnly ? 0 : driftLocationStates(world, sess, turn, npcIndex);
     const societyResult = clockCatchUpOnly ? { changed: 0, conflicts: 0 }
         : runSocietySimulationTick(world, sess, turn);
 
     if (modules.commerce && !clockCatchUpOnly) {
         Object.entries(sess.economy.markets).forEach(([locationId, market]) => {
-            const locState = sess.locationStates[locationId];
             Object.values(market).forEach(stock => {
                 if (stock.regenPerTurn > 0 && stock.quantity < stock.maxQuantity) {
                     const previousQuantity = stock.quantity;
-                    // A frightened, failing place restocks worse than a thriving one.
-                    const supplyFactor = locState
-                        ? livingClamp(0.4 + (locState.prosperity / 100) - (locState.danger / 200), 0.2, 1.6)
-                        : 1;
-                    const regen = Math.max(1, Math.round(stock.regenPerTurn * supplyFactor));
+                    const regen = stock.regenPerTurn;
                     stock.quantity = livingClamp(stock.quantity + regen, 0, stock.maxQuantity);
                     if (stock.quantity !== previousQuantity) marketCount++;
-                }
-                // Scarcity and risk price themselves in, drifting a step at a
-                // time around the item's established base rather than swinging.
-                if (locState && stock.basePrice > 0) {
-                    const scarcity = stock.maxQuantity > 0 ? 1 - (stock.quantity / stock.maxQuantity) : 0;
-                    const pressure = (locState.danger / 100) * 0.35 + scarcity * 0.4 - (locState.prosperity / 100) * 0.25;
-                    const target = livingClamp(Math.round(stock.basePrice * (1 + pressure)),
-                        Math.max(1, Math.floor(stock.basePrice * 0.5)), Math.ceil(stock.basePrice * 2));
-                    if (stock.price !== target) {
-                        stock.price = livingClamp(stock.price + Math.sign(target - stock.price), 0, 999999);
-                        marketCount++;
-                    }
                 }
             });
         });
@@ -46257,7 +46922,6 @@ function runLivingWorldTick(world, sess, options = {}) {
         markets: marketCount,
         rumours: rumoursSpread,
         relationships: relationshipCount,
-        places: placeCount,
         society: societyResult.changed || 0,
         conflicts: societyResult.conflicts || 0,
         consequences: consequenceChanges
@@ -46272,7 +46936,6 @@ function runLivingWorldTick(world, sess, options = {}) {
         markets: marketCount,
         rumours: rumoursSpread,
         relationships: relationshipCount,
-        places: placeCount,
         society: societyResult.changed || 0,
         conflicts: societyResult.conflicts || 0,
         consequences: consequenceChanges
@@ -46288,7 +46951,7 @@ function getLivingWorldPrompt(world, sess, presentNPCs = []) {
     if (locState) {
         const faction = sess.factions.find(item => item.id === locState.controlFactionId);
         const conditions = (locState.conditions || []).map(item => item.label).join(', ');
-        lines.push(`Current location state: danger ${locState.danger}/100; prosperity ${locState.prosperity}/100${faction ? `; controlled by ${faction.name}` : ''}${conditions ? `; conditions: ${conditions}` : ''}.`);
+        if (faction || conditions) lines.push(`Current location state: ${[faction ? `controlled by ${faction.name}` : '', conditions ? `conditions: ${conditions}` : ''].filter(Boolean).join('; ')}.`);
         const resources = Object.entries(locState.resources || {}).slice(0, 8).map(([key, value]) => `${key} ${value}`).join(', ');
         if (resources) lines.push(`Local resources: ${resources}.`);
     }
@@ -46298,9 +46961,9 @@ function getLivingWorldPrompt(world, sess, presentNPCs = []) {
         if (stock) {
             // Name the trader when there is one, so buying happens through a
             // person rather than from thin air.
-            const vendors = (world.entities || [])
-                .filter(entity => entity.type === 'npc' && entity.vendorFor === sess.playerLocation
-                    && isVisibleToSession(entity, sess) && isNpcActive(sess.entityStates?.[entity.id]))
+            const vendors = sessionNpcs(world, sess)
+                .filter(entity => entity.vendorFor === sess.playerLocation
+                    && isNpcActive(sess.entityStates?.[entity.id]))
                 .map(entity => entity.name);
             lines.push(`Local market: ${stock}.${vendors.length ? ` Traded by ${vendors.join(', ')}.` : ''} Record any purchase or sale with the transactions field so the money and goods actually move.`);
         }
@@ -46538,8 +47201,8 @@ function buildWorldAgentDigest(world, sess) {
     if (pending.length) lines.push(`ALREADY SCHEDULED (do not duplicate):\n${pending.join('\n')}`);
 
     const notable = rotatingWorldWindow(Object.entries(sess.locationStates || {})
-        .filter(([, s]) => (s.conditions || []).length || s.danger > 30), 10, sess.turnCount || 0)
-        .map(([id, s]) => `- ${locName(id)} [${id}]: danger ${s.danger}, prosperity ${s.prosperity}${(s.conditions || []).length ? `, ${s.conditions.map(c => c.label).join('/')}` : ''}`);
+        .filter(([, state]) => (state.conditions || []).length || state.controlFactionId), 10, sess.turnCount || 0)
+        .map(([id, state]) => `- ${locName(id)} [${id}]: ${[state.controlFactionId ? `controlled by ${state.controlFactionId}` : '', (state.conditions || []).map(c => c.label).join('/')].filter(Boolean).join('; ')}`);
     if (notable.length) lines.push(`LOCATION STATES:\n${notable.join('\n')}`);
 
     const news = (sess.worldNews || []).slice(-12).map(item => {
@@ -46640,7 +47303,7 @@ function applyWorldAgentProposals(world, sess, actions, relationshipEvents, turn
             if (entries.length === 1 && entries[0].field === 'npc_goal_actions') {
                 const proposal = entries[0].proposal;
                 const npc = world.entities?.find(item => item.id === proposal?.npc_id
-                    && item.type === 'npc');
+                    && item.type === 'npc' && item.id !== sess.playerEntityId);
                 const view = worldForSession(world, sess);
                 const accepted = npc && globalThis.HordeNpcGoalActions?.acceptNpcGoalProposal(
                     npc, proposal, view, sess, { knowsPlace: (actorId, placeId) =>
@@ -46759,7 +47422,7 @@ Propose 1 to 3 developments. Return ONLY this JSON, no prose or fences:
  "npc_goal_actions":[{"npc_id":"<id>","goal":"<exact current goal>","label":"<short intended action>","reason":"<grounded reason>","effect":{"type":"<listed effect type, item_introduce, item_transfer or interactable_transition>","payload":{}},"object_assessment":{"source_quote":"<optional exact goal quote>","name":"<object name>","concept_key":"<object concept>","classification":"established","kind":"item|interactable","place_fit":"strong","technology_level":0,"supernatural":false,"special":false,"operation":"take|manipulate","desired_state":"","evidence_id":"<source id>","evidence_quote":"<exact excerpt>","evidence_relation":"direct","evidence_term":"<exact object term>","rule_id":"","existing_id":"","response":""},"discovery_request":{"name":"<optional exact object name from goal>"}}],
  "npc_moves":[{"npc_id":"<id>","location_id":"<known destination id>","reason":"<short>"}],
  "faction_updates":[{"id":"<id>","name":"<name>","influence_change":<integer>,"reputation_change":<integer>,"goal":"<optional>","goal_progress_change":<integer>}],
- "location_state_updates":[{"location_id":"<id>","danger_change":<integer>,"prosperity_change":<integer>,"conditions_add":["<label>"]}],
+ "location_state_updates":[{"location_id":"<id>","add_conditions":["<concrete condition>"]}],
  "npc_relationship_updates":[{"action_id":"<matching event id>","source_npc_id":"<id>","target_npc_id":"<id>","change":<integer>,"reason":"<short>"}],
  "events":[{"action_id":"<stable id>","type":"relationship","status":"completed","actor_id":"<source NPC id>","target_id":"<target NPC id>","change":<same actual change>,"cause":"<concrete event>"}]}
 For every relationship update, include one matching completed event with exact IDs, action_id and resulting change. Do not claim a relationship change without a concrete event. Omit any array you are not using. Current turn is ${turn}; schedule events a few turns out, not in the past.`;
@@ -46889,7 +47552,6 @@ function worldActorTravelLeg(world, sess, actorId, fromId, toId, options = {}) {
     const leg = getWorldTravelLeg(world, fromId, toId, sess, npcId, options);
     if (!leg) return null;
     if (actorId !== 'player') {
-        if (!worldNpcAccess(world, actorId, toId, sess).ok) return null;
         if (!options.accompanyingPlayer && globalThis.HordeWorldLore
             && !globalThis.HordeWorldLore.placeAwareness(world, actorId, toId, sess).known
             && options.explore !== true) return null;
@@ -46969,12 +47631,30 @@ function worldLinkedMovementVerdict(world, sess, actorId, fromId, toId,
     return { ok: !!leg, reason: leg ? '' : 'unreachable_or_denied',
         travelTime: leg?.travelTime || 0,
         elapsedMinutes: Math.max(0, getWorldTimeData(world, sess).currentTotalMinutes - turnStartMinute),
+        ...(leg ? { permission: worldActorEntryPermission(view, sess, actorId, toId) } : {}),
+        ...(leg?.exit?.doorId && (leg.exit.physicalDoor !== false
+            || worldExitLegacySealed(sess, leg.exit, view))
+            && world?.sandboxConfig?.doorAccess !== false
+            ? { doorId: leg.exit.doorId,
+                doorAuthoredInitiallyLocked: ['locked', 'sealed'].includes(leg.exit.doorInitialState)
+                    || worldExitLegacySealed(sess, leg.exit, view)
+                    || !leg.exit.doorInitialState && (['locked', 'sealed'].includes(leg.exit.lockState)
+                        || !!leg.exit.requiredItem || leg.exit.allowCheckUnlock === true),
+                requiredItem: sess.unlockedExits?.[leg.exit.doorId] === 'closed'
+                    || sess.unlockedExits?.[leg.exit.doorId] === undefined
+                    && leg.exit.doorInitialState === 'closed'
+                    ? '' : worldExitLockConfig(leg.exit).requiredItem,
+                autoOpen: sess.unlockedExits?.[leg.exit.doorId] !== true
+                    && (worldExitRequirement(sess, leg.exit, fromId, actorId === 'player' ? '' : actorId, world).closed
+                        || !!worldExitLockConfig(leg.exit).requiredItem
+                        || worldExitLegacySealed(sess, leg.exit, view)) } : {}),
         ...(leg?.fare ? { fare: { ...leg.fare } } : {}) };
 }
 
 function startLinkedNpcJourney(workingState, actorId, toId, explore = false) {
     return workingState.applyDetached((world, sess) => {
-        const npc = world.entities?.find(item => item.id === actorId);
+        const npc = actorId !== sess.playerEntityId
+            ? world.entities?.find(item => item.id === actorId && item.type === 'npc') : null;
         const destination = getLocationRef(world, toId);
         return !!npc && !!destination && startNpcJourney(world, sess, npc, destination, '',
             getWorldTimeData(world, sess).currentTotalMinutes,
@@ -47049,6 +47729,7 @@ function advanceNpcJourney(world, sess, npc, absoluteMinute) {
 }
 
 function startNpcJourney(world, sess, npc, destination, activity, absoluteMinute, options = {}) {
+    if (!npc || npc.id === sess.playerEntityId) return false;
     const actor = sess.entityStates[npc.id];
     if (actor.journey) return false;
     const view = worldForSession(world, sess);
@@ -47525,7 +48206,7 @@ function buildWorldLintReport(world) {
     (world.entities || []).forEach(e => {
         if (e.type !== 'npc') return;
         if (!e.description && !e.persona) push('suggestion', 'NPCs', `"${e.name}" has no description or persona — they will play as a cardboard extra.`);
-        if (e.isMajor && !e.persona) push('warning', 'NPCs', `"${e.name}" is marked MAJOR but has no persona — the flag does nothing without one.`);
+        if (e.isMajor && !e.persona) push('warning', 'NPCs', `"${e.name}" has priority in crowded scenes but no authored persona for dialogue.`);
         (e.secrets || []).forEach(s => {
             if (s.label && !s.hint) push('warning', 'Secrets', `Secret "${s.label}" (${e.name}) has no hint.`);
             if (s.label && !s.truth) push('critical', 'Secrets', `Secret "${s.label}" (${e.name}) has no truth.`);
@@ -49331,15 +50012,6 @@ function applyCalibrationFinding(world, finding) {
             world.relationships.push({ a, b, label, score, reason });
             return true;
         }
-        case 'set_location_state': {
-            const location = locations.find(l => l.id === finding.patch.locationId);
-            if (!location) return false;
-            if (location.danger != null && location.danger !== '') return false;
-            location.danger = finding.patch.danger;
-            location.prosperity = finding.patch.prosperity;
-            if (finding.patch.conditions?.length) location.conditions = [...finding.patch.conditions];
-            return true;
-        }
         case 'add_faction': {
             if (!Array.isArray(world.factions)) world.factions = [];
             const { id, name } = finding.patch;
@@ -49726,12 +50398,9 @@ function calibrationWorkUnits(world, pass) {
         // were previously listed in full in EVERY batch, which asked the same
         // question six times over and paid for six sets of duplicate answers.
         const pairs = calibrationPairCandidates(world);
-        const places = (world?.locations || [])
-            .filter(location => location.danger == null || location.danger === '');
         const unaffiliated = (world?.entities || [])
             .filter(entity => entity?.type === 'npc' && !entity.factionId);
         return [...pairs.map(pair => ({ kind: 'pair', pair })),
-                ...places.map(place => ({ kind: 'place', place })),
                 ...unaffiliated.map(entity => ({ kind: 'member', entity }))];
     }
     return [];
@@ -49758,11 +50427,6 @@ function calibrationSocietyDigest(world, batch) {
    ${pair.b.name}: ${about(pair.b) || 'nothing written'}`;
     }).join('\n');
 
-    const places = units.filter(unit => unit.kind === 'place').map(unit => {
-        const location = unit.place;
-        return `- [${location.id}] "${location.name}"${location.description ? ` — ${String(location.description).replace(/\s+/g, ' ').slice(0, 160)}` : ''}`;
-    }).join('\n');
-
     const factions = (world.factions || []).length
         ? (world.factions || []).map(faction =>
             `- [${faction.id}] "${faction.name}"${faction.goal ? ` — seeks ${faction.goal}` : ''}`).join('\n')
@@ -49775,7 +50439,7 @@ function calibrationSocietyDigest(world, batch) {
         return `- [${entity.id}] "${entity.name}"${entity.description ? ` — ${String(entity.description).replace(/\s+/g, ' ').slice(0, 120)}` : ''}`;
     }).join('\n');
 
-    return { pairs, places, factions, unaffiliated };
+    return { pairs, factions, unaffiliated };
 }
 
 function calibrationLocationDigest(world, batch) {
@@ -49859,8 +50523,8 @@ function calibrationItemDigest(world, batch) {
 
 function buildCalibrationPrompt(world, pass, batch) {
     if (pass === 'society') {
-        const { pairs, places, factions, unaffiliated } = calibrationSocietyDigest(world, batch);
-        if (!pairs && !places && !unaffiliated) return '';
+        const { pairs, factions, unaffiliated } = calibrationSocietyDigest(world, batch);
+        if (!pairs && !unaffiliated) return '';
         // Only ask for the work this batch actually carries. Asking every
         // section every time is what made six calls answer the same question
         // about factions six times over.
@@ -49870,10 +50534,9 @@ function buildCalibrationPrompt(world, pass, batch) {
    - score: -100 (would see them dead) to 100 (would die for them). Family and love sit high, rivalry low, indifference near zero. A bond can be close AND bitter — score how they FEEL, and let the label carry the rest.
    - reason: one short clause naming what the standing rests on.
    Skip any pair the text gives you no basis for. A guess is worse than a gap.`);
-        if (places) sections.push(`2. PLACES. For each listed location give danger 0-100 and prosperity 0-100, judged from what it is. A guarded hall is not dangerous; a bandit road is. A market thrives; a flooded crypt does not. Add conditions only where something is visibly true of the place right now ("under curfew", "smoke-logged"), at most two, never speculation.`);
         if (unaffiliated) sections.push(`3. FACTIONS AND WHO SERVES THEM. For each character listed under CHARACTERS BELONGING TO NOBODY, decide whether they plainly serve one of the powers above, and say so with a membership. An innkeeper, a hedge-witch or a farmer usually serves nobody — leave them out rather than forcing everyone into a box.
    Where the fiction clearly implies an organised power that is NOT already listed — a guild those characters belong to, a watch, an order, a cartel — propose it too: name, one-line goal, influence 0-100, reputation -100..100. You may then give it members by name. Propose none if the world does not call for them; an invented faction is worse than no faction.`);
-        return `You are settling the society of a roleplay world before play begins: who stands in what relation to whom, which powers exist, and what each place is like to be in.
+        return `You are settling the society of a roleplay world before play begins: who stands in what relation to whom and which powers exist.
 
 ${sections.join('\n\n')}
 
@@ -49881,7 +50544,6 @@ OUTPUT FORMAT — this is strict:
 Your entire reply is one JSON object and nothing else. The first character you write must be {. Do not restate the task or reason in the open; put justification in each item's own field.
 
 {"relationships":[{"a":"<id>","b":"<id>","label":"<text>","score":<int>,"reason":"<short>"}],
- "places":[{"id":"<id>","danger":<int>,"prosperity":<int>,"conditions":["<text>"],"why":"<short>"}],
  "factions":[{"name":"<text>","goal":"<text>","influence":<int>,"reputation":<int>,"why":"<short>"}],
  "memberships":[{"entity":"<id>","faction":"<faction id or the name of one you proposed>","why":"<short>"}]}
 
@@ -49891,7 +50553,7 @@ WORLD: ${world.name}
 ${world.description ? `PREMISE: ${String(world.description).slice(0, 400)}\n` : ''}
 EXISTING FACTIONS:
 ${factions}
-${pairs ? `\nPAIRS TO JUDGE:\n${pairs}` : ''}${places ? `\nPLACES WITH NOTHING SET:\n${places}` : ''}${unaffiliated ? `\nCHARACTERS BELONGING TO NOBODY:\n${unaffiliated}` : ''}`;
+${pairs ? `\nPAIRS TO JUDGE:\n${pairs}` : ''}${unaffiliated ? `\nCHARACTERS BELONGING TO NOBODY:\n${unaffiliated}` : ''}`;
     }
     if (pass === 'people') {
         const places = (world.locations || [])
@@ -50340,27 +51002,6 @@ function calibrationFindingsFromSociety(world, payload, carriedFactions) {
             title: `${a.name} & ${b.name}: ${label}`,
             detail: `${score > 0 ? '+' : ''}${score}${reason ? ` — ${reason}` : ''}`,
             patch: { a: a.id, b: b.id, label, score, reason }
-        });
-    });
-
-    (Array.isArray(payload?.places) ? payload.places : []).forEach(entry => {
-        const location = locations.get(String(entry?.id || ''));
-        if (!location) return;
-        if (location.danger != null && location.danger !== '') return;   // already described
-        const hasDanger = Number.isFinite(Number(entry?.danger));
-        const hasProsperity = Number.isFinite(Number(entry?.prosperity));
-        const conditions = (Array.isArray(entry?.conditions) ? entry.conditions : [])
-            .map(item => String(item || '').trim()).filter(Boolean).slice(0, 2);
-        if (!hasDanger && !hasProsperity && !conditions.length) return;
-        const danger = hasDanger ? livingClamp(Number(entry.danger), 0, 100) : 0;
-        const prosperity = hasProsperity ? livingClamp(Number(entry.prosperity), 0, 100) : 50;
-        findings.push({
-            tier: 'society', id: `place_${location.id}`, type: 'set_location_state',
-            severity: danger >= 60 ? 'warning' : 'suggestion',
-            title: `${location.name}: danger ${danger}, prosperity ${prosperity}`,
-            detail: [conditions.join(', '), String(entry?.why || '').trim()].filter(Boolean).join(' — ')
-                || 'Sets how the place reads before anything happens in it.',
-            patch: { locationId: location.id, danger, prosperity, conditions }
         });
     });
 

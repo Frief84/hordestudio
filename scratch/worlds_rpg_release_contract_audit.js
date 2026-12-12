@@ -13,7 +13,7 @@ const { buildContext } = require('./app_source.js');
 
 const world = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/worlds2-rpg-live.horde_world'), 'utf8'));
 const context = buildContext(vm, [
-    'validateWorldTurnReceipt', 'scrubNarrativeArtifacts',
+    'validateWorldTurnReceipt', 'scrubNarrativeArtifacts', 'worldPassagePresenceConflicts',
     'shouldRepairMissingWorldReceipt', 'extractUserMovementTarget',
     'resolveWorldMovementTarget', 'findWorldTravelPath',
     'evaluateQuestProgress', 'applyQuestUpdates', 'seedWorldStartingQuests', 'trimDanglingWorldDialogue',
@@ -193,6 +193,35 @@ probe('strip provider pseudo-tool calls before transcript display', () => {
     const visible = context.scrubNarrativeArtifacts(
         'Iven folds his arms.\n<|tool_call>call:checks{difficulty:11,stat_id:"wits"}</|tool_call>');
     assert.equal(visible, 'Iven folds his arms.', visible);
+    assert.equal(context.scrubNarrativeArtifacts('Mara answers quietly.}]},{'),
+        'Mara answers quietly.');
+});
+
+probe('a narrated NPC passage requires a confirmed movement event', () => {
+    const s = session();
+    const passage = { id: 'reaction_p0', action_id: 'reaction',
+        text: 'Mara folgt dir durch die geöffnete Tür.' };
+    const draft = { start_scene: { player_location_id: 'inn', actor_locations: { mara: 'inn' } },
+        passages: [passage], events: [],
+        action_results: [{ action_id: 'reaction', outcome: 'succeeded' }] };
+    assert(context.worldPassagePresenceConflicts(world, s, draft).some(conflict =>
+        conflict.reason === 'uncommitted_npc_passage_claim'));
+    passage.text = 'Mara folgt dir ruhig, während ihr den Raum betretet.';
+    assert(context.worldPassagePresenceConflicts(world, s, draft).some(conflict =>
+        conflict.reason === 'uncommitted_npc_passage_claim'));
+    draft.action_results[0].outcome = 'blocked';
+    assert(!context.worldPassagePresenceConflicts(world, s, draft).some(conflict =>
+        conflict.reason === 'uncommitted_npc_passage_claim'));
+    draft.action_results[0].outcome = 'succeeded';
+    draft.passages.unshift({ id: 'travel_p0', action_id: 'travel',
+        text: 'You and Mara reach the square.' });
+    draft.action_results.unshift({ action_id: 'travel', outcome: 'succeeded' });
+    draft.events.push({ type: 'movement', status: 'completed', actor_id: 'player',
+        from_location_id: 'inn', to_location_id: 'square', passage_id: 'travel_p0' },
+    { type: 'movement', status: 'completed', actor_id: 'mara',
+        from_location_id: 'inn', to_location_id: 'square', passage_id: 'travel_p0' });
+    assert(!context.worldPassagePresenceConflicts(world, s, draft).some(conflict =>
+        conflict.reason === 'uncommitted_npc_passage_claim'));
 });
 
 probe('resolve live RPG causeway movement wording to the mapped destination', () => {

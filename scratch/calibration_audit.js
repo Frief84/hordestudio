@@ -681,6 +681,7 @@ test('World Agent sends its override or the structured fallback to the provider'
         },
         parseWorldAgentPayload: () => ({}),
         sanitizeWorldAgentActions: () => ({ actions: {}, dropped: 0 }),
+        worldDebugActivity: () => {},
         saveWorldsState: async () => {}
     };
     vm.createContext(routing);
@@ -898,8 +899,8 @@ test('a society batch carries only its own slice of the work', () => {
     const batches = context.calibrationBatches(world, 'society');
     const digest = context.calibrationSocietyDigest(world, batches[0]);
     const pairLines = (digest.pairs.match(/^\d+\. /gm) || []).length;
-    const placeLines = (digest.places.match(/^- \[/gm) || []).length;
-    assert.equal(pairLines + placeLines, batches[0].length,
+    const memberLines = (digest.unaffiliated.match(/^- \[/gm) || []).length;
+    assert.equal(pairLines + memberLines, batches[0].length,
         'a batch asked about more than it was given');
 });
 

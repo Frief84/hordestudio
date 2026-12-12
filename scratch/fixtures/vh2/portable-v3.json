@@ -426,6 +426,7 @@
     "openingMode": "player_first",
     "openingMessage": "",
     "voiceGender": "neutral",
+    "voice_profile": null,
     "ttsVoiceURI": "",
     "ttsMode": "browser",
     "ttsModel": "",

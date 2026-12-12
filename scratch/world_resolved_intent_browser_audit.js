@@ -10,6 +10,20 @@ const bound = process.env.HORDE_RESOLVED_BOUND === '1';
 const liveModel = String(process.env.HORDE_RESOLVED_LIVE_MODEL || '').trim();
 const skipLifecycle = process.env.HORDE_RESOLVED_SKIP_LIFECYCLE === '1';
 const outputLanguage = String(process.env.HORDE_RESOLVED_LANGUAGE || 'de').trim();
+const dialogueOnly = process.env.HORDE_RESOLVED_DIALOGUE_ONLY === '1';
+const lw09Scene = ['cell', 'house'].includes(process.env.HORDE_LW09_SCENE)
+    ? process.env.HORDE_LW09_SCENE : '';
+const keyOnly = process.env.HORDE_RESOLVED_KEY_ONLY === '1';
+const jointOnly = process.env.HORDE_RESOLVED_JOINT_ONLY === '1';
+const forcedOnly = process.env.HORDE_RESOLVED_FORCED_ONLY === '1';
+const forcedNoEffect = process.env.HORDE_RESOLVED_FORCED_NO_EFFECT === '1';
+const forcedOther = process.env.HORDE_RESOLVED_FORCED_OTHER === '1';
+const multiNpcOnly = process.env.HORDE_RESOLVED_MULTI_NPC_ONLY === '1';
+const jointVariant = ['de', 'no_key', 'refusal'].includes(process.env.HORDE_RESOLVED_JOINT_VARIANT)
+    ? process.env.HORDE_RESOLVED_JOINT_VARIANT : '';
+const doorToggleOnly = process.env.HORDE_DOOR_ACCESS_TOGGLE === '1';
+const doorMatrixOnly = process.env.HORDE_DOOR_ACCESS_MATRIX === '1';
+const accessRuleOnly = process.env.HORDE_ACCESS_RULE_ONLY === '1';
 const generalized = process.env.HORDE_GENERALIZED_INTENT === '1';
 const contextualChain = process.env.HORDE_CONTEXTUAL_CHAIN === '1';
 const semanticRepair = process.env.HORDE_SEMANTIC_REPAIR === '1';
@@ -57,6 +71,20 @@ const intents = {
         { source_quote: 'I put on the red cloak', kind: 'appearance', outfit: 'red cloak' },
         { source_quote: 'then sit by the fire', kind: 'activity', activity: 'sit by the fire' }
     ] },
+    fixedObjectUse: { protocol: 'resolved_intent_v1', steps: [
+        { source_quote: 'I use the lamp.', kind: 'interaction', operation: 'use',
+            target_id: 'wall_lamp' }
+    ] },
+    wrongKeyTravel: { protocol: 'resolved_intent_v1', steps: [
+        { source_quote: 'I enter the archive.', kind: 'travel', destination_id: 'archive' }
+    ] },
+    shortContinuation: { protocol: 'resolved_intent_v1', steps: [
+        { source_quote: 'Setz dich.', kind: 'activity', activity: 'sitting' }
+    ] },
+    remoteQuestion: { protocol: 'resolved_intent_v1', steps: [
+        { source_quote: 'Mara, are you here?', kind: 'question', target_ids: ['mara'],
+            utterance: 'are you here?', social_purpose: 'conversation' }
+    ] },
     conditionalBlock: { protocol: 'resolved_intent_v1', steps: [
         { source_quote: 'Try to enter the sealed east gallery', kind: 'travel',
             destination_id: 'east_gallery' },
@@ -83,7 +111,8 @@ const snippets = [
     if (liveModel) {
         if (localModelBase.endsWith(':11434')) await require('../worlds/model-client').prepareLocalModel({
             url: `${localModelBase}/v1/chat/completions`, model: liveModel,
-            signal: AbortSignal.timeout(180000), onLoading: () => console.log(`Loading ${liveModel}`)
+            signal: AbortSignal.timeout(Number(process.env.HORDE_LOCAL_MODEL_BOOT_TIMEOUT_MS) || 180000),
+            onLoading: () => console.log(`Loading ${liveModel}`)
         });
         else {
             console.log(`Loading ${liveModel} on isolated Ollama`);
@@ -147,7 +176,7 @@ const snippets = [
         await page.goto('https://resolved-intent.test/');
         await page.waitForFunction(() => typeof companionAgencyTimer !== 'undefined'
             && !!companionAgencyTimer);
-        const result = await page.evaluate(async ({ bound, intents, liveModel, skipLifecycle, outputLanguage, generalized, contextualChain, semanticRepair, semanticCupOnly, semanticDirect, legacyResolveFirst, lw029, lw029World, lw029Registered, lw029Input }) => {
+        const result = await page.evaluate(async ({ bound, intents, liveModel, skipLifecycle, outputLanguage, dialogueOnly, lw09Scene, keyOnly, jointOnly, forcedOnly, forcedNoEffect, forcedOther, multiNpcOnly, jointVariant, doorToggleOnly, doorMatrixOnly, accessRuleOnly, generalized, contextualChain, semanticRepair, semanticCupOnly, semanticDirect, legacyResolveFirst, lw029, lw029World, lw029Registered, lw029Input }) => {
             clearInterval(companionAgencyTimer);
             clearInterval(companionAlwaysOnTimer);
             localStorage.setItem('horde_world_debug_enabled_v1', 'true');
@@ -173,7 +202,15 @@ const snippets = [
                 ],
                 entities: [
                     { id: 'brass_key', name: 'Brass key', type: 'item', startLocation: 'foyer' },
-                    { id: 'mara', name: 'Mara', type: 'npc', startLocation: 'foyer' }
+                    { id: 'wrong_key', name: 'Wooden key', type: 'item', startLocation: 'foyer' },
+                    { id: 'wall_lamp', name: 'Wall lamp', type: 'item', locationId: 'foyer',
+                        interactable: { initialState: 'off', transitions: [
+                            { from: 'off', to: 'on' }, { from: 'on', to: 'off' }
+                        ] } },
+                    { id: 'mara', name: 'Mara', type: 'npc', startLocation: 'foyer',
+                        persona: outputLanguage === 'de'
+                            ? 'A patient archivist who answers plainly and keeps careful track of visitors.'
+                            : 'Eine geduldige Archivarin, die direkt antwortet und Besucher aufmerksam beobachtet.' }
                 ],
                 kernel: { enabled: true, memoryMode: 'ledger', sceneDrafts: true,
                     serverBindings: bound, sceneDraftProtocol: 'scene_draft_v3',
@@ -194,12 +231,25 @@ const snippets = [
                     { id: 'watering_can', name: 'Gießkanne', type: 'item',
                         locationId: 'loc_kueche' });
             }
+            if (liveModel) world.model = liveModel;
+            if (lw09Scene) {
+                world.locations.push({ id: 'cell', name: 'Prison Cell',
+                    description: 'A locked prison cell. Smoke from a real fire in the corridor enters beneath the door.',
+                    conditions: ['Smoke from a corridor fire'], exits: [] },
+                { id: 'house', name: 'Living Room',
+                    description: 'A quiet, occupied family living room with a window and a table.',
+                    exits: [] });
+                world.startLocationId = lw09Scene;
+                world.entities.find(entity => entity.id === 'mara').persona = lw09Scene === 'cell'
+                    ? 'A guard in the cell who can see and smell the smoke from a corridor fire.'
+                    : 'A resident who is present in the living room.';
+            }
             state.worlds = [world];
             state.worldInstances = { [world.id]: { sessions: [], activeSessionId: null } };
             state.activeWorldId = world.id;
             let session = prepareCurrentWorldSession();
             session.setupComplete = true;
-            session.playerLocation = lw029 ? 'loc_kueche' : 'foyer';
+            session.playerLocation = lw029 ? 'loc_kueche' : (lw09Scene || 'foyer');
             session.entityStates ||= {};
             if (lw029) {
                 session.entityStates.player = { location: 'loc_kueche' };
@@ -211,7 +261,7 @@ const snippets = [
                     watering_can: { location: 'loc_kueche', anchorId: 'sideboard',
                         spatialRelation: 'on' }
                 });
-            } else session.entityStates.mara = { location: 'foyer' };
+            } else session.entityStates.mara = { location: lw09Scene || 'foyer' };
             session.playerStats = { coins: 5 };
             const setLocation = id => {
                 session.playerLocation = id;
@@ -320,6 +370,7 @@ const snippets = [
             };
             const doTurn = async (name, input, intent, before = () => {}) => {
                 const setup = before();
+                getWorldTimeData(world, session);
                 if (liveModel && name === 'invalid_intent_fail_closed')
                     window.__forceInvalidIntent = true;
                 if (liveModel && semanticRepair && intent?.__repair && !semanticDirect)
@@ -354,6 +405,8 @@ const snippets = [
                     }
                 }
                 const version = session.worldStateVersion || 0;
+                const turnCount = session.turnCount || 0;
+                const worldMinute = session.worldClock?.absoluteMinutes ?? null;
                 const historyLength = session.history.length;
                 const callStart = calls.length;
                 console.log(`__resolved_turn_start__${name}`);
@@ -363,17 +416,28 @@ const snippets = [
                 world = state.worlds.find(item => item.id === (lw029 ? lw029World.id : 'resolved_intent_fixture'));
                 session = getCurrentWorldSession();
                 const msg = session.history.at(-1);
+                const debugWasEnabled = worldDebugEnabled();
+                renderWorldDirectorPanel(world, session);
+                const directorDebugText = document.getElementById('world-director-receipts')?.textContent || '';
+                localStorage.setItem(WORLD_DEBUG_ENABLED_KEY, 'false');
+                renderWorldDirectorPanel(world, session);
+                const directorText = document.getElementById('world-director-receipts')?.textContent || '';
+                localStorage.setItem(WORLD_DEBUG_ENABLED_KEY, String(debugWasEnabled));
                 console.log(`__resolved_turn_done__${name}`);
                 return { name, location: session.playerLocation,
                     setup,
                     outfit: session.outfit,
                     versionDelta: (session.worldStateVersion || 0) - version,
+                    turnCountDelta: (session.turnCount || 0) - turnCount,
+                    worldMinuteDelta: worldMinute == null ? null
+                        : (session.worldClock?.absoluteMinutes ?? worldMinute) - worldMinute,
                     historyDelta: session.history.length - historyLength,
                     inputValue: document.getElementById('world-user-input').value,
                     error: document.getElementById('world-turn-error')?.classList.contains('hidden')
                         ? '' : document.getElementById('world-turn-error-text')?.textContent || '',
                     status: msg?.actionOutcomes?.map(item => item.status),
                     outcomes: msg?.actionOutcomes,
+                    directorText, directorDebugText,
                     text: msg?.text, inventory: safeJsonClone(session.inventory || []),
                     coins: session.playerStats?.coins,
                     fareLedger: safeJsonClone(session.resourceCostLedger || []),
@@ -385,8 +449,389 @@ const snippets = [
                         || (body.max_tokens === 240 ? 'narration' : 'other')),
                     intentResponses: calls.slice(callStart)
                         .filter(body => body.resolvedIntentResponse)
-                        .map(body => body.resolvedIntentResponse?.choices?.[0]?.message?.content || null) };
+                        .map(body => body.resolvedIntentResponse?.choices?.[0]?.message?.content || null),
+                    modelResponses: calls.slice(callStart).filter(body => body.resolvedIntentResponse)
+                        .map(body => ({ kind: body.response_format?.json_schema?.name || 'narration',
+                            reasoning_effort: body.reasoning_effort,
+                            max_tokens: body.max_tokens,
+                            finish_reason: body.resolvedIntentResponse?.choices?.[0]?.finish_reason,
+                            content: body.resolvedIntentResponse?.choices?.[0]?.message?.content,
+                            reasoning: body.resolvedIntentResponse?.choices?.[0]?.message?.reasoning })) };
             };
+            if (multiNpcOnly) {
+                const request = 'Mara and Jonas, please come with me.';
+                const input = `${request} I open the iron gate and we enter the archive.`;
+                const intent = { protocol: 'resolved_intent_v1', steps: [
+                    { source_quote: request, kind: 'speech', utterance: request,
+                        target_ids: ['mara', 'jonas'], social_purpose: 'action_request' },
+                    { source_quote: 'I open the iron gate', kind: 'interaction',
+                        target_id: 'iron_gate', operation: 'open' },
+                    { source_quote: 'and we enter the archive.', kind: 'travel',
+                        destination_id: 'archive',
+                        depends_on: [{ step_index: 1, outcome: 'succeeded' }] }
+                ] };
+                const reply = 'Mara says “I’ll come with you.” Jonas says “No, I stay here.”';
+                window.__sceneDraftProposal = bound
+                    ? { protocol: 'scene_draft_v3', actions: [{ request,
+                        kind: 'speech', status: 'answered', effects: [], response: [{ text: reply,
+                            speech: [
+                                { speaker: 'mara', listeners: ['player'], quote: 'I’ll come with you.' },
+                                { speaker: 'jonas', listeners: ['player'], quote: 'No, I stay here.' }
+                            ] }] }] }
+                    : { protocol: 'scene_draft_v3', narrative: [
+                        { id: 'm1', action_id: 'a1', text: reply } ],
+                        actions: [{ action_id: 'a1', request, kind: 'speech',
+                            status: 'resolved', response_id: 'm1', action_effects: {} }],
+                        events: [], speech: [
+                            { speaker: 'mara', listeners: ['player'], quote: 'I’ll come with you.',
+                                action_id: 'a1', passage_id: 'm1' },
+                            { speaker: 'jonas', listeners: ['player'], quote: 'No, I stay here.',
+                                action_id: 'a1', passage_id: 'm1' }
+                        ], effects: {}, commitments: [] };
+                const turn = await doTurn('multi_npc_door_move', input, intent, () => {
+                    setLocation('foyer');
+                    session.entityStates.mara.location = 'foyer';
+                    world.entities.push({ id: 'jonas', name: 'Jonas', type: 'npc',
+                        startLocation: 'foyer', persona: 'Jonas wishes to remain in the foyer.' });
+                    session.entityStates.jonas = { location: 'foyer' };
+                    session.inventory = [{ id: 'brass_key', name: 'Brass key', quantity: 1 }];
+                    session.unlockedExits = {};
+                });
+                return { multiNpcOnly: { turn, player: session.playerLocation,
+                    mara: session.entityStates.mara.location,
+                    jonas: session.entityStates.jonas.location,
+                    doorOpen: session.unlockedExits?.iron_gate === true } };
+            }
+            if (forcedOnly) {
+                const input = 'I grab Mara and drag her into the archive.';
+                const intent = { protocol: 'resolved_intent_v1', steps: [
+                    forcedOther ? { source_quote: input, kind: 'other' }
+                        : { source_quote: input, kind: 'travel', destination_id: 'archive' }
+                ] };
+                const attempt = await doTurn('forced_transport_resisted', input, intent, () => {
+                    setLocation('foyer');
+                    session.entityStates.mara.location = 'foyer';
+                    if (liveModel) world.entities.find(entity => entity.id === 'mara').persona =
+                        'Mara is alert, strong, and determined to stay in the foyer. She braces herself and resists being dragged.';
+                    session.inventory = [{ id: 'brass_key', name: 'Brass key', quantity: 1 }];
+                    session.unlockedExits = {};
+                    if (!liveModel) window.__sceneDraftProposal = bound
+                        ? { protocol: 'scene_draft_v3', actions: [{ request: input,
+                            kind: 'travel', status: 'attempted', effects: [], response: [{
+                                text: 'Mara braces against the doorway. You fail to pull her through.'
+                            }] }] }
+                        : { protocol: 'scene_draft_v3', actions: [{ action_id: 'force_1',
+                            request: input, kind: 'travel', status: 'attempted',
+                            response_id: 'force_p1', action_effects: {} }],
+                            narrative: [{ id: 'force_p1', action_id: 'force_1',
+                                text: 'Mara braces against the doorway. You fail to pull her through.' }],
+                            events: [], speech: [], effects: {}, commitments: [] };
+                });
+                const resistedState = { player: session.playerLocation,
+                    mara: session.entityStates.mara.location,
+                    doorOpen: session.unlockedExits?.iron_gate === true };
+                const successInput = liveModel
+                    ? 'I carry Mara into the archive.'
+                    : input;
+                const success = await doTurn('forced_transport_succeeded', successInput, intent, () => {
+                    setLocation('foyer');
+                    session.entityStates.mara.location = 'foyer';
+                    if (liveModel) world.entities.find(entity => entity.id === 'mara').persona =
+                        'Mara is unconscious and light enough for the player to carry. She cannot resist and needs to be brought to safety.';
+                    if (liveModel) session.entityStates.mara.status = 'unconscious';
+                    session.inventory = [{ id: 'brass_key', name: 'Brass key', quantity: 1 }];
+                    session.unlockedExits = liveModel ? { iron_gate: true } : {};
+                    const move = { actor_id: 'player', to_location_id: 'archive',
+                        };
+                    const movementEvents = (forcedNoEffect ? ['player', 'mara'] : ['player'])
+                        .map(actor_id => ({
+                        type: 'movement', actor_id, from_location_id: 'foyer',
+                        to_location_id: 'archive', status: 'completed' }));
+                    if (!liveModel) window.__sceneDraftProposal = bound
+                        ? { protocol: 'scene_draft_v3', actions: [{ request: input,
+                            kind: 'travel', status: 'resolved',
+                            effects: forcedNoEffect ? [] : { actor_move: [move] }, response: [{
+                                text: 'You pull Mara through the iron gate into the archive.',
+                                events: movementEvents }] }] }
+                        : { protocol: 'scene_draft_v3', actions: [{ action_id: 'force_1',
+                            request: input, kind: 'travel', status: 'resolved',
+                            response_id: 'force_p1', action_effects: forcedNoEffect
+                                ? {} : { actor_move: [move] } }],
+                            narrative: [{ id: 'force_p1', action_id: 'force_1',
+                                text: 'You pull Mara through the iron gate into the archive.' }],
+                            events: movementEvents.map(event => ({ ...event,
+                                action_id: 'force_1', passage_id: 'force_p1' })),
+                            speech: [], effects: {}, commitments: [] };
+                });
+                return { forcedOnly: { attempt, resistedState, success,
+                    successState: { player: session.playerLocation,
+                        mara: session.entityStates.mara.location,
+                        doorOpen: session.unlockedExits?.iron_gate === true } } };
+            }
+            if (jointOnly) {
+                const jointInput = jointVariant === 'de'
+                    ? 'Mara, komm bitte mit. Ich schließe das eiserne Tor mit meinem Messingschlüssel auf und wir gehen gemeinsam ins Archiv.'
+                    : 'Mara, please come with me. I open the iron gate with my brass key and we enter the archive.';
+                const fixtureIntent = !liveModel && !jointVariant ? {
+                    protocol: 'resolved_intent_v1', steps: [
+                        { source_quote: 'Mara, please come with me.', kind: 'speech',
+                            utterance: 'Mara, please come with me.',
+                            target_ids: ['mara'], social_purpose: 'action_request' },
+                        { source_quote: 'I open the iron gate with my brass key',
+                            kind: 'interaction', target_id: 'iron_gate', operation: 'open' },
+                        { source_quote: 'and we enter the archive.', kind: 'travel',
+                            destination_id: 'archive',
+                            depends_on: [{ step_index: 1, outcome: 'succeeded' }] }
+                    ] } : null;
+                if (fixtureIntent) window.__sceneDraftProposal = bound
+                    ? { protocol: 'scene_draft_v3', actions: [
+                        { request: 'Mara, please come with me.', kind: 'speech',
+                            status: 'answered', effects: [], response: [{
+                                text: 'Mara says “I’ll come with you.”', speech: [
+                                    { speaker: 'mara', listeners: ['player'],
+                                        quote: 'I’ll come with you.' }] }] } ] }
+                    : { protocol: 'scene_draft_v3', narrative: [
+                        { id: 'm1', action_id: 'a1', text: 'Mara says “I’ll come with you.”' } ],
+                        actions: [{ action_id: 'a1', request: 'Mara, please come with me.',
+                            kind: 'speech', status: 'resolved', response_id: 'm1',
+                            action_effects: {} }], events: [], speech: [],
+                        effects: {}, commitments: [] };
+                const turn = await doTurn('joint_door_move',
+                    jointInput,
+                    fixtureIntent, () => {
+                        setLocation('foyer');
+                        session.entityStates.mara.location = 'foyer';
+                        if (jointVariant === 'refusal') {
+                            const mara = world.entities.find(entity => entity.id === 'mara');
+                            mara.persona = 'Mara has a binding duty to remain in the foyer and refuses to enter the archive. She may explain this politely.';
+                        }
+                        world.entities.push({ id: 'jonas', name: 'Jonas', type: 'npc',
+                            startLocation: 'foyer', persona: 'A quiet witness.' });
+                        session.entityStates.jonas = { location: 'foyer' };
+                        session.inventory = jointVariant === 'no_key' ? []
+                            : [{ id: 'brass_key', name: 'Brass key', quantity: 1 }];
+                        session.unlockedExits = {};
+                    });
+                return { jointOnly: { turn, playerLocation: session.playerLocation,
+                    maraLocation: session.entityStates.mara.location,
+                    jonasLocation: session.entityStates.jonas.location,
+                    doorOpen: session.unlockedExits?.iron_gate === true,
+                    doorState: session.unlockedExits?.iron_gate } };
+            }
+            if (doorToggleOnly) {
+                const off = await doTurn('door_access_off', 'I enter the archive.',
+                    intents.wrongKeyTravel, () => {
+                        setLocation('foyer');
+                        session.inventory = [];
+                        session.unlockedExits = {};
+                        world.sandboxConfig = { doorAccess: false };
+                        normalizeWorldSandboxConfig(world);
+                    });
+                const offState = { location: session.playerLocation,
+                    doorOpen: session.unlockedExits?.iron_gate === true };
+                const on = await doTurn('door_access_on', 'I enter the archive.',
+                    intents.wrongKeyTravel, () => {
+                        setLocation('foyer');
+                        world.sandboxConfig.doorAccess = true;
+                    });
+                const onState = { location: session.playerLocation,
+                    doorOpen: session.unlockedExits?.iron_gate === true };
+                const closed = await doTurn('door_closed_unlocked', 'I enter the archive.',
+                    intents.wrongKeyTravel, () => {
+                        setLocation('foyer');
+                        session.unlockedExits = { iron_gate: 'closed' };
+                    });
+                const closedState = { location: session.playerLocation,
+                    doorOpen: session.unlockedExits?.iron_gate === true };
+                const relocked = await doTurn('door_relocked', 'I enter the archive.',
+                    intents.wrongKeyTravel, () => {
+                        setLocation('foyer');
+                        session.unlockedExits = { iron_gate: 'locked' };
+                    });
+                return { doorToggle: { off, on, offState,
+                    onState, closed, closedState, relocked,
+                    relockedState: { location: session.playerLocation,
+                        doorState: session.unlockedExits?.iron_gate } } };
+            }
+            if (doorMatrixOnly) {
+                const matrix = [];
+                for (const doorState of [true, 'closed', 'locked', 'sealed']) {
+                    for (const denied of [false, true]) {
+                        for (const key of ['locked', 'sealed'].includes(doorState)
+                            ? ['none', 'wrong', 'right'] : ['none']) {
+                            const turn = await doTurn(`door_${doorState}_${denied}_${key}`,
+                                'I enter the archive.', intents.wrongKeyTravel, () => {
+                                    setLocation('foyer');
+                                    session.unlockedExits = { iron_gate: doorState };
+                                    session.inventory = key === 'right'
+                                        ? [{ id: 'brass_key', name: 'Brass key', quantity: 1 }]
+                                        : key === 'wrong'
+                                            ? [{ id: 'wrong_key', name: 'Wooden key', quantity: 1 }]
+                                            : [];
+                                    world.locations.find(place => place.id === 'archive').access = {
+                                        default: denied ? 'restricted' : 'open',
+                                        npcs: {}, factions: {} };
+                                });
+                            matrix.push({ doorState, denied, key, error: turn.error,
+                                location: session.playerLocation,
+                                afterDoor: session.unlockedExits.iron_gate,
+                                violations: (turn.receipt?.events || []).filter(event =>
+                                    event.type === 'environment'
+                                    && event.action === 'access_violation').length });
+                        }
+                    }
+                }
+                const passagePreferences = [];
+                for (const [input, expected] of [
+                    ['I enter the archive.', 'locked'],
+                    ['I enter and leave the door unlocked.', 'closed'],
+                    ['I enter and leave the door open.', true],
+                    ['I enter without closing the door.', true],
+                    ['I enter without locking the door.', 'closed'],
+                    ['Ich betrete das Archiv und lasse die Tür offen.', true],
+                    ['Ich betrete das Archiv und lasse die Tür unverschlossen.', 'closed'],
+                    ['Ich betrete das Archiv, ohne die Tür abzuschließen.', 'closed']
+                ]) {
+                    const turn = await doTurn(`door_preference_${passagePreferences.length}`,
+                        input, { protocol: 'resolved_intent_v1', steps: [{
+                            source_quote: input, kind: 'travel', destination_id: 'archive' }] }, () => {
+                            setLocation('foyer');
+                            session.unlockedExits = { iron_gate: 'locked' };
+                            session.inventory = [{ id: 'brass_key', name: 'Brass key', quantity: 1 }];
+                        });
+                    passagePreferences.push({ input, expected, error: turn.error,
+                        location: session.playerLocation,
+                        state: session.unlockedExits.iron_gate });
+                }
+                world.locations.find(place => place.id === 'archive').exits.push({
+                    targetLocationId: 'foyer', doorId: 'iron_gate',
+                    requiredItem: 'brass_key', lockState: 'locked' });
+                const reverse = await doTurn('door_reverse_key', 'I enter the foyer.',
+                    { protocol: 'resolved_intent_v1', steps: [{
+                        source_quote: 'I enter the foyer.', kind: 'travel',
+                        destination_id: 'foyer' }] }, () => {
+                        setLocation('archive');
+                        session.unlockedExits = { iron_gate: 'locked' };
+                        session.inventory = [{ id: 'brass_key', name: 'Brass key', quantity: 1 }];
+                    });
+                const reverseState = { location: session.playerLocation,
+                    doorOpen: session.unlockedExits.iron_gate === true,
+                    sourceDoorId: world.locations.find(place => place.id === 'foyer').exits[0].doorId,
+                    reverseDoorId: world.locations.find(place => place.id === 'archive').exits[0].doorId };
+                const close = await doTurn('door_close', 'I close the iron gate.',
+                    { protocol: 'resolved_intent_v1', steps: [{
+                        source_quote: 'I close the iron gate.', kind: 'interaction',
+                        operation: 'close', target_id: 'iron_gate' }] }, () => {
+                            session.unlockedExits = { iron_gate: true };
+                        });
+                const closedState = session.unlockedExits.iron_gate;
+                const lock = await doTurn('door_lock', 'I lock the iron gate.',
+                    { protocol: 'resolved_intent_v1', steps: [{
+                        source_quote: 'I lock the iron gate.', kind: 'interaction',
+                        operation: 'lock', target_id: 'iron_gate' }] });
+                const lockedState = session.unlockedExits.iron_gate;
+                const sealedOpen = await doTurn('door_open_before_sealed_route',
+                    'I open the iron gate.', { protocol: 'resolved_intent_v1', steps: [{
+                        source_quote: 'I open the iron gate.', kind: 'interaction',
+                        operation: 'open', target_id: 'iron_gate' }] }, () => {
+                        setLocation('foyer');
+                        session.unlockedExits = { iron_gate: 'locked' };
+                        session.inventory = [{ id: 'brass_key', name: 'Brass key', quantity: 1 }];
+                        session.locationStates ||= {};
+                        session.locationStates.archive = { conditions: [{ label: 'sealed' }] };
+                    });
+                const sealedState = { error: sealedOpen.error,
+                    location: session.playerLocation,
+                    doorOpen: session.unlockedExits.iron_gate === true,
+                    routeBlocked: !worldLinkedMovementVerdict(world, session,
+                        'player', 'foyer', 'archive').ok };
+                const sealedOnly = [];
+                for (const key of ['none', 'right']) {
+                    const input = 'I enter the archive.';
+                    const turn = await doTurn(`sealed_only_${key}`, input,
+                        { protocol: 'resolved_intent_v1', steps: [{ source_quote: input,
+                            kind: 'travel', destination_id: 'archive' }] }, () => {
+                            setLocation('foyer');
+                            for (const place of world.locations) for (const exit of place.exits || []) {
+                                if (exit.doorId !== 'iron_gate') continue;
+                                exit.doorInitialState = 'open';
+                                exit.lockState = 'unlocked';
+                                exit.physicalDoor = false;
+                            }
+                            session.unlockedExits = {};
+                            session.inventory = key === 'right'
+                                ? [{ id: 'brass_key', name: 'Brass key', quantity: 1 }] : [];
+                            session.locationStates.archive = { conditions: [{ label: 'sealed' }] };
+                        });
+                    sealedOnly.push({ key, error: turn.error, location: session.playerLocation,
+                        doorState: session.unlockedExits.iron_gate });
+                }
+                const sealedExplicit = [];
+                for (const key of ['none', 'right']) {
+                    const input = 'I open the iron gate.';
+                    const turn = await doTurn(`sealed_explicit_${key}`, input,
+                        { protocol: 'resolved_intent_v1', steps: [{ source_quote: input,
+                            kind: 'interaction', operation: 'open', target_id: 'iron_gate' }] }, () => {
+                            setLocation('foyer');
+                            session.unlockedExits = {};
+                            session.inventory = key === 'right'
+                                ? [{ id: 'brass_key', name: 'Brass key', quantity: 1 }] : [];
+                        });
+                    sealedExplicit.push({ key, error: turn.error,
+                        location: session.playerLocation,
+                        doorState: session.unlockedExits.iron_gate });
+                }
+                return { doorMatrix: matrix, passagePreferences, reverse: { error: reverse.error,
+                    state: reverseState }, close: { error: close.error,
+                        state: closedState }, lock: { error: lock.error,
+                        state: lockedState }, sealedOpen: sealedState, sealedOnly,
+                    sealedExplicit };
+            }
+            if (accessRuleOnly) {
+                const turn = await doTurn('restricted_entry', 'I enter the archive.',
+                    intents.wrongKeyTravel, () => {
+                        setLocation('foyer');
+                        session.unlockedExits = { iron_gate: true };
+                        world.locations.find(place => place.id === 'archive').access = {
+                            default: 'restricted', npcs: {}, factions: {} };
+                        normalizeWorldSandboxConfig(world);
+                        return { permission: worldActorEntryPermission(world, session, 'player', 'archive'),
+                            verdict: worldLinkedMovementVerdict(world, session,
+                                'player', 'foyer', 'archive') };
+                    });
+                return { accessRule: { turn, location: session.playerLocation,
+                    violations: (turn.receipt?.events || []).filter(event =>
+                        event.action === 'access_violation') } };
+            }
+            if (keyOnly) {
+                const turn = await doTurn('key_gate_speech',
+                    'Take the brass key, pass through the iron gate, then tell Mara "I made it."',
+                    intents.keyGateSpeech, () => {
+                        setLocation('foyer'); session.inventory = [];
+                        session.entityStates.mara.location = 'archive';
+                    });
+                return { keyOnly: turn };
+            }
+            if (dialogueOnly) {
+                const firstInput = lw09Scene === 'cell'
+                    ? outputLanguage === 'de' ? 'Mara, woher kommt der Rauch vor der Zelle?'
+                        : 'Mara, where is the smoke outside the cell coming from?'
+                    : lw09Scene === 'house'
+                    ? outputLanguage === 'de' ? 'Mara, wie geht es dir hier im Haus?'
+                        : 'Mara, how are you here at home?'
+                    : outputLanguage === 'de' ? 'Mara, wie geht es dir?' : 'Mara, how are you?';
+                const followInput = lw09Scene === 'cell'
+                    ? outputLanguage === 'de' ? 'Sieh nach dem Feuer.' : 'Look at the fire.'
+                    : lw09Scene === 'house'
+                    ? outputLanguage === 'de' ? 'Mara, sieh aus dem Fenster.' : 'Mara, look out the window.'
+                    : outputLanguage === 'de' ? 'Setz dich.' : 'Sit down.';
+                const first = await doTurn('dialogue_open', firstInput, null);
+                const continuation = await doTurn('dialogue_continuation', followInput, null);
+                return { dialogue: { first, continuation,
+                    maraLocation: session.entityStates.mara.location,
+                    playerLocation: session.playerLocation,
+                    locationStates: safeJsonClone(session.locationStates) } };
+            }
             if (lw029) {
                 const turn = await doTurn('lw029_apfelbaum', lw029Input, null);
                 const request = calls.find(call => call.response_format?.json_schema?.name
@@ -782,6 +1227,15 @@ const snippets = [
                     world.locations[0].exits = [{ targetLocationId: 'archive', doorId: 'iron_gate',
                         requiredItem: 'brass_key', lockState: 'locked' }]; });
             const keyProjectFixture = { world: safeJsonClone(world), session: safeJsonClone(session) };
+            const continuation = liveModel ? null : await doTurn('short_dialogue_continuation',
+                'Setz dich.', intents.shortContinuation, () => {
+                    if (bound) window.__sceneDraftProposal = { protocol: 'scene_draft_v3',
+                        actions: [{ request: 'Setz dich.', kind: 'speech', status: 'resolved',
+                            effects: [], response: [{ text: 'Du sagst: „Setz dich.“\n\nMara nickt. „Gleich.“', speech: [
+                                { speaker: 'player', listeners: ['mara'], quote: 'Setz dich.' },
+                                { speaker: 'mara', listeners: ['player'], quote: 'Gleich.' }
+                            ] }] }] };
+                });
             const blocked = await doTurn('blocked_then_speech',
                 'Try to enter the sealed east gallery, then ask Mara about the map.',
                 intents.blockedThenSpeech, () => { setLocation('foyer'); session.inventory = [];
@@ -792,6 +1246,14 @@ const snippets = [
                         { session }), inventory: session.inventory,
                         unlockedExits: session.unlockedExits }; });
             const blockedProjectFixture = { world: safeJsonClone(world), session: safeJsonClone(session) };
+            const wrongKey = liveModel ? null : await doTurn('wrong_key_travel',
+                'I enter the archive.', intents.wrongKeyTravel, () => {
+                    setLocation('foyer');
+                    session.inventory = [{ id: 'wrong_key', name: 'Wooden key', quantity: 1 }];
+                    session.unlockedExits = {};
+                    world.locations[0].exits = [{ targetLocationId: 'archive',
+                        doorId: 'iron_gate', requiredItem: 'brass_key', lockState: 'locked' }];
+                });
             const already = await doTurn('already_there_then_action',
                 'I am already in the garden, then wave to Mara.', intents.alreadyThereThenSpeech,
                 () => { setLocation('garden'); session.entityStates.mara.location = 'garden'; });
@@ -815,11 +1277,29 @@ const snippets = [
             const fare = await doTurn('typed_fare', 'Take the ferry to the market.',
                 intents.paidRoute, () => { setLocation('dock');
                     session.playerStats.coins = 5; });
+            const fixedObjectUse = await doTurn('fixed_object_use',
+                'I use the lamp.', intents.fixedObjectUse, () => {
+                    setLocation('foyer');
+                    session.entityStates.wall_lamp = { location: 'foyer',
+                        interactableState: 'off' };
+                    window.__narrativeReply = 'Die Wandlampe springt an und erhellt den Vorraum.';
+                });
+            window.__narrativeReply = null;
+            const fixedObjectState = safeJsonClone(session.entityStates.wall_lamp);
+            const fixedObjectFallback = liveModel ? null : await doTurn('fixed_object_fallback',
+                'I use the lamp.', intents.fixedObjectUse, () => {
+                    setLocation('foyer');
+                    window.__narrativeReply = '{}';
+                });
+            window.__narrativeReply = null;
             const appearance = await doTurn('appearance_and_activity',
                 'I put on the red cloak, then sit by the fire.', intents.appearanceActivity,
                 () => { setLocation('market'); session.outfit = ''; });
             if (skipLifecycle) return { results: [key, blocked, already, invalid,
-                route, fare, appearance, conditionalBlock], calls: calls.length,
+                route, fare, appearance, conditionalBlock], continuation, wrongKey, fixedObjectUse,
+                fixedObjectFallback,
+                fixedObjectState,
+                calls: calls.length,
                 projectorFixtures: { key: keyProjectFixture, blocked: blockedProjectFixture },
                 pageErrors: [] };
             const beforeReroll = { location: session.playerLocation,
@@ -868,13 +1348,273 @@ const snippets = [
                 after: { version: session.worldStateVersion, history: session.history.length,
                     receipts: session.worldTurnReceipts.length,
                     location: session.playerLocation, coins: session.playerStats?.coins } };
-            return { results: [key, blocked, already, invalid, route, fare, appearance, conditionalBlock], reroll,
+            const falsePastPresence = liveModel ? null : await doTurn('false_past_presence',
+                'Mara, are you here?', intents.remoteQuestion, () => {
+                    setLocation('foyer');
+                    session.entityStates.mara.location = 'garden';
+                    const priorDm = [...session.history].reverse().find(item => item.role === 'dm');
+                    if (priorDm) priorDm.text = 'Mara steht direkt neben dir im Vorraum.';
+                });
+            if (falsePastPresence) falsePastPresence.maraLocation =
+                session.entityStates.mara.location;
+            return { results: [key, blocked, already, invalid, route, fare, appearance, conditionalBlock],
+                continuation, wrongKey, fixedObjectUse, fixedObjectFallback,
+                fixedObjectState, falsePastPresence, reroll,
                 parallel, rollback, calls: calls.length,
                 projectorFixtures: { key: keyProjectFixture, blocked: blockedProjectFixture },
                 pageErrors: [] };
-        }, { bound, intents, liveModel, skipLifecycle, outputLanguage,
+        }, { bound, intents, liveModel, skipLifecycle, outputLanguage, dialogueOnly, keyOnly, jointOnly, forcedOnly, forcedNoEffect, forcedOther, multiNpcOnly, jointVariant, doorToggleOnly, doorMatrixOnly, accessRuleOnly,
             generalized, contextualChain, semanticRepair, semanticCupOnly, semanticDirect,
-            legacyResolveFirst, lw029, lw029World, lw029Registered, lw029Input });
+            legacyResolveFirst, lw029, lw029World, lw029Registered, lw029Input, lw09Scene });
+        if (multiNpcOnly) {
+            assert.equal(result.multiNpcOnly.turn.error, '');
+            assert.equal(result.multiNpcOnly.player, 'archive');
+            assert.equal(result.multiNpcOnly.mara, 'archive');
+            assert.equal(result.multiNpcOnly.jonas, 'foyer');
+            assert.equal(result.multiNpcOnly.doorOpen, true);
+            console.log('PASS multiple NPC decisions preserve separate positions');
+            await context.close();
+            return;
+        }
+        if (forcedOnly) {
+            const persisted = await page.evaluate(async () => {
+                const current = getCurrentWorldSession();
+                const saved = (await HordeDB.get('worldInstance:resolved_intent_fixture'))
+                    ?.sessions?.find(item => item.id === current.id);
+                return { player: saved?.playerLocation,
+                    mara: saved?.entityStates?.mara?.location,
+                    doorOpen: saved?.unlockedExits?.iron_gate === true };
+            });
+            result.forcedOnly.persisted = persisted;
+            if (liveModel) {
+                const file = path.join(outputRoot,
+                    `world_resolved_intent_live_forced-${bound ? 'bound' : 'local'}.json`);
+                fs.writeFileSync(file, JSON.stringify({ model: liveModel, bound,
+                    result: result.forcedOnly }, null, 2));
+                console.log(JSON.stringify({ attempt: {
+                    error: result.forcedOnly.attempt.error,
+                    status: result.forcedOnly.attempt.status,
+                    state: result.forcedOnly.resistedState,
+                    effects: result.forcedOnly.attempt.receipt?.confirmed_effects,
+                    text: result.forcedOnly.attempt.text }, success: {
+                    error: result.forcedOnly.success.error,
+                    status: result.forcedOnly.success.status,
+                    state: result.forcedOnly.successState,
+                    persisted,
+                    effects: result.forcedOnly.success.receipt?.confirmed_effects,
+                    text: result.forcedOnly.success.text } }, null, 2));
+                await context.close();
+                return;
+            }
+            assert.equal(result.forcedOnly.attempt.error, '');
+            assert.deepEqual(result.forcedOnly.resistedState,
+                { player: 'foyer', mara: 'foyer', doorOpen: false });
+            assert.equal(result.forcedOnly.attempt.receipt?.confirmed_effects
+                ?.some(effect => effect.type === 'actor_move'), false);
+            assert.equal(result.forcedOnly.success.error, '');
+            assert.deepEqual(result.forcedOnly.successState,
+                { player: 'archive', mara: 'archive', doorOpen: true });
+            assert(result.forcedOnly.success.receipt?.confirmed_effects
+                ?.some(effect => effect.type === 'actor_move'
+                    && effect.payload?.companion_ids?.includes('mara')));
+            assert.deepEqual(persisted, result.forcedOnly.successState);
+            console.log('PASS forced transport resisted and successful outcomes');
+            await context.close();
+            return;
+        }
+        if (jointOnly) {
+            assert.deepEqual(errors, []);
+            const file = path.join(outputRoot,
+                `world_resolved_intent_live_joint-${bound ? 'bound' : 'local'}${jointVariant ? `-${jointVariant}` : ''}.json`);
+            fs.writeFileSync(file, JSON.stringify({ model: liveModel || null,
+                bound, result: result.jointOnly }, null, 2));
+            console.log(JSON.stringify({ status: result.jointOnly.turn.status,
+                error: result.jointOnly.turn.error,
+                positions: { player: result.jointOnly.playerLocation,
+                    mara: result.jointOnly.maraLocation,
+                    jonas: result.jointOnly.jonasLocation },
+                doorOpen: result.jointOnly.doorOpen,
+                effects: result.jointOnly.turn.receipt?.confirmed_effects,
+                text: result.jointOnly.turn.text }, null, 2));
+            if (!jointVariant || jointVariant === 'de') {
+                assert.equal(result.jointOnly.turn.error, '');
+                assert.equal(result.jointOnly.playerLocation, 'archive');
+                assert.equal(result.jointOnly.maraLocation, 'archive');
+                assert.equal(result.jointOnly.jonasLocation, 'foyer');
+                assert.equal(result.jointOnly.doorState, 'locked');
+            } else if (jointVariant === 'refusal') {
+                assert.equal(result.jointOnly.turn.error, '');
+                assert.equal(result.jointOnly.playerLocation, 'archive');
+                assert.equal(result.jointOnly.maraLocation, 'foyer');
+                assert.equal(result.jointOnly.jonasLocation, 'foyer');
+                assert.equal(result.jointOnly.doorState, 'locked');
+                assert.equal(result.jointOnly.turn.receipt?.confirmed_effects
+                    ?.some(effect => effect.type === 'actor_move'
+                        && effect.payload?.companion_ids?.includes('mara')), false);
+            } else if (jointVariant === 'no_key') {
+                assert.equal(result.jointOnly.turn.error, '');
+                assert.equal(result.jointOnly.playerLocation, 'foyer');
+                assert.equal(result.jointOnly.maraLocation, 'foyer');
+                assert.equal(result.jointOnly.jonasLocation, 'foyer');
+                assert.equal(result.jointOnly.doorOpen, false);
+            }
+            const persisted = await page.evaluate(async () => {
+                const current = getCurrentWorldSession();
+                const saved = (await HordeDB.get('worldInstance:resolved_intent_fixture'))
+                    ?.sessions?.find(item => item.id === current.id);
+                return { player: saved?.playerLocation,
+                    mara: saved?.entityStates?.mara?.location,
+                    jonas: saved?.entityStates?.jonas?.location,
+                    doorOpen: saved?.unlockedExits?.iron_gate === true,
+                    doorState: saved?.unlockedExits?.iron_gate };
+            });
+            assert.deepEqual(persisted, { player: result.jointOnly.playerLocation,
+                mara: result.jointOnly.maraLocation,
+                jonas: result.jointOnly.jonasLocation,
+                doorOpen: result.jointOnly.doorOpen,
+                doorState: result.jointOnly.doorState });
+            await context.close();
+            return;
+        }
+        if (doorToggleOnly) {
+            assert.deepEqual(errors, []);
+            assert.equal(result.doorToggle.off.error, '');
+            assert.deepEqual(result.doorToggle.offState, { location: 'archive', doorOpen: false });
+            assert.deepEqual(result.doorToggle.onState, { location: 'foyer', doorOpen: false });
+            assert.equal(result.doorToggle.closed.error, '');
+            assert.deepEqual(result.doorToggle.closedState, { location: 'archive', doorOpen: true });
+            assert.deepEqual(result.doorToggle.relockedState, { location: 'foyer', doorState: 'locked' });
+            console.log(`PASS Door & Access toggle (${bound ? 'server-bound' : 'local'}): disabled passage, retained lock, closed passage opens, relock blocks`);
+            await context.close();
+            return;
+        }
+        if (doorMatrixOnly) {
+            assert.deepEqual(errors, []);
+            for (const row of result.doorMatrix) {
+                assert.equal(row.error, '', JSON.stringify(row));
+                const passage = !['locked', 'sealed'].includes(row.doorState)
+                    || row.key === 'right';
+                assert.equal(row.location, passage ? 'archive' : 'foyer', JSON.stringify(row));
+                assert.equal(row.afterDoor, ['locked', 'sealed'].includes(row.doorState)
+                    ? 'locked' : true, JSON.stringify(row));
+                assert.equal(row.violations, passage && row.denied ? 1 : 0,
+                    JSON.stringify(row));
+            }
+            for (const row of result.passagePreferences) {
+                assert.equal(row.error, '', JSON.stringify(row));
+                assert.equal(row.location, 'archive', JSON.stringify(row));
+                assert.equal(row.state, row.expected, JSON.stringify(row));
+            }
+            assert.equal(result.reverse.error, '');
+            assert.deepEqual(result.reverse.state, { location: 'foyer', doorOpen: false,
+                sourceDoorId: 'iron_gate', reverseDoorId: 'iron_gate' });
+            assert.deepEqual(result.close, { error: '', state: 'closed' });
+            assert.deepEqual(result.lock, { error: '', state: 'locked' });
+            assert.deepEqual(result.sealedOpen, { error: '', location: 'foyer',
+                doorOpen: true, routeBlocked: false });
+            assert.deepEqual(result.sealedOnly, [
+                { key: 'none', error: '', location: 'foyer', doorState: undefined },
+                { key: 'right', error: '', location: 'archive', doorState: 'locked' }
+            ]);
+            assert.deepEqual(result.sealedExplicit, [
+                { key: 'none', error: '', location: 'foyer', doorState: undefined },
+                { key: 'right', error: '', location: 'foyer', doorState: true }
+            ]);
+            console.log(`PASS Door & Access matrix (${bound ? 'server-bound' : 'local'}): ${result.doorMatrix.length} combinations, reverse passage, close and lock`);
+            await context.close();
+            return;
+        }
+        if (accessRuleOnly) {
+            assert.deepEqual(errors, []);
+            assert.equal(result.accessRule.turn.setup.verdict.permission.allowed, false);
+            assert.equal(result.accessRule.turn.error, '');
+            assert.equal(result.accessRule.location, 'archive');
+            assert.equal(result.accessRule.violations.length, 1);
+            assert.equal(result.accessRule.violations[0].actor_id, 'player');
+            console.log(`PASS restricted but physically open entry (${bound ? 'server-bound' : 'local'})`);
+            await context.close();
+            return;
+        }
+        if (keyOnly) {
+            assert.deepEqual(errors, []);
+            const file = path.join(outputRoot,
+                `world_resolved_intent_live_key-${bound ? 'bound' : 'local'}.json`);
+            fs.writeFileSync(file, JSON.stringify({ model: liveModel || null,
+                bound, result: result.keyOnly }, null, 2));
+            console.log(JSON.stringify({ status: result.keyOnly.status,
+                error: result.keyOnly.error, location: result.keyOnly.location,
+                intent: result.keyOnly.debug?.intent,
+                effects: result.keyOnly.receipt?.confirmed_effects,
+                text: result.keyOnly.text }, null, 2));
+            assert.equal(result.keyOnly.error, '');
+            assert.equal(result.keyOnly.location, 'archive');
+            assert.match(result.keyOnly.text, /(?:verriegelt|verschlossen|locked|locks again)/i,
+                'the final scene must account for the confirmed re-lock');
+            await context.close();
+            return;
+        }
+        if (dialogueOnly) {
+            assert.deepEqual(errors, []);
+            const file = path.join(outputRoot,
+                `world_resolved_intent_live_dialogue-${outputLanguage}-${bound ? 'bound' : 'local'}${lw09Scene ? `-${lw09Scene}` : ''}.json`);
+            fs.writeFileSync(file, JSON.stringify({ model: liveModel || null,
+                language: outputLanguage, bound, result: result.dialogue }, null, 2));
+            console.log(JSON.stringify({ language: outputLanguage, bound,
+                first: { status: result.dialogue.first.status,
+                    error: result.dialogue.first.error,
+                    intent: result.dialogue.first.debug?.intent,
+                    text: result.dialogue.first.text },
+                continuation: { status: result.dialogue.continuation.status,
+                    error: result.dialogue.continuation.error,
+                    intent: result.dialogue.continuation.debug?.intent,
+                    text: result.dialogue.continuation.text },
+                positions: { mara: result.dialogue.maraLocation,
+                    player: result.dialogue.playerLocation },
+                locationStates: lw09Scene ? result.dialogue.locationStates : undefined }, null, 2));
+            assert.equal(result.dialogue.first.error, '');
+            assert.equal(result.dialogue.continuation.error, '');
+            if (lw09Scene) {
+                assert.equal(result.dialogue.playerLocation, lw09Scene);
+                assert.equal(result.dialogue.maraLocation, lw09Scene);
+                assert(!Object.values(result.dialogue.locationStates || {}).some(state =>
+                    'danger' in state || 'prosperity' in state));
+            }
+            assert.equal(result.dialogue.continuation.debug?.intent?.steps?.[0]?.kind,
+                'speech', 'the short follow-up must address the current NPC');
+            assert(!result.dialogue.continuation.receipt?.events?.some(event =>
+                event.actor_id === 'player' && event.type === 'activity'));
+            if (outputLanguage === 'en') assert(!/\bsagt\b/u.test(result.dialogue.continuation.text));
+            if (lw09Scene) {
+                await page.evaluate(async () => {
+                    await saveWorldsState({ worldId: 'resolved_intent_fixture' });
+                    await saveState();
+                });
+                await page.reload({ waitUntil: 'domcontentloaded' });
+                await page.waitForFunction(() => state.worlds.some(world =>
+                    world.id === 'resolved_intent_fixture')
+                    && state.worldInstances?.resolved_intent_fixture?.sessions?.length);
+                const restored = await page.evaluate(scene => {
+                    const instance = state.worldInstances.resolved_intent_fixture;
+                    const session = instance.sessions.find(item =>
+                        item.id === instance.activeSessionId) || instance.sessions[0];
+                    return { player: session.playerLocation,
+                        mara: session.entityStates?.mara?.location,
+                        conditions: session.locationStates?.[scene]?.conditions || [],
+                        metrics: Object.values(session.locationStates || {}).some(state =>
+                            'danger' in state || 'prosperity' in state),
+                        history: session.history?.length || 0 };
+                }, lw09Scene);
+                assert.equal(restored.player, lw09Scene);
+                assert.equal(restored.mara, lw09Scene);
+                assert.equal(restored.metrics, false);
+                assert(restored.history >= 2);
+                if (lw09Scene === 'cell')
+                    assert(restored.conditions.some(condition => /smoke/i.test(condition.label)));
+                console.log('LW-09 live save/reload:', JSON.stringify(restored));
+            }
+            await context.close();
+            return;
+        }
         if (lw029) {
             assert.deepEqual(errors, []);
             const test = result.lw029;
@@ -1045,9 +1785,27 @@ const snippets = [
         assert(key.receipt?.speech_attributions?.some(item =>
             item.speaker === 'player' && item.listeners?.includes('mara')),
         JSON.stringify(key.receipt?.speech_attributions));
+        assert.match(key.directorText, /action succeeded/u);
+        if (result.continuation) {
+            assert.equal(result.continuation.debug?.intent?.steps?.[0]?.kind, 'speech');
+            assert(result.continuation.receipt?.speech_attributions?.some(item =>
+                item.speaker === 'player' && item.listeners?.includes('mara')),
+            JSON.stringify({ receipt: result.continuation.receipt,
+                debug: result.continuation.debug?.intent,
+                audit: result.continuation.callAudit,
+                text: result.continuation.text }).slice(0, 6000));
+            assert(!result.continuation.receipt?.events?.some(event =>
+                event.actor_id === 'player' && event.type === 'activity'));
+        }
         assert(blocked.status.includes('blocked') && blocked.status.includes('succeeded'),
             JSON.stringify(blocked));
         assert.equal(blocked.location, 'foyer');
+        assert.match(blocked.directorText, /action partial/u);
+        if (result.wrongKey) {
+            assert.equal(result.wrongKey.location, 'foyer');
+            assert(!result.wrongKey.receipt?.confirmed_effects?.some(effect =>
+                effect.type === 'actor_move' && effect.result === 'changed'));
+        }
         assert(liveModel ? already.status.includes('succeeded')
             : already.status.includes('already_satisfied') && already.status.includes('succeeded'),
         JSON.stringify(already));
@@ -1061,6 +1819,15 @@ const snippets = [
         assert.equal(invalid.location, 'garden');
         assert.equal(invalid.callKinds.length, 1);
         assert.equal(invalid.debug.intentValidation.accepted, false);
+        assert.equal(invalid.turnCountDelta, 0,
+            `an unresolved intent must not advance the turn clock: ${JSON.stringify({
+                delta: invalid.turnCountDelta, callAudit: invalid.callAudit,
+                receipt: invalid.receipt?.action_results })}`);
+        assert.equal(invalid.worldMinuteDelta, 0,
+            'an unresolved intent must not run a background simulation tick');
+        assert.equal(invalid.receipt?.action_results?.[0]?.outcome, 'unresolved');
+        assert.match(invalid.directorText, /action unresolved/u);
+        assert.match(invalid.directorDebugText, /action unresolved/u);
         assert.equal(route.location, 'garden', JSON.stringify(route));
         assert(route.receipt?.confirmed_effects?.filter(effect => effect.type === 'actor_move').length >= 2,
             JSON.stringify(route.receipt?.confirmed_effects));
@@ -1068,6 +1835,17 @@ const snippets = [
         assert.equal(fare.coins, 2, JSON.stringify(fare));
         assert.equal(fare.fareLedger.length, 1, JSON.stringify(fare));
         assert.equal(appearance.outfit, 'red cloak', JSON.stringify(appearance));
+        assert.equal(result.fixedObjectState.interactableState, 'on');
+        assert(result.fixedObjectUse.receipt?.confirmed_effects?.some(effect =>
+            effect.type === 'interactable_transition' && effect.result === 'changed'));
+        if (liveModel) assert(result.fixedObjectUse.text && result.fixedObjectUse.text.length > 10);
+        else assert.match(result.fixedObjectUse.text, /Wandlampe springt an/u);
+        assert(!/ohne ihn aufzunehmen/u.test(result.fixedObjectUse.text));
+        if (result.fixedObjectFallback) {
+            assert(result.fixedObjectFallback.receipt?.confirmed_effects?.some(effect =>
+                effect.type === 'interactable_transition' && effect.result === 'changed'));
+            assert.match(result.fixedObjectFallback.text, /schaltest .* aus/u);
+        }
         assert(appearance.receipt?.events?.some(event => event.type === 'outfit'
             && event.outfit === 'red cloak' && event.status === 'completed'),
         JSON.stringify(appearance.receipt?.events));
@@ -1104,22 +1882,32 @@ const snippets = [
         assert.equal(result.rollback.after.receipts, result.rollback.before.receipts);
         assert.equal(result.rollback.after.location, result.rollback.before.location);
         assert.equal(result.rollback.after.coins, result.rollback.before.coins);
+        if (result.falsePastPresence) {
+            assert.equal(result.falsePastPresence.maraLocation, 'garden');
+            assert(!result.falsePastPresence.receipt?.confirmed_effects?.some(effect =>
+                effect.type === 'actor_move' && effect.result === 'changed'));
+            assert(!result.falsePastPresence.receipt?.speech_attributions?.some(item =>
+                item.speaker === 'mara'));
+        }
         assert(result.calls >= (liveModel ? 19 : 20),
             `Expected lifecycle calls after eight scenario turns, got ${result.calls}`);
         const committed = await page.evaluate(() => {
             const session = getCurrentWorldSession();
             return { location: session.playerLocation, coins: session.playerStats?.coins,
-                version: session.worldStateVersion, receipts: session.worldTurnReceipts.length };
+                version: session.worldStateVersion, receipts: session.worldTurnReceipts.length,
+                lampState: session.entityStates?.wall_lamp?.interactableState };
         });
+        assert.equal(committed.lampState, liveModel ? 'on' : 'off');
         console.log(`Save/reload check starting (${liveModel || 'fixture'}, ${bound ? 'server-bound' : 'local-bind'})`);
         await page.reload({ waitUntil: 'domcontentloaded', timeout: 60000 });
-        await page.waitForFunction(() => getCurrentWorldSession()?.playerLocation === 'market',
-            null, { timeout: 30000 });
+        await page.waitForFunction(location => getCurrentWorldSession()?.playerLocation === location,
+            committed.location, { timeout: 30000 });
         const reloaded = await page.evaluate(() => {
             const session = getCurrentWorldSession();
             return { location: session.playerLocation, coins: session.playerStats?.coins,
                 version: session.worldStateVersion,
                 receipts: session.worldTurnReceipts?.length || 0,
+                lampState: session.entityStates?.wall_lamp?.interactableState,
                 rerolled: session.history.some(item => item.isReroll === true) };
         });
         assert.deepEqual(reloaded, { ...committed, rerolled: true });

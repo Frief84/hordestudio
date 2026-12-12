@@ -171,16 +171,21 @@ for (const location of world.locations) for (const exit of location.exits || [])
             action('open_cell', 'physical', 'resolved', { interactable_transition: [{
                 target_id: exit.doorId, actor_id: 'player', to_state: 'open' }] }),
             action('close_cell', 'physical', 'resolved', { interactable_transition: [{
+                target_id: exit.doorId, actor_id: 'player', to_state: 'closed' }] },
+            [{ action_id: 'open_cell', outcome: 'succeeded' }]),
+            action('lock_cell', 'physical', 'resolved', { interactable_transition: [{
                 target_id: exit.doorId, actor_id: 'player', to_state: 'locked' }] },
-            [{ action_id: 'open_cell', outcome: 'succeeded' }])],
+            [{ action_id: 'close_cell', outcome: 'succeeded' }])],
         narrative: [passage('open_cell', 'The keyed door opens.'),
-            passage('close_cell', 'The keyed door locks again.')],
+            passage('close_cell', 'The keyed door closes.'),
+            passage('lock_cell', 'The keyed door locks again.')],
         events: [event('open_cell', 'environment', 'player', { target_id: exit.doorId }),
-            event('close_cell', 'environment', 'player', { target_id: exit.doorId })] };
+            event('close_cell', 'environment', 'player', { target_id: exit.doorId }),
+            event('lock_cell', 'environment', 'player', { target_id: exit.doorId })] };
         const result = executeLinkedActions(plan, world, local,
             { requireEffectWitnesses: true });
         assert(result.ok, `${location.id} ${exit.doorId}: ${JSON.stringify(result.errors)}`);
-        assert.equal(result.working.getSession('unlockedExits')?.[exit.doorId], undefined);
+        assert.equal(result.working.getSession('unlockedExits')?.[exit.doorId], 'locked');
         keyedRoutes++;
     }
 }

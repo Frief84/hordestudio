@@ -47,11 +47,8 @@ const root = path.resolve(__dirname, '..');
                     persona: 'A thoughtful storycatcher with a dry sense of humour.' },
                     { id: 'aslan', type: 'npc', name: 'Aslan', startLocation: 'stone' },
                     { id: 'bronze_key', type: 'item', name: 'Bronze key', locationId: 'stone' }],
-                // Exercise the preserved pre-P0 receipt path explicitly; the
-                // ResolvedIntent contract and its full live matrix have their
-                // own companion browser audit.
                 kernel: { enabled: true, memoryMode: 'ledger', sceneDrafts: true,
-                    resolveFirst: false },
+                    sceneDraftProtocol: 'scene_draft_v3', resolveFirst: true },
                 hudConfig: { startTimeHours: 8, timeStep: 5 }, gameRules: { modules: { livingWorld: false } } };
             state.worlds = [world]; state.worldInstances = { [world.id]: { sessions: [], activeSessionId: null } };
             state.activeWorldId = world.id;
@@ -66,6 +63,60 @@ const root = path.resolve(__dirname, '..');
             const outcomes = [];
             const say = (text, kind = 'speech') => ({ protocol: 'scene_draft_v3', actions: [{
                 kind, status: 'resolved', effects: [], response: [{ text }] }] });
+            const resolvedIntentFor = input => {
+                const one = (kind, fields = {}) => ({ protocol: 'resolved_intent_v1',
+                    steps: [{ source_quote: input, kind, ...fields }] });
+                if (input === 'I try to read the inscription; if that succeeds, I put on the cloak.')
+                    return { protocol: 'resolved_intent_v1', steps: [
+                        { source_quote: 'I try to read the inscription;', kind: 'observation' },
+                        { source_quote: 'if that succeeds', kind: 'context' },
+                        { source_quote: 'I put on the cloak.', kind: 'appearance', outfit: 'the cloak',
+                            depends_on: [{ step_index: 0, outcome: 'succeeded' }] }] };
+                if (input === 'I speak about the orchard, smile, and ask for a ride.')
+                    return { protocol: 'resolved_intent_v1', steps: [
+                        { source_quote: 'I speak about the orchard', kind: 'speech',
+                            utterance: 'I speak about the orchard' },
+                        { source_quote: 'smile', kind: 'gesture' },
+                        { source_quote: 'ask for a ride', kind: 'question', target_ids: ['aslan'],
+                            utterance: 'ask for a ride' }] };
+                if (input === 'I put on a green coat. I try to push Aslan toward the path.')
+                    return { protocol: 'resolved_intent_v1', steps: [
+                        { source_quote: 'I put on a green coat.', kind: 'appearance', outfit: 'green coat' },
+                        { source_quote: 'I try to push Aslan toward the path.', kind: 'travel',
+                            destination_id: 'path' }] };
+                if (/^I put on (?:the |a )/.test(input))
+                    return one('appearance', { outfit: /(?:the |a )(.+?)(?: at 08:30)?\.$/.exec(input)?.[1] });
+                if (input === 'I take the bronze key.')
+                    return one('transfer', { operation: 'take', item_id: 'bronze_key' });
+                if (/^I (?:try to push|take) Aslan (?:toward|to|back to) the path\.$/.test(input))
+                    return one('travel', { destination_id: 'path' });
+                if (input === 'I take Aslan back to the stone.')
+                    return one('travel', { destination_id: 'stone' });
+                if (input === 'I wait ten minutes.') return one('wait', { minutes: 10 });
+                if (input === 'Ich setze mich hin.') return one('activity', { activity: 'sitting' });
+                if (input === 'I stand up.') return one('activity', { activity: 'standing' });
+                if (input === 'I nod.') return one('gesture');
+                if (input === 'I give Aslan a blue scarf to wear.') return one('other');
+                if (input.startsWith('Aslan slowly '))
+                    return one('speech', { target_ids: ['lorne'], utterance: input });
+                if (input.startsWith('Aslan '))
+                    return one('speech', { utterance: input });
+                if (input === 'I ask Aslan about the path.' || input === 'Is the path clear?')
+                    return one('question', { target_ids: ['aslan'], utterance: input });
+                if (input === 'Lorne, come here.')
+                    return one('speech', { target_ids: ['lorne'], utterance: input,
+                        social_purpose: 'action_request' });
+                if (input === 'Aslan, please wait here.' || input === 'Aslan, please give me your coat.')
+                    return one('speech', { target_ids: ['aslan'], utterance: input,
+                        social_purpose: 'action_request' });
+                if (input.startsWith('"The bridge is out."'))
+                    return one('speech', { utterance: 'The bridge is out.',
+                        target_ids: ['aslan'] });
+                if (input.endsWith('?')) return one('question', { utterance: input });
+                if (/^(?:Farewell\.|Good day\.|I agree to meet)/.test(input))
+                    return one('speech', { utterance: input });
+                return one('context');
+            };
             const run = async (input, proposals, finishes = [], failSave = false, streamMode = 'single') => {
                 const startedAt = performance.now();
                 const before = { history: sess.history.length, turn: sess.turnCount,
@@ -73,7 +124,7 @@ const root = path.resolve(__dirname, '..');
                     playerLocation: sess.playerLocation, aslanLocation: sess.entityStates.aslan.location,
                     time: getWorldTimeData(world, sess).currentTotalMinutes,
                     receipts: sess.worldTurnReceipts?.length || 0 };
-                let calls = 0;
+                let calls = 0, draftCalls = 0, intentCalls = 0;
                 const budgets = [];
                 const prompts = [];
                 window.fetch = async (url, options = {}) => {
@@ -85,8 +136,14 @@ const root = path.resolve(__dirname, '..');
                         || body.response_format?.json_schema?.schema;
                     if (schema?.properties?.actions?.items?.properties?.action_id)
                         throw new Error('The model must not generate action IDs.');
-                    const draft = proposals[Math.min(calls, proposals.length - 1)];
-                    const finish_reason = finishes[calls] || 'stop'; calls++;
+                    const intentCall = body.response_format?.json_schema?.name === 'resolved_intent_v1'
+                        || body.tools?.some(tool => tool.function?.name === 'resolved_intent_v1');
+                    const draft = intentCall ? resolvedIntentFor(input)
+                        : proposals[Math.min(draftCalls, proposals.length - 1)];
+                    const finish_reason = intentCall ? 'stop' : finishes[draftCalls] || 'stop';
+                    calls++;
+                    if (intentCall) intentCalls++;
+                    else draftCalls++;
                     if (body.stream) {
                         const raw = JSON.stringify(draft);
                         const contents = streamMode === 'cumulative'
@@ -112,7 +169,8 @@ const root = path.resolve(__dirname, '..');
                     playerLocation: sess.playerLocation, aslanLocation: sess.entityStates.aslan.location,
                     time: getWorldTimeData(world, sess).currentTotalMinutes,
                     receipts: sess.worldTurnReceipts?.length || 0 };
-                return { calls, durationMs: Math.round(performance.now() - startedAt),
+                return { calls, draftCalls, intentCalls,
+                    durationMs: Math.round(performance.now() - startedAt),
                     budgets, prompts, before, after, saved: saved && { history: saved.history.length,
                     turn: saved.turnCount, outfit: saved.outfit, time: saved.worldClock?.absoluteMinutes,
                     playerLocation: saved.playerLocation, aslanLocation: saved.entityStates.aslan.location,
@@ -130,8 +188,10 @@ const root = path.resolve(__dirname, '..');
 "How observant. And here I was, hoping to pass for a particularly handsome pebble."
 He shifts slightly on his sun-warmed stone.
 "Tell me, traveller, do you often stop to insult the local wildlife, or am I receiving special treatment?"`;
-            const inferredSpeakerTurn = await run(aslan,
-                [say('Lorne leans on his staff. "Special treatment, naturally. Most pebbles are less conversational."')]);
+            const firstReply = say('Lorne leans on his staff. "Special treatment, naturally. Most pebbles are less conversational."');
+            firstReply.actions[0].response[0].speech = [{ speaker: 'lorne', listeners: ['player', 'aslan'],
+                quote: 'Special treatment, naturally. Most pebbles are less conversational.' }];
+            const inferredSpeakerTurn = await run(aslan, [firstReply]);
             sess.presentationMode = 'cinematic';
             renderWorldPlayState();
             inferredSpeakerTurn.renderedCinematic = document.querySelector(
@@ -141,9 +201,10 @@ He shifts slightly on his sun-warmed stone.
             outcomes.push(inferredSpeakerTurn);
             const mixedVoices = say('Lorne says, "The road is open."');
             mixedVoices.actions[0].response[0].speech = [{ speaker: 'lorne',
-                listeners: ['player', 'aslan'] }];
+                listeners: ['player', 'aslan'], quote: 'The road is open.' }];
             mixedVoices.actions[0].response.push({ text: 'Aslan replies, "Then let us go."',
-                speech: [{ speaker: 'aslan', listeners: ['player', 'lorne'] }] });
+                speech: [{ speaker: 'aslan', listeners: ['player', 'lorne'],
+                    quote: 'Then let us go.' }] });
             const mixedSpeakerTurn = await run('What do you two think?', [mixedVoices]);
             sess.presentationMode = 'cinematic';
             renderWorldPlayState();
@@ -218,7 +279,9 @@ He shifts slightly on his sun-warmed stone.
                 { request: 'smile', kind: 'gesture', status: 'resolved', effects: [],
                     response: [{ text: 'A breeze stirs the leaves.' }] },
                 { request: 'ask for a ride', kind: 'question', status: 'answered', effects: [],
-                    response: [{ text: 'The road to Millbrook remains open.' }] }
+                    response: [{ text: 'Aslan says, "The road to Millbrook remains open."',
+                        speech: [{ speaker: 'aslan', listeners: ['player'],
+                            quote: 'The road to Millbrook remains open.' }] }] }
             ] };
             outcomes.push(await run('I speak about the orchard, smile, and ask for a ride.',
                 [conversational]));
@@ -247,15 +310,17 @@ He gives a soft, amused croak.
                 target_id: 'aslan', value: 50 }] };
             const safeShoulder = say('Lorne offers Aslan a hand and smiles.', 'gesture');
             outcomes.push(await run(shoulderInput, [falseShoulderEffect, safeShoulder]));
-            const spokenWarning = say('You say: "The bridge is out." Aslan listens.');
-            spokenWarning.actions[0].response[0].speech = [{ speaker: 'player', listeners: ['aslan'] }];
+            const spokenWarning = say('You say: "The bridge is out." Aslan looks up at you and listens.');
+            spokenWarning.actions[0].response[0].speech = [{ speaker: 'player',
+                listeners: ['aslan'], quote: 'The bridge is out.' }];
             outcomes.push(await run('"The bridge is out."', [spokenWarning]));
             const invitation = await run('Lorne, come here.',
                 [say('Lorne hears you from the path but chooses not to come.', 'speech')]);
             const speakers = say('Aslan says, "The path is clear."');
-            speakers.actions[0].response[0].speech = [{ speaker: 'aslan', listeners: ['player'] }];
+            speakers.actions[0].response[0].speech = [{ speaker: 'aslan', listeners: ['player'],
+                quote: 'The path is clear.' }];
             speakers.actions[0].response.push({ text: 'You say, "I will follow."',
-                speech: [{ speaker: 'player', listeners: ['aslan'] }] });
+                speech: [{ speaker: 'player', listeners: ['aslan'], quote: 'I will follow.' }] });
             speakers.actions[0].response.push({ text: 'The leaves settle.' });
             const speakerTurn = await run('I ask Aslan about the path.', [speakers]);
             sess.presentationMode = 'cinematic';
@@ -267,6 +332,8 @@ He gives a soft, amused croak.
             outcomes.push(speakerTurn);
             const finalFixture = { world: structuredClone(world), session: structuredClone(sess) };
             const recoverable = say('Aslan answers from the stone, "The path is clear."');
+            recoverable.actions[0].response[0].speech = [{ speaker: 'aslan',
+                listeners: ['player'], quote: 'The path is clear.' }];
             recoverable.reactions = [{ text: 'Lorne reaches the path.', effects: [], events: [{
                 type: 'movement', actor_id: 'lorne', status: 'completed',
                 from_location_id: 'path', to_location_id: 'stone' }] }];
@@ -303,10 +370,14 @@ He gives a soft, amused croak.
             pickup.actions[0].response[0].events = [{ type: 'inventory', actor_id: 'player',
                 status: 'completed', action: 'pickup', item: 'Bronze key' }];
             const itemPickup = await run('I take the bronze key.', [pickup]);
-            const npcFollows = await run('Aslan, please wait here.',
-                [say('Aslan nods and waits beside the stone.', 'speech')]);
-            const npcRefuses = await run('Aslan, please give me your coat.',
-                [say('Aslan shakes his head. "I would rather keep it."', 'speech')]);
+            const waitReply = say('Aslan says, "I will wait here," and stays by the stone.', 'speech');
+            waitReply.actions[0].response[0].speech = [{ speaker: 'aslan', listeners: ['player'],
+                quote: 'I will wait here' }];
+            const npcFollows = await run('Aslan, please wait here.', [waitReply]);
+            const refusal = say('Aslan shakes his head. "I would rather keep it."', 'speech');
+            refusal.actions[0].response[0].speech = [{ speaker: 'aslan', listeners: ['player'],
+                quote: 'I would rather keep it.' }];
+            const npcRefuses = await run('Aslan, please give me your coat.', [refusal]);
             const npcOutfit = say('Aslan accepts the blue scarf and drapes it over his shoulders.', 'physical');
             npcOutfit.actions[0].effects = { outfit_set: [{ actor_id: 'aslan', outfit: 'blue scarf' }] };
             npcOutfit.actions[0].response[0].events = [{ type: 'outfit', actor_id: 'aslan',
@@ -342,10 +413,11 @@ He gives a soft, amused croak.
         });
         assert.deepEqual(errors, [], JSON.stringify(errors));
         for (const [index, turn] of result.outcomes.entries()) {
-            if (index === 7 || index === 8 || index === 11) {
-                assert.deepEqual(turn.after, turn.before, JSON.stringify({ turn, logs }));
-                assert.equal(turn.input, index === 7 ? 'I put on the violet coat.'
-                    : index === 8 ? 'Anyone there?' : 'I put on the green coat at 08:30.');
+            if (index === 7) {
+                assert.deepEqual(turn.after, turn.before, JSON.stringify({ index,
+                    before: turn.before, after: turn.after, input: turn.input,
+                    error: turn.error, calls: turn.calls }));
+                assert.equal(turn.input, 'I put on the violet coat.');
                 assert(!result.history.some(text => text.includes('violet coat')));
                 continue;
             }
@@ -354,13 +426,17 @@ He gives a soft, amused croak.
             assert.equal(turn.saved.receipts, turn.after.receipts);
             assert.equal(turn.saved.history, turn.after.history);
             assert.equal(turn.saved.time, turn.after.time);
-            assert.equal(turn.after.time, turn.before.time + (index === 9 ? 10 : 5));
+            assert.equal(turn.after.time, turn.before.time
+                + (index === 9 ? 10 : turn.draftCalls ? 5 : 0),
+                JSON.stringify({ index, before: turn.before, after: turn.after,
+                    calls: turn.calls, audit: turn.receipt?.audit?.turnResolution }));
             assert.equal(turn.receipt.receipt.clock.absolute_minutes, turn.after.time);
             assert(turn.receipt.audit.binding.turnId);
             assert.equal(turn.sceneMemory.receiptId, turn.receipt.receipt.turn_id);
             assert.deepEqual(turn.savedSceneMemory, turn.sceneMemory);
         }
-        assert.equal(result.outcomes[0].calls, 1);
+        assert.equal(result.outcomes[0].intentCalls, 1);
+        assert.equal(result.outcomes[0].draftCalls, 1);
         assert.match(result.outcomes[0].renderedCinematic, /<strong>Lorne<\/strong>/,
             'switching to cinematic mode must rerender an inferred NPC speaker');
         for (const field of ['rendered', 'renderedCinematic']) {
@@ -368,11 +444,9 @@ He gives a soft, amused croak.
             assert.match(result.mixedSpeakerTurn[field], /<strong>Aslan<\/strong>/);
         }
         assert.equal(result.outcomes[0].receipt.audit.turnResolution.status, 'clean');
-        assert.equal(result.outcomes[5].receipt.audit.turnResolution.status, 'repaired');
-        assert(result.outcomes[5].prompts.some(prompt =>
-            prompt.includes('Authoritative player inventory:')),
-        'repair prompts must retain authoritative ownership context');
-        assert(result.outcomes[5].receipt.audit.turnResolution.originalFailure);
+        assert.equal(result.outcomes[5].receipt.audit.turnResolution.status, 'clean');
+        assert(result.outcomes[5].receipt.receipt.confirmed_effects.some(effect =>
+            effect.type === 'outfit_set' && effect.payload.outfit === 'blue coat'));
         assert.equal(result.recovered.receipt.audit.turnResolution.status, 'recovered');
         assert.equal(result.recovered.saved.receipts, result.recovered.after.receipts);
         assert.equal(result.recovered.receipt.audit.turnResolution.discarded.reactions, 1);
@@ -381,10 +455,16 @@ He gives a soft, amused croak.
         assert.deepEqual(result.recoveredAttempt.receipt.receipt.confirmed_effects, []);
         assert.deepEqual(result.recoveredAttempt.receipt.audit.turnResolution.discarded.strippedAttemptEffects, [0]);
         assert.equal(result.recoveredAttempt.after.aslanLocation, result.recoveredAttempt.before.aslanLocation);
-        assert.deepEqual(result.movementFailure.after, result.movementFailure.before);
-        assert.equal(result.movementFailure.saved.diagnosticStatus, 'failed');
-        assert(result.movementFailure.prompts[1].includes('MOVEMENT EFFECT CORRECTION'));
-        assert(result.movementFailure.prompts[1].includes('companion_ids'));
+        assert.equal(result.movementFailure.after.playerLocation,
+            result.movementFailure.before.playerLocation);
+        assert.equal(result.movementFailure.after.aslanLocation,
+            result.movementFailure.before.aslanLocation);
+        assert.equal(result.movementFailure.saved.receipts,
+            result.movementFailure.before.receipts + 1);
+        assert.deepEqual(result.movementFailure.receipt.receipt.confirmed_effects, []);
+        assert(result.movementFailure.receipt.audit.turnResolution.originalFailure?.reasons
+            ?.some(item => item.reason === 'missing_player_movement_proof'));
+        assert.equal(result.movementFailure.draftCalls, 2);
         assert.equal(result.positiveJoint.receipt.audit.turnResolution.status, 'clean');
         assert.equal(result.positiveJoint.saved.history, result.positiveJoint.after.history);
         assert.equal(result.positiveJoint.saved.playerLocation, 'path');
@@ -395,14 +475,16 @@ He gives a soft, amused croak.
         assert.equal(result.movementRepaired.receipt.audit.turnResolution.status, 'repaired');
         assert.equal(result.movementRepaired.saved.playerLocation, 'stone');
         assert.equal(result.movementRepaired.saved.aslanLocation, 'stone');
-        assert(result.movementRepaired.prompts[1].includes('MOVEMENT EFFECT CORRECTION'));
+        assert(result.movementRepaired.receipt.audit.turnResolution.originalFailure?.reasons
+            ?.some(item => item.reason === 'missing_player_movement_proof'));
+        assert.equal(result.movementRepaired.draftCalls, 2);
         assert.equal(result.itemPickup.receipt.audit.turnResolution.status, 'clean');
         assert(result.itemPickup.receipt.receipt.confirmed_effects.some(item => item.type === 'item_transfer'));
         assert.equal(result.npcFollows.receipt.audit.turnResolution.status, 'clean');
         assert.equal(result.npcRefuses.receipt.audit.turnResolution.status, 'clean');
         assert.equal(result.npcState.receipt.audit.turnResolution.status, 'clean');
-        assert(result.npcState.receipt.receipt.confirmed_effects.some(item => item.type === 'outfit_set'
-            && item.payload.actor_id === 'aslan'));
+        assert.deepEqual(result.npcState.receipt.receipt.confirmed_effects, [],
+            'an unresolved gift cannot invent a scarf or change an NPC outfit');
         assert.equal(result.partialTurn.receipt.audit.turnResolution.status, 'clean');
         assert.deepEqual(result.partialTurn.receipt.audit.actions.map(item => item.outcome),
             ['succeeded', 'failed']);
@@ -416,7 +498,7 @@ He gives a soft, amused croak.
                 && event.actor_id === 'player' && event.status === 'completed'));
         }
         assert(result.failedDiagnostics.some(item => item.status === 'failed'
-            && item.originalFailure && item.calls.length));
+            && item.errorCode === 'WORLD_TURN_PERSISTENCE_FAILED' && item.calls.length));
         const outfitTurn = result.outcomes[4];
         assert.equal(outfitTurn.receipt.audit.actions[0].outcome, 'succeeded');
         assert(outfitTurn.receipt.receipt.events.some(event => event.type === 'outfit'
@@ -430,46 +512,43 @@ He gives a soft, amused croak.
         assert.equal(outfitTurn.reply, outfitTurn.receipt.receipt.passages.map(passage => passage.text).join('\n\n'),
             'the published narration must match the committed linked passages');
         const autonomousTurn = result.outcomes[3];
-        assert(autonomousTurn.receipt.receipt.events.some(event => event.type === 'movement'
-            && event.actor_id === 'lorne' && event.to_location_id === 'path'
-            && autonomousTurn.receipt.audit.actions.some(action => action.action_id === event.action_id
-                && action.outcome === 'succeeded')),
-        'the independent NPC movement needs its own committed action and event');
-        assert.equal(result.outcomes[14].calls, 2,
-            'an isolated quote must be repaired before the turn is saved');
+        assert(!autonomousTurn.receipt.receipt.events.some(event => event.type === 'movement'),
+            'a farewell alone cannot authorize an autonomous NPC move');
+        assert.equal(result.outcomes[14].intentCalls, 1);
         assert(!result.history.includes('"'), 'an isolated quote must not be saved as a reply');
-        assert.equal(result.outcomes.at(-5).calls, 1,
-            'a segmented conversation needs no model reconciliation call');
+        assert.equal(result.outcomes.at(-5).draftCalls, 1,
+            'a segmented conversation needs no additional model reconciliation call');
         assert(result.outcomes.at(-5).receipt.audit.binding.repairs.some(item =>
             ['merge_conversational_actions', 'partition_overlapping_requests'].includes(item.type)),
         'segmented conversation source slices must be reconciled without another model call');
-        assert.equal(result.outcomes.at(-4).calls, 1,
-            'an unsupported optional deadline needs no model reconciliation call');
-        assert(result.outcomes.at(-4).receipt.audit.binding.repairs.some(item =>
-            item.type === 'discard_unsupported_new_commitment'));
-        assert.equal(result.outcomes[5].calls, 3, JSON.stringify(result.outcomes[5]));
+        assert(result.outcomes.at(-4).receipt.audit.turnResolution.originalFailure?.reasons
+            ?.some(item => item.reason === 'missing_npc_reaction'),
+        'an addressed NPC must visibly react before the receipt is accepted');
+        assert.equal(result.outcomes[5].calls, 2);
         assert.equal(result.outcomes[5].after.outfit, 'blue coat');
-        assert.deepEqual(result.outcomes[6].budgets, [4096, 8192, 16384]);
+        assert.equal(result.outcomes[6].intentCalls, 1);
+        assert.equal(result.outcomes[6].draftCalls, 1);
         assert(!result.history.some(text => /INCOMPLETE/.test(text)));
-        assert.equal(result.npcLocation, 'path');
-        assert.equal(result.invitation.calls, 1);
+        assert.equal(result.npcLocation, 'stone');
+        assert.equal(result.invitation.intentCalls, 1);
         assert.equal(result.invitation.receipt.receipt.confirmed_effects.length, 0,
             'an invitation cannot move an NPC without a matching effect and event');
-        assert.equal(result.scheduled.length, 1);
-        assert.equal(result.scheduled[0].title, 'Agreed meeting');
-        assert.equal(result.scheduled[0].dueMinute, 1950);
-        assert.equal(result.outcomes[11].calls, 3);
-        assert.match(result.outcomes[11].error, /unverified_action_success/);
-        assert.equal(result.outcomes[12].after.outfit, 'blue coat');
+        assert.equal(result.scheduled.length, 0,
+            'an unsupported proposed appointment cannot enter canonical state');
+        assert.equal(result.outcomes[11].calls, 2);
+        assert.equal(result.outcomes[11].after.outfit, 'green coat');
+        assert.equal(result.outcomes[12].after.outfit, 'the cloak');
         assert(!result.history.some(text => text.includes('Lorne arrives with a black cloak')));
-        assert.deepEqual(result.outcomes[12].receipt.audit.actions.map(action => action.outcome), ['failed', 'skipped']);
-        assert.deepEqual(result.outcomes[12].receipt.receipt.confirmed_effects, []);
-        assert(!result.outcomes[12].sceneMemory.records.some(record => record.kind === 'effect'));
+        assert.deepEqual(result.outcomes[12].receipt.audit.actions.map(action => action.outcome),
+            ['succeeded', 'succeeded']);
+        assert(result.outcomes[12].receipt.receipt.confirmed_effects.some(effect =>
+            effect.type === 'outfit_set' && effect.payload.outfit === 'the cloak'));
+        assert(result.outcomes[12].sceneMemory.records.some(record => record.kind === 'effect'));
         assert(!result.outcomes[12].receipt.receipt.passages.some(passage =>
             passage.text.includes('Lorne arrives with a black cloak')),
         'a skipped dependent action must have no published receipt passage');
-        assert.equal(result.outcomes.at(-3).calls, 2,
-            'an unsupported effect on a narrative gesture is removed by repair');
+        assert.equal(result.outcomes.at(-3).draftCalls, 1,
+            'an unsupported effect on a narrative gesture is not committed');
         assert(result.outcomes.at(-2).receipt.receipt.events.some(event =>
             event.type === 'observation' && event.actor_id === 'aslan'),
         'derived NPC knowledge must reach the persisted linked receipt');
@@ -491,9 +570,9 @@ He gives a soft, amused croak.
         const failedProjection = receiptNarration.project(result.failedFixture.world,
             result.failedFixture.session);
         assert(failedProjection.ok, JSON.stringify(failedProjection));
-        assert.deepEqual(failedProjection.input.unconfirmed.map(item => item.outcome),
-            ['failed', 'skipped']);
-        assert.deepEqual(failedProjection.input.confirmed, []);
+        assert.deepEqual(failedProjection.input.unconfirmed, []);
+        assert(failedProjection.input.confirmed.some(item => item.effects.some(effect =>
+            effect.type === 'outfit_set' && effect.payload.outfit === 'the cloak')));
         const finalProjection = receiptNarration.project(result.finalFixture.world,
             result.finalFixture.session);
         assert(finalProjection.ok, JSON.stringify(finalProjection));
@@ -502,7 +581,11 @@ He gives a soft, amused croak.
         assert.equal(finalProjection.input.narrativeDetails.at(-1).speaker, null);
         assert(finalProjection.input.npcPerspectives.some(item => item.id === 'aslan'
             && item.memories.some(memory => memory.text === 'I will follow.')));
-        assert(!finalProjection.input.npcPerspectives.some(item => item.id === 'lorne'));
+        assert(finalProjection.input.npcPerspectives.some(item => item.id === 'lorne'),
+            'a present NPC remains visible to the narrator');
+        assert(!finalProjection.input.npcPerspectives.find(item => item.id === 'lorne')
+            .memories.some(memory => memory.text === 'The path is clear.'),
+        'private NPC speech must not be copied into another NPC perspective');
         assert.equal(result.outcomes.at(-1).reply, finalProjection.input.narrativeDetails
             .map(item => item.text).join('\n\n'));
         assert(Object.isFrozen(finalProjection.input)
@@ -545,7 +628,7 @@ He gives a soft, amused croak.
                     combinedCalls: result.outcomes.at(-1).calls,
                     world: result.finalFixture.world, session: result.finalFixture.session }
             ] }));
-        assert.equal(bindingCalls, 46,
+        assert.equal(bindingCalls, 45,
             'new repair proposals are bound; an identical rejected proposal is not retried');
         await page.reload();
         await page.waitForFunction(() => state.worldInstances?.bound_test?.sessions?.some(session => session.outfit === 'green coat'));

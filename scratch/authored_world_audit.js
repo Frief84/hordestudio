@@ -26,6 +26,7 @@ const context = { console: { warn() {}, log() {} }, state: { worldInstances: {} 
 buildContext(vm, ['normalizeAuthoredWorld', 'normalizeWorldShops', 'normalizeWorldFactions',
     'normalizeWorldRelationships', 'calibrateStructuralFindings', 'estimateWorldPromptTokens',
     'relationshipKey', 'livingClamp', 'removeWorldLocationRecord'], context);
+context.showToast = () => {};
 
 const tests = [];
 function test(name, fn) { tests.push({ name, fn }); }
@@ -167,12 +168,12 @@ test('repair is idempotent', () => {
     assert.equal(JSON.stringify(raw), once, 'repairing twice changed the world again');
 });
 
-test('out-of-range place state is clamped', () => {
+test('legacy location metrics remain untouched while concrete conditions are repaired', () => {
     const raw = { id: 'w', name: 'X', entities: [],
         locations: [{ id: 'l', name: 'L', danger: 5000, prosperity: -20, conditions: ['', ' curfew '] }] };
     context.normalizeAuthoredWorld(raw);
-    assert.equal(raw.locations[0].danger, 100);
-    assert.equal(raw.locations[0].prosperity, 0);
+    assert.equal(raw.locations[0].danger, 5000);
+    assert.equal(raw.locations[0].prosperity, -20);
     assert.deepEqual(raw.locations[0].conditions, ['curfew'], 'a blank condition survived');
 });
 

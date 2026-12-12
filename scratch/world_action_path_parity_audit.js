@@ -122,6 +122,8 @@ const root = path.resolve(__dirname, '..');
                 deniedWorld, clone(base), movementContext);
             const lockedWorld = clone(world);
             lockedWorld.locations[0].exits[0].requiredItem = 'key';
+            lockedWorld.locations[0].exits[0].physicalDoor = true;
+            lockedWorld.locations[0].exits[0].doorInitialState = 'locked';
             const lockedAgent = processStructuredActions({ npc_moves: [
                 { npc_id: 'n', location_id: 'b' }] }, lockedWorld, clone(base), { deferFeedback: true });
             const lockedLinked = HordeLinkedWorldActions.executeLinkedActions(journeyPlan, lockedWorld,
@@ -368,7 +370,7 @@ const root = path.resolve(__dirname, '..');
                 { npc_id: 'missing_npc', goal: 'Protect the route.' }
             ] }, clone(world), clone(base), { deferFeedback: true });
             const unknownWorldRefs = processStructuredActions({
-                location_state_updates: [{ location_id: 'missing_place', danger_change: 1 }],
+                location_state_updates: [{ location_id: 'missing_place', add_conditions: ['Under curfew'] }],
                 economy_updates: [{ location_id: 'missing_place', item: 'grain' }],
                 npc_observations: [{ npc_id: 'missing_npc', observation: 'A fact.' },
                     { npc_id: 'n', source_npc_id: 'missing_npc', observation: 'Another fact.' }],
@@ -692,6 +694,7 @@ const root = path.resolve(__dirname, '..');
                 unknownLinkedOutcome: unknownLinked.outcomes.get('move_n'),
                 deniedAgentRejections: deniedAgent.moduleRejections,
                 deniedLinkedOk: deniedLinked.ok,
+                deniedLinkedErrors: deniedLinked.errors,
                 deniedLinkedOutcome: deniedLinked.outcomes.get('move_n'),
                 blockedJourneyOk: blockedJourney.ok,
                 blockedJourneyOutcome: blockedJourney.outcomes.get('move_n'),
@@ -822,7 +825,7 @@ const root = path.resolve(__dirname, '..');
             result.directDuringJourneyPending], ['b', null]);
         assert.equal(result.directAcrossLockOk, true, 'explicit teleport can bypass a physical lock');
         assert.deepEqual([result.directAcrossDenialOk, result.directAcrossDenialOutcome],
-            [true, 'blocked'], 'teleport still respects NPC access');
+            [true, 'succeeded'], 'a social entry denial does not physically prevent teleport');
         assert.equal(result.directWithoutCauseOk, false);
         assert.equal(result.keyedLinkedOk, true, JSON.stringify(result.keyedLinkedErrors));
         assert.equal(result.exploredOk, true, JSON.stringify(result.exploredErrors));
@@ -850,10 +853,11 @@ const root = path.resolve(__dirname, '..');
         assert(result.unknownAgentRejections.some(item => item.reason === 'npc_access_denied'));
         assert.deepEqual([result.unknownLinkedOk, result.unknownLinkedOutcome],
             [true, 'blocked'], 'linked travel checks personal place knowledge');
-        assert(result.deniedAgentRejections.some(item => item.reason === 'npc_access_denied'));
+        assert(!result.deniedAgentRejections.some(item => item.reason === 'npc_access_denied'));
         assert.deepEqual([result.deniedLinkedOk, result.deniedLinkedOutcome],
-            [true, 'blocked'], 'both paths refuse explicit NPC access denial');
-        assert.deepEqual([result.blockedJourneyOk, result.blockedJourneyOutcome], [true, 'blocked']);
+            [true, 'succeeded'], JSON.stringify(result.deniedLinkedErrors));
+        assert.deepEqual([result.blockedJourneyOk, result.blockedJourneyOutcome],
+            [false, 'succeeded'], 'a claimed block cannot hide an available physical route');
         assert(result.lockedAgentRejections.some(item => ['npc_access_denied',
             'unreachable_npc_destination'].includes(item.reason)));
         assert.deepEqual([result.lockedLinkedOk, result.lockedLinkedOutcome],
@@ -906,20 +910,19 @@ const root = path.resolve(__dirname, '..');
         assert.deepEqual(result.unknownWorldRefReasons.sort(),
             ['unknown_faction', 'unknown_location', 'unknown_location',
                 'unknown_npc', 'unknown_source_npc'].sort());
-        assert(result.disabledStructuredInventoryRejections.some(item =>
-            item.reason === 'module_disabled'));
-        assert.equal(result.disabledLinkedInventoryOk, false);
-        assert.equal(result.disabledLinkedInventoryErrors[0].reason, 'module_disabled');
+        assert.deepEqual(result.disabledStructuredInventoryRejections, [],
+            'the legacy inventory flag keeps basic physical item operations available');
+        assert.equal(result.disabledLinkedInventoryOk, true);
         assert.equal(result.disabledLinkedInventoryRecoverable.ok, true);
-        assert.deepEqual(result.disabledLinkedInventoryRecoverable.outcomes, [['give', 'blocked']]);
-        assert.deepEqual(result.disabledLinkedInventoryRecoverable.inventory, ['token']);
-        assert.deepEqual(result.disabledLinkedInventoryRecoverable.confirmedEffects, []);
+        assert.deepEqual(result.disabledLinkedInventoryRecoverable.outcomes, [['give', 'succeeded']]);
+        assert.deepEqual(result.disabledLinkedInventoryRecoverable.inventory, []);
+        assert.equal(result.disabledLinkedInventoryRecoverable.confirmedEffects.length, 1);
         assert.equal(result.mixedDisabled.ok, true);
         assert.deepEqual(result.mixedDisabled.outcomes,
-            [['give', 'blocked'], ['observe', 'succeeded']]);
+            [['give', 'succeeded'], ['observe', 'succeeded']]);
         assert.equal(result.dependentDisabled.ok, true);
         assert.deepEqual(result.dependentDisabled.outcomes,
-            [['give', 'blocked'], ['observe', 'skipped']]);
+            [['give', 'succeeded'], ['observe', 'succeeded']]);
         assert.equal(result.validTransferOk, true, JSON.stringify(result.validTransferErrors));
         assert.deepEqual(result.validTransferInventory, ['token']);
         assert.equal(result.wrongEndpointOk, false);

@@ -356,9 +356,7 @@
       "visuals": {
         "backgroundAssetId": "media_policy_cover",
         "backgroundPosition": "center"
-      },
-      "prosperity": 58,
-      "danger": 8
+      }
     },
     {
       "id": "loc_main_street",
@@ -397,9 +395,7 @@
       "visuals": {
         "backgroundAssetId": "media_policy_cover",
         "backgroundPosition": "center"
-      },
-      "prosperity": 62,
-      "danger": 10
+      }
     },
     {
       "id": "loc_parking",
@@ -428,9 +424,7 @@
       "visuals": {
         "backgroundAssetId": "media_policy_cover",
         "backgroundPosition": "center"
-      },
-      "prosperity": 44,
-      "danger": 12
+      }
     },
     {
       "id": "loc_office",
@@ -454,9 +448,7 @@
       "visuals": {
         "backgroundAssetId": "media_policy_reception",
         "backgroundPosition": "center"
-      },
-      "prosperity": 55,
-      "danger": 5
+      }
     },
     {
       "id": "loc_reception",
@@ -711,7 +703,6 @@
         "backgroundAssetId": "media_policy_records",
         "backgroundPosition": "center"
       },
-      "danger": 18,
       "secrets": [
         {
           "label": "Groundwater Files",

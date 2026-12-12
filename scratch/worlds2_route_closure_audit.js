@@ -24,6 +24,10 @@ assert.equal(!!ctx.worldLocationTravelBlock(explicit, 'causeway'), true);
 explicit.locationStates.causeway.conditions[0].expiresTurn = 5;
 assert.equal(!!ctx.worldLocationTravelBlock(explicit, 'causeway'), false,
     'an expired closure must not keep an exit disabled');
+const legacySealed = session('sealed');
+legacySealed.locationStates.causeway.conditions[0].blocksTravel = true;
+assert.equal(!!ctx.worldLocationTravelBlock(legacySealed, 'causeway'), false,
+    'legacy sealed state is handled by the connection lock, not a second destination barrier');
 
 const sceneCtx = buildContext(vm, ['worldFinalNarrativeConflicts'], {
     normalizeWorldGameRules: () => ({ modules: { inventory: false, health: false, conditions: false } }),

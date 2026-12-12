@@ -1,5 +1,11 @@
 # Living Worlds: Turnpfade und physische Effektbelege (07.12.2026)
 
+## Ergänzung 09.12.2026: manuelle Spieltests
+
+Der technische Status `committed`/`turnResolution.status: clean` bestätigt weiterhin nur Speicherung und fehlerfreie Verarbeitung. Das neue Feld `audit.actionExecution` zeigt getrennt den semantischen Handlungsstatus, die Einzelresultate und Intent-/Reparaturdiagnostik. Ein nicht auflösbarer Intent kann als effektfreier Turn persistiert werden, ohne `turnCount`, Weltuhr, NPC-Schedules oder den Living-Worlds-Tick weiterzuschalten. Ein in der Spielwelt tatsächlich ausgeführter gescheiterter Versuch bleibt ein normaler Turn. Die Browserfixture-Regressionsprüfung deckt den lokalen und servergebundenen Pfad ab.
+
+Für `appearance`/`activity` bleibt ein fehlender Akteur ein Risiko, wenn ein Modell eine kontextabhängige Aufforderung falsch als Spielerhandlung klassifiziert. Ein eindeutig vorangestellter authored NPC-Name mit Anredezeichen wird nun als Spielerrede normalisiert; ausdrücklich NPC-zugeschriebene Handlungen aus einem Spieler-Intent werden abgelehnt. Abgekürzte Äußerungen ohne eindeutige Anrede benötigen weitere Kontextprüfung. Details und die offenen Befunde stehen in `../../LIVING_WORLDS_MANUAL_TEST_FIXES.md`.
+
 ## Bestandsaufnahme des produktiven Codes
 
 | Pfad | Auswahl und Verarbeitung | Autorität |

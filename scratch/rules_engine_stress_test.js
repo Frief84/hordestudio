@@ -221,7 +221,9 @@ function makeSession() {
     const world = makeWorld();
     const originalStats = JSON.stringify(world.hudConfig.stats);
     const pure = context.applyWorldRuleProfile(world, 'pure_narrative');
-    assert(Object.values(pure.modules).every(enabled => enabled === false));
+    assert(Object.entries(pure.modules).every(([module, enabled]) =>
+        module === 'inventory' ? enabled === true : enabled === false),
+    'basic physical inventory remains available when optional RPG systems are disabled');
     assert.equal(JSON.stringify(world.hudConfig.stats), originalStats, 'profiles must preserve dormant stat configuration');
     const session = makeSession();
     session.playerStats.hp = 0;

@@ -90,7 +90,12 @@ function priorityRuleScore(rules, npc, state, world, session) {
     const minute = Number.isFinite(now) ? ((now % 1440) + 1440) % 1440 : null;
     let score = 0;
     const matched = [];
+    const unsupported = [];
     for (const rule of (Array.isArray(rules) ? rules : []).slice(0, 12)) {
+        if (rule?.source === 'local_danger') {
+            unsupported.push({ source: 'local_danger', reason: 'legacy_location_metric_removed' });
+            continue;
+        }
         const key = String(rule?.key || '').slice(0, 120);
         const weight = Math.max(-50, Math.min(50, Number(rule?.weight) || 0));
         let value;
@@ -105,8 +110,6 @@ function priorityRuleScore(rules, npc, state, world, session) {
         if (rule?.source === 'obligation') value = (npc.obligations || [])
             .some(item => (typeof item === 'string' ? item : item?.id) === key);
         if (rule?.source === 'motivation') value = (npc.motivations || {})[key];
-        if (rule?.source === 'local_danger') value =
-            session.locationStates?.[state.location]?.danger;
         if (rule?.source === 'known_news') value = (session.worldNews || [])
             .slice(-80).some(item => item.id === key
                 && (item.knownBy == null || item.knownBy.includes(npc.id)));
@@ -122,7 +125,7 @@ function priorityRuleScore(rules, npc, state, world, session) {
                 (Number.isFinite(threshold) ? threshold : 1);
         if (yes) { score += weight; matched.push({ source: rule.source, key, weight }); }
     }
-    return { score, matched };
+    return { score, matched, unsupported };
 }
 // Reaction rules use the same structured predicates as goal priority rules.
 // Observation prose and the underlying event are deliberately not inputs.
@@ -212,13 +215,41 @@ function selectNpcGoal(npc, world, session, turn, context = {}) {
         ? { goal: entry } : entry).filter(entry => entry?.goal)
         .filter((entry, index, all) => all.findIndex(other =>
             String(other.goal).trim() === String(entry.goal).trim()) === index);
+    // Older timelines stored the first 200 characters of an authored goal.
+    // Restore it only when that prefix identifies exactly one full definition.
+    const oldGoal = String(state.goal || '').trim();
+    if (oldGoal.length === 200) {
+        const matches = definitions.filter(entry =>
+            String(entry.goal).trim().startsWith(oldGoal));
+        if (matches.length === 1 && String(matches[0].goal).trim() !== oldGoal) {
+            const fullGoal = String(matches[0].goal).trim();
+            state.goalStates = Object.assign(Object.create(null), state.goalStates || {});
+            // A second saved record may contain different progress. In that
+            // case keep both instead of guessing which history is authoritative.
+            if (!Object.hasOwn(state.goalStates, fullGoal)) {
+                const saved = copy(state.goalStates[oldGoal] || snapshotGoal(state));
+                saved.goal = fullGoal;
+                if (saved.goalActionGoal === oldGoal) saved.goalActionGoal = fullGoal;
+                if (saved.goalActionProgress?.goal === oldGoal)
+                    saved.goalActionProgress.goal = fullGoal;
+                state.goalStates[fullGoal] = saved;
+                delete state.goalStates[oldGoal];
+                state.goal = fullGoal;
+                if (state.goalActionGoal === oldGoal) state.goalActionGoal = fullGoal;
+                if (state.goalActionProgress?.goal === oldGoal)
+                    state.goalActionProgress.goal = fullGoal;
+            }
+        }
+    }
     if (state.goal && !definitions.some(entry => String(entry.goal).trim() === state.goal))
         definitions.unshift({ goal: state.goal });
     rememberNpcGoal(state);
     state.goalStates ||= Object.create(null);
     const options = npcGoalOptions(npc, world, session, context);
     const ranks = definitions.slice(0, 20).map((raw, order) => {
-        const goal = String(raw.goal).trim().slice(0, 200);
+        // Keep the full authored identity for scoring and diagnostics. Truncating
+        // here made distinct goals with a shared prefix appear as duplicates.
+        const goal = String(raw.goal).trim();
         const definition = { ...goalDefinition(npc, goal, state), ...raw };
         const saved = state.goalStates[goal] || {};
         const status = saved.goalStatus || 'active';
@@ -255,6 +286,7 @@ function selectNpcGoal(npc, world, session, turn, context = {}) {
         return { goal, definition, saved, status, score, order, blocked,
             factors: { priority, urgency, deadlineBoost, progress,
                 ruleScore: rules.score, matchedRules: rules.matched,
+                unsupportedRules: rules.unsupported,
                 currentBonus: goal === state.goal ? 8 : 0, executable, blocked } };
     }).filter(Boolean).sort((a, b) => b.score - a.score || a.order - b.order);
     const winner = ranks[0];

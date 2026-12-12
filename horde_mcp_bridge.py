@@ -1804,12 +1804,22 @@ def save_store(value: dict[str, Any]) -> None:
     with store_lock:
         CONFIG_DIR.mkdir(parents=True, exist_ok=True)
         temporary = AUTH_FILE.with_suffix(".tmp")
-        temporary.write_text(json.dumps(value, indent=2), "utf-8")
         try:
-            os.chmod(temporary, stat.S_IRUSR | stat.S_IWUSR)
-        except OSError:
-            pass
-        temporary.replace(AUTH_FILE)
+            temporary.write_text(json.dumps(value, indent=2), "utf-8")
+            if os.name == "nt":
+                identity = subprocess.run(["whoami", "/user", "/fo", "csv", "/nh"],
+                                          capture_output=True, text=True, check=True)
+                sid = re.search(r"S-1-\d+(?:-\d+)+", identity.stdout)
+                if not sid:
+                    raise OSError("Could not identify the Windows account for the credential store")
+                subprocess.run(["icacls", str(temporary), "/inheritance:r", "/grant:r",
+                                f"*{sid.group()}:F", "*S-1-5-18:F", "*S-1-5-32-544:F"],
+                               capture_output=True, check=True)
+            else:
+                os.chmod(temporary, stat.S_IRUSR | stat.S_IWUSR)
+            temporary.replace(AUTH_FILE)
+        finally:
+            temporary.unlink(missing_ok=True)
 
 
 def provider_record(provider_id: str) -> dict[str, Any]:

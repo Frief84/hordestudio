@@ -41,6 +41,9 @@ for (const entry of door.entries) {
 }
 assert.equal(ctx.worldExitRequirement({ inventory: [] }, door.entries[0].exit, 'a').ok, false);
 assert.equal(ctx.worldExitRequirement({ inventory: ['Brass key'] }, door.entries[0].exit, 'a').ok, true);
+const idleKeySession = { inventory: ['Brass key'], unlockedExits: {} };
+assert.equal(ctx.worldExitRequirement(idleKeySession, door.entries[0].exit, 'a').ok, true);
+assert.deepEqual(idleKeySession.unlockedExits, {}, 'key possession alone must not open the door');
 assert.equal(ctx.worldExitRequirement({ inventory: [], unlockedExits: { [door.doorId]: true } }, door.entries[1].exit, 'b').ok, true);
 assert.equal(ctx.worldExitRequirement({ inventory: [], entityStates: { npc: { inventory: ['Brass key'] } } }, door.entries[0].exit, 'a', 'npc').ok, true);
 editor.setConnectionLock(world, door, { lockable: true, key: 'Brass key', locked: false });
@@ -51,8 +54,17 @@ assert.equal(ctx.worldExitRequirement({ inventory: [] }, door.entries[0].exit, '
 assert.equal(ctx.worldExitRequirement({ inventory: ['Brass key'] }, door.entries[0].exit, 'a').ok, true,
     'a later lock-state edit must use the configured key without treating an initially open door as locked');
 door.entries[0].exit.lockState = 'unlocked';
+assert.deepEqual(editor.connectionLock(door), { lockable: true, key: 'Brass key',
+    locked: false, allowCheckUnlock: false });
+editor.setConnectionLock(world, door, {
+    lockable: false, key: '', locked: false, allowCheckUnlock: false });
+assert(door.entries.every(entry => entry.exit.physicalDoor === false));
+assert.equal(ctx.worldExitRequirement({ inventory: [] }, door.entries[0].exit, 'a').passage, true);
 assert.equal(oneWay.entries[0].exit.travelTime, 3);
-assert.throws(() => editor.setConnectionLock(world, door, { lockable: true, key: '', locked: true }), /key\/item/);
+editor.setConnectionLock(world, door, { lockable: true, key: '', locked: true });
+assert.equal(door.entries[0].exit.lockState, 'locked');
+assert.equal(door.entries[0].exit.requiredItem, '');
+assert.equal(ctx.worldExitRequirement({ inventory: [] }, door.entries[0].exit, 'a').ok, false);
 const history = editor.history(world, () => {});
 let before = history.capture(false); world.mapLayout.nodes.a.x += 20; history.commit(before, false);
 history.undo(); assert.equal(world.mapLayout.nodes.a.x, before.layout.nodes.a.x);

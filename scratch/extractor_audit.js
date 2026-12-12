@@ -56,7 +56,6 @@ test('a constant is found however it is formatted', () => {
     // the suite that needed it just reported the name as undefined.
     ['CALIBRATION_BATCH_SIZES',   // const X = Object.freeze({ … })
      'STRUCTURED_PARAM_FLAGS',    // const X = Object.freeze([ … ])
-     'CALMING_CONDITION',         // const X = /regex/;   (one line)
      'OUTFIT_REMOVAL_PATTERN',    // const X =\n    /regex/;
      'OUTFIT_CLAUSE_START',       // const X = new RegExp(\n  … );
      'OUTFIT_NEXT_ACTION',
@@ -71,12 +70,8 @@ test('a constant is found however it is formatted', () => {
 });
 
 test('a regex constant is recognised as inert', () => {
-    // /\b(fire|siege)/ used to read as a call to `b(`, so the const was judged
-    // unsafe to lift and every test touching it failed.
-    assert(declarations.has('CALMING_CONDITION'), 'a regex constant is not offered at all');
-    const resolved = names(resolveDependencies(['driftLocationStates']));
-    assert(resolved.includes('CALMING_CONDITION'), 'a regex constant was not followed');
-    assert(resolved.includes('HARMFUL_CONDITION'));
+    assert(declarations.has('OUTFIT_REMOVAL_PATTERN'), 'a regex constant is not offered at all');
+    assert.doesNotThrow(() => vm.runInNewContext(constSource('OUTFIT_REMOVAL_PATTERN')));
 });
 
 test('a stub the suite installed is never replaced by the real thing', () => {

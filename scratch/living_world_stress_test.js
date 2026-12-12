@@ -39,6 +39,8 @@ const context = {
         inventory: true, commerce: true, quests: true, relationships: true,
         schedules: true, livingWorld: true
     },
+    worldDebugEnabled: () => false,
+    worldDebugActivity() {},
     showToast() {},
     saveState: async () => {},
     document: { getElementById: () => null },
@@ -60,7 +62,8 @@ const context = {
             || null;
     },
     sessionNpcs(world, sess) {
-        return world.entities.filter(entity => entity.type === 'npc' && (!entity.sessionOrigin || entity.sessionOrigin === sess.id));
+        return world.entities.filter(entity => entity.type === 'npc' && entity.id !== sess?.playerEntityId
+            && (!entity.sessionOrigin || entity.sessionOrigin === sess.id));
     },
     isVisibleToSession(entity, sess) {
         return !entity.sessionOrigin || entity.sessionOrigin === sess.id;
@@ -187,8 +190,9 @@ function json(value) {
     assert.equal(sess.economy.currency, 'coin');
     assert.equal(sess.playstyle.summary, 'No clear playstyle pattern yet.');
     assert.deepEqual(Object.keys(sess.npcScheduleOverrides), []);
-    assert.equal(sess.locationStates.loc_0.prosperity, 50, 'the current location must bootstrap persistent local state');
-    assert.equal(sess.locationStates.loc_0.danger, 0);
+    assert(sess.locationStates.loc_0, 'the current location must bootstrap persistent local state');
+    assert(!Object.hasOwn(sess.locationStates.loc_0, 'prosperity'));
+    assert(!Object.hasOwn(sess.locationStates.loc_0, 'danger'));
     assert.equal(sess.livingWorldActivity.turn, 0);
     context.addWorldNews(sess, 'A hidden agenda advanced.', { playerVisible: false, type: 'npc_goal' });
     assert.equal(sess.worldNews[0].playerVisible, false);
@@ -385,8 +389,6 @@ function json(value) {
             add_conditions: ['Under curfew'],
             condition_duration_turns: 4,
             control_faction_id: 'guild',
-            danger_change: 15,
-            prosperity_change: -5,
             resource_changes: { timber: 20 }
         }],
         npc_relationship_updates: [{
@@ -448,7 +450,8 @@ function json(value) {
     assert.equal(sess.questEvaluationPasses, 1, 'Structured actions must finish with one quest evaluation pass');
     assert.equal(sess.factions.length, 2);
     assert.equal(sess.locationStates.loc_0.controlFactionId, 'guild');
-    assert.equal(sess.locationStates.loc_0.danger, 15);
+    assert(!Object.hasOwn(sess.locationStates.loc_0, 'danger'), 'legacy metric update was applied');
+    assert(!Object.hasOwn(sess.locationStates.loc_0, 'prosperity'), 'legacy metric update was applied');
     assert.equal(sess.factions.find(faction => faction.id === 'guild').relations[0].factionId, 'watch');
     assert.equal(sess.npcScheduleOverrides.npc_0.length, 2, 'Invalid schedule blocks must be rejected');
     assert.equal(sess.scheduledEvents.find(event => event.id === 'curfew_end').dueTurn, 4);

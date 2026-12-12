@@ -70,8 +70,8 @@ const hierarchy = {
         { id: 'room', name: 'Private Room', parentLocationId: 'house', exits: [] }
     ], entities: []
 };
-assert.equal(worldContext.findWorldTravelPath(hierarchy, 'house', 'room'), null);
-record('Containment alone cannot bypass an authored exit', 'house and room remain disconnected');
+assert.deepEqual(Array.from(worldContext.findWorldTravelPath(hierarchy, 'house', 'room')), ['house', 'room']);
+record('Direct containment connects rooms when no authored exit owns that edge', 'house and room are adjacent');
 
 const scheduleWorld = {
     id: 'w', startLocationId: 'a',
