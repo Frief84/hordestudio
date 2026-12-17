@@ -372,15 +372,7 @@ cd hordestudio
 python3 horde_mcp_bridge.py --open
 ```
 
-Edit the source files directly:
-
-- `index.html` for structure
-- `style.css` for presentation
-- `app.js` for application behavior
-- `presets.js` for bundled presets
-- `horde_mcp_bridge.py` for localhost bridge behavior
-
-Reload the browser after making changes. There is no compilation step.
+Edit the source files directly and reload the browser; there is no frontend compilation step. For current module ownership, startup, backend routes, and portable packaging, start with the [developer documentation](docs/development/README.md). `index.html` registers browser scripts, while domain behavior lives primarily under `chat/`, `worlds/`, `virtual_humans/`, `infrastructure/`, and `ui/`.
 
 The `scratch/` directory contains browser harnesses, world fixtures, audits, and stress tests for systems such as movement, factions, quests, shops, simulation state, timeline seeds, and world consistency.
 

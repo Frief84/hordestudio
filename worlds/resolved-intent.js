@@ -23,8 +23,8 @@ const fieldsByKind = {
 const id = value => typeof value === 'string' && /^[a-zA-Z][a-zA-Z0-9_-]{0,119}$/.test(value);
 const referenceKey = value => String(value || '').normalize('NFKC').toLocaleLowerCase().trim();
 // Resolve a name only when the authored reference set has one canonical ID.
-// A compound place name may be addressed by its final word (Schuppen for
-// Geräteschuppen); this never creates a place or authorizes a movement.
+// A compound place name may be addressed by its final word (shed for
+// toolshed); this never creates a place or authorizes a movement.
 function uniqueReference(value, entries, suffix = false) {
     const key = referenceKey(value);
     if (!key) return { id: null };
