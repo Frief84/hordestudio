@@ -5487,6 +5487,7 @@
     <script src="virtual_humans/engine/vh-conversation-engine.js?v=20260910-vh2-history"></script>
     <script src="virtual_humans/engine/vh-activity-engine.js?v=20260912-consolidated-life"></script>
     <script src="virtual_humans/engine/vh-world-engine.js?v=20260912-wardrobe-colors"></script>
+    <script src="infrastructure/utilities/value-shapes.js"></script>
     <script src="virtual_humans/engine/vh-simulation-core.js?v=20260912-wardrobe-colors"></script>
     <script src="virtual_humans/engine/vh-embodiment-library.js?v=20260920-body-access"></script>
     <script src="virtual_humans/engine/vh-embodiment-engine.js?v=20260920-body-access"></script>
@@ -5523,7 +5524,135 @@
     <script src="worlds/horde-client.js?v=20261111-communication"></script>
     <script src="worlds/world-time.js?v=20261020-world-time"></script>
     <script src="worlds/background-sim.js?v=20261020-world-time"></script>
+    <script src="worlds/bundled/bellwether-2005.js"></script>
+    <script src="worlds/bundled/vaelora.js"></script>
+    <script src="worlds/bundled/aldenmere.js"></script>
+    <script src="worlds/app/editor/controller.js"></script>
+    <script src="worlds/app/editor/definition.js"></script>
+    <script src="worlds/app/editor/locations-ui.js"></script>
+    <script src="worlds/app/editor/entities-ui.js"></script>
+    <script src="worlds/app/editor/map-ui.js"></script>
+    <script src="worlds/app/editor/society-ui.js"></script>
+    <script src="worlds/app/editor/lore-ui.js"></script>
+    <script src="worlds/app/editor/rules-ui.js"></script>
+    <script src="worlds/app/architect.js"></script>
+    <script src="worlds/app/calibration.js"></script>
+    <script src="worlds/app/calibration-ui.js"></script>
+    <script src="worlds/app/editor/migration-ui.js"></script>
+    <script src="worlds/app/editor/builder-ui.js"></script>
     <script src="assets/worlds/map-editor.js?v=20261014-map-markers"></script>
+    <script src="infrastructure/transfer/shape-validation.js"></script>
+    <script src="chat/transfer/validation.js"></script>
+    <script src="chat/transfer/archive.js"></script>
+    <script src="chat/library/library-ui.js"></script>
+    <script src="chat/personas/personas.js"></script>
+    <script src="chat/rooms/rooms.js"></script>
+    <script src="chat/application/sessions.js"></script>
+    <script src="chat/application/runtime.js"></script>
+    <script src="chat/presets/preset-model.js"></script>
+    <script src="chat/characters/editor-ui.js"></script>
+    <script src="ui/settings-ui.js"></script>
+    <script src="ui/formatting.js"></script>
+    <script src="chat/presentation/markdown.js"></script>
+    <script src="ui/context-controls.js"></script>
+    <script src="ui/notifications.js"></script>
+    <script src="ui/dialogs.js"></script>
+    <script src="ui/theme.js"></script>
+    <script src="ui/accessibility.js"></script>
+    <script src="worlds/app/travel.js"></script>
+    <script src="worlds/app/weather.js"></script>
+    <script src="worlds/app/economy.js"></script>
+    <script src="worlds/app/quests.js"></script>
+    <script src="worlds/app/society.js"></script>
+    <script src="worlds/app/npc-simulation.js"></script>
+    <script src="worlds/app/world-agent.js"></script>
+    <script src="worlds/app/session-state.js"></script>
+    <script src="worlds/app/state-projection.js"></script>
+    <script src="worlds/app/rules/runtime-config.js"></script>
+    <script src="worlds/app/turn/context-adapter.js"></script>
+    <script src="worlds/app/turn/intent-direct.js"></script>
+    <script src="worlds/app/turn/resolved-intent-drafts.js"></script>
+    <script src="worlds/app/turn/perception-adapter.js"></script>
+    <script src="worlds/app/play-ui.js"></script>
+    <script src="worlds/app/director-ui.js"></script>
+    <script src="worlds/app/session-controller.js"></script>
+    <script src="worlds/app/rules/check-ui.js"></script>
+    <script src="worlds/app/messages-ui.js"></script>
+    <script src="worlds/app/speech-ui.js"></script>
+    <script src="worlds/app/history.js"></script>
+    <script src="worlds/app/ledger.js"></script>
+    <script src="worlds/app/world-media.js"></script>
+    <script src="worlds/memory/episodic.js"></script>
+    <script src="virtual_humans/frontend/companion-video.js"></script>
+    <script src="virtual_humans/engine/companion-model.js"></script>
+    <script src="virtual_humans/frontend/companion-transfer.js"></script>
+    <script src="virtual_humans/frontend/companion-storage.js"></script>
+    <script src="virtual_humans/engine/companion-context.js"></script>
+    <script src="virtual_humans/engine/companion-agency.js"></script>
+    <script src="virtual_humans/engine/companion-memory.js"></script>
+    <script src="virtual_humans/engine/companion-tool-contract.js"></script>
+    <script src="virtual_humans/engine/companion-conversation.js"></script>
+    <script src="virtual_humans/engine/companion-turn.js"></script>
+    <script src="virtual_humans/frontend/companion-image-provider.js"></script>
+    <script src="virtual_humans/frontend/companion-photo-service.js"></script>
+    <script src="virtual_humans/frontend/companion-studio.js"></script>
+    <script src="virtual_humans/frontend/companion-model-settings.js"></script>
+    <script src="virtual_humans/frontend/companion-audio.js"></script>
+    <script src="virtual_humans/frontend/companion-calls.js"></script>
+    <script src="virtual_humans/frontend/companion-library.js"></script>
+    <script src="virtual_humans/frontend/companion-builder.js"></script>
+    <script src="virtual_humans/frontend/companion-studio-controller.js"></script>
+    <script src="virtual_humans/frontend/companion-thread.js"></script>
+    <script src="virtual_humans/frontend/companion-social.js"></script>
+    <script src="virtual_humans/frontend/companion-always-on.js"></script>
+    <script src="virtual_humans/frontend/companion-composer.js"></script>
+    <script src="worlds/app/turn/model-transport.js"></script>
+    <script src="worlds/app/turn/context-builder.js"></script>
+    <script src="worlds/app/turn/receipt-validation.js"></script>
+    <script src="worlds/app/turn/commit.js"></script>
+    <script src="worlds/app/turn/narration-guard.js"></script>
+    <script src="worlds/app/turn/controller.js"></script>
+    <script src="chat/presentation/hud.js"></script>
+    <script src="chat/memory/continuity.js"></script>
+    <script src="chat/application/capabilities.js"></script>
+    <script src="chat/presentation/thread-ui.js"></script>
+    <script src="chat/presentation/macros-regex.js"></script>
+    <script src="chat/memory/episodic.js"></script>
+    <script src="chat/application/impersonation.js"></script>
+    <script src="infrastructure/multiplayer/application.js"></script>
+    <script src="worlds/app/persistence.js"></script>
+    <script src="infrastructure/persistence/state.js"></script>
+    <script src="infrastructure/transfer/full-backup.js"></script>
+    <script src="ui/storage-recovery.js"></script>
+    <script src="ui/memory-viewer.js"></script>
+    <script src="worlds/app/turn/error-ui.js"></script>
+    <script src="chat/application/attachment-transfer.js"></script>
+    <script src="virtual_humans/frontend/companion-archive-media.js"></script>
+    <script src="chat/builder/ai-builder.js"></script>
+    <script src="infrastructure/labs/application.js"></script>
+    <script src="chat/presentation/narration.js"></script>
+    <script src="ui/story-summary.js"></script>
+    <script src="infrastructure/providers/comfy-settings.js"></script>
+    <script src="infrastructure/providers/video.js"></script>
+    <script src="infrastructure/providers/image-models.js"></script>
+    <script src="infrastructure/providers/speech.js"></script>
+    <script src="infrastructure/providers/catalog.js"></script>
+    <script src="infrastructure/persistence/embedding.js"></script>
+    <script src="chat/data/defaults.js"></script>
+    <script src="worlds/app/defaults.js"></script>
+    <script src="virtual_humans/engine/companion-defaults.js"></script>
+    <script src="infrastructure/providers/video-defaults.js"></script>
+    <script src="chat/data/narration-substitutions.js"></script>
+    <script src="virtual_humans/engine/companion-tool-data.js"></script>
+    <script src="infrastructure/composition/chat.js"></script>
+    <script src="virtual_humans/composition/ui.js"></script>
+    <script src="infrastructure/composition/shared.js"></script>
+    <script src="infrastructure/composition/providers.js"></script>
+    <script src="infrastructure/composition/persistence.js"></script>
+    <script src="worlds/composition/runtime.js"></script>
+    <script src="worlds/composition/turn.js"></script>
+    <script src="virtual_humans/composition/engine.js"></script>
+    <script src="worlds/composition/editor.js"></script>
     <script src="app.js?v=20261211-living-worlds"></script>
 <dialog id="manual-image-dialog" class="manual-dialog"><button class="btn btn-ghost" data-close-manual-dialog type="button">Close</button><div><img id="manual-large-image" alt=""></div></dialog>
 <dialog id="manual-index-dialog" class="manual-dialog"><button class="btn btn-ghost" data-close-manual-dialog type="button">Close</button><h2>Alphabetical index</h2><div id="manual-index-list" class="manual-index-list"></div></dialog>

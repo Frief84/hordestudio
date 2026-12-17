@@ -57,6 +57,10 @@ for file in \
   policy-panic-world.js \
   favicon.svg \
   horde_mcp_bridge.py \
+  living_world_storage.py \
+  tts_management.py \
+  tts_kokoro_worker.py \
+  kokoro_tts_adapter.py \
   README.md \
   THIRD_PARTY_NOTICES.md \
   MCP_SETUP.md \
@@ -94,6 +98,7 @@ python3 "$ROOT_DIR/scripts/verify-portable-humans.py" "$APP_DIR"
 
 mkdir -p "$APP_DIR/docs"
 cp "$ROOT_DIR/docs/multiplayer.md" "$APP_DIR/docs/"
+cp "$ROOT_DIR/docs/version.json" "$APP_DIR/docs/"
 mkdir -p "$APP_DIR/docs/vh2"
 cp "$ROOT_DIR/docs/vh2/START-HERE.md" "$APP_DIR/docs/vh2/"
 
