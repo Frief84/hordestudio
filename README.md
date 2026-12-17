@@ -17,6 +17,8 @@ Horde Studio brings your characters, stories and simulations into one local appl
 
 ## Built-in user manual and Pip
 
+Read the [chaptered English user manual](docs/user/README.md) for installation, screenshots, step-by-step workflows, troubleshooting and a glossary.
+
 Open **User manual** directly beneath **Pip** in the sidebar. The complete illustrated guide includes searchable setup instructions, real screenshots, examples, workflow diagrams and a linked A–Z index, with detailed routes for Worlds and Virtual Humans. **Print manual** prepares the full guide for printing or your browser’s Save as PDF option.
 
 Pip searches this same knowledge offline. In **Pip → Assistant settings**, choose a separate provider and model for guided answers, including DeepSeek through OpenRouter. Configure credentials in **Settings → Connections** first; an exact model ID is accepted even when it is absent from the provider catalog. The selected LLM generates each answer using retrieved manual and control-reference passages. **Test assistant** confirms a real model response and its active identity. Optional **Semantic + full-text retrieval** uses the embedding model in **Settings → Memory**; **Build semantic index** indexes product documentation only, with no library or timeline data. Cloud chat and embedding requests use provider credits.
