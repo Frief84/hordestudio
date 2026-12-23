@@ -3,6 +3,8 @@
  * Run with: node scratch/world_turn_transaction_audit.js
  */
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const { app, functionSource } = require('./app_source.js');
 
 const execute = functionSource('executeWorldTurn');
@@ -42,10 +44,10 @@ assert(/successfulStateCall = candidate\.accepted/.test(execute)
     && !/successfulStateCall = true/.test(execute),
     'a rejected receipt must not suppress the repair/freeze path');
 
-const sessionHandler = app.slice(app.indexOf("document.getElementById('world-session-select').onchange"),
-    app.indexOf("document.getElementById('world-session-zero-btn').onclick"));
-assert(sessionHandler.indexOf('if (worldTurnInProgress || worldMutationInProgress)') >= 0
-    && sessionHandler.indexOf('if (worldTurnInProgress || worldMutationInProgress)') < sessionHandler.indexOf('.activeSessionId = e.target.value'),
+const playUi = fs.readFileSync(path.join(__dirname, '../worlds/app/play-ui.js'), 'utf8');
+const sessionHandler = playUi.slice(playUi.indexOf("document.getElementById('world-session-select').onchange"));
+const switchGuard = sessionHandler.indexOf('if ((0, __hordeExtractPorts.worldTurnInProgress) || (0, __hordeExtractPorts.worldMutationInProgress))');
+assert(switchGuard >= 0 && switchGuard < sessionHandler.indexOf('.activeSessionId = e.target.value'),
     'timeline switching must be blocked before changing activeSessionId');
 
 const exitHandler = render.slice(render.indexOf('// 3. Location & Exits'), render.indexOf('// 4. Inventory & Outfit'));

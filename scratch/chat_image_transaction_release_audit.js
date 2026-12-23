@@ -3,8 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const source = fs.readFileSync(path.join(__dirname, '../app.js'), 'utf8');
-const handler = source.slice(source.indexOf('async function handleChatImageGeneration('), source.indexOf('// --- Chat View Logic ---'));
+const { buildContext } = require('./app_source.js');
 const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';
 const deferred = () => { let resolve, reject; const promise = new Promise((yes, no) => { resolve = yes; reject = no; }); return { promise, resolve, reject }; };
 const tick = () => new Promise(resolve => setImmediate(resolve));
@@ -54,8 +53,7 @@ function fixture(options = {}) {
         generationController: null
     };
     const button = { disabled: false, classList: { add() {}, remove() {} } };
-    vm.createContext(context);
-    vm.runInContext(handler, context);
+    buildContext(vm, ['handleChatImageGeneration'], context);
     return {
         context, origin, other, input, character, calls, pending, otherPending, button,
         start: () => context.handleChatImageGeneration(character, origin),

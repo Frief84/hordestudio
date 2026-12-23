@@ -1,6 +1,7 @@
 /* Existing implementation relocated; live application ports. */
 (function (__hordeExtractRoot_) {
 function create(__hordeExtractPorts_) {
+let npcLogFilters = { worldId: '', timelineId: '', npcId: '', module: 'all', eventType: '' };
 function resetWorldInsightFilters() {
     __hordeExtractPorts_.worldHistoryPage = 0;
     __hordeExtractPorts_.worldMessageWindow = null;
@@ -369,9 +370,58 @@ function renderWorldNpcDebugger(world, sess) {
     line(identity, 'Last NPC decision minute', state.goalSelection?.turn);
     line(identity, 'Last world tick', sess.lastLivingWorldTick);
     for (const [title, value] of [['Personality', npc.persona || state.persona],
-        ['Needs', state.needs], ['Motivation', state.goalMotivation || npc.motivation],
+        ['Motivation', state.goalMotivation || npc.motivation],
         ['Relationships', state.relationships || sess.npcRelationships?.[npc.id]],
         ['Inventory', state.inventory], ['Resources', state.resources]]) line(identity, title, compact(value));
+    const needProfile = globalThis.HordeNpcNeeds?.normalizeProfile(npc.needProfile,
+        world.settings?.npcNeedsEnabled === true);
+    if (needProfile) {
+        const needs = section('NPC Basic Needs');
+        const formatNeed = value => value != null && Number.isFinite(Number(value))
+            ? Number(value).toFixed(3).replace(/0+$/, '').replace(/\.$/, '') : '—';
+        line(needs, 'Simulation', needProfile.enabled ? 'Enabled' : 'Disabled');
+        line(needs, 'Last update minute', state.needState?.lastMinute);
+        line(needs, 'Last cause', state.needState?.lastCause);
+        line(needs, 'Active influences', (state.needState?.influences || []).join(', ') || '—');
+        Object.entries(needProfile.needs).forEach(([name, setting]) => {
+            line(needs, name, `${setting.enabled ? 'Enabled' : 'Disabled'} · ${formatNeed(state.needs?.[name])} · rate ${setting.rate}/h · sensitivity ${setting.sensitivity} · Δ ${formatNeed(state.needState?.lastDelta?.[name])}`);
+            Object.entries(state.needState?.causes?.[name] || {}).forEach(([cause, value]) =>
+                line(needs, `↳ ${cause}`, formatNeed(value)));
+        });
+    }
+    const healthProfile = globalThis.HordeNpcHealth?.normalizeProfile(npc.healthProfile, world);
+    if (healthProfile) {
+        const health = section('NPC Health');
+        const data = state.healthState;
+        const formatHealth = value => Number.isFinite(Number(value))
+            ? Number(value).toFixed(3).replace(/0+$/, '').replace(/\.$/, '') : '—';
+        line(health, 'Simulation', healthProfile.enabled ? 'Enabled' : 'Disabled');
+        line(health, 'General health', formatHealth(state.stats?.health ?? state.resources?.health ?? data?.general));
+        line(health, 'Last update minute', data?.lastMinute);
+        Object.entries(data?.impairments || {}).forEach(([id, value]) =>
+            line(health, `Impairment: ${id}`, formatHealth(value)));
+        Object.entries(data?.conditions || {}).forEach(([id, condition]) => {
+            line(health, id, `${condition.kind} · severity ${Number(condition.severity).toFixed(2)} · duration ${Math.max(0, minute - condition.startedMinute)} min · cause ${condition.cause}`);
+            const rule = healthProfile.rules[id];
+            if (rule) {
+                const pressure = rule.sourceCondition
+                    ? data?.conditions?.[rule.sourceCondition]?.severity || 0
+                    : Math.max(0, Number(state.needState?.causes?.[rule.need]?.[rule.cause] || 0)
+                        - Number(state.needState?.healthFeedback?.[`${rule.need}.${rule.cause}`] || 0));
+                line(health, `Recovery: ${id}`, pressure <= rule.recoveryBelow
+                    ? `${(rule.recoveryPerHour * healthProfile.recoveryMultiplier).toFixed(2)}/h · ${Math.ceil(condition.severity / Math.max(0.001, rule.recoveryPerHour * healthProfile.recoveryMultiplier) * 60)} min estimated`
+                    : `Paused · pressure ${pressure.toFixed(2)} above ${rule.recoveryBelow}`);
+            }
+        });
+        Object.entries(data?.exposures || {}).forEach(([id, exposure]) => {
+            line(health, `Exposure: ${id}`, `${formatHealth(exposure.qualifiedMinutes)} qualified min · ${formatHealth(exposure.totalMinutes)} total min · pressure ${formatHealth(exposure.lastPressure)}`);
+        });
+        (data?.recentChanges || []).slice(-10).forEach(change => line(health,
+            `${change.type} · ${change.id} @ ${change.minute}`,
+            `${Number(change.before).toFixed(2)} → ${Number(change.after).toFixed(2)} · ${change.cause}`));
+        (data?.influences || []).forEach(influence => line(health, `Needs: ${influence.condition}`,
+            `${influence.need}.${influence.cause} · severity ${Number(influence.severity).toFixed(2)}`));
+    }
     const goals = section('Goals and planning');
     line(goals, 'Selected main goal', state.goal);
     line(goals, 'Selection turn', state.goalSelection?.turn);
@@ -581,17 +631,87 @@ function renderWorldDirectorPanel(world, sess) {
     };
     debugControls.appendChild(debugToggle);
     if ((0, __hordeExtractPorts_.worldDebugEnabled)()) {
+        if (npcLogFilters.worldId !== world.id) npcLogFilters = {
+            worldId: world.id, timelineId: sess.id, npcId: '', module: 'all', eventType: '' };
+        const timelines = (0, __hordeExtractPorts_.state).worldInstances?.[world.id]?.sessions || [sess];
+        const timelineIds = [...new Set([sess.id, ...timelines.map(item => item.id)])];
+        if (!timelineIds.includes(npcLogFilters.timelineId)) npcLogFilters.timelineId = sess.id;
+        const filterBar = document.createElement('div');
+        filterBar.className = 'world-debug-npc-filters';
+        const addSelect = (label, key, values) => {
+            const select = document.createElement('select');
+            select.className = 'form-select';
+            select.setAttribute('aria-label', label);
+            values.forEach(([value, name]) => select.add(new Option(name, value)));
+            select.value = npcLogFilters[key];
+            select.onchange = () => { npcLogFilters[key] = select.value;
+                (0, __hordeExtractPorts_.renderWorldDirectorPanel)(world, sess); };
+            filterBar.appendChild(select);
+        };
+        const addInput = (label, key) => {
+            const input = document.createElement('input');
+            input.className = 'form-input';
+            input.placeholder = label;
+            input.setAttribute('aria-label', label);
+            input.value = npcLogFilters[key];
+            input.onchange = () => { npcLogFilters[key] = input.value.trim();
+                (0, __hordeExtractPorts_.renderWorldDirectorPanel)(world, sess); };
+            filterBar.appendChild(input);
+        };
+        addSelect('Debug timeline', 'timelineId', timelineIds.map(id => [id, id === sess.id
+            ? `Current timeline · ${id}` : `Timeline · ${id}`]));
+        addSelect('NPC simulation module', 'module', [['all', 'All modules'],
+            ['needs', 'Basic Needs'], ['health', 'Health'], ['personality', 'Personality'],
+            ['semantic', 'Semantic interpretation'], ['emotions', 'Emotions'],
+            ['motivation', 'Motivation'], ['goal', 'Goal evaluation'],
+            ['development', 'Character development']]);
+        addInput('NPC ID or name', 'npcId');
+        addInput('Event type', 'eventType');
+        debugControls.appendChild(filterBar);
+        const selectedTimeline = { id: npcLogFilters.timelineId };
+        const matchesActivity = item => (!npcLogFilters.npcId
+            || `${item.data?.npcId || ''} ${item.data?.npcName || ''}`.toLocaleLowerCase()
+                .includes(npcLogFilters.npcId.toLocaleLowerCase()))
+            && (npcLogFilters.module === 'all' || item.data?.module === npcLogFilters.module)
+            && (!npcLogFilters.eventType || String(item.kind || '').toLocaleLowerCase()
+                .includes(npcLogFilters.eventType.toLocaleLowerCase()));
+        const filterEntry = entry => {
+            const activities = (entry.activities || []).filter(matchesActivity);
+            return npcLogFilters.npcId || npcLogFilters.module !== 'all' || npcLogFilters.eventType
+                ? activities.length ? { ...entry, activities } : null : entry;
+        };
+        const debugEntries = (0, __hordeExtractPorts_.worldDebugEntries)(world, selectedTimeline)
+            .map(filterEntry).filter(Boolean);
+        for (const [module, title] of [['needs', 'Basic Needs log'], ['health', 'Health log'],
+            ['personality', 'Personality log'], ['semantic', 'Semantic interpretation log'],
+            ['emotions', 'Emotions log'], ['motivation', 'Motivation log'],
+            ['goal', 'Goal evaluation log'], ['development', 'Character development log'],
+            ['details', 'Calculation details']]) {
+            const enabled = worldDebugModuleEnabled(module);
+            const button = text('button', `${title}: ${enabled ? 'on' : 'off'}`);
+            button.type = 'button';
+            button.className = 'tool-btn';
+            button.setAttribute('aria-pressed', String(enabled));
+            button.onclick = () => {
+                try { localStorage.setItem(`horde_world_debug_npc_${module}`, String(!enabled)); }
+                catch (error) { console.warn('NPC debug preference could not be saved:', error); }
+                (0, __hordeExtractPorts_.renderWorldDirectorPanel)(world, sess);
+            };
+            debugControls.appendChild(button);
+        }
         const exportButton = text('button', 'Export debug JSON');
         exportButton.type = 'button';
         exportButton.className = 'tool-btn';
         exportButton.onclick = () => {
-            const blob = new Blob([JSON.stringify((0, __hordeExtractPorts_.worldDebugEntries)(world, sess), null, 2)],
+            const blob = new Blob([JSON.stringify(debugEntries, null, 2)],
                 { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
             link.download = `world-debug-${String(world.id).replace(/[^a-z0-9_-]/gi, '_')}.json`;
+            document.body.appendChild(link);
             link.click();
+            link.remove();
             setTimeout(() => URL.revokeObjectURL(url), 1000);
         };
         debugControls.appendChild(exportButton);
@@ -599,12 +719,11 @@ function renderWorldDirectorPanel(world, sess) {
         clearButton.type = 'button';
         clearButton.className = 'tool-btn';
         clearButton.onclick = () => {
-            try { localStorage.removeItem((0, __hordeExtractPorts_.worldDebugKey)(world, sess)); }
+            try { localStorage.removeItem((0, __hordeExtractPorts_.worldDebugKey)(world, selectedTimeline)); }
             catch (error) { console.warn('World debug records could not be cleared:', error); }
             (0, __hordeExtractPorts_.renderWorldDirectorPanel)(world, sess);
         };
         debugControls.appendChild(clearButton);
-        const debugEntries = (0, __hordeExtractPorts_.worldDebugEntries)(world, sess);
         if (!debugEntries.length) receiptsList.appendChild(empty('Debug recording is on. The next turn will appear here.'));
         debugEntries.forEach(entry => {
             const details = document.createElement('details');
@@ -622,6 +741,17 @@ function renderWorldDirectorPanel(world, sess) {
             payload.textContent = JSON.stringify(entry, null, 2);
             details.appendChild(payload);
             receiptsList.appendChild(details);
+            for (const activity of (entry.activities || []).filter(item => item.kind?.startsWith('npc_')
+                && matchesActivity(item))) {
+                const calculation = document.createElement('details');
+                calculation.className = 'world-director-receipt';
+                calculation.appendChild(text('summary', `${activity.kind} · ${activity.data?.npcName || activity.data?.npcId || '?'} · minute ${activity.worldMinute ?? '?'}`));
+                const beforeAfter = text('p', `Before: ${JSON.stringify(activity.data?.before ?? null)} → After: ${JSON.stringify(activity.data?.after ?? null)}`,
+                    'world-director-fact');
+                calculation.appendChild(beforeAfter);
+                calculation.appendChild(text('pre', JSON.stringify(activity.data, null, 2), 'world-director-fact'));
+                receiptsList.appendChild(calculation);
+            }
         });
     }
     const receipts = (0, __hordeExtractPorts_.worldDebugEnabled)() ? [] : (Array.isArray(sess.worldTurnReceipts) ? sess.worldTurnReceipts : []).slice(-10).reverse();
@@ -778,7 +908,8 @@ function renderWorldDirectorPanel(world, sess) {
     const minds = (0, __hordeExtractPorts_.sessionNpcs)(world, sess).filter(npc => {
         const npcState = sess.entityStates?.[npc.id];
         return npcState && npcState.status !== 'dead' && npcState.status !== 'gone'
-            && String(npcState.goal || '').trim() && npcState.goalAutonomy !== 'paused';
+            && (String(npcState.goal || '').trim() || npcState.personalityState?.motivations?.length)
+            && npcState.goalAutonomy !== 'paused';
     }).sort((a, b) => Number(sess.entityStates?.[b.id]?.goalProgress || 0)
         - Number(sess.entityStates?.[a.id]?.goalProgress || 0));
     if (!minds.length) mindsList.appendChild(empty('No person has an active private goal. Goals can be set in a person’s dossier.'));
@@ -787,8 +918,32 @@ function renderWorldDirectorPanel(world, sess) {
         const card = document.createElement('div');
         card.className = 'world-director-mind';
         card.appendChild(text('strong', npc.name || 'Unnamed person'));
-        card.appendChild(text('p', npcState.goal, 'world-director-fact'));
+        card.appendChild(text('p', npcState.goal || 'No active personal goal', 'world-director-fact'));
         card.appendChild(text('span', `${npcState.goalAutonomy || 'medium'} autonomy · ${Math.max(0, Math.min(100, Number(npcState.goalProgress) || 0))}% progress`, 'world-insight-meta'));
+        const mind = npcState.personalityState;
+        if (mind) {
+            const emotions = Object.entries(mind.emotions || {}).filter(([, value]) => value.intensity > 0)
+                .sort((a, b) => b[1].intensity - a[1].intensity).slice(0, 4)
+                .map(([name, value]) => `${name} ${Math.round(value.intensity)}`);
+            card.appendChild(text('p', `Emotions: ${emotions.join(', ') || 'settled'}`, 'world-director-fact'));
+            for (const motivation of (mind.motivations || []).slice(0, 3)) {
+                const factors = Object.entries(motivation.factors || {})
+                    .filter(([, value]) => value !== false && value !== 0 && value !== ''
+                        && value != null && (!Array.isArray(value) || value.length))
+                    .map(([key, value]) => `${key.replace(/([A-Z])/g, ' $1')}: ${Array.isArray(value)
+                        ? value.map(item => typeof item === 'object' ? item.id || item.value : item).join(', ')
+                        : value === true ? 'yes' : value}`);
+                card.appendChild(text('p', `${motivation.goal} · ${Math.round(motivation.score)} priority${factors.length ? ` · ${factors.join('; ')}` : ''}`, 'world-director-fact'));
+            }
+            if (mind.conflicts?.length) card.appendChild(text('p', `Conflicting motivations: ${mind.conflicts.join(', ')}`, 'world-director-fact'));
+            if (npcState.goalSelection?.candidates?.length) card.appendChild(text('p',
+                `Goal priorities: ${npcState.goalSelection.candidates.map(item => `${item.goal} ${Math.round(item.score)}`).join('; ')}`, 'world-director-fact'));
+            card.appendChild(text('p', `Semantic profile: ${globalThis.HordeNpcPersonality?.semantic(npc).status || 'unavailable'}`, 'world-insight-meta'));
+            for (const change of (mind.recentChanges || []).slice(-3))
+                card.appendChild(text('p', `${change.emotion}: ${Math.round(change.before)} → ${Math.round(change.after)} (event ${change.eventId})`, 'world-insight-meta'));
+            for (const change of (mind.development || []).slice(-3))
+                card.appendChild(text('p', `Development: ${change.category} ${change.value} ${change.before} → ${change.after} (event ${change.eventId})`, 'world-insight-meta'));
+        }
         if (world.entities?.some(entity => entity.id === npc.id)) {
             const open = text('button', 'Open dossier');
             open.type = 'button';
@@ -829,6 +984,12 @@ function renderWorldDirectorPanel(world, sess) {
 
 function worldDebugEnabled() {
     try { return localStorage.getItem((0, __hordeExtractPorts_.WORLD_DEBUG_ENABLED_KEY)) === 'true'; }
+    catch { return false; }
+}
+
+function worldDebugModuleEnabled(module) {
+    if (!worldDebugEnabled() || !/^[a-z][a-z0-9_]{0,40}$/.test(String(module))) return false;
+    try { return localStorage.getItem(`horde_world_debug_npc_${module}`) === 'true'; }
     catch { return false; }
 }
 
@@ -1028,6 +1189,20 @@ function worldTurnDebugRows(world, sess) {
             model: record.model, input: record.input, output: null, record,
             calls: record.calls || [] });
     }
+    const activeTurnIds = new Set(rows.filter(row => row.kind === 'committed').map(row => String(row.turnId)));
+    records.filter(item => item.commitStatus === 'committed' && item.turnId
+        && !activeTurnIds.has(String(item.turnId))).forEach((record, index) => rows.push({
+        key: `historical:${record.turnId}:${index}`, kind: 'historical', turn: record.worldTurn,
+        turnId: record.turnId, attemptId: record.attemptId, sessionId: sess.id,
+        at: record.at, durationMs: record.durationMs, model: record.model,
+        input: record.input, output: null, calls: record.calls || [], record
+    }));
+    (sess.rollbackAudits || []).forEach((audit, index) => rows.push({
+        key: `rollback:${index}`, kind: audit.error ? 'failed' : 'rollback',
+        turn: null, turnId: audit.originalTurnId || null, attemptId: null,
+        sessionId: sess.id, at: audit.at, durationMs: audit.durationMs,
+        model: null, input: audit.action, output: null, calls: [], rollbackAudit: audit
+    }));
     return rows.sort((a, b) => Number(new Date(b.at || 0)) - Number(new Date(a.at || 0)));
 }
 
@@ -1045,11 +1220,13 @@ function renderWorldTurnDebug(world, sess) {
         if (filter === 'failed' && row.kind !== 'failed') return false;
         if (filter === 'warning' && !warning) return false;
         if (filter === 'committed' && row.kind !== 'committed') return false;
+        if (filter === 'rollback' && !row.rollbackAudit) return false;
+        if (filter === 'historical' && row.kind !== 'historical') return false;
         if (!search) return true;
         return JSON.stringify([row.turnId, row.attemptId, row.model, row.input,
             row.diagnostic, row.record?.intent, row.message?.debugIntent,
             row.saved?.audit?.rejected, row.saved?.audit?.turnResolution?.failures,
-            row.saved?.receipt?.events, row.record?.activities]).toLowerCase().includes(search);
+            row.saved?.receipt?.events, row.record?.activities, row.rollbackAudit]).toLowerCase().includes(search);
     });
     const node = (tag, value, className = '') => {
         const item = document.createElement(tag);
@@ -1059,7 +1236,7 @@ function renderWorldTurnDebug(world, sess) {
     };
     list.replaceChildren();
     visible.slice(0, 120).forEach(row => {
-        const button = node('button', `${row.kind === 'failed' ? 'Failed attempt' : row.kind === 'warning' ? 'Warning' : 'Saved'} · Turn ${row.turn ?? '—'} · ${row.turnId || row.attemptId || 'ID unavailable'}`);
+        const button = node('button', `${row.rollbackAudit ? 'Rollback' : row.kind === 'historical' ? 'Historical' : row.kind === 'failed' ? 'Failed attempt' : row.kind === 'warning' ? 'Warning' : 'Saved'} · Turn ${row.turn ?? '—'} · ${row.turnId || row.attemptId || 'ID unavailable'}`);
         button.type = 'button';
         button.className = 'world-insight-card';
         button.setAttribute('aria-pressed', String(row.key === (0, __hordeExtractPorts_.worldDebugSelectedTurnKey)));
@@ -1102,7 +1279,7 @@ function renderWorldTurnDebug(world, sess) {
         intent: selected.record?.intent || selected.message?.debugIntent || null,
         intentValidation: selected.record?.intentValidation || selected.message?.debugIntentValidation || null,
         calls: selected.calls, activities: selected.record?.activities || [],
-        receipt, audit, failure: selected.diagnostic || null,
+        receipt, audit, rollbackAudit: selected.rollbackAudit || null, failure: selected.diagnostic || null,
         proposal: selected.record?.proposal || null, binding: selected.record?.binding || null };
     const copy = node('button', 'Copy diagnosis'); copy.type = 'button'; copy.className = 'tool-btn';
     copy.onclick = () => navigator.clipboard.writeText(JSON.stringify(diagnosis, null, 2));
@@ -1151,6 +1328,7 @@ function renderWorldTurnDebug(world, sess) {
     chain.appendChild(timeline);
     detail.appendChild(chain);
     block('Original input', selected.input);
+    if (selected.rollbackAudit) block('Rollback audit', selected.rollbackAudit);
     block('Resolved intent and source coverage', selected.record?.intent || selected.message?.debugIntent
         || selected.message?.actionOutcomes?.map(item => item.intent) || null);
     block('Initial intent classification and repair decision', {
@@ -1183,7 +1361,7 @@ function renderWorldTurnDebug(world, sess) {
         ? 'At least one call returned successfully; inspect all calls above'
         : 'No successful call reported' : null);
 }
-return { resetWorldInsightFilters, setWorldStatusTab, jumpToWorldMessage, renderWorldPeopleDirectory, worldWitnessedRelationshipEventsForMessage, worldRelationshipEvidenceLabels, worldVisibleTurnChanges, renderWorldHistoryDirectory, renderWorldNpcDebugger, renderWorldDirectorPanel, worldDebugEnabled, worldDebugKey, worldDebugEntries, saveWorldDebugRecords, worldDebugActivity, recordWorldDebugTurn, worldTurnDebugRows, renderWorldTurnDebug };
+return { resetWorldInsightFilters, setWorldStatusTab, jumpToWorldMessage, renderWorldPeopleDirectory, worldWitnessedRelationshipEventsForMessage, worldRelationshipEvidenceLabels, worldVisibleTurnChanges, renderWorldHistoryDirectory, renderWorldNpcDebugger, renderWorldDirectorPanel, worldDebugEnabled, worldDebugModuleEnabled, worldDebugKey, worldDebugEntries, saveWorldDebugRecords, worldDebugActivity, recordWorldDebugTurn, worldTurnDebugRows, renderWorldTurnDebug };
 }
 __hordeExtractRoot_.HordeWorldDirectorUi = { create };
 })(globalThis);

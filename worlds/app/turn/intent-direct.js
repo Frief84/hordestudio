@@ -208,11 +208,16 @@ function worldDraggedCompanionIntent(userInput) {
     const input = (0, __hordeExtractPorts_.normalizeWorldPlayerCommandPronoun)(String(userInput || '').replace(/[*_~]/g, ' ')).trim();
     if (!input || /^["'“‘]/.test(input)) return null;
     const actionText = input.replace(/[“"][^”"]*[”"]/g, '. ');
+    // A player can describe contact and transport in adjacent clauses. Keep
+    // the named person attached to the destination across a gendered pronoun.
+    const germanCoordinated = /(?:^|[.!?]\s+)(?:(?:und\s+)?dann\s+)?(?:ich|wir|du|ihr)\s+(?:pack\w*|greif\w*|fass\w*|nehm\w*|halt\w*)\s+([^,.;!?]{1,80}?)\s+(?:an\s+(?:der|dem)\s+(?:hand|arm|schulter)\s*)?(?:,?\s*(?:und|dann)\s+)(?:zieh\w*|zerr\w*|schieb\w*|trag\w*|schlepp\w*|fuehr\w*|führ\w*)\s+(?:sie|ihn|es|die\s+person|den\s+menschen)?\s*(?:mit\s+(?:(?:dir|mir|uns|euch)\s+)?)?(?:in|ins|durch|nach|zum|zur)\s+([^,.;!?]+)/iu.exec(actionText);
+    if (germanCoordinated) return { index: germanCoordinated.index,
+        person: germanCoordinated[1].trim(), target: germanCoordinated[2].trim() };
     const coordinated = /(?:^|[.!?]\s+)(?:(?:and\s+)?then\s+)?(?:i|we|you|youyou)\s+(?:grab(?:bed)?|gab|seiz(?:e|ed)|take|took)\s+([^,.;!?]{1,80}?)\s+(?:by\s+the\s+(?:hand|arm|wrist|shoulder)\s+)?(?:,?\s*(?:and|then)\s+)(?:drag(?:ged)?|pull(?:ed)?|carr(?:y|ied)|haul(?:ed)?|lead|led)\s+(?:him|her|them)\s+(?:to|into|through)\s+([^,.;!?]+)/i.exec(actionText);
     if (coordinated) return { index: coordinated.index, person: coordinated[1].trim(), target: coordinated[2].trim() };
     const direct = /(?:^|[.!?]\s+)(?:(?:and\s+)?then\s+)?(?:i|we|you|youyou)\s+(?:try\s+to\s+)?(?:drag(?:ged)?|pull(?:ed)?|push(?:ed)?|carr(?:y|ied)|haul(?:ed)?|lead|led|escort(?:ed)?)\s+([^,.;!?]{1,80}?)\s+(?:to|toward|towards|into|through)\s+([^,.;!?]+)/i.exec(actionText);
     if (direct) return { index: direct.index, person: direct[1].trim(), target: direct[2].trim() };
-    const german = /(?:^|[.!?]\s+)(?:(?:und\s+)?dann\s+)?(?:ich|wir)\s+(?:zieh\w*|schieb\w*|trag\w*|schlepp\w*|zerr\w*|führ\w*)\s+([^,.;!?]{1,80}?)\s+(?:mit\s+mir\s+)?(?:in|ins|durch|nach|zum|zur)\s+([^,.;!?]+)/iu.exec(actionText);
+    const german = /(?:^|[.!?]\s+)(?:(?:und\s+)?dann\s+)?(?:ich|wir|du|ihr)\s+(?:zieh\w*|schieb\w*|trag\w*|schlepp\w*|zerr\w*|führ\w*)\s+([^,.;!?]{1,80}?)\s+(?:mit\s+(?:mir|dir|uns|euch)\s+)?(?:in|ins|durch|nach|zum|zur)\s+([^,.;!?]+)/iu.exec(actionText);
     if (german) return { index: german.index, person: german[1].trim(), target: german[2].trim() };
     // "You take Linda to the Round Room" commits the same accompanied trip.
     // An article-led object such as "the key" belongs to carrying, not escort.

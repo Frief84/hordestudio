@@ -5,14 +5,7 @@ const assert = require('node:assert/strict');
 const { performance } = require('node:perf_hooks');
 const HordeEffectRegistry = require('../worlds/effect-registry');
 
-const appPath = path.join(__dirname, '..', 'app.js');
-const source = fs.readFileSync(appPath, 'utf8');
-const helperStart = source.indexOf('function isValidScheduleTime');
-const helperEnd = source.indexOf('function validateWorldReferences', helperStart);
-const actionsStart = source.indexOf('function processStructuredActions(args)');
-const actionsEnd = source.indexOf('// (removed: processAIActions', actionsStart);
-assert(helperStart >= 0 && helperEnd > helperStart, 'Living-world helper block not found');
-assert(actionsStart >= 0 && actionsEnd > actionsStart, 'Structured-action block not found');
+const { buildContext } = require('./app_source');
 
 const context = {
     HordeEffectRegistry,
@@ -130,12 +123,11 @@ const context = {
     },
     renderWorldLocations() {}
 };
-vm.createContext(context);
 Object.assign(context, { livingClamp: require('../virtual_humans/engine/vh-simulation-core').livingClamp, livingId: require('../virtual_humans/engine/vh-simulation-core').livingId });
-vm.runInContext(source.slice(helperStart, helperEnd), context, { filename: 'living-world-helpers.js' });
-vm.runInContext(source.slice(actionsStart, actionsEnd), context, { filename: 'living-world-actions.js' });
-// Load the actual navigation dependencies instead of assuming schedules teleport.
-require('./app_source.js').buildContext(vm, ['worldForSession', 'findWorldTravelPath', 'getWorldPathTravelTime'], context);
+buildContext(vm, ['normalizeLivingWorldState', 'runLivingWorldTick',
+    'processStructuredActions', 'syncNPCSchedules', 'addWorldNews',
+    'updatePlaystyleProfile', 'worldForSession', 'findWorldTravelPath',
+    'getWorldPathTravelTime'], context);
 
 function makeWorld(locationCount = 3, npcCount = 3) {
     const locations = Array.from({ length: locationCount }, (_, index) => ({
@@ -489,10 +481,8 @@ function json(value) {
 // their established lightweight stubs.
 const stressProfile = process.env.HORDE_STRESS_PROFILE === '1';
 const stressTimes = { references: 0, referenceMs: 0, normalizations: 0, normalizeMs: 0 };
-const resolverStart = source.indexOf('function getLocationRef(world, ref)');
-const resolverEnd = source.indexOf('function getWorldTimeData(world, sess)', resolverStart);
-assert(resolverStart >= 0 && resolverEnd > resolverStart);
-vm.runInContext(source.slice(resolverStart, resolverEnd), context);
+delete context.getLocationRef;
+buildContext(vm, ['getLocationRef'], context);
 {
     const world = makeWorld(4, 1), sess = makeSession(world);
     world.locations[1].name = 'Shared';

@@ -4,29 +4,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+const { app, functionSource, buildContext } = require('./app_source');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const css = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
-
-function functionSource(name) {
-    const start = app.indexOf(`function ${name}(`);
-    assert(start >= 0, `Missing function ${name}`);
-    const brace = app.indexOf('{', start);
-    let depth = 0, quote = null, escaped = false;
-    for (let index = brace; index < app.length; index++) {
-        const char = app[index];
-        if (quote) {
-            if (escaped) escaped = false;
-            else if (char === '\\') escaped = true;
-            else if (char === quote) quote = null;
-            continue;
-        }
-        if (char === '"' || char === "'" || char === '`') { quote = char; continue; }
-        if (char === '{') depth++;
-        else if (char === '}' && --depth === 0) return app.slice(start, index + 1);
-    }
-    throw new Error(`Unclosed function ${name}`);
-}
 
 let passed = 0;
 function test(name, fn) {
@@ -36,15 +16,13 @@ function test(name, fn) {
 }
 
 test('snapshots contain only timeline-owned dynamic characters and locations', () => {
-    const start = app.indexOf('function captureWorldTurnState');
-    const end = app.indexOf('function addWorldMessage', start);
     const context = {
         structuredClone, JSON,
         safeJsonClone: value => JSON.parse(JSON.stringify(value)),
         isPlainObject: value => !!value && typeof value === 'object' && !Array.isArray(value),
         bumpMemoryEpoch() {}
     };
-    vm.runInNewContext(`${app.slice(start, end)}\nthis.captureWorldTurnState = captureWorldTurnState; this.restoreWorldTurnState = restoreWorldTurnState;`, context);
+    buildContext(vm, ['captureWorldTurnState', 'restoreWorldTurnState'], context);
     const world = {
         locations: [{ id: 'authored' }, { id: 'mine-place', sessionOrigin: 's1' }, { id: 'their-place', sessionOrigin: 's2' }],
         entities: [{ id: 'template' }, { id: 'mine', sessionOrigin: 's1' }, { id: 'theirs', sessionOrigin: 's2' }]
@@ -114,18 +92,16 @@ test('late World Agent responses cannot enter a changed timeline', () => {
 
 test('lore supports delimiter-free keywords with token boundaries', () => {
     const context = { Set, RegExp, String };
-    const start = app.indexOf('function parseLoreKeywords');
-    const end = app.indexOf('async function buildContext', start);
-    vm.runInNewContext(`${app.slice(start, end)}\nthis.parse = parseLoreKeywords; this.matches = loreKeywordMatches;`, context);
-    assert.deepEqual(Array.from(context.parse('succession crown queen prince')), ['succession', 'crown', 'queen', 'prince']);
-    assert.equal(context.matches('the queen arrived', 'queen'), true);
-    assert.equal(context.matches('a sequence began', 'queen'), false);
+    buildContext(vm, ['parseLoreKeywords', 'loreKeywordMatches'], context);
+    assert.deepEqual(Array.from(context.parseLoreKeywords('succession crown queen prince')), ['succession', 'crown', 'queen', 'prince']);
+    assert.equal(context.loreKeywordMatches('the queen arrived', 'queen'), true);
+    assert.equal(context.loreKeywordMatches('a sequence began', 'queen'), false);
 });
 
 test('ledger stays bounded while archived canon remains retrievable', () => {
     assert(app.includes('WORLD_LEDGER_HOT_LINES = 100'));
     assert(app.includes('WORLD_LEDGER_HOT_CHARS = 24000'));
-    assert(app.includes('retrieveWorldLedgerArchive(sess, archiveQuery)'));
+    assert(app.includes('retrieveWorldLedgerArchive)(sess, archiveQuery)'));
     assert(!app.includes("if (!extractedChronicle && kernelConfig.enabled && command !== 'init'"));
 });
 
@@ -134,7 +110,7 @@ test('large-world attention rotates and crowded foreground context is bounded', 
     vm.runInNewContext(`${functionSource('rotatingWorldWindow')}\nthis.rotate = rotatingWorldWindow;`, context);
     const items = Array.from({ length: 100 }, (_, index) => index);
     assert.notDeepEqual(Array.from(context.rotate(items, 10, 1)), Array.from(context.rotate(items, 10, 2)));
-    assert(app.includes('selectForegroundNpcs(world, sess, allPresentNPCs, userInput, 16)'));
+    assert(app.includes('selectForegroundNpcs)(world, sess, allPresentNPCs, userInput, 16)'));
     assert(app.includes('additional background people are present'));
 });
 

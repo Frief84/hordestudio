@@ -1,0 +1,18 @@
+const assert = require('node:assert/strict');
+const theme = require('../ui/theme.js');
+const values = new Map();
+const document = { documentElement: { style: { setProperty(key, value) { values.set(key, value); } } } };
+assert.equal(theme.applyGlobalStyles({}, document), undefined);
+assert.equal(values.get('--edit-font-size'), '15px');
+assert.equal(values.get('--edit-color'), '#ffffff');
+assert.equal(values.get('--edit-bg'), '#2b2b36');
+theme.applyGlobalStyles({ editFontSize: 17, editFontColor: '#abcdef', editBgColor: '#123456' }, document);
+assert.equal(values.get('--edit-font-size'), '17px');
+assert.equal(values.get('--edit-color'), '#abcdef');
+assert.equal(values.get('--edit-bg'), '#123456');
+const defaults = { appSurface: '#10101A', chatAccent: '#E63946', chatFontSize: 15 };
+assert.equal(theme.applyTheme({ appSurface: '#234567', chatAccent: '#987654', chatFontSize: 19 }, defaults, document), undefined);
+assert.equal(values.get('--surface2'), '#234567CC');
+assert.equal(values.get('--chat-accent'), '#987654');
+assert.equal(values.get('--chat-font-size'), '19px');
+console.log('PASS theme module contract');

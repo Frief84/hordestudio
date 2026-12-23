@@ -224,6 +224,10 @@ let getWorldEditorEntitiesUiInstance;
 function getWorldEditorEntitiesUi() {
     if (!getWorldEditorEntitiesUiInstance) getWorldEditorEntitiesUiInstance = HordeWorldEditorEntitiesUi.create({
         get WORLD_DIRECTORY_DEPTHS() { return WORLD_DIRECTORY_DEPTHS; },
+        get apiBase() { return apiBase; },
+        get authHeaders() { return authHeaders; },
+        get extractJSON() { return extractJSON; },
+        get hasApiCredentials() { return hasApiCredentials; },
         get addWorldMediaAsset() { return addWorldMediaAsset; },
         get closeWorldRecordInspector() { return closeWorldRecordInspector; },
         get cssUrl() { return cssUrl; },

@@ -26,6 +26,12 @@ const context = {
     COMPANION_SEND_PHOTO_TOOL: { type: 'function', function: { name: 'send_photo' } },
     COMPANION_SEND_VOICE_TOOL: { type: 'function', function: { name: 'send_voice_note' } },
     COMPANION_SHARE_LINK_TOOL: { type: 'function', function: { name: 'share_link' } },
+    COMPANION_TOOLS: require('./companion_tools_fixture')(),
+    isPlainObject: value => !!value && typeof value === 'object' && !Array.isArray(value),
+    requirePlainObject(value, label) {
+        require('../infrastructure/transfer/shape-validation.js').requirePlainObject(
+            value, label, context.isPlainObject);
+    },
     companionMcpToolCatalog: { higgsfield: [], magnific: [] }
 };
 buildContext(vm, [
@@ -2365,10 +2371,10 @@ test('neural preview uses the dedicated speech endpoint and does not disguise fa
 });
 
 test('studio photo and voice diagnostics reuse the production generation paths', () => {
-    assert(app.includes('await generateCompanionPhoto(companion, scene, {'));
+    assert(app.includes('generateCompanionPhoto)(companion, scene, {'));
     assert(app.includes('includeReference,'));
     assert(app.includes('onReferenceFallback:'));
-    assert(app.includes("speakCompanionLine(companion, sampleText, finish)"));
+    assert(app.includes("speakCompanionLine)(companion, sampleText, finish)"));
 });
 
 test('cloud media endpoints and CSP are wired into the production paths', () => {

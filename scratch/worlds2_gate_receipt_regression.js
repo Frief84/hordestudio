@@ -264,9 +264,9 @@ assert.equal(context.worldLockedExitClaimConflict(world, s, falseScene), null,
     'a canonical unlock permits the same prose');
 assert(context.worldFinalNarrativeConflicts(world, session('before'), failed, falseScene)
     .some(item => item.reason === 'uncommitted_exit_unlock_claim'));
-assert.match(app, /buildSafeCheckOnlyWorldReceipt\(world, sess, receipt, receiptContext\)/,
+assert.match(app, /buildSafeCheckOnlyWorldReceipt\)\(world, sess, receipt, receiptContext\)/,
     'turn execution must actually try the narrow salvage');
-assert.match(app, /worldLockedExitClaimConflict\(world, sess, proposedLedger\)/,
+assert.match(app, /worldLockedExitClaimConflict\)\(world, sess, proposedLedger\)/,
     'a false ledger claim must roll back rather than persist');
 const omittedLiveCheck = `This requires a check of your ingenuity and steady hand.\n\n**Check Required:**\n**Stat:** Wits\n**Difficulty:** 11\n**Failure Cost:** The wire snaps.\n\n**Please provide a d20 roll or allow the engine to resolve.**`;
 assert.equal(context.worldNarrativeRequestsCheck(omittedLiveCheck), true);

@@ -2,8 +2,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const source = fs.readFileSync(require('node:path').join(__dirname, '../app.js'), 'utf8');
-const handler = source.slice(source.indexOf('async function handleChatImageGeneration('), source.indexOf('// --- Chat View Logic ---'));
+const { buildContext } = require('./app_source.js');
 const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';
 
 async function scenario(result, decodeFailure = false) {
@@ -35,8 +34,7 @@ async function scenario(result, decodeFailure = false) {
         humanizeApiError: error => error.message, showToast: text => errors.push(text),
         generationController: null
     };
-    vm.createContext(context);
-    vm.runInContext(handler, context);
+    buildContext(vm, ['handleChatImageGeneration'], context);
     await context.handleChatImageGeneration({ id: 'character', name: 'Ari', chatCapabilities: { imageModel: 'fixture/image' } }, session);
     return { session, input, saved, requests, errors, decoded };
 }

@@ -24,7 +24,12 @@ async function roundTrip(kind) {
             return { ok: true, blob: async () => video(source.startsWith('assets/') ? 'bundled_seed' : 'remote_seed') };
         },
         HordeDB: { get: async key => assets.get(key), set: async (key, value) => assets.set(key, value) },
-        state: { globalSettings: {}, personas: [], companions: [], companionThreads: {}, companionTimelines: {} }
+        state: { globalSettings: {}, personas: [], companions: [], companionThreads: {}, companionTimelines: {} },
+        isPlainObject: value => !!value && typeof value === 'object' && !Array.isArray(value),
+        requirePlainObject(value, label) {
+            require('../infrastructure/transfer/shape-validation.js').requirePlainObject(
+                value, label, context.isPlainObject);
+        }
     };
     buildContext(vm, ['normalizeCompanion', 'freshCompanionRuntime', 'normalizeCompanionTimeline',
         'buildCompanionArchivePayload', 'restoreCompanionArchive', 'hydrateCompanionArchiveMedia'], context);

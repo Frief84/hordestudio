@@ -8,6 +8,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { buildContext } = require('./app_source');
 
 const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
 
@@ -83,14 +84,7 @@ const context = {
     sessionNpcs(world) { return (world.entities || []).filter(entity => entity.type === 'npc'); },
     isNpcActive(actor) { return !!actor && !['dead', 'gone'].includes(actor.status); }
 };
-vm.createContext(context);
-const sources = [
-    // STARTER_WORLDS is evaluated in production after both factory-backed
-    // presets are defined. Keep the audit harness on that same boot path so
-    // changes to the registry cannot make this focused movement suite fail
-    // before it reaches the Aldenmere fixture it actually exercises.
-    'createThronefallSandboxWorld',
-    'createBellwether2005World',
+const names = [
     'getExitTargetName',
     'getExitDirection',
     'normalizeLocationSearchText',
@@ -117,19 +111,9 @@ const sources = [
     'worldDoorPassagePreference',
     'movePlayerAlongWorldPath',
     'extractUserMovementTarget'
-].map(functionSource).join('\n');
-vm.runInContext(`${sources}\n${constSource('STARTER_WORLDS')}\n` +
-    'this.extractUserMovementTarget = extractUserMovementTarget;' +
-    'this.resolveWorldMovementTarget = resolveWorldMovementTarget;' +
-    'this.resolveWorldContainmentParent = resolveWorldContainmentParent;' +
-    'this.findWorldTravelPath = findWorldTravelPath;' +
-    'this.getWorldPathTravelTime = getWorldPathTravelTime;' +
-    'this.movePlayerAlongWorldPath = movePlayerAlongWorldPath;' +
-    'this.resolveWorldExitTarget = resolveWorldExitTarget;' +
-    'this.getExitTargetName = getExitTargetName;' +
-    'this.STARTER_WORLDS = STARTER_WORLDS;', context);
-
-const aldenmere = context.STARTER_WORLDS.find(candidate => candidate?.id === 'world_aldenmere');
+];
+buildContext(vm, names, context);
+const aldenmere = require('../worlds/bundled/aldenmere.js').createAldenmereWorld();
 assert(aldenmere, 'Aldenmere starter world is present');
 const world = JSON.parse(JSON.stringify(aldenmere));
 const byId = Object.fromEntries(world.locations.map(l => [l.id, l]));

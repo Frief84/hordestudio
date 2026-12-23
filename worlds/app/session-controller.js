@@ -91,6 +91,9 @@ async function createNewWorldSession() {
             };
         }
     });
+    (0, __hordeExtractPorts__.tickNpcVitals)(world, newSess,
+        (0, __hordeExtractPorts__.sessionNpcs)(world, newSess),
+        (0, __hordeExtractPorts__.getWorldTimeData)(world, newSess).currentTotalMinutes);
     (0, __hordeExtractPorts__.seedAuthoredItemStates)(world, newSess);
 
     // Init stats from config
@@ -700,6 +703,9 @@ async function runWorldBackgroundCatchUp(world, sess) {
         const origins = new Map([...before].map(([id, actor]) =>
             [id, actor.location || actor.originId]));
         (0, __hordeExtractPorts__.syncNPCSchedules)(workingWorld, workingSession);
+        (0, __hordeExtractPorts__.tickNpcVitals)(workingWorld, workingSession,
+            (0, __hordeExtractPorts__.sessionNpcs)(workingWorld, workingSession),
+            (0, __hordeExtractPorts__.getWorldTimeData)(workingWorld, workingSession).currentTotalMinutes);
         return (workingWorld.entities || []).filter(entity => entity.type === 'npc')
             .map(entity => ({ id: entity.id, from: origins.get(entity.id),
                 to: workingSession.entityStates?.[entity.id]?.location,

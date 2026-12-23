@@ -3,9 +3,10 @@
  *
  * THE PROBLEM THIS SOLVES
  *
- * There is no build step and no module system in app.js, so a suite cannot
- * import the function it wants to test. Instead each suite lifts the function's
- * SOURCE TEXT out of app.js and evaluates it inside a vm context. That works,
+ * The browser loads module factories and compatibility adapters without a
+ * build step, so a suite cannot import every application function directly.
+ * Instead each suite lifts the function's SOURCE TEXT from the browser's
+ * ordered script list and evaluates it inside a vm context. That works,
  * but every suite had to hand-list every name it pulled in — and a lifted
  * function whose callee was not on that list throws "X is not defined" the
  * first time a test walks that branch.
@@ -18,8 +19,8 @@
  *
  * Ask for what you actually want to test, and let the extractor follow the
  * calls. resolveDependencies scans each lifted function for identifiers,
- * matches them against the top-level declarations in app.js, and repeats until
- * the set closes. The emitted program is a SUBSEQUENCE OF app.js IN SOURCE
+ * matches them against declarations in the loaded scripts, and repeats until
+ * the set closes. The emitted program is a SUBSEQUENCE OF THE SCRIPT LIST IN SOURCE
  * ORDER, so anything that worked in the real file works here for the same
  * reason and in the same order.
  *
@@ -34,9 +35,15 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const app = fs.readFileSync(path.join(__dirname, '..', 'virtual_humans/engine/vh-simulation-core.js'), 'utf8') + '\n'
-    + fs.readFileSync(path.join(__dirname, '..', 'virtual_humans/engine/vh-life-schema.js'), 'utf8') + '\n'
-    + fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+// Read the browser's current script list so extracted audit functions come
+// from their owning modules. app.js now contains compatibility adapters for
+// many of these functions and is intentionally last in index.html.
+const root = path.join(__dirname, '..');
+const scripts = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8')
+    .matchAll(/<script\s+src=["']([^"']+)["']/g)]
+    .map(match => match[1].split('?')[0])
+    .filter(file => file.endsWith('.js') && fs.existsSync(path.join(root, file)));
+const app = scripts.map(file => fs.readFileSync(path.join(root, file), 'utf8')).join('\n');
 
 /**
  * Find the span from startIndex to the close of the first openChar at or after
@@ -254,7 +261,11 @@ const declarations = (() => {
 function functionSource(name) {
     const found = declarations.get(name);
     assert(found && found.kind === 'function', `Missing function: ${name}`);
-    return found.source;
+    // Standalone VM audits have no composition factory closure. Project only
+    // adapter port reads back to their named test stubs or extracted helpers.
+    return found.source
+        .replace(/\(0, __hordeExtractPorts_*\.([A-Za-z_$][\w$]*)\)/g, '$1')
+        .replace(/\b__hordeExtractPorts_*\.([A-Za-z_$][\w$]*)/g, '$1');
 }
 
 /**
@@ -286,7 +297,7 @@ function resolveDependencies(seeds, options = {}) {
 
     while (queue.length) {
         const name = queue.shift();
-        if (chosen.has(name) || exclude.has(name) || AMBIENT.has(name)) continue;
+        if (chosen.has(name) || exclude.has(name) || AMBIENT.has(name) || provided.has(name)) continue;
         const found = declarations.get(name);
         if (!found) {
             // A seed the suite asked for by name is a mistake worth reporting;
@@ -325,6 +336,7 @@ function resolveDependencies(seeds, options = {}) {
 function buildContext(vm, seeds, context = {}, options = {}) {
     context.structuredClone ||= structuredClone;
     context.HordeWorldModelClient ||= require('../worlds/model-client.js');
+    context.HordeValueShapes ||= require('../infrastructure/utilities/value-shapes.js');
     context.HordeWorldTurnContext ||= require('../worlds/turn-context.js');
     context.HordeWorldTime ||= require('../worlds/world-time.js');
     context.HordeHumanPackage ||= require('../human-package.js');
@@ -338,6 +350,61 @@ function buildContext(vm, seeds, context = {}, options = {}) {
         provided: Object.keys(context),
         exclude: options.exclude || []
     });
+    // Load only the actual modules reached by this VM slice. Unrelated suites
+    // retain their original realm and dependency graph.
+    const resolvedSource = resolved.map(entry => entry.source).join('\n');
+    if (/\bHordeShapeValidation\b/.test(resolvedSource)) {
+        context.HordeShapeValidation ||= require('../infrastructure/transfer/shape-validation.js');
+    }
+    if (/\bHordeChatTransferValidation\b/.test(resolvedSource)) {
+        context.HordeChatTransferValidation ||= require('../chat/transfer/validation.js');
+    }
+    if (/\bHordeFormatting\b/.test(resolvedSource)) {
+        context.HordeFormatting ||= require('../ui/formatting.js');
+    }
+    if (/\bHordeChatMarkdown\b/.test(resolvedSource)) {
+        context.HordeChatMarkdown ||= require('../chat/presentation/markdown.js');
+    }
+    if (/\bHordeChatLibrary\b/.test(resolvedSource)) {
+        context.HordeChatLibrary ||= require('../chat/library/library-ui.js');
+    }
+    if (/\bHordePersonas\b/.test(resolvedSource)) {
+        context.HordePersonas ||= require('../chat/personas/personas.js');
+    }
+    if (/\bHordeRooms\b/.test(resolvedSource)) {
+        context.HordeRooms ||= require('../chat/rooms/rooms.js');
+    }
+    if (/\bHordeChatSessions\b/.test(resolvedSource)) {
+        context.HordeChatSessions ||= require('../chat/application/sessions.js');
+    }
+    if (/\bHordeChatPresets\b/.test(resolvedSource)) {
+        context.HordeChatPresets ||= require('../chat/presets/preset-model.js');
+    }
+    if (/\bHordeContextControls\b/.test(resolvedSource)) {
+        context.HordeContextControls ||= require('../ui/context-controls.js');
+    }
+    if (/\bHordeNotifications\b/.test(resolvedSource)) {
+        context.HordeNotifications ||= require('../ui/notifications.js');
+    }
+    if (/\bHordeDialogs\b/.test(resolvedSource)) {
+        context.HordeDialogs ||= require('../ui/dialogs.js');
+    }
+    if (/\bHordeTheme\b/.test(resolvedSource)) {
+        context.HordeTheme ||= require('../ui/theme.js');
+    }
+    if (/\bHordeAccessibility\b/.test(resolvedSource)) {
+        context.HordeAccessibility ||= require('../ui/accessibility.js');
+    }
+    // Extracted factory methods retain the live composition adapter's port
+    // references. Resolve each port against the suite's explicit stubs and
+    // other extracted functions, just as the browser composition does.
+    for (const name of new Set(resolvedSource.match(/\b__hordeExtractPorts_*\b/g) || [])) {
+        context[name] ||= new Proxy({}, { get: (_, key) => context[key],
+            set: (_, key, value) => { context[key] = value; return true; } });
+    }
+    if (/\bports\./.test(resolvedSource))
+        context.ports ||= new Proxy({}, { get: (_, key) => context[key],
+            set: (_, key, value) => { context[key] = value; return true; } });
     vm.createContext(context);
     const program = resolved.map(entry => entry.source).join('\n') + '\n' +
         resolved.map(entry => `try { this.${entry.name} = ${entry.name}; } catch (e) {}`).join('\n');

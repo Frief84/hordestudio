@@ -111,6 +111,9 @@ function resetWorldTimeline(world, sess) {
         const location = world.locations.find(item => item.id === npc.startLocation || item.name === npc.startLocation);
         sess.entityStates[npc.id] = { location: location?.id || defaultStartId, observations: [] };
     });
+    (0, __hordeExtractPorts.tickNpcVitals)(world, sess,
+        (0, __hordeExtractPorts.sessionNpcs)(world, sess),
+        (0, __hordeExtractPorts.getWorldTimeData)(world, sess).currentTotalMinutes);
     (0, __hordeExtractPorts.seedAuthoredItemStates)(world, sess);
     (world.hudConfig?.stats || []).forEach(stat => { sess.playerStats[stat.id] = stat.value; });
     (0, __hordeExtractPorts.normalizePlayerRulesState)(world, sess);

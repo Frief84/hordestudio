@@ -190,6 +190,35 @@ function driftFactionRelations(world, sess, turn) {
     return changes;
 }
 
+function npcSimulationDebug(world, sess, module, minute) {
+    if (typeof __hordeExtractPorts_.worldDebugModuleEnabled !== 'function'
+        || !(0, __hordeExtractPorts_.worldDebugModuleEnabled)(module)) return null;
+    return { detailed: (0, __hordeExtractPorts_.worldDebugModuleEnabled)('details'),
+        emit: (type, data) => (0, __hordeExtractPorts_.worldDebugActivity)(world, sess,
+            `npc_${module}_${type}`, { module, ...data }, { worldMinute: minute }) };
+}
+
+function tickNpcVitals(world, sess, npcs, minute) {
+    globalThis.HordeNpcNeeds?.tick(world, sess, npcs, minute,
+        npcSimulationDebug(world, sess, 'needs', minute));
+    globalThis.HordeNpcHealth?.tick(world, sess, npcs, minute,
+        npcSimulationDebug(world, sess, 'health', minute));
+    globalThis.HordeNpcPersonality?.tick(world, sess, npcs, minute,
+        npcSimulationDebug(world, sess, 'emotions', minute));
+    for (const npc of npcs) {
+        const state = sess.entityStates?.[npc.id];
+        if (!state || !globalThis.HordeNpcPersonality?.eligible(world, sess, npc)) continue;
+        for (const event of (sess.turnEvents || []).slice(-120)) {
+            const changed = globalThis.HordeNpcPersonality.confirmedExperience(world, sess,
+                npc, event, minute);
+            if (changed) npcSimulationDebug(world, sess, 'emotions', minute)?.emit('confirmed_event', {
+                npcId: npc.id, eventId: event.id, eventType: event.type });
+        }
+    }
+    for (const npc of npcs) globalThis.HordeNpcPersonality?.evaluate(world, sess, npc, minute,
+        npcSimulationDebug(world, sess, 'motivation', minute));
+}
+
 function runLivingWorldTick(world, sess, options = {}) {
     const modules = (0, __hordeExtractPorts_.normalizeWorldGameRules)(world).modules;
     if (!modules.livingWorld) {
@@ -198,6 +227,8 @@ function runLivingWorldTick(world, sess, options = {}) {
     (0, __hordeExtractPorts_.normalizeLivingWorldState)(world, sess);
     const turn = Math.max(1, parseInt(sess.turnCount) || 1);
     const time = (0, __hordeExtractPorts_.getWorldTimeData)(world, sess);
+    tickNpcVitals(world, sess, (0, __hordeExtractPorts_.sessionNpcs)(world, sess),
+        time.currentTotalMinutes);
     // The turn-based simulation advances exactly once per turn. The world clock,
     // however, can jump mid-turn when the DM applies time_skip_minutes (sleep,
     // waiting, long travel). Re-entering after such a jump runs a clock-only
@@ -326,6 +357,7 @@ function runLivingWorldTick(world, sess, options = {}) {
         (0, __hordeExtractPorts_.sessionNpcs)(world, sess).forEach(npc => {
         const entState = sess.entityStates?.[npc.id];
         if (!entState || !(0, __hordeExtractPorts_.isNpcActive)(entState)) return;
+        if (npc.playable === true && !globalThis.HordeNpcPersonality?.config(world, npc).playable) return;
         const decisionContext = { knowsPlace: (actorId, placeId) =>
             globalThis.HordeWorldLore?.placeAwareness(
                 (0, __hordeExtractPorts_.worldForSession)(world, sess), actorId, placeId, sess).known === true };
@@ -333,11 +365,13 @@ function runLivingWorldTick(world, sess, options = {}) {
         const previousDecisionMinute = entState.goalSelection?.turn;
         globalThis.HordeNpcGoalActions?.evaluateObservationReactions(npc,
             (0, __hordeExtractPorts_.worldForSession)(world, sess), sess, turn);
+        globalThis.HordeNpcPersonality?.evaluate(world, sess, npc, simulationMinute,
+            npcSimulationDebug(world, sess, 'motivation', simulationMinute));
         globalThis.HordeNpcGoalActions?.selectNpcGoal(npc,
             (0, __hordeExtractPorts_.worldForSession)(world, sess), sess, simulationStep, decisionContext);
         if (entState.goal !== previousGoal || entState.goalSelection?.turn !== previousDecisionMinute)
             (0, __hordeExtractPorts_.worldDebugActivity)(world, sess, 'npc_goal_selected', {
-                npcId: npc.id, previousGoal: previousGoal || null,
+                module: 'goal', npcId: npc.id, previousGoal: previousGoal || null,
                 goal: entState.goal || null, selection: entState.goalSelection || null,
                 status: entState.goalStatus || null
             }, { turn, worldMinute: simulationMinute });
@@ -376,6 +410,11 @@ function runLivingWorldTick(world, sess, options = {}) {
         const freeStep = !authoredActions && globalThis.HordeNpcGoalActions
             ?.decideNpcGoalStep(npc, (0, __hordeExtractPorts_.worldForSession)(world, sess), sess, decisionContext);
         const executableGoal = authoredActions || !!freeStep;
+        if (entState.goalDerivedFromMotivation && !executableGoal) {
+            entState.goalStatus = 'blocked';
+            entState.goalBlockedReason = 'awaiting_validated_action';
+            return;
+        }
         if (entState.location === sess.playerLocation && !executableGoal) return;
 
         // Goal selection above advances to an unfinished pool entry, retaining
@@ -484,6 +523,17 @@ function runLivingWorldTick(world, sess, options = {}) {
             Object.assign(world, result.candidate.world);
             Object.assign(sess, result.candidate.session);
             const state = sess.entityStates[npc.id];
+            if (step.effect?.type === 'item_consume') {
+                const consumed = (world.entities || []).find(item => item.id === step.effect.payload?.item_id);
+                const effects = consumed?.properties?.needEffects;
+                if (Array.isArray(effects) && effects.length) globalThis.HordeNpcNeeds?.applyConfirmed(
+                    world, sess, npc, effects, { committed: true, id: result.event?.id,
+                        source: 'item_consume' }, npcSimulationDebug(world, sess, 'needs', simulationMinute));
+                const healthEffects = consumed?.properties?.healthEffects;
+                if (Array.isArray(healthEffects) && healthEffects.length) globalThis.HordeNpcHealth?.applyConfirmed(
+                    world, sess, npc, healthEffects, { committed: true, id: result.event?.id,
+                        source: 'item_consume' }, npcSimulationDebug(world, sess, 'health', simulationMinute));
+            }
             // A confirmed goal effect supersedes a timetable description for
             // this turn; the next schedule sync may resume the authored block.
             if (state.currentActivitySource === 'schedule'
@@ -988,7 +1038,7 @@ function getLivingWorldPrompt(world, sess, presentNPCs = []) {
     }
     return lines.length > 1 ? `\n${lines.join('\n')}` : '';
 }
-return { isNpcPinned, queueEngineEvent, isValidScheduleTime, nextFactionAim, livingFactionById, factionRelationScore, adjustFactionRelation, factionStanding, resolveFactionVictory, driftFactionRelations, runLivingWorldTick, getLivingWorldPrompt };
+return { isNpcPinned, queueEngineEvent, isValidScheduleTime, nextFactionAim, livingFactionById, factionRelationScore, adjustFactionRelation, factionStanding, resolveFactionVictory, driftFactionRelations, tickNpcVitals, runLivingWorldTick, getLivingWorldPrompt };
 }
 __hordeExtractRoot_.HordeWorldNpcSimulation = { create };
 })(globalThis);

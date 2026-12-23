@@ -6,7 +6,11 @@ const c=buildContext(vm,['companionFocusedLifePrompt','completeCompanionLifeDraf
  fetch:async(_url,options)=>{requested.push(JSON.parse(options.body));return {ok:true,json:async()=>({choices:[{finish_reason:'stop',message:{content:JSON.stringify(reply)}}]})};},
  vhBuilderDossier:()=>({name:'Solitary archivist',socialWorld:'No friends or family',apiKey:undefined}),state:{globalSettings:{}},Intl,Date,crypto:require('node:crypto').webcrypto
 });
+vm.runInContext(require('node:fs').readFileSync('virtual_humans/engine/companion-tool-data.js','utf8'),c);
+vm.runInContext(require('node:fs').readFileSync('app.js','utf8').split('\n').find(line=>line.startsWith('const VH_DRAFT_COMPLETION_SECTIONS =')),c);
 vm.runInContext(require('node:fs').readFileSync('app.js','utf8').split('\n').find(line=>line.startsWith('const DEFAULT_DRAFT_COMPLETION_SECTIONS =')),c);
+c.VH_DRAFT_COMPLETION_SECTIONS = vm.runInContext('VH_DRAFT_COMPLETION_SECTIONS', c);
+c.DEFAULT_DRAFT_COMPLETION_SECTIONS = vm.runInContext('DEFAULT_DRAFT_COMPLETION_SECTIONS', c);
 (async()=>{
  const full=c.companionLifeBuilderSystemPrompt();
  for(const key of ['places','rooms','socialCircle','wardrobe','styleProfiles','weeklySchedule','healthPolicy','peopleLives','finance']){

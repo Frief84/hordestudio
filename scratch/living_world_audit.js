@@ -322,16 +322,11 @@ test('authored prose beats alone cannot certify an agenda or publish private fac
 });
 
 test('the shipped campaign gives its goal-bearing NPCs authored beats', () => {
-    const campaign = app.slice(app.indexOf('const STARTER_WORLDS'), app.indexOf('\n];', app.indexOf('const STARTER_WORLDS')));
-    const withGoals = [...campaign.matchAll(/id: '(ent_\w+)'[^\n]*?goal: '/g)].map(m => m[1]);
+    const campaign = require('../worlds/bundled/aldenmere.js').createAldenmereWorld();
+    const withGoals = campaign.entities.filter(entity => entity.type === 'npc' && entity.goal);
     assert(withGoals.length >= 6, `expected several NPCs with agendas, found ${withGoals.length}`);
-    withGoals.forEach(id => {
-        const line = campaign.slice(campaign.indexOf(`id: '${id}'`));
-        const seg = line.slice(0, line.indexOf('\n'));
-        assert(/goalSteps: \[/.test(seg), `${id} has an agenda but no authored beats`);
-        const steps = seg.match(/goalSteps: \[([\s\S]*?)\], goalAutonomy/);
-        assert(steps && steps[1].split("', '").length >= 3, `${id} has too few beats to pace an agenda`);
-    });
+    withGoals.forEach(npc => assert((npc.goalSteps || []).length >= 3,
+        `${npc.id} has too few authored beats to pace an agenda`));
 });
 
 test('an NPC sharing the scene with the player does not advance off-screen', () => {
@@ -1196,13 +1191,10 @@ test('an NPC with no pool stays resolved instead of thrashing', () => {
 });
 
 test('the shipped campaign gives every goal-bearing NPC a follow-up agenda', () => {
-    const campaign = app.slice(app.indexOf('const STARTER_WORLDS'), app.indexOf('\n];', app.indexOf('const STARTER_WORLDS')));
-    const withGoals = [...campaign.matchAll(/id: '(ent_\w+)'[^\n]*?goal: '/g)].map(m => m[1]);
-    withGoals.forEach(id => {
-        const line = campaign.slice(campaign.indexOf(`id: '${id}'`));
-        const seg = line.slice(0, line.indexOf('\n'));
-        assert(/goalPool: \[/.test(seg), `${id} has no follow-up agenda; their life ends with goal one`);
-    });
+    const campaign = require('../worlds/bundled/aldenmere.js').createAldenmereWorld();
+    campaign.entities.filter(entity => entity.type === 'npc' && entity.goal)
+        .forEach(npc => assert((npc.goalPool || []).length > 0,
+            `${npc.id} has no follow-up agenda; their life ends with goal one`));
 });
 
 // ------------------------------------------------- faction causation

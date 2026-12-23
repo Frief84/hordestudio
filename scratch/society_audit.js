@@ -359,9 +359,9 @@ test('malformed worlds and sessions do not throw', () => {
 // --- wiring ------------------------------------------------------------------
 
 test('new timelines are seeded from the world', () => {
-    assert(/npcRelationships: seedRelationshipsFromWorld\(world\)/.test(app),
+    assert(/npcRelationships: .*seedRelationshipsFromWorld\)\(world\)/.test(app),
         'a new session starts with nobody knowing anybody');
-    assert(/locationStates: seedLocationStatesFromWorld\(world\)/.test(app),
+    assert(/locationStates: .*seedLocationStatesFromWorld\)\(world\)/.test(app),
         'a new session starts with every place unremarkable');
 });
 

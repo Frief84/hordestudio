@@ -32,7 +32,13 @@ assert.match(app, /bedrockApiKey: state\.globalSettings\.rememberApiKey/);
 assert.match(app, /customApiKey: state\.globalSettings\.rememberApiKey/);
 assert.match(app, /customHeaders: state\.globalSettings\.rememberApiKey/);
 assert.doesNotMatch(app, /state\.globalSettings\.customHeaders\s*=/);
-assert.match(app, /return \['openrouter', 'gptproto', 'nanogpt', 'local'\]\.includes\(provider\) \? provider : 'openrouter'/);
+const configuredProviders = [...(html.match(/<select id="global-api-provider"[\s\S]*?<\/select>/)?.[0] || '')
+  .matchAll(/<option value="([^"]+)"/g)].map(match => match[1]);
+const catalogSource = app.match(/const TEXT_PROVIDER_IDS = Object\.freeze\(\[([^\]]+)\]\)/)?.[1] || '';
+const registeredProviders = [...catalogSource.matchAll(/'([^']+)'/g)].map(match => match[1]);
+assert.deepEqual(registeredProviders, configuredProviders, 'provider catalog must match the global selector');
+assert.deepEqual(registeredProviders.filter(id => ['nvidia', 'bedrock', 'custom'].includes(id)),
+  ['nvidia', 'bedrock', 'custom'], 'cloud provider IDs must stay registered');
 
 assert.match(guide, /NVIDIA NIM is available as a first-class text provider/);
 assert.match(guide, /Amazon Bedrock is available through its OpenAI-compatible Mantle endpoint/);

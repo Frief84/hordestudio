@@ -8,26 +8,22 @@ const path = require('path');
 const vm = require('vm');
 
 const root = path.resolve(__dirname, '..');
-const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
-const start = app.indexOf('const WORLD_MAP_TYPES');
-const end = app.indexOf('function focusWorldLocationCard', start);
-assert(start >= 0 && end > start, 'Semantic map engine source was not found');
-
 const context = {};
-vm.runInNewContext(`
-function getExitTargetName(exit) {
+vm.runInNewContext(fs.readFileSync(path.join(root, 'worlds/app/editor/map-ui.js'), 'utf8'), context);
+const ports = {
+    WORLD_MAP_TYPES: new Set(['region', 'transit', 'route', 'building', 'outdoor', 'room', 'area']),
+    getExitTargetName(exit) {
     const text = typeof exit === 'string' ? exit : String(exit?.text || '');
     const clean = text.trim();
-    if (/^to\\s+/i.test(clean)) return clean.replace(/^to\\s+/i, '').trim();
-    const parts = clean.split(/\\s+to\\s+/i);
+    if (/^to\s+/i.test(clean)) return clean.replace(/^to\s+/i, '').trim();
+    const parts = clean.split(/\s+to\s+/i);
     return parts.length > 1 ? parts.slice(1).join(' to ').trim() : clean;
-}
-${app.slice(start, end)}
-this.buildGraph = buildSemanticWorldGraph;
-this.layoutGraph = layoutSemanticWorldGraph;
-this.routeEdges = routeSemanticMapEdges;
-this.inferType = inferWorldMapType;
-`, context);
+    }
+};
+const map = context.HordeWorldEditorMapUi.create(ports);
+Object.assign(context, { buildGraph: map.buildSemanticWorldGraph,
+    layoutGraph: map.layoutSemanticWorldGraph, routeEdges: map.routeSemanticMapEdges,
+    inferType: map.inferWorldMapType, renderSemanticWorldMap: map.renderSemanticWorldMap });
 
 const link = (text, extra = {}) => ({ text, ...extra });
 const world = {
@@ -318,11 +314,8 @@ function element() {
     };
 }
 context.document = { createElement: element, createElementNS: element };
-context.cssUrl = value => value;
-context.worldMediaSource = (value, id) => value.mediaAssets?.find(asset => asset.id === id)?.data || '';
-const renderStart = app.indexOf('function renderSemanticWorldMap(');
-const renderEnd = app.indexOf('\nfunction ', renderStart + 1);
-vm.runInNewContext(app.slice(renderStart, renderEnd), context);
+ports.cssUrl = value => value;
+ports.worldMediaSource = (value, id) => value.mediaAssets?.find(asset => asset.id === id)?.data || '';
 const image = 'data:image/png;base64,aGVsbG8=';
 const portableWorld = JSON.parse(JSON.stringify({ ...world, media: { mapBackground: image } }));
 const host = element();

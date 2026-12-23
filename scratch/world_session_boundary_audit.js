@@ -1,7 +1,9 @@
 /** Explicit timeline preparation and pure session lookup regressions. */
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
-const { app, buildContext } = require('./app_source.js');
+const fs = require('node:fs');
+const path = require('node:path');
+const { app, buildContext, functionSource } = require('./app_source.js');
 
 const tests = [];
 function test(name, fn) { tests.push({ name, fn }); }
@@ -89,8 +91,10 @@ test('chosen starting life keeps its own opening location', () => {
 });
 
 test('entry and timeline switches explicitly prepare before rendering', () => {
-    assert.match(app, /function enterWorld\(worldId\)[\s\S]*?const sess = prepareCurrentWorldSession\(\)/);
-    assert.match(app, /document\.getElementById\('world-session-select'\)\.onchange[\s\S]*?activeSessionId = e\.target\.value;\s*prepareCurrentWorldSession\(\)/);
+    assert.match(functionSource('enterWorld'), /const sess = prepareCurrentWorldSession\(\)/);
+    const playUi = fs.readFileSync(path.join(__dirname, '../worlds/app/play-ui.js'), 'utf8');
+    const handler = playUi.slice(playUi.indexOf("document.getElementById('world-session-select').onchange"));
+    assert.match(handler, /activeSessionId = e\.target\.value;\s*\(0, __hordeExtractPorts\.prepareCurrentWorldSession\)\(\)/);
 });
 
 let passed = 0;

@@ -43,6 +43,7 @@ async function observerProbe(change, committedAffect = false) {
     assert.deepEqual(await observerProbe(null, true), { writes: 0, status: 'committed' });
     console.log('PASS: observer ownership, revision, invalidation, queued newer input, exactly-once affect');
     const ctx = { console, state: { globalSettings: {}, personas: [], companions: [] },
+        COMPANION_TOOLS: require('./companion_tools_fixture')(),
         companionPendingPersonaVision: () => null, companionInputSupports: () => false };
     buildContext(vm, ['normalizeCompanion', 'buildCompanionMessages', 'companionConversationTransition',
         'companionToolsFor', 'companionAttentionContext', 'decideCompanionAttention'], ctx);

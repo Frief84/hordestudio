@@ -3909,6 +3909,27 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                     args = composed.draft;
                     turnCallAudit.forcedTravelCompose = { actorId: composed.npcId,
                         decision: 'physical_transport_confirmed', source };
+                } else {
+                    const targets = (0, __hordeExtractPorts_____.worldPhysicalTransportCandidates)(
+                        canonicalWorld, canonicalSess, submittedInput || userInput);
+                    const targetId = targets.length === 1 ? targets[0].id : null;
+                    const moves = (args?.actions || []).flatMap(action =>
+                        (action.action_effects || action.effects)?.actor_move || []);
+                    const playerMoves = moves.filter(move => move.actor_id === 'player');
+                    const targetMoves = targetId && moves.some(move => move.actor_id === targetId)
+                        || playerMoves.length && playerMoves.every(move => move.companion_ids?.includes(targetId));
+                    const failureStated = (args?.actions || []).some(action =>
+                        ['failed', 'blocked', 'attempted', 'cancelled'].includes(action.status)
+                        && (action.response || []).some(response =>
+                            /\b(?:refus\w*|resist\w*|stays?|left behind|fail\w*|weigert\w*|widersteh\w*|bleib\w*|scheiter\w*)\b/iu
+                                .test(String(response.text || ''))));
+                    if (targetId && playerMoves.length && !targetMoves && !failureStated) {
+                        receiptValidationFeedback = [{ reason: 'incomplete_joint_transport',
+                            detail: 'The requested NPC has no confirmed movement or explicit failed transport outcome.' }];
+                        rejectedReceiptProposal = modelProposal;
+                        return { accepted: false,
+                            committed: { audit: { rejected: receiptValidationFeedback } }, actionResult: {} };
+                    }
                 }
             }
             let serverBinding = null;
@@ -4121,6 +4142,12 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                     };
                     const linked = HordeLinkedWorldActions.executeLinkedActions(compiled.linkedPlan,
                         canonicalWorld, canonicalSess, { workingState: working, canMove, startJourney,
+                            npcHealthDebug: __hordeExtractPorts_____.worldDebugModuleEnabled?.('health')
+                                ? { detailed: __hordeExtractPorts_____.worldDebugModuleEnabled('details'),
+                                    emit: (type, data) => (0, __hordeExtractPorts_____.worldDebugActivity)(
+                                        canonicalWorld, canonicalSess, `npc_health_${type}`,
+                                        { module: 'health', ...data },
+                                        { worldMinute: canonicalSess.worldClock?.absoluteMinutes }) } : null,
                             contextualObjectAuthorizations,
                             syncClockEffects,
                             canTransition,
@@ -4135,7 +4162,10 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                                         .normalize('NFKC').toLocaleLowerCase()));
                                 if (intentTarget)
                                     resolvedIntentTravelTargetClaims.add(intentTarget.stepIndex);
-                                const targetId = intentTarget?.targetId;
+                                const effectDestination = (action.action_effects?.actor_move
+                                    || action.effects?.actor_move || []).filter(move =>
+                                    move.actor_id === 'player').at(-1)?.to_location_id;
+                                const targetId = intentTarget?.targetId || effectDestination;
                                 const target = targetId && (0, __hordeExtractPorts_____.getLocationRef)(candidate.world, targetId);
                                 const decisions = turnCallAudit.resolvedIntentValidation
                                     ?.travelPreflight || (turnCallAudit.resolvedIntentValidation

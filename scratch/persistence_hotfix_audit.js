@@ -37,9 +37,9 @@ assert(/const HORDE_STUDIO_VERSION = '\d+\.\d+\.\d+'/.test(app),
     'the release must retain a parseable semantic version');
 assert(/lastPersistedWorldManifests[\s\S]*filter\(world => world\?\.id !== deletedWorldId\)/.test(deleteWorld),
     'explicit World deletion must not be reclassified as an interrupted save');
-assert(/delete state\.worldRecoverySnapshots\[deletedWorldId\]/.test(deleteWorld),
+assert(/delete ports\.state\.worldRecoverySnapshots\[deletedWorldId\]/.test(deleteWorld),
     'explicit World deletion must remove its recovery snapshot');
-assert(/await verifyWorldPersisted\(w\)/.test(saveWorld),
+assert(/await \(0, ports\.verifyWorldPersisted\)\(w\)/.test(saveWorld),
     'World Save must verify the committed manifest before reporting success');
 assert(/HordeDB\.get\('worlds'\)/.test(verifyWorldPersisted),
     'World save verification must read the manifest back from IndexedDB');

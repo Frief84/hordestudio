@@ -53,6 +53,6 @@ assert.deepEqual(conflicts('A scout reports the Marsh Causeway road is severed.'
 after.locationStates.causeway.conditions.push({ label: 'impassable' });
 assert.deepEqual(conflicts('The Marsh Causeway road is severed.'), [],
     'the final narrator claim is valid once the same exit is actually blocked');
-assert.match(app, /routeAssertions\.forEach\(assertion => worldNarratedUncommittedRouteClosures\(world, sess, assertion\)/,
+assert.match(app, /routeAssertions\.forEach\(assertion => .*worldNarratedUncommittedRouteClosures\)\(world, sess, assertion\)/,
     'receipt acceptance must audit narrator prose, summary, ledger, and completed environment evidence on all turns');
 console.log('PASS: route closure receipt/final-scene claims agree with enabled exits; testimony remains unverified');

@@ -20,7 +20,28 @@ const { chromium, launchOptions } = require('./browser_runtime').browserRuntime(
    hideGlobalSettings();switchView('companionStudio');openCompanionStudio(c.id);activateCompanionStudioTab('cs-social');
   },base);
   // A real, tiny WebM test pattern verifies upload and browser playback without a provider.
-  const media=await page.evaluate(async()=>{const canvas=document.createElement('canvas');canvas.width=64;canvas.height=64;canvas.getContext('2d').fillRect(0,0,64,64);const stream=canvas.captureStream(10),recorder=new MediaRecorder(stream,{mimeType:'video/webm'}),chunks=[];recorder.ondataavailable=e=>chunks.push(e.data);const done=new Promise(resolve=>recorder.onstop=resolve);recorder.start();const paint=setInterval(()=>{const ctx=canvas.getContext('2d');ctx.fillStyle=Date.now()%2?'#247fff':'#24bb77';ctx.fillRect(0,0,64,64);},40);await new Promise(r=>setTimeout(r,500));clearInterval(paint);recorder.stop();await done;stream.getTracks().forEach(t=>t.stop());return await blobToDataUrl(new Blob(chunks,{type:'video/webm'}));});
+  const media=await page.evaluate(async()=>{
+   const canvas=document.createElement('canvas');canvas.width=64;canvas.height=64;
+   const stream=canvas.captureStream(0),track=stream.getVideoTracks()[0];
+   const mimeType='video/webm;codecs=vp8';
+   if(!MediaRecorder.isTypeSupported(mimeType))throw Error('VP8 WebM recording is unavailable in this browser');
+   const recorder=new MediaRecorder(stream,{mimeType}),chunks=[];
+   recorder.ondataavailable=event=>{if(event.data.size)chunks.push(event.data);};
+   const done=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=event=>reject(event.error||Error('WebM recording failed'));});
+   recorder.start();
+   for(let frame=0;frame<24;frame++){
+    const context=canvas.getContext('2d');context.fillStyle=frame%2?'#247fff':'#24bb77';context.fillRect(0,0,64,64);
+    track.requestFrame();await new Promise(resolve=>setTimeout(resolve,80));
+   }
+   recorder.stop();await done;track.stop();
+   const blob=new Blob(chunks,{type:'video/webm'}),url=URL.createObjectURL(blob);
+   try{
+    const probe=document.createElement('video');probe.preload='metadata';probe.src=url;
+    await new Promise((resolve,reject)=>{probe.onloadedmetadata=resolve;probe.onerror=()=>reject(Error('Generated WebM cannot be demuxed'));});
+    if(probe.videoWidth!==64||probe.videoHeight!==64)throw Error('Generated WebM has wrong dimensions');
+    return await blobToDataUrl(blob);
+   }finally{URL.revokeObjectURL(url);}
+  });
   await page.locator('#cs-starter-clips [data-file]').setInputFiles({name:'starter.webm',mimeType:'video/webm',buffer:Buffer.from(media.split(',')[1],'base64')});
   await page.getByText('Starter clip saved.',{exact:true}).waitFor();await page.waitForFunction(()=>document.querySelector('#cs-starter-clips video')?.videoWidth===64);
   await page.locator('#cs-starter-clips textarea').fill('An old weekend clip.');await page.locator('#cs-starter-clips textarea').blur();

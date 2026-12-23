@@ -208,14 +208,14 @@ test('deleting one timeline removes only its story-born people and places', () =
     assert.deepEqual(Array.from(world.locations, location => location.id), ['square', 'secret_b']);
     assert.deepEqual(Array.from(world.entities, entity => entity.id), ['author', 'npc_b']);
     assert.deepEqual(Array.from(world.locations[0].exits), ['to Secret B']);
-    assert.match(app, /removeWorldTimelineOwnedContent\(world, removedSession\.id\)/);
+    assert.match(app, /removeWorldTimelineOwnedContent\)\(world, removedSession\.id\)/);
 });
 
 test('play and prompt paths resolve exits against the same session world view', () => {
-    assert.match(app, /const playWorldView = worldForSession\(world, sess\)/);
-    assert.match(app, /resolveWorldExitTarget\(playWorldView, exit\)/);
-    assert.match(app, /const visibleWorld = worldForSession\(world, sess\)/);
-    assert.match(app, /getLocationRef\(visibleWorld, ex\.targetLocationId \|\| getExitTargetName\(ex\)\)/);
+    assert.match(app, /const playWorldView = .*worldForSession\)\(world, sess\)/);
+    assert.match(app, /resolveWorldExitTarget\)\(playWorldView, exit\)/);
+    assert.match(app, /const visibleWorld = .*worldForSession\)\(world, sess\)/);
+    assert.match(app, /getLocationRef\)\(visibleWorld, ex\.targetLocationId \|\| .*getExitTargetName\)\(ex\)\)/);
 });
 
 let passed = 0;

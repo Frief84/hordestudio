@@ -798,7 +798,7 @@
                         <p class="world-insight-hint">Inspect saved turns and failed attempts. Missing telemetry is shown as unavailable.</p>
                         <div class="world-debug-filters">
                             <input id="world-turn-debug-search" class="form-input" type="search" placeholder="Turn ID, NPC ID, error code" aria-label="Search debug turns">
-                            <select id="world-turn-debug-filter" class="form-select" aria-label="Filter debug turns"><option value="all">All</option><option value="failed">Errors</option><option value="warning">Warnings</option><option value="committed">Saved turns</option></select>
+                            <select id="world-turn-debug-filter" class="form-select" aria-label="Filter debug turns"><option value="all">All</option><option value="failed">Errors</option><option value="warning">Warnings</option><option value="committed">Saved turns</option><option value="rollback">Rollbacks</option><option value="historical">Historical</option></select>
                         </div>
                         <div id="world-turn-debug-list" class="world-debug-turn-list"></div>
                         <div id="world-turn-debug-detail" class="world-debug-turn-detail"></div>
@@ -5523,6 +5523,11 @@
     <script src="worlds/turn-context.js?v=20261020-worlds-context-budget"></script>
     <script src="worlds/horde-client.js?v=20261111-communication"></script>
     <script src="worlds/world-time.js?v=20261020-world-time"></script>
+    <script src="worlds/npc-needs.js"></script>
+    <script src="worlds/npc-health.js"></script>
+    <script src="worlds/npc-personality.js"></script>
+    <script src="worlds/npc-personality.js"></script>
+    <script src="worlds/npc-needs-environment.js"></script>
     <script src="worlds/background-sim.js?v=20261020-world-time"></script>
     <script src="worlds/bundled/bellwether-2005.js"></script>
     <script src="worlds/bundled/vaelora.js"></script>

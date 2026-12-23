@@ -3,10 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const modelClient = require('../worlds/model-client.js');
-const app = fs.readFileSync('app.js', 'utf8');
-const start = app.indexOf('async function executeIsolatedMultiplayerTurn(');
-const end = app.indexOf('\nfunction buildWorldMultiplayerSnapshot(', start);
-assert.ok(start >= 0 && end > start);
+const { buildContext } = require('./app_source.js');
 const runtime = { console, state: { globalSettings: { defaultModel: 'audit' } },
     HordeWorldModelClient: modelClient,
     normalizedProviderId: value => value,
@@ -15,8 +12,7 @@ const runtime = { console, state: { globalSettings: { defaultModel: 'audit' } },
     sanitizeMessagesForProvider: value => value, multiplayerMessageText: value => value,
     parseMultiplayerReceipt: value => JSON.parse(value), humanizeApiError: value => value };
 runtime.window = runtime;
-vm.createContext(runtime);
-vm.runInContext(app.slice(start, end), runtime);
+buildContext(vm, ['executeIsolatedMultiplayerTurn'], runtime);
 const campaign = { provider: 'audit', snapshot: { history: [] }, system: {}, model: 'audit' };
 
 async function main() {

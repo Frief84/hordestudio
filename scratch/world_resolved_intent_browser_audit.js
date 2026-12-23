@@ -18,6 +18,7 @@ const jointOnly = process.env.HORDE_RESOLVED_JOINT_ONLY === '1';
 const forcedOnly = process.env.HORDE_RESOLVED_FORCED_ONLY === '1';
 const forcedNoEffect = process.env.HORDE_RESOLVED_FORCED_NO_EFFECT === '1';
 const forcedOther = process.env.HORDE_RESOLVED_FORCED_OTHER === '1';
+const forcedSuccessInput = String(process.env.HORDE_RESOLVED_FORCED_SUCCESS_INPUT || '').trim();
 const multiNpcOnly = process.env.HORDE_RESOLVED_MULTI_NPC_ONLY === '1';
 const jointVariant = ['de', 'no_key', 'refusal'].includes(process.env.HORDE_RESOLVED_JOINT_VARIANT)
     ? process.env.HORDE_RESOLVED_JOINT_VARIANT : '';
@@ -176,7 +177,7 @@ const snippets = [
         await page.goto('https://resolved-intent.test/');
         await page.waitForFunction(() => typeof companionAgencyTimer !== 'undefined'
             && !!companionAgencyTimer);
-        const result = await page.evaluate(async ({ bound, intents, liveModel, skipLifecycle, outputLanguage, dialogueOnly, lw09Scene, keyOnly, jointOnly, forcedOnly, forcedNoEffect, forcedOther, multiNpcOnly, jointVariant, doorToggleOnly, doorMatrixOnly, accessRuleOnly, generalized, contextualChain, semanticRepair, semanticCupOnly, semanticDirect, legacyResolveFirst, lw029, lw029World, lw029Registered, lw029Input }) => {
+        const result = await page.evaluate(async ({ bound, intents, liveModel, skipLifecycle, outputLanguage, dialogueOnly, lw09Scene, keyOnly, jointOnly, forcedOnly, forcedNoEffect, forcedOther, forcedSuccessInput, multiNpcOnly, jointVariant, doorToggleOnly, doorMatrixOnly, accessRuleOnly, generalized, contextualChain, semanticRepair, semanticCupOnly, semanticDirect, legacyResolveFirst, lw029, lw029World, lw029Registered, lw029Input }) => {
             clearInterval(companionAgencyTimer);
             clearInterval(companionAlwaysOnTimer);
             localStorage.setItem('horde_world_debug_enabled_v1', 'true');
@@ -531,7 +532,7 @@ const snippets = [
                     mara: session.entityStates.mara.location,
                     doorOpen: session.unlockedExits?.iron_gate === true };
                 const successInput = liveModel
-                    ? 'I carry Mara into the archive.'
+                    ? forcedSuccessInput || 'I carry Mara into the archive.'
                     : input;
                 const success = await doTurn('forced_transport_succeeded', successInput, intent, () => {
                     setLocation('foyer');
@@ -1363,7 +1364,7 @@ const snippets = [
                 parallel, rollback, calls: calls.length,
                 projectorFixtures: { key: keyProjectFixture, blocked: blockedProjectFixture },
                 pageErrors: [] };
-        }, { bound, intents, liveModel, skipLifecycle, outputLanguage, dialogueOnly, keyOnly, jointOnly, forcedOnly, forcedNoEffect, forcedOther, multiNpcOnly, jointVariant, doorToggleOnly, doorMatrixOnly, accessRuleOnly,
+        }, { bound, intents, liveModel, skipLifecycle, outputLanguage, dialogueOnly, keyOnly, jointOnly, forcedOnly, forcedNoEffect, forcedOther, forcedSuccessInput, multiNpcOnly, jointVariant, doorToggleOnly, doorMatrixOnly, accessRuleOnly,
             generalized, contextualChain, semanticRepair, semanticCupOnly, semanticDirect,
             legacyResolveFirst, lw029, lw029World, lw029Registered, lw029Input, lw09Scene });
         if (multiNpcOnly) {
@@ -1413,7 +1414,7 @@ const snippets = [
                 ?.some(effect => effect.type === 'actor_move'), false);
             assert.equal(result.forcedOnly.success.error, '');
             assert.deepEqual(result.forcedOnly.successState,
-                { player: 'archive', mara: 'archive', doorOpen: true });
+                { player: 'archive', mara: 'archive', doorOpen: false });
             assert(result.forcedOnly.success.receipt?.confirmed_effects
                 ?.some(effect => effect.type === 'actor_move'
                     && effect.payload?.companion_ids?.includes('mara')));

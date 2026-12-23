@@ -6,11 +6,12 @@ globalThis.HordeHumanPackage=require('../human-package.js');
 const Archive=require('../large-archive.js');
 globalThis.FileReader=class{readAsDataURL(blob){blob.arrayBuffer().then(bytes=>{this.result=`data:${blob.type};base64,${Buffer.from(bytes).toString('base64')}`;this.onload?.();},error=>{this.error=error;this.onerror?.();});}};
 (async()=>{
- const server=spawn('python3',['scratch/vh2_browser_server.py'],{stdio:['ignore','pipe','pipe']});let browser,recoveryServer;
+ const server=spawn('python3',['scratch/vh2_browser_server.py'],{stdio:['ignore','pipe','pipe']});let browser,browserServer,recoveryServer;
  try{
   const port=await new Promise((resolve,reject)=>{server.stdout.once('data',d=>resolve(Number(String(d).trim())));server.once('exit',c=>reject(Error('Server exit '+c)));server.stderr.on('data',d=>process.stderr.write(d));});
   const base=`http://127.0.0.1:${port}`;
-  browser=await chromium.launch(launchOptions);
+  browserServer=await chromium.launchServer(launchOptions);
+  browser=await chromium.connect(browserServer.wsEndpoint());
   const page=await browser.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',route=>route.request().url().startsWith(base)?route.continue():route.abort());
   await page.goto(base+'/index.html');
@@ -436,5 +437,37 @@ globalThis.FileReader=class{readAsDataURL(blob){blob.arrayBuffer().then(bytes=>{
   assert.equal(checkpoint.data.type,'application/vnd.horde.vh2-transfer+zip');
   assert.equal(Buffer.from(await checkpoint.data.arrayBuffer()).subarray(0,2).toString(),'PK','embedded timeline is a ZIP checkpoint');
   console.log('PASS existing Horde UI: mocked chat/photos, frozen-moment rendering, social/history, life expression policy, population authoring/removal, independent life, social progression and money gifts, shared plans, feed setup, reviewed character-sheet generation, backup download and paused restore into a separate service');
- }finally{if(browser)await browser.close();server.kill();if(recoveryServer)recoveryServer.kill();}
-})().catch(e=>{console.error(e);process.exitCode=1;});
+ }finally{
+  // The audit owns the fixture servers and Chromium process. The application
+  // keeps background requests open, so terminate the owned browser process
+  // after assertions instead of waiting for graceful page shutdown.
+  const stopFixture=fixture=>{
+   if(!fixture||fixture.exitCode!==null)return Promise.resolve();
+   const exited=new Promise((resolve,reject)=>{
+    fixture.once('exit',resolve);
+    setTimeout(()=>reject(Error(`Audit fixture ${fixture.pid} did not exit`)),5000).unref();
+   });
+   fixture.kill('SIGKILL');
+   return exited;
+  };
+  await Promise.all([stopFixture(server),stopFixture(recoveryServer)]);
+  if(browserServer){
+   const chrome=browserServer.process();
+   if(chrome.exitCode===null){
+    const exited=new Promise((resolve,reject)=>{
+     chrome.once('exit',resolve);
+     setTimeout(()=>reject(Error('Audit-owned Chromium did not exit after SIGKILL')),5000).unref();
+    });
+    chrome.kill('SIGKILL');
+    await exited;
+   }
+   await browser.close();
+   chrome.stdout?.destroy();chrome.stderr?.destroy();chrome.stdin?.destroy();
+   await browserServer._disconnectForTest();
+  }
+ }
+// The standalone audit owns its Playwright server and all Browser connections.
+// Playwright can retain closed WebSocket handles after Chromium has exited.
+// Terminate this dedicated runner only after every assertion and owned child
+// process has completed or cleanup has reported an error.
+})().then(()=>process.exit(0),e=>{console.error(e);process.exit(1);});

@@ -328,6 +328,9 @@ function setupWorldPlayLogic() {
         
         const targetTotalMinutes = (targetDay - 1) * 24 * 60 + h24 * 60 + targetMins;
         globalThis.HordeWorldTime.setAbsoluteMinutes(world, sess, targetTotalMinutes);
+        (0, __hordeExtractPorts.tickNpcVitals)(world, sess,
+            (0, __hordeExtractPorts.sessionNpcs)(world, sess),
+            (0, __hordeExtractPorts.getWorldTimeData)(world, sess).currentTotalMinutes);
         
         (0, __hordeExtractPorts.saveWorldsState)().catch(() => {});
         (0, __hordeExtractPorts.renderWorldPlayState)();

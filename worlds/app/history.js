@@ -8,7 +8,7 @@ function captureWorldTurnState(world, sess) {
         // against late background work committing into a rewound timeline.
         // The newest receipt already carries the same audit. Keeping it here
         // repeats a growing audit inside every pre-turn checkpoint.
-        if (!['history', 'id', 'name', '_memEpoch', '_worldEpoch', 'worldCallDiagnostics', 'worldModelAttempts', 'worldModelTotals', 'worldTurnReceipts', 'lastTurnAudit'].includes(key)) sessionState[key] = value;
+        if (!['history', 'id', 'name', '_memEpoch', '_worldEpoch', 'worldCallDiagnostics', 'worldModelAttempts', 'worldModelTotals', 'worldTurnReceipts', 'lastTurnAudit', 'rollbackAudits'].includes(key)) sessionState[key] = value;
     });
     // Authored geography and template characters belong to the world, not a
     // single timeline. A reroll must never replace them. Only story-born NPCs
@@ -196,7 +196,7 @@ function ensureWorldRerollBaseSnapshot(message, fallbackSnapshot) {
     delete message.visibleStateChanges;
 }
 
-function restoreWorldTurnState(world, sess, snapshot) {
+function restoreWorldTurnState(world, sess, snapshot, options = {}) {
     snapshot = (0, __hordeExtractPorts______.materializeWorldTurnSnapshot)(sess, snapshot);
     if (!snapshot || !isPlainObject(snapshot) || !isPlainObject(snapshot.session) || !isPlainObject(snapshot.world)) return false;
     const liveManualRevision = Number(sess.ledgerManualRevision) || 0;
@@ -225,11 +225,12 @@ function restoreWorldTurnState(world, sess, snapshot) {
         worldCallDiagnostics: sess.worldCallDiagnostics,
         worldModelAttempts: sess.worldModelAttempts,
         worldModelTotals: sess.worldModelTotals,
+        rollbackAudits: sess.rollbackAudits,
         snapshotCodecVersion: sess.snapshotCodecVersion === 6 || snapshot.session.snapshotCodecVersion === 6 ? 6 : sess.snapshotCodecVersion
     };
     if (restoredReceipts) preserved.worldTurnReceipts = restoredReceipts;
     Object.keys(sess).forEach(key => {
-        if (!['id', 'name', 'history', '_memEpoch', '_worldEpoch', 'worldCallDiagnostics', 'worldModelAttempts', 'worldModelTotals', 'snapshotCodecVersion'].includes(key)) delete sess[key];
+        if (!['id', 'name', 'history', '_memEpoch', '_worldEpoch', 'worldCallDiagnostics', 'worldModelAttempts', 'worldModelTotals', 'rollbackAudits', 'snapshotCodecVersion'].includes(key)) delete sess[key];
     });
     Object.assign(sess, (0, __hordeExtractPorts______.safeJsonClone)(snapshot.session), preserved);
     // Schema 5 stores this audit once, in the receipt checkpoint. Older
@@ -239,7 +240,7 @@ function restoreWorldTurnState(world, sess, snapshot) {
     }
     // A manual ledger save is an explicit source-of-truth correction. Rerolls
     // restore automated state, but must not silently erase a newer correction.
-    if (liveManualRevision > snapshotManualRevision) {
+    if (!options.strict && liveManualRevision > snapshotManualRevision) {
         sess.ledger = liveManualLedger;
         sess.ledgerManualRevision = liveManualRevision;
         sess.ledgerManualOverrideText = liveManualLedger;
@@ -270,6 +271,65 @@ function restoreWorldTurnState(world, sess, snapshot) {
     (0, __hordeExtractPorts______.bumpMemoryEpoch)(sess); // any in-flight consolidation must now abort its commit
     if (typeof (0, __hordeExtractPorts______.bumpWorldEpoch) === 'function') (0, __hordeExtractPorts______.bumpWorldEpoch)(sess);  // and so must the asynchronous World Agent
     return true;
+}
+
+// Every displayed dialogue fragment belongs to its containing message. A message
+// belongs to the turn ending at the next DM reply; that turn is one transaction.
+function planWorldTimelineRollback(sess, messageId) {
+    const history = sess?.history;
+    if (!Array.isArray(history)) throw new Error('Timeline history is unavailable.');
+    const selected = history.findIndex(message => String(message?.id) === String(messageId));
+    if (selected < 0 || !messageId) throw new Error('The selected message is no longer in this timeline.');
+    const previousReply = history.slice(0, selected).findLastIndex(message => message?.role === 'dm');
+    const start = previousReply + 1;
+    const replyIndex = history.findIndex((message, index) => index >= selected && message?.role === 'dm');
+    if (replyIndex < 0) throw new Error('This turn has no completed reply or rewind checkpoint.');
+    const reply = history[replyIndex];
+    if (!reply?.turnSnapshot) throw new Error('This turn has no rewind checkpoint.');
+    const snapshot = (0, __hordeExtractPorts______.materializeWorldTurnSnapshot)(sess, reply.turnSnapshot);
+    if (snapshot?.schema < 5 || !isPlainObject(snapshot.session) || !isPlainObject(snapshot.world)
+        || !Array.isArray(snapshot.world.dynamicEntities) || !Array.isArray(snapshot.world.dynamicLocations)
+        || !isPlainObject(snapshot.receiptCheckpoint))
+        throw new Error('This older checkpoint cannot reconstruct the complete World state.');
+    return { start, replyIndex, reply, snapshot, removed: history.slice(start),
+        originalTurnId: reply.debugTurnId || reply.sceneMemory?.receiptId || reply.id };
+}
+
+function rollbackWorldTimeline(world, sess, messageId, action = 'delete') {
+    const started = Date.now();
+    const beforeVersion = sess?.worldStateVersion;
+    let plan;
+    try {
+        plan = planWorldTimelineRollback(sess, messageId);
+        const removedEvents = (sess.turnEvents || []).filter(event =>
+            !(plan.snapshot.session.turnEvents || []).some(saved => saved.id && saved.id === event.id));
+        const targetVersion = Number(plan.snapshot.session.worldStateVersion) || 0;
+        const removedReceipts = (sess.worldTurnReceipts || []).filter(item =>
+            Number(item?.audit?.world_state_version) > targetVersion);
+        if (!(0, __hordeExtractPorts______.restoreWorldTurnState)(world, sess, plan.snapshot, { strict: true }))
+            throw new Error('World state restore failed.');
+        sess.history.splice(plan.start);
+        const restored = (0, __hordeExtractPorts______.captureWorldTurnState)(world, sess);
+        const consistent = (0, __hordeExtractPorts______.worldSnapshotDiff)(plan.snapshot.session, restored.session) === null
+            && (0, __hordeExtractPorts______.worldSnapshotDiff)(plan.snapshot.world, restored.world) === null;
+        if (!consistent) throw new Error('Restored World state differs from the selected checkpoint.');
+        const audit = { action, sessionId: sess.id, timelineId: sess.id,
+            originalTurnId: plan.originalTurnId, targetTurnId: plan.snapshot.receiptCheckpoint.tail?.receipt?.turn_id || null,
+            beforeVersion, afterVersion: sess.worldStateVersion,
+            snapshot: `schema ${plan.snapshot.schema}`, removedMessageIds: plan.removed.map(item => item.id),
+            removedTurnIds: plan.removed.filter(item => item.role === 'dm').map(item => item.debugTurnId || item.id),
+            removedEvents: removedEvents.map(event => event.id || event.type || 'unknown'),
+            confirmedEffects: removedReceipts.flatMap(item => item.receipt?.confirmed_effects || []),
+            systems: Object.keys(plan.snapshot.session), invalidatedCaches: ['episodic', 'world epoch'],
+            canceledProcesses: [], consistency: 'restored', at: new Date().toISOString(), durationMs: Date.now() - started };
+        (sess.rollbackAudits ||= []).push(audit);
+        return { ...plan, audit };
+    } catch (error) {
+        (sess.rollbackAudits ||= []).push({ action, sessionId: sess.id, timelineId: sess.id,
+            originalTurnId: plan?.originalTurnId || null, beforeVersion, error: String(error.message || error),
+            consistency: 'failed', at: new Date().toISOString(), durationMs: Date.now() - started });
+        throw error;
+    }
 }
 
 function attemptWorldStateMutation(world, sess, apply, accepts = () => true) {
@@ -313,7 +373,7 @@ function applyWorldTakeMetadata(message, metadata) {
         else delete message[key];
     });
 }
-return { captureWorldTurnState, worldSnapshotDiff, worldSnapshotApply, materializeWorldTurnSnapshot, compactWorldHistorySnapshots, ensureWorldRerollBaseSnapshot, restoreWorldTurnState, attemptWorldStateMutation, captureWorldTakeMetadata, applyWorldTakeMetadata };
+return { captureWorldTurnState, worldSnapshotDiff, worldSnapshotApply, materializeWorldTurnSnapshot, compactWorldHistorySnapshots, ensureWorldRerollBaseSnapshot, restoreWorldTurnState, planWorldTimelineRollback, rollbackWorldTimeline, attemptWorldStateMutation, captureWorldTakeMetadata, applyWorldTakeMetadata };
 }
 __hordeExtractRoot______.HordeWorldHistory = { create };
 })(globalThis);

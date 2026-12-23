@@ -74,7 +74,7 @@ assert.equal(context.chatMemoryVisibleTo(privateMemory, { id: 'char_a', name: 'M
 assert(/const memoryConsolidationJobs = new WeakMap\(\)/.test(app), 'consolidation has no per-session race lock');
 assert(/pendingEmbeddings/.test(functionSource('consolidateSessionEpisodicMemoryRun')),
     'raw memories are not committed before vector enrichment');
-assert(/chatContinuities: state\.chatContinuities/.test(app), 'continuities are absent from persistence or backup');
+assert(/chatContinuities: .*state\)\.chatContinuities/.test(app), 'continuities are absent from persistence or backup');
 assert(/previousEmbeddingNamespace/.test(functionSource('setupGlobalSettings')),
     'embedding model changes do not invalidate incompatible vectors');
 assert(/recordImmediateChatMemory/.test(functionSource('handleChat')),

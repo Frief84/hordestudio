@@ -1,9 +1,8 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const { buildContext } = require('./app_source.js');
+const { app, buildContext, functionSource } = require('./app_source.js');
 
-const app = fs.readFileSync('app.js', 'utf8');
 let passed = 0;
 function test(name, fn) {
     fn();
@@ -24,17 +23,13 @@ test('new Virtual Humans receive collision-resistant IDs instead of name-derived
 });
 
 test('creation passes an explicit fresh ID into normalization', () => {
-    const start = app.indexOf('function createCompanion()');
-    const end = app.indexOf('function deleteCompanion(', start);
-    const source = app.slice(start, end);
+    const source = functionSource('createCompanion');
     assert.match(source, /id:\s*freshCompanionId\(\)/);
     assert.doesNotMatch(source, /normalizeCompanion\(\{\s*name:/);
 });
 
 test('legacy duplicate IDs are separated and only the first record retains shared history', () => {
-    const start = app.indexOf('async function loadCompanionsState()');
-    const end = app.indexOf('function createCompanion()', start);
-    const source = app.slice(start, end);
+    const source = functionSource('loadCompanionsState');
     assert.match(source, /occupiedIds\.has\(sourceId\)/);
     assert.match(source, /companion\.id\s*=\s*freshCompanionId\(occupiedIds\)/);
     assert.match(source, /!duplicate\s*&&\s*isPlainObject\(rawTimelines\[sourceId\]\)/);
@@ -51,7 +46,7 @@ test('New Virtual Human clears transient photo, voice and file state', () => {
         'cs-voice-sample-text', 'cs-voice-preview-status', 'cs-voice-preview-player',
         'cs-photo-input', 'cs-reference-input'
     ]) assert.match(source, new RegExp(id));
-    assert.match(app, /openCompanionStudio\(companion\.id\);\s*resetNewCompanionStudioState\(\)/);
+    assert.match(app, /openCompanionStudio\)\(companion\.id\);\s*\(0, __hordeExtractPorts_+\.resetNewCompanionStudioState\)\(\)/);
 });
 
 console.log(`\n${passed} Virtual Human creation-lifecycle checks passed.`);

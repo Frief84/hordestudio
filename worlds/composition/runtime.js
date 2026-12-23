@@ -125,6 +125,7 @@ function getHordeWorldPlayUiInstance() {
         get saveActiveLivingWorldFile() { return saveActiveLivingWorldFile; },
         get saveWorldsState() { return saveWorldsState; },
         get sessionNpcs() { return sessionNpcs; },
+        get tickNpcVitals() { return tickNpcVitals; },
         get setWorldStatusTab() { return setWorldStatusTab; },
         get showConfirmModal() { return showConfirmModal; },
         get showToast() { return showToast; },
@@ -256,6 +257,7 @@ function getHordeWorldSessionControllerInstance() {
         get seedRelationshipsFromWorld() { return seedRelationshipsFromWorld; },
         get seedWorldStartingQuests() { return seedWorldStartingQuests; },
         get sessionNpcs() { return sessionNpcs; },
+        get tickNpcVitals() { return tickNpcVitals; },
         get sessionRoleSelections() { return sessionRoleSelections; },
         get setWorldStatusTab() { return setWorldStatusTab; },
         get showToast() { return showToast; },
@@ -279,6 +281,7 @@ function getHordeWorldMessagesUiInstance() {
         get appendWorldMessageUI() { return appendWorldMessageUI; },
         get applyWorldTakeMetadata() { return applyWorldTakeMetadata; },
         get captureWorldTakeMetadata() { return captureWorldTakeMetadata; },
+        get captureWorldTurnState() { return captureWorldTurnState; },
         get cssColor() { return cssColor; },
         get cssUrl() { return cssUrl; },
         get escapeHTML() { return escapeHTML; },
@@ -293,6 +296,8 @@ function getHordeWorldMessagesUiInstance() {
         get reconcileWorldMessages() { return reconcileWorldMessages; },
         get recordWorldEmbeddingAttempt() { return recordWorldEmbeddingAttempt; },
         get renderWorldDialogueCard() { return renderWorldDialogueCard; },
+        get rollbackWorldTimeline() { return rollbackWorldTimeline; },
+        get executeWorldTurn() { return executeWorldTurn; },
         get renderWorldNarrativeHtml() { return renderWorldNarrativeHtml; },
         get renderWorldPlayerMessageHtml() { return renderWorldPlayerMessageHtml; },
         get renderWorldPlayState() { return renderWorldPlayState; },
@@ -316,6 +321,7 @@ function getHordeWorldMessagesUiInstance() {
         get worldMessageWindow() { return worldMessageWindow; },
         set worldMessageWindow(__hordeExtractValue_____) { worldMessageWindow = __hordeExtractValue_____; },
         get worldMutationInProgress() { return worldMutationInProgress; },
+        set worldMutationInProgress(value) { worldMutationInProgress = value; },
         get worldNarrativeFocus() { return worldNarrativeFocus; },
         get worldNarrativeSegments() { return worldNarrativeSegments; },
         get worldNpcMentions() { return worldNpcMentions; },
@@ -515,6 +521,7 @@ function getHordeWorldSessionStateInstance() {
         get seedRelationshipsFromWorld() { return seedRelationshipsFromWorld; },
         get sessionLocations() { return sessionLocations; },
         get sessionNpcs() { return sessionNpcs; },
+        get tickNpcVitals() { return tickNpcVitals; },
         get settleWorldCheckStateOutcome() { return settleWorldCheckStateOutcome; },
         get showToast() { return showToast; },
         get startNpcJourney() { return startNpcJourney; },
@@ -668,6 +675,7 @@ function getHordeWorldNpcSimulationInstance() {
         get stableWorldRoll() { return stableWorldRoll; },
         get witnessesAt() { return witnessesAt; },
         get worldDebugActivity() { return worldDebugActivity; },
+        get worldDebugModuleEnabled() { return worldDebugModuleEnabled; },
         get worldEventMinutesRemaining() { return worldEventMinutesRemaining; },
         get worldExitLegacySealed() { return worldExitLegacySealed; },
         get worldForSession() { return worldForSession; },
@@ -979,6 +987,7 @@ function renderWorldHistoryDirectory(arg0, arg1) { return getHordeWorldDirectorU
 function renderWorldNpcDebugger(arg0, arg1) { return getHordeWorldDirectorUiInstance().renderWorldNpcDebugger.apply(this, arguments); }
 
 function worldDebugEnabled() { return getHordeWorldDirectorUiInstance().worldDebugEnabled.apply(this, arguments); }
+function worldDebugModuleEnabled(arg0) { return getHordeWorldDirectorUiInstance().worldDebugModuleEnabled.apply(this, arguments); }
 
 function worldDebugKey(arg0, arg1) { return getHordeWorldDirectorUiInstance().worldDebugKey.apply(this, arguments); }
 
@@ -1121,6 +1130,8 @@ function compactWorldHistorySnapshots(arg0, arg1) { return getHordeWorldHistoryI
 function ensureWorldRerollBaseSnapshot(arg0, arg1) { return getHordeWorldHistoryInstance().ensureWorldRerollBaseSnapshot.apply(this, arguments); }
 
 function restoreWorldTurnState(arg0, arg1, arg2) { return getHordeWorldHistoryInstance().restoreWorldTurnState.apply(this, arguments); }
+
+function rollbackWorldTimeline(arg0, arg1, arg2, arg3) { return getHordeWorldHistoryInstance().rollbackWorldTimeline.apply(this, arguments); }
 
 function attemptWorldStateMutation(arg0, arg1, arg2) { return getHordeWorldHistoryInstance().attemptWorldStateMutation.apply(this, arguments); }
 
@@ -1337,6 +1348,7 @@ function resolveFactionVictory(arg0, arg1, arg2, arg3) { return getHordeWorldNpc
 function driftFactionRelations(arg0, arg1, arg2) { return getHordeWorldNpcSimulationInstance().driftFactionRelations.apply(this, arguments); }
 
 function runLivingWorldTick(arg0, arg1) { return getHordeWorldNpcSimulationInstance().runLivingWorldTick.apply(this, arguments); }
+function tickNpcVitals(arg0, arg1, arg2, arg3) { return getHordeWorldNpcSimulationInstance().tickNpcVitals.apply(this, arguments); }
 
 function getLivingWorldPrompt(arg0, arg1) { return getHordeWorldNpcSimulationInstance().getLivingWorldPrompt.apply(this, arguments); }
 

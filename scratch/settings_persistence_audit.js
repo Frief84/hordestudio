@@ -1,7 +1,9 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
-const app = fs.readFileSync('app.js', 'utf8');
+const { app } = require('./app_source.js');
+const persistence = fs.readFileSync('infrastructure/persistence/state.js', 'utf8');
+const settingsUi = fs.readFileSync('ui/settings-ui.js', 'utf8');
 const html = fs.readFileSync('index.html', 'utf8');
 
 let passed = 0;
@@ -12,29 +14,29 @@ function test(name, fn) {
 }
 
 test('Settings use a dedicated small persistence transaction', () => {
-    assert.match(app, /async function persistGlobalSettingsOnly\(\)[\s\S]*?HordeDB\.setMultiple\(\{[\s\S]*?globalSettings: persistedSettings/);
-    const handler = app.match(/document\.getElementById\('save-global-settings'\)\.onclick = async \(\) => \{([\s\S]*?)\n    \};/);
+    assert.match(persistence, /async function persistGlobalSettingsOnly\(\)[\s\S]*?HordeDB\)\.setMultiple\(\{[\s\S]*?globalSettings: persistedSettings/);
+    const handler = settingsUi.match(/document\.getElementById\('save-global-settings'\)\.onclick = async \(\) => \{([\s\S]*?)\n    \};/);
     assert.ok(handler, 'Settings save handler should exist');
     assert.match(handler[1], /await persistGlobalSettingsOnly\(\)/);
     assert.doesNotMatch(handler[1], /await saveState\(\)/);
 });
 
 test('saved settings are timestamped and restored from the newest store', () => {
-    assert.match(app, /state\.globalSettings\.settingsSavedAt = Date\.now\(\)/);
+    assert.match(persistence, /state\)\.globalSettings\.settingsSavedAt = Date\.now\(\)/);
     assert.match(app, /storedSettingsTime >= mirroredSettingsTime/);
     assert.match(app, /Recovered Settings from the local fallback snapshot/);
 });
 
 test('recovery storage cannot overwrite a newer tab after a revision conflict', () => {
-    const fn = app.match(/async function persistGlobalSettingsOnly\(\) \{([\s\S]*?)\n\}/);
+    const fn = persistence.match(/async function persistGlobalSettingsOnly\(\) \{([\s\S]*?)\n\}/);
     assert.ok(fn, 'dedicated Settings persistence function should exist');
-    assert.ok(fn[1].indexOf('writeGlobalSettingsMirror(persistedSettings)') > fn[1].indexOf('await HordeDB.setMultiple'));
+    assert.ok(fn[1].indexOf('writeGlobalSettingsMirror)(persistedSettings)') > fn[1].indexOf('HordeDB).setMultiple'));
     assert.match(fn[1], /error\?\.code !== 'STATE_CONFLICT'/,
         'only non-conflict failures may publish a fallback mirror');
 });
 
 test('recovery storage excludes credentials and heavyweight workflows', () => {
-    assert.match(app, /const mirror = redactGlobalSettingsCredentials\(settings\)/);
+    assert.match(persistence, /const mirror = .*redactGlobalSettingsCredentials\)\(settings\)/);
     assert.match(app, /mirror\.comfyWorkflowProfiles = mirror\.comfyWorkflowProfiles\.map/);
     assert.match(app, /mirror\.comfyWorkflow = \{\}/);
     assert.match(app, /delete copy\.localApiKey/);

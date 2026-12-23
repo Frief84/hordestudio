@@ -139,6 +139,7 @@ let getHordeWorldNarrationGuardInstanceCache;
 
 function getHordeWorldNarrationGuardInstance() {
     if (!getHordeWorldNarrationGuardInstanceCache) getHordeWorldNarrationGuardInstanceCache = HordeWorldNarrationGuard.create({
+        get worldPhysicalTransportCandidates() { return worldPhysicalTransportCandidates; },
         get canonicalMsgText() { return canonicalMsgText; },
         get detectNarratedDepartures() { return detectNarratedDepartures; },
         get detectNarratedPresence() { return detectNarratedPresence; },
@@ -373,6 +374,8 @@ function getHordeWorldTurnControllerInstance() {
         set worldDebugActiveTrace(__hordeExtractValue________________) { worldDebugActiveTrace = __hordeExtractValue________________; },
         get worldDebugActivity() { return worldDebugActivity; },
         get worldDebugEnabled() { return worldDebugEnabled; },
+        get worldDebugModuleEnabled() { return worldDebugModuleEnabled; },
+        get worldDebugModuleEnabled() { return worldDebugModuleEnabled; },
         get worldDoorOpeningContext() { return worldDoorOpeningContext; },
         get worldDoorPassagePreference() { return worldDoorPassagePreference; },
         get worldDraggedCompanionIntent() { return worldDraggedCompanionIntent; },

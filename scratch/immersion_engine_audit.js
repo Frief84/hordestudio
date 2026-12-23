@@ -4,7 +4,7 @@
  */
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
-const { app, buildContext } = require('./app_source.js');
+const { app, buildContext, functionSource } = require('./app_source.js');
 
 const context = {
     console: { log() {}, warn() {}, error() {} },
@@ -256,7 +256,7 @@ test('tagged provider fallback uses the same receipt shape', () => {
 });
 
 test('the live turn no longer applies prose-derived movement or presence', () => {
-    const turn = app.slice(app.indexOf('async function executeWorldTurn'), app.indexOf('function processStructuredActions'));
+    const turn = functionSource('executeWorldTurn');
     assert(!turn.includes('applyNarratedLocation(world, sess, cleanText)'));
     assert(!turn.includes('applyNarratedPresence(world, sess, cleanText)'));
     assert(!turn.includes('applyNarratedOutfit(sess, cleanText)'));

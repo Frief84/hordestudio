@@ -209,9 +209,23 @@ function rememberNpcGoal(state) {
 function selectNpcGoal(npc, world, session, turn, context = {}) {
     const state = session.entityStates?.[npc?.id];
     if (!state || state.goalAutonomy === 'paused') return null;
+    if (npc.playable === true && !root.HordeNpcPersonality?.config(world, npc).playable) return null;
     const primary = String(npc.goal || npc.agenda || '').trim();
-    const definitions = [{ goal: primary }, ...(npc.goalPool || []),
-        ...(state.goalPool || [])].map(entry => typeof entry === 'string'
+    const personality = root.HordeNpcPersonality;
+    const personalityActive = personality?.eligible(world, session, npc);
+    const motivations = personalityActive ? personality.evaluate(world, session, npc,
+        Number(session.worldClock?.absoluteMinutes) || turn, null, context) : [];
+    const personalGoals = personalityActive ? [
+        ...(Array.isArray(npc.shortTermGoals) ? npc.shortTermGoals : []).map(goal => ({ goal, priority: 55 })),
+        ...(Array.isArray(npc.longTermGoals) ? npc.longTermGoals : []).map(goal => ({ goal, priority: 45 })),
+        ...Object.entries(state.personalityState?.developed?.goals || {})
+            .filter(([, strength]) => Number(strength) > 0)
+            .map(([goal, strength]) => ({ goal, priority: 40 + Math.min(20, Number(strength)) }))] : [];
+    const derivedGoals = personalityActive ? motivations.filter(entry =>
+        (entry.id.startsWith('need:') || entry.id.startsWith('health:')) && entry.score >= 40)
+        .map(entry => ({ goal: entry.goal, priority: 35, motivationDerived: true })) : [];
+    const definitions = [{ goal: primary }, ...(npc.goalPool || []), ...(state.goalPool || []),
+        ...personalGoals, ...derivedGoals].map(entry => typeof entry === 'string'
         ? { goal: entry } : entry).filter(entry => entry?.goal)
         .filter((entry, index, all) => all.findIndex(other =>
             String(other.goal).trim() === String(entry.goal).trim()) === index);
@@ -246,6 +260,19 @@ function selectNpcGoal(npc, world, session, turn, context = {}) {
     rememberNpcGoal(state);
     state.goalStates ||= Object.create(null);
     const options = npcGoalOptions(npc, world, session, context);
+    const knownEvents = new Map((session.turnEvents || []).filter(event =>
+        event?.id && event.committed === true).map(event => [event.id, event]));
+    const adverseEvent = event => !!event && (
+        ['threat', 'attack', 'combat', 'loss'].includes(event.type)
+        || event.type === 'interaction' && ['threaten', 'attack', 'intimidate'].includes(event.action)
+        || event.type === 'quest' && ['failed', 'fail'].includes(event.action)
+        || event.type === 'condition' && event.action === 'add'
+        || event.type === 'inventory' && ['remove', 'lose'].includes(event.action)
+        || event.type === 'status' && ['dead', 'gone'].includes(event.next_status || event.value));
+    const profile = personalityActive ? personality.semantic(npc) : null;
+    const traits = (profile?.categories?.traits || []).map(entry => entry.value.toLocaleLowerCase());
+    const riskDisposition = traits.some(value => /cautious|risk.averse|vorsichtig/.test(value)) ? 1.5
+        : traits.some(value => /bold|adventurous|mutig|abenteuerlustig/.test(value)) ? 0.7 : 1;
     const ranks = definitions.slice(0, 20).map((raw, order) => {
         // Keep the full authored identity for scoring and diagnostics. Truncating
         // here made distinct goals with a shared prefix appear as duplicates.
@@ -280,14 +307,49 @@ function selectNpcGoal(npc, world, session, turn, context = {}) {
             goalStepKey(npc, { effect: saved.goalActionProgress.effect }, world,
                 { ...session, entityStates: { ...session.entityStates,
                     [npc.id]: { ...state, ...saved } } }) === saved.goalActionProgress.key);
-        const score = priority + urgency * 0.6 + deadlineBoost + rules.score
+        const motivation = motivations.find(entry => entry.goal.toLowerCase() === goal.toLowerCase());
+        const motivationBoost = motivation ? motivation.score * 0.5 : 0;
+        const fear = clamp(state.personalityState?.emotions?.fear?.intensity);
+        const riskWeight = personalityActive ? personality.config(world, npc).weights.risk : 0;
+        const injury = Math.max(0, ...Object.values(state.healthState?.conditions || {})
+            .map(condition => clamp(condition?.severity)));
+        const difficulty = clamp(definition.difficulty ?? (goal === primary ? npc.goalDifficulty : null) ?? 0);
+        const namedOptions = options.filter(option => {
+            const target = world.locations?.find(item => item.id === option.targetId)
+                || world.entities?.find(item => item.id === option.targetId);
+            return target?.name?.length >= 3 && goal.toLocaleLowerCase()
+                .includes(target.name.toLocaleLowerCase());
+        });
+        const riskMemories = (state.observations || []).filter(entry =>
+            entry && (entry.sourceType === 'witnessed' || entry.source === 'witnessed'
+                || entry.sourceType === 'reported_news' || entry.source === 'reported_news')
+            && namedOptions.some(option => {
+                const target = world.locations?.find(item => item.id === option.targetId)
+                    || world.entities?.find(item => item.id === option.targetId);
+                const event = knownEvents.get(entry.eventId);
+                return target?.name && (String(entry.text || '').toLocaleLowerCase()
+                    .includes(target.name.toLocaleLowerCase())
+                    || event?.location_id === option.targetId || event?.target_id === option.targetId);
+            }) && ([entry.kind, ...(entry.tags || [])].some(tag =>
+                /^(danger|threat|injury|loss|dangerous|bedrohung|gefahr|verletzung|verlust)$/i.test(String(tag)))
+                || adverseEvent(knownEvents.get(entry.eventId))))
+            .slice(-3);
+        const knownRisk = riskMemories.reduce((highest, entry) => Math.max(highest,
+            70 * Math.max(0, Math.min(1, Number(entry.confidence ?? 1)))), 0);
+        const riskPenalty = Math.max(fear, injury, knownRisk) * difficulty / 100
+            * riskWeight * riskDisposition;
+        const score = priority + urgency * 0.6 + deadlineBoost + rules.score + motivationBoost
             + progress * 0.04 + (goal === state.goal ? 8 : 0)
-            - (blocked ? 120 : 0) - (!executable ? 12 : 0);
+            - riskPenalty - (blocked ? 120 : 0) - (!executable ? 12 : 0);
         return { goal, definition, saved, status, score, order, blocked,
             factors: { priority, urgency, deadlineBoost, progress,
                 ruleScore: rules.score, matchedRules: rules.matched,
                 unsupportedRules: rules.unsupported,
-                currentBonus: goal === state.goal ? 8 : 0, executable, blocked } };
+                currentBonus: goal === state.goal ? 8 : 0, executable, blocked,
+                motivationBoost, motivation: motivation || null,
+                riskPenalty, fear, injury, knownRisk,
+                riskMemoryIds: riskMemories.map(entry => entry.eventId || entry.id),
+                difficulty, riskWeight, riskDisposition } };
     }).filter(Boolean).sort((a, b) => b.score - a.score || a.order - b.order);
     const winner = ranks[0];
     state.goalSelection = { turn, selectedGoal: winner?.goal || '',
@@ -295,10 +357,15 @@ function selectNpcGoal(npc, world, session, turn, context = {}) {
             score: entry.score, factors: entry.factors })) };
     if (!winner || winner.goal === state.goal) return winner || null;
     const current = ranks.find(entry => entry.goal === state.goal);
-    if (current && winner.score < current.score + 4) {
+    const personalitySettings = personalityActive ? personality.config(world, npc) : null;
+    const commitmentUntil = Number(state.personalityState?.goalCommitmentUntil) || 0;
+    if (current && (winner.score < current.score + (personalitySettings?.switchMargin ?? 4)
+        || Number(session.worldClock?.absoluteMinutes) < commitmentUntil)) {
         state.goalSelection.selectedGoal = current.goal;
         return current;
     }
+    if (personalityActive) state.personalityState.goalCommitmentUntil =
+        (Number(session.worldClock?.absoluteMinutes) || 0) + personalitySettings.commitmentMinutes;
     if (state.goal && state.goalStates[state.goal]?.goalStatus === 'active') {
         state.goalStates[state.goal].goalStatus = 'interrupted';
         const progressState = state.goalStates[state.goal].goalActionProgress;
@@ -310,6 +377,7 @@ function selectNpcGoal(npc, world, session, turn, context = {}) {
     for (const field of GOAL_FIELDS) delete state[field];
     Object.assign(state, copy(winner.saved));
     state.goal = winner.goal;
+    state.goalDerivedFromMotivation = winner.definition.motivationDerived === true;
     state.goalStatus = ['interrupted', 'blocked'].includes(state.goalStatus)
         ? 'active' : (state.goalStatus || 'active');
     if (state.goalActionProgress?.status === 'interrupted') {
@@ -669,8 +737,8 @@ function relevantNpcMemories(state, news, npcId, options = [], limit = 3) {
     const observations = (state.observations || []).slice(-80).map((item, index) => ({
         item, source: 'observation', order: index + 80,
         text: typeof item === 'string' ? item : item.text || '' }));
-    const knownNews = (news || []).filter(item => item.knownBy == null
-        || item.knownBy?.includes(npcId)).slice(-80).map((item, index) => ({
+    const knownNews = (news || []).filter(item => Array.isArray(item.knownBy)
+        && item.knownBy.includes(npcId)).slice(-80).map((item, index) => ({
         item, source: 'report', order: index + 80, text: item.text || '' }));
     const rank = entries => entries.map(entry => {
         const overlap = [...words(entry.text)].filter(word => topic.has(word)).length;

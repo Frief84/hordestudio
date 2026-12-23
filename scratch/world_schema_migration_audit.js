@@ -8,7 +8,12 @@ const { app, buildContext } = require('./app_source.js');
 
 const context = {
     console: { warn() {}, log() {}, error() {} },
-    crypto: { randomUUID: () => 'test-uuid' }
+    crypto: { randomUUID: () => 'test-uuid' },
+    isPlainObject: value => !!value && typeof value === 'object' && !Array.isArray(value),
+    requirePlainObject(value, label) {
+        require('../infrastructure/transfer/shape-validation.js').requirePlainObject(
+            value, label, context.isPlainObject);
+    }
 };
 buildContext(vm, ['upgradeWorldSchemaData', 'worldSchemaVersion'], context);
 
@@ -96,8 +101,8 @@ test('running the upgrader twice is structurally idempotent', () => {
 });
 
 test('product wiring upgrades definitions, installed built-ins and exposes rollback UI', () => {
-    assert(/STARTER_WORLDS\[index\]\s*=\s*upgradeBundledWorldDefinition/.test(app));
-    assert(/HORDE_INCLUDED_WORLDS[\s\S]{0,160}?\.map\(upgradeBundledWorldDefinition\)/.test(app));
+    assert(/STARTER_WORLDS\)\[index\]\s*=\s*.*upgradeBundledWorldDefinition\)\(world\)/.test(app));
+    assert(/HORDE_INCLUDED_WORLDS[\s\S]{0,160}?\.map\(\(0, __hordeExtractPorts_+\.upgradeBundledWorldDefinition\)\)/.test(app));
     assert(/source:\s*'bundled-install'/.test(app));
     assert(/Download original/.test(app) && /Upgrade &amp; save/.test(app));
     assert(/World migration rolled back/.test(app));

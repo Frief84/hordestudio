@@ -29,6 +29,8 @@ function createNewWorld() {
             exits: []
         }],
         entities: [],
+        settings: { npcNeedsEnabled: true, npcHealthEnabled: true,
+            npcPersonality: { enabled: true, development: false } },
         lorebook: [],
         startingQuests: [],
         authorNote: '',

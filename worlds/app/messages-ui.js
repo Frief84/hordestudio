@@ -539,6 +539,7 @@ function appendWorldMessageUI(msg, index = null) {
             <div class="msg-actions" style="display:flex; gap:8px; margin-top:8px; justify-content:flex-end;">
                 ${index !== null ? `
                 <button class="msg-edit-btn" style="background:none; border:none; color:var(--text-3); font-size:0.7rem; cursor:pointer;">✎ Edit</button>
+                <button class="msg-cancel-edit-btn hidden" style="background:none; border:none; color:var(--text-3); font-size:0.7rem; cursor:pointer;">Cancel</button>
                 <button class="msg-del-btn" style="background:none; border:none; color:var(--text-3); font-size:0.7rem; cursor:pointer;">🗑️ Delete</button>
                 ` : ''}
             </div>
@@ -562,6 +563,7 @@ function appendWorldMessageUI(msg, index = null) {
     if (index !== null) {
         const editBtn = div.querySelector('.msg-edit-btn');
         const delBtn = div.querySelector('.msg-del-btn');
+        const cancelBtn = div.querySelector('.msg-cancel-edit-btn');
         const editArea = div.querySelector('.msg-edit-area');
         const textDiv = div.querySelector('.msg-text');
         const sess = (0, __hordeExtractPorts____.getCurrentWorldSession)();
@@ -609,34 +611,56 @@ function appendWorldMessageUI(msg, index = null) {
             };
         }
 
+        const messageId = msg.id;
+        const timelineId = sess?.id;
+        const rewind = async action => {
+            const current = (0, __hordeExtractPorts____.getCurrentWorldSession)();
+            const world = (0, __hordeExtractPorts____.state).worlds.find(w => w.id === (0, __hordeExtractPorts____.state).activeWorldId);
+            if (!world || !current || current.id !== timelineId) throw new Error('The active timeline changed.');
+            if ((0, __hordeExtractPorts____.worldTurnInProgress) || (0, __hordeExtractPorts____.worldMutationInProgress))
+                throw new Error('Finish the current World action before changing its history.');
+            const before = (0, __hordeExtractPorts____.captureWorldTurnState)(world, current);
+            const history = current.history.slice();
+            let result = null;
+            __hordeExtractPorts____.worldMutationInProgress = true;
+            try {
+                result = (0, __hordeExtractPorts____.rollbackWorldTimeline)(world, current, messageId, action);
+                (0, __hordeExtractPorts____.invalidateEpisodicFrom)(current, result.start);
+                await (0, __hordeExtractPorts____.saveWorldsState)({ worldId: world.id });
+                (0, __hordeExtractPorts____.renderWorldPlayState)();
+                return result;
+            } catch (error) {
+                if (current.history.length !== history.length) {
+                    (0, __hordeExtractPorts____.restoreWorldTurnState)(world, current, before);
+                    current.history = history;
+                }
+                if (result?.audit) {
+                    result.audit.consistency = 'failed_persistence';
+                    result.audit.error = String(error.message || error);
+                }
+                (0, __hordeExtractPorts____.renderWorldPlayState)();
+                throw error;
+            } finally {
+                __hordeExtractPorts____.worldMutationInProgress = false;
+            }
+        };
         delBtn.onclick = () => {
             (0, __hordeExtractPorts____.showConfirmModal)('Delete Timeline Entry', 'This entry and everything after it will be removed so world state stays consistent. Continue?', async () => {
-                if ((0, __hordeExtractPorts____.worldTurnInProgress) || (0, __hordeExtractPorts____.worldMutationInProgress)) return (0, __hordeExtractPorts____.showToast)('Finish the current World action before changing its history.', 'info');
-                const deletedMsg = sess.history[index];
-                const world = (0, __hordeExtractPorts____.state).worlds.find(w => w.id === (0, __hordeExtractPorts____.state).activeWorldId);
-                const affectedDm = deletedMsg.role === 'dm'
-                    ? deletedMsg
-                    : sess.history.slice(index).find(entry => entry.role === 'dm' && entry.turnSnapshot);
-                if (world && affectedDm?.turnSnapshot) {
-                    try {
-                        if (!(0, __hordeExtractPorts____.restoreWorldTurnState)(world, sess, affectedDm.turnSnapshot))
-                            throw new Error('The selected rewind checkpoint is incomplete.');
-                    } catch (error) {
-                        (0, __hordeExtractPorts____.showToast)(`Timeline was left intact: ${error.message || error}`, 'error');
-                        return;
-                    }
-                } else if (world && affectedDm) {
-                    (0, __hordeExtractPorts____.showToast)('Timeline was left intact: the selected rewind checkpoint is missing.', 'error');
-                    return;
-                }
-                (0, __hordeExtractPorts____.invalidateEpisodicFrom)(sess, index);
-                sess.history.splice(index);
-                await (0, __hordeExtractPorts____.saveWorldsState)();
-                (0, __hordeExtractPorts____.renderWorldPlayState)();
+                try { await rewind('delete'); }
+                catch (error) { (0, __hordeExtractPorts____.showToast)(`Timeline was left intact: ${error.message || error}`, 'error'); }
             });
         };
 
         let isEditing = false;
+        const cancelEdit = () => {
+            isEditing = false;
+            editArea.classList.add('hidden');
+            textDiv.classList.remove('hidden');
+            cancelBtn.classList.add('hidden');
+            editBtn.textContent = '✎ Edit';
+        };
+        cancelBtn.onclick = cancelEdit;
+        editArea.onkeydown = event => { if (event.key === 'Escape') cancelEdit(); };
         editBtn.onclick = async () => {
                 if ((0, __hordeExtractPorts____.worldTurnInProgress) || (0, __hordeExtractPorts____.worldMutationInProgress)) return (0, __hordeExtractPorts____.showToast)('Finish the current World action before changing its history.', 'info');
             if (!isEditing) {
@@ -645,25 +669,27 @@ function appendWorldMessageUI(msg, index = null) {
                 editArea.classList.remove('hidden');
                 editArea.value = displayText;
                 editBtn.textContent = '💾 Save';
+                cancelBtn.classList.remove('hidden');
                 editArea.focus();
             } else {
-                if (msg.versions) {
-                    msg.versions[currentVersionIdx] = editArea.value;
-                    // Displayed version IS the active version — keep .text canonical
-                    if (currentVersionIdx === (msg.currentVersion ?? msg.versions.length - 1)) {
-                        msg.text = editArea.value;
-                    }
-                } else {
-                    msg.text = editArea.value;
+                const changed = editArea.value.trim();
+                if (changed === displayText.trim()) {
+                    cancelEdit();
+                    return;
                 }
-                delete msg.sceneMemory;
-                if (msg.versionTakeMetadata?.[currentVersionIdx])
-                    delete msg.versionTakeMetadata[currentVersionIdx].sceneMemory;
-                const sess = (0, __hordeExtractPorts____.getCurrentWorldSession)();
-                if (sess) (0, __hordeExtractPorts____.invalidateEpisodicFrom)(sess, sess.history.indexOf(msg));
-                await (0, __hordeExtractPorts____.saveWorldsState)();
-                (0, __hordeExtractPorts____.renderWorldPlayState)();
-                isEditing = false;
+                if (msg.role !== 'user') {
+                    (0, __hordeExtractPorts____.showToast)('Generated dialogue cannot be edited without validating its World effects. Reroll the response instead.', 'error');
+                    return;
+                }
+                if (!changed) return (0, __hordeExtractPorts____.showToast)('Enter a player action.', 'info');
+                try {
+                    await rewind('edit_player_input');
+                    const input = document.getElementById('world-user-input');
+                    input.value = changed;
+                    await (0, __hordeExtractPorts____.executeWorldTurn)();
+                } catch (error) {
+                    (0, __hordeExtractPorts____.showToast)(`Edit could not be applied: ${error.message || error}`, 'error');
+                }
             }
         };
     }

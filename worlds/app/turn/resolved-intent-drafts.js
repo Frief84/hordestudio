@@ -235,6 +235,9 @@ function buildWorldResolvedIntentDraft(world, session, input, rawIntent, bound =
         if (step.kind === 'interaction' && ['use', 'interact'].includes(step.operation)) {
             const objectName = view.entities?.find(entity => entity.id === step.target_id)?.name
                 || step.target_id || (language === 'de' ? 'die Vorrichtung' : 'the device');
+            if (view.entities?.some(entity => entity.id === step.target_id && entity.type === 'npc'))
+                return language === 'de' ? `Du interagierst mit ${objectName}.`
+                    : `You interact with ${objectName}.`;
             if (step.to_state === 'on') return language === 'de'
                 ? `Du schaltest ${objectName} ein.` : `You switch ${objectName} on.`;
             if (step.to_state === 'off') return language === 'de'
@@ -726,9 +729,15 @@ function worldComposeForcedTravelDraft(modelDraft, input, compiledDraft, world, 
     const physicalSuccess = (wording, events = []) => (named.test(wording)
             || events.some(event => event.type === 'movement'
                 && event.actor_id === npc.id && event.status === 'completed'))
-        && /\b(?:carry|carried|carrying|drag|dragged|pull|pulled|push|pushed|haul|hauled|heav\w*|hoist\w*|lift\w*|over (?:your|my|his|her|their) shoulder|in (?:your|my|his|her|their) arms|tr[aä]g\w*|zieh\w*|schieb\w*|trag\w*)\b/iu.test(wording)
-        && !/\b(?:fail\w*|cannot|can't|unable|remains?|stays?|left behind|missling\w*|scheiter\w*|bleib\w*|nicht gelungen)\b/iu.test(wording);
-    const evidence = modelDraft.actions.flatMap(action => {
+        && /\b(?:carry|carried|carrying|drag|dragged|pull|pulled|push|pushed|haul|hauled|heav\w*|hoist\w*|lift\w*|over (?:your|my|his|her|their) shoulder|in (?:your|my|his|her|their) arms|tr[aä]g\w*|zieh\w*|zerr\w*|schieb\w*|trag\w*)\b/iu.test(wording)
+        && !/\b(?:fail\w*|cannot|can't|unable|refus\w*|resist\w*|remains?|stays?|left behind|missling\w*|scheiter\w*|bleib\w*|weigert\w*|widersteh\w*|verweig\w*|nicht gelungen)\b/iu.test(wording);
+    const modelMoves = modelDraft.actions.some(action =>
+        !['failed', 'blocked', 'attempted', 'cancelled'].includes(action.status)
+        && ((localDraft ? action.action_effects : action.effects)?.actor_move || [])
+            .some(move => move.actor_id === 'player'));
+    if (!modelMoves) return null;
+    const evidence = modelDraft.actions.filter(action =>
+        !['failed', 'blocked', 'attempted', 'cancelled'].includes(action.status)).flatMap(action => {
         const responses = localDraft
             ? (modelDraft.narrative || []).filter(item => item.action_id === action.action_id
                 || item.id === action.response_id)
@@ -738,13 +747,18 @@ function worldComposeForcedTravelDraft(modelDraft, input, compiledDraft, world, 
             events: localDraft ? (modelDraft.events || []).filter(event =>
                 event.action_id === action.action_id || event.passage_id === response.id)
                 : response.events || [] }));
-    }).find(item => physicalSuccess(item.text, item.events)
-        && (item.moves.some(move => move.actor_id === 'player' || move.actor_id === npc.id)
-            || item.events.some(event => event.type === 'movement'
-                && event.status === 'completed'
-                && ['player', npc.id].includes(event.actor_id))));
+    }).find(item => physicalSuccess(item.text, item.events));
     if (!evidence) return null;
     const compiled = (0, __hordeExtractPorts__.safeJsonClone)(compiledDraft);
+    for (const action of compiled.actions) {
+        const effects = (Array.isArray(compiled.narrative)
+            ? action.action_effects : action.effects) || {};
+        if (effects.actor_move?.length) continue;
+        const response = Array.isArray(compiled.narrative)
+            ? compiled.narrative.find(item => item.id === action.response_id)
+            : action.response?.[0];
+        if (response && named.test(response.text || '')) response.text = evidence.text;
+    }
     let from = session.playerLocation, amended = false;
     for (const action of compiled.actions) {
         const moves = (Array.isArray(compiled.narrative)
@@ -763,7 +777,20 @@ function worldComposeForcedTravelDraft(modelDraft, input, compiledDraft, world, 
                     action_id: action.action_id, passage_id: response?.id });
                 else if (response) (response.events ||= []).push(event);
             }
-            if (response) response.text = evidence.text;
+            if (response) {
+                response.text = String(response.text || '')
+                    .replace(/^Du erreichst\b/u, 'Ihr erreicht')
+                    .replace(/^You reach\b/u, `You and ${npcName} reach`);
+                if (!named.test(response.text)) {
+                    const destination = (0, __hordeExtractPorts__.getLocationRef)(world,
+                        move.to_location_id)?.name || move.to_location_id;
+                    const language = (0, __hordeExtractPorts__.worldOutputLanguage)(world);
+                    response.text = language === 'de' ? `Du und ${npcName} erreicht ${destination}.`
+                        : language === 'fr' ? `Vous et ${npcName} arrivez à ${destination}.`
+                            : language === 'es' ? `Tú y ${npcName} llegáis a ${destination}.`
+                                : `You and ${npcName} reach ${destination}.`;
+                }
+            }
             amended = true;
             from = move.to_location_id;
         }

@@ -4,7 +4,8 @@ const {buildContext} = require('./app_source');
 const conversation = require('../virtual_humans/engine/vh-conversation-engine');
 const activity = require('../virtual_humans/engine/vh-activity-engine');
 const worker = require('../virtual_humans/engine/vh-host-worker');
-const ctx = { console, state: { globalSettings: {}, personas: [], companions: [], companionTimelines: {}, companionThreads: {} } };
+const ctx = { console, state: { globalSettings: {}, personas: [], companions: [], companionTimelines: {}, companionThreads: {} },
+    COMPANION_TOOLS: require('./companion_tools_fixture')() };
 buildContext(vm, ['normalizeCompanion','advanceCompanionLife','advanceCompanionHumanDynamics','advanceCompanionEmotionState',
     'advanceCompanionMessageAttention','companionAlwaysOnSnapshot','companionCompactPrompt','buildCompanionMessages',
     'companionToolsFor','companionChatStyleDescription','materializeCompanionStartingSocialPosts'],ctx);

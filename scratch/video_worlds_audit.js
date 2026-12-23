@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
-const app = fs.readFileSync('app.js', 'utf8');
+const { app } = require('./app_source.js');
 const video = fs.readFileSync('video-worlds.js', 'utf8');
 const html = fs.readFileSync('index.html', 'utf8');
 const css = fs.readFileSync('style.css', 'utf8');
@@ -28,9 +28,9 @@ test('Video Adventures use independent state and views', () => {
 });
 
 test('the first draft persists definitions, sessions and active selection', () => {
-    assert.match(app, /videoWorlds: state\.videoWorlds/);
-    assert.match(app, /videoWorldSessions: state\.videoWorldSessions/);
-    assert.match(app, /activeVideoWorldId: state\.activeVideoWorldId/);
+    assert.match(app, /videoWorlds: .*state\)\.videoWorlds/);
+    assert.match(app, /videoWorldSessions: .*state\)\.videoWorldSessions/);
+    assert.match(app, /activeVideoWorldId: .*state\)\.activeVideoWorldId/);
     assert.match(video, /await saveState\(\)/);
 });
 

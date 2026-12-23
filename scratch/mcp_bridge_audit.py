@@ -4,6 +4,7 @@
 import base64
 import errno
 import json
+import locale
 import os
 import subprocess
 import sys
@@ -746,10 +747,15 @@ class McpBridgeAudit(unittest.TestCase):
                 if os.name == "nt":
                     # Windows st_mode reflects the read-only attribute, not
                     # the file's access-control list.
+                    # The runner enables UTF-8 mode, while these Windows tools
+                    # still emit text in the active native code page.
+                    native_encoding = locale.getencoding()
                     acl = subprocess.run(["icacls", str(auth_file)],
-                                         capture_output=True, text=True, check=True).stdout
+                                         capture_output=True, text=True,
+                                         encoding=native_encoding, check=True).stdout
                     owner = subprocess.run(["whoami"], capture_output=True,
-                                           text=True, check=True).stdout.strip()
+                                           text=True, encoding=native_encoding,
+                                           check=True).stdout.strip()
                     self.assertIn(owner.casefold(), acl.casefold())
                     self.assertNotIn("(I)", acl, "credential ACL must not inherit broad directory grants")
                 else:

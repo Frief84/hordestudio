@@ -1156,6 +1156,25 @@ function createWorldEffectRegistry(legacyEffectKeys = [], capability = null) {
         });
         else throw new Error('unknown_condition_target');
     });
+    registerNative('npc_health_change', value => ids(value?.target_id, value?.effect_id)
+        && ['damage', 'healing', 'treatment', 'rest', 'condition'].includes(value?.type)
+        && Number.isFinite(value?.amount) && value.amount >= 0 && value.amount <= 100,
+    (value, working, context) => {
+        const npc = working.getEntity(value.target_id).definition;
+        if (npc?.type !== 'npc' || npc.playable === true) throw new Error('unknown_health_target');
+        working.writeEntity(value.target_id, entity => {
+            const world = { settings: working.getWorld('settings'), hudConfig: working.getWorld('hudConfig') };
+            const session = { entityStates: { [npc.id]: entity.state },
+                worldClock: working.getSession('worldClock'), turnCount: working.getSession('turnCount'),
+                bonusTimeMinutes: working.getSession('bonusTimeMinutes'),
+                playerEntityId: working.getSession('playerEntityId') };
+            const effect = { type: value.type, amount: value.amount,
+                id: value.condition_id, kind: value.kind, cause: value.cause };
+            if (!root.HordeNpcHealth?.applyConfirmed(world, session, npc, [effect],
+                { committed: true, id: value.effect_id, source: 'linked_effect' },
+                context.npcHealthDebug)) throw new Error('duplicate_or_disabled_health_effect');
+        });
+    });
     registerNative('relation_set', value => ids(value?.subject_id, value?.target_id)
         && Number.isInteger(value?.value) && value.value >= -100 && value.value <= 100,
     (value, working, context) => {
@@ -1514,7 +1533,7 @@ function executeLinkedActions(plan, world, session, context = {}) {
         item_transfer: ['inventory'], item_consume: ['inventory'],
         item_introduce: ['discovery', 'inventory'],
         entity_introduce: ['environment'], location_introduce: ['environment'],
-        condition_change: ['condition'], relation_set: ['relationship'],
+        condition_change: ['condition'], npc_health_change: ['condition'], relation_set: ['relationship'],
         event_emit: null, time_advance: ['time'], time_skip_minutes: ['time'],
         outfit_set: ['outfit'] };
     const witnessed = (operation, actionEvents, moves = []) => actionEvents.some(event => {
@@ -1529,7 +1548,8 @@ function executeLinkedActions(plan, world, session, context = {}) {
         if (types && !types.includes(event.type)) return false;
         if (operation.type === 'event_emit' && event.type !== operation.payload?.type) return false;
         const actor = operation.payload?.actor_id || operation.payload?.subject_id
-            || (operation.type === 'condition_change' ? operation.payload?.target_id : '');
+            || (['condition_change', 'npc_health_change'].includes(operation.type)
+                ? operation.payload?.target_id : '');
         if (actor && event.actor_id !== actor
             && !(operation.payload?.companion_ids || []).includes(event.actor_id)) return false;
         if (operation.type === 'knowledge_share'
@@ -1545,6 +1565,10 @@ function executeLinkedActions(plan, world, session, context = {}) {
         if (operation.type === 'condition_change'
             && (event.condition !== operation.payload?.condition
                 || event.action !== operation.payload?.action)) return false;
+        if (operation.type === 'npc_health_change'
+            && (event.action !== operation.payload?.type
+                || Number(event.change) !== Number(operation.payload?.amount)
+                || (operation.payload?.condition_id && event.condition !== operation.payload.condition_id))) return false;
         if (['item_transfer', 'item_consume'].includes(operation.type)
             && ![itemKey(operation.payload?.item_id), itemKey(working.getEntity(
                 operation.payload?.item_id).definition?.name)].includes(itemKey(event.item))) return false;

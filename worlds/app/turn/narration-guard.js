@@ -830,6 +830,20 @@ function worldFinalNarrativeConflicts(world, beforeSession, afterSession, narrat
     }
     const presentNpcs = (0, __hordeExtractPorts____.sessionNpcs)(world, afterSession);
     const visibleProse = (0, __hordeExtractPorts____.stripSpokenDialogue)(narrative);
+    if (beforeSession.playerLocation !== afterSession.playerLocation) {
+        const transported = (0, __hordeExtractPorts____.worldPhysicalTransportCandidates)(
+            world, beforeSession, playerInput);
+        if (transported.length === 1) {
+            const npc = transported[0];
+            const remained = beforeSession.entityStates?.[npc.id]?.location === beforeSession.playerLocation
+                && afterSession.entityStates?.[npc.id]?.location !== afterSession.playerLocation;
+            const namedFailure = new RegExp(`\\b${String(npc.name || npc.id)
+                .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b[^.!?\\n]{0,130}\\b(?:refus\\w*|resist\\w*|stays?|left behind|fail\\w*|weigert\\w*|widersteh\\w*|bleib\\w*|scheiter\\w*)\\b`, 'iu')
+                .test(visibleProse);
+            if (remained && !namedFailure) conflicts.push({ reason: 'incomplete_joint_transport',
+                detail: npc.id });
+        }
+    }
     const sceneObjectSupport = [
         (0, __hordeExtractPorts____.getLocationRef)(world, beforeSession.playerLocation)?.description,
         (0, __hordeExtractPorts____.getLocationRef)(world, afterSession.playerLocation)?.description,

@@ -6,13 +6,14 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const { buildContext, functionSource: sharedFunctionSource } = require('./app_source.js');
+const { app, buildContext, functionSource: sharedFunctionSource } = require('./app_source.js');
 
 const root = path.resolve(__dirname, '..');
-const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8').replace(/\r\n/g, '\n');
+const accessibility = fs.readFileSync(path.join(root, 'ui/accessibility.js'), 'utf8');
 const presetsSource = fs.readFileSync(path.join(root, 'presets.js'), 'utf8');
+const moduleSource = file => fs.readFileSync(path.join(root, file), 'utf8');
 
 /**
  * Lexer-aware span matcher. The previous version counted braces while treating
@@ -93,37 +94,29 @@ test('CSP blocks inline scripts and plugins', () => {
 test('starter world points to an installed preset', () => {
     const context = {};
     vm.runInNewContext(`${presetsSource}\nthis.presets = DEFAULT_SYSTEM_PRESETS;`, context);
-    const starterId = app.match(/const STARTER_WORLDS[\s\S]*?activePresetId:\s*'([^']+)'/)?.[1];
+    const starterId = require('../worlds/bundled/aldenmere.js').createAldenmereWorld().activePresetId;
     assert(starterId);
     assert(context.presets.some(preset => preset.id === starterId));
 });
 
 test('preset editor does not inject duplicate world-clock IDs', () => {
-    const editorStart = app.indexOf('function renderPresetEditor');
-    const editorEnd = app.indexOf('function mapTavernDataToNexus', editorStart);
-    const editor = app.slice(editorStart, editorEnd);
+    const editor = functionSource('renderPresetEditor');
     assert(!editor.includes('hud-section-clock'));
     assert(!editor.includes('world-clock-display'));
 });
 
 test('HTML escaping neutralizes stored markup', () => {
-    const context = {};
-    const start = app.indexOf('function escapeHTML');
-    const end = app.indexOf('function cssUrl', start);
-    vm.runInNewContext(`${app.slice(start, end)}\nthis.escapeHTML = escapeHTML;`, context);
-    const escaped = context.escapeHTML(`<img src=x onerror="globalThis.pwned=1">`);
+    const formatting = require('../ui/formatting.js');
+    const escaped = formatting.escapeHTML(`<img src=x onerror="globalThis.pwned=1">`);
     assert(!escaped.includes('<img'));
     assert(escaped.includes('&lt;img'));
 });
 
 test('CSS-facing values reject declaration injection', () => {
-    const context = {};
-    const start = app.indexOf('function cssUrl');
-    const end = app.indexOf('let accessibilityObserver', start);
-    vm.runInNewContext(`${app.slice(start, end)}\nthis.cssUrl = cssUrl; this.cssColor = cssColor;`, context);
-    assert.strictEqual(context.cssColor('red; position:fixed'), 'var(--accent)');
-    assert.strictEqual(context.cssColor('#E63946'), '#E63946');
-    assert(!context.cssUrl(`x');background:url(javascript:alert(1))`).includes("'"));
+    const formatting = require('../ui/formatting.js');
+    assert.strictEqual(formatting.cssColor('red; position:fixed'), 'var(--accent)');
+    assert.strictEqual(formatting.cssColor('#E63946'), '#E63946');
+    assert(!formatting.cssUrl(`x');background:url(javascript:alert(1))`).includes("'"));
 });
 
 test('nested import schemas reject malformed records', () => {
@@ -134,7 +127,9 @@ test('nested import schemas reject malformed records', () => {
 });
 
 test('user travel is limited to a direct exit', () => {
-    const context = { isImplicitWorldContainmentEdge: () => false };
+    const context = { isImplicitWorldContainmentEdge: () => false,
+        __hordeExtractPorts: { isImplicitWorldContainmentEdge: () => false,
+            getExitTargetName: exit => typeof exit === 'string' ? exit.replace(/^to /i, '') : exit.targetLocationId } };
     vm.runInNewContext(`${functionSource('getExitTargetName')}\n${functionSource('canTravelDirectly')}\nthis.canTravelDirectly = canTravelDirectly;`, context);
     const hall = { id: 'hall', name: 'Great Hall', exits: ['to Garden'] };
     const garden = { id: 'garden', name: 'Garden', exits: [] };
@@ -145,10 +140,10 @@ test('user travel is limited to a direct exit', () => {
 });
 
 test('movement uses one authoritative routed graph across typed, clicked, and tool paths', () => {
-    const movementSource = app.slice(app.indexOf('function extractUserMovementTarget'), app.indexOf('async function executeWorldTurn'));
-    const executeSource = app.slice(app.indexOf('async function executeWorldTurn'), app.indexOf('function processStructuredActions'));
-    const renderSource = app.slice(app.indexOf('function renderWorldPlayState'), app.indexOf('function appendWorldMessageUI'));
-    const actionSource = app.slice(app.indexOf('function processStructuredActions'), app.indexOf('// (removed: processAIActions'));
+    const movementSource = moduleSource('worlds/app/turn/intent-direct.js');
+    const executeSource = functionSource('executeWorldTurn');
+    const renderSource = moduleSource('worlds/app/play-ui.js');
+    const actionSource = functionSource('processStructuredActions');
     assert(app.includes('function findWorldTravelPath'));
     assert(app.includes('function resolveWorldMovementTarget'));
     assert(app.includes('function movePlayerAlongWorldPath'));
@@ -165,22 +160,24 @@ test('movement uses one authoritative routed graph across typed, clicked, and to
 });
 
 test('world ledger has deterministic fallbacks and snapshot-safe manual saves', () => {
-    const actionSource = app.slice(app.indexOf('function processStructuredActions'), app.indexOf('// (removed: processAIActions'));
+    const actionSource = functionSource('processStructuredActions');
     assert(app.includes('function buildStructuredLedgerFallback'));
     assert(app.includes('function buildLocalNarrativeLedgerFallback'));
     assert(app.includes('function replaceWorldLedger'));
     assert(actionSource.includes('buildStructuredLedgerFallback'));
+    assert(functionSource('executeWorldTurn').includes('buildLocalNarrativeLedgerFallback'));
     assert(app.includes('Chronicle recovered locally'));
     assert(html.includes('id="world-ledger-status"'));
-    assert(/await saveWorldsState\(\);\s+renderWorldPlayState\(\);/.test(app));
+    assert(/await \(0, __hordeExtractPorts\.saveWorldsState\)\(\);\s+\(0, __hordeExtractPorts\.renderWorldPlayState\)\(\);/
+        .test(moduleSource('worlds/app/play-ui.js')));
     assert(functionSource('stripChatLedgerEntry').includes('worldLedgerEntryKey'));
 });
 
 test('living world bootstraps visible local state and reports schedules and agendas', () => {
     const normalizeSource = functionSource('normalizeLivingWorldState');
-    const renderSource = app.slice(app.indexOf('function renderWorldPlayState'), app.indexOf('function appendWorldMessageUI'));
-    const scheduleSource = app.slice(app.indexOf('function syncNPCSchedules'), app.indexOf('function validateWorldReferences'));
-    const entityEditorSource = app.slice(app.indexOf('function renderWorldEntities'), app.indexOf('function addWorldLore'));
+    const renderSource = moduleSource('worlds/app/play-ui.js');
+    const scheduleSource = functionSource('syncNPCSchedules');
+    const entityEditorSource = moduleSource('worlds/app/editor/entities-ui.js');
     assert(normalizeSource.includes("the player's current place"));
     assert(normalizeSource.includes('npc.goal || npc.agenda'));
     assert(renderSource.includes('character routine'));
@@ -193,15 +190,15 @@ test('living world bootstraps visible local state and reports schedules and agen
 });
 
 test('player rules enforce bounded stats, defeat, commerce, and checks', () => {
-    const actionSource = app.slice(app.indexOf('function processStructuredActions'), app.indexOf('// (removed: processAIActions'));
-    const executeSource = app.slice(app.indexOf('async function executeWorldTurn'), app.indexOf('function processStructuredActions'));
+    const actionSource = functionSource('processStructuredActions');
+    const executeSource = functionSource('executeWorldTurn');
     assert(app.includes('function applyPlayerStatChanges'));
     assert(app.includes('function executeCommerceTransactions'));
     assert(app.includes('function performAuthoritativeChecks'));
-    assert(actionSource.includes('executeCommerceTransactions(world, sess, args.transactions)'));
-    assert(actionSource.includes('performAuthoritativeChecks(world, sess, requestedChecks,'));
+    assert(/executeCommerceTransactions\(world, sess, args\.transactions\)/.test(actionSource));
+    assert(/performAuthoritativeChecks\(world, sess, requestedChecks,/.test(actionSource));
     assert(actionSource.includes('unconditional_update_beside_check'));
-    assert(actionSource.includes('applyPlayerStatChanges(world, sess, args.stat_changes'));
+    assert(/applyPlayerStatChanges\(world, sess, args\.stat_changes/.test(actionSource));
     assert(executeSource.includes('12d. Commerce:'));
     assert(executeSource.includes('12e. Checks:'));
     assert(executeSource.includes('Game Over — reroll the fatal turn'));
@@ -213,8 +210,8 @@ test('player rules enforce bounded stats, defeat, commerce, and checks', () => {
 });
 
 test('world rule profiles make every mechanical subsystem optional', () => {
-    const executeSource = app.slice(app.indexOf('async function executeWorldTurn'), app.indexOf('function processStructuredActions'));
-    const actionsSource = app.slice(app.indexOf('function processStructuredActions'), app.indexOf('// (removed: processAIActions'));
+    const executeSource = functionSource('executeWorldTurn');
+    const actionsSource = functionSource('processStructuredActions');
     assert(app.includes('const WORLD_RULE_MODULE_KEYS'));
     assert(app.includes('const WORLD_RULE_PROFILES'));
     assert(app.includes('pure_narrative: {'));
@@ -279,11 +276,9 @@ test('turn snapshots restore timeline state without replacing shared authored ge
 });
 
 test('streamed tool calls are accumulated and answered in parallel-safe order', () => {
-    const start = app.indexOf('async function executeWorldTurn');
-    const end = app.indexOf('function processStructuredActions', start);
-    const source = app.slice(start, end);
+    const source = functionSource('executeWorldTurn');
     assert(source.includes('const streamedToolCalls = new Map()'));
-    assert(source.includes('incomingCalls.forEach(tc => accumulateWorldToolCall'));
+    assert(/incomingCalls\.forEach\(tc => .*accumulateWorldToolCall/.test(source));
     assert(source.includes('if (buffer.trim() && !earlyDraftFailure) processWorldStreamLine(buffer)'));
     assert(app.includes('function parseWorldToolArguments'));
     assert(source.includes('for (const call of toolCalls)'));
@@ -292,18 +287,12 @@ test('streamed tool calls are accumulated and answered in parallel-safe order', 
 });
 
 test('quest engine is authoritative across prompts, tools, fallbacks, resets, and rewards', () => {
-    const executeStart = app.indexOf('async function executeWorldTurn');
-    const executeEnd = app.indexOf('function processStructuredActions', executeStart);
-    const executeSource = app.slice(executeStart, executeEnd);
-    const actionsStart = app.indexOf('function processStructuredActions');
-    const actionsEnd = app.indexOf('// (removed: processAIActions', actionsStart);
-    const actionsSource = app.slice(actionsStart, actionsEnd);
-    const setupStart = app.indexOf('function setupWorldPlayLogic');
-    const setupEnd = app.indexOf('function getCurrentWorldSession', setupStart);
-    const setupSource = app.slice(setupStart, setupEnd);
-    assert(executeSource.includes('const questPrompt = getQuestPrompt(world, sess)'));
+    const executeSource = functionSource('executeWorldTurn');
+    const actionsSource = functionSource('processStructuredActions');
+    const setupSource = moduleSource('worlds/app/session-controller.js');
+    assert(/const questPrompt = getQuestPrompt\(world, sess\)/.test(executeSource));
     assert(executeSource.includes('${questPrompt}${npcContext}'));
-    assert(executeSource.includes('evaluateQuestProgress(world, sess)'));
+    assert(/evaluateQuestProgress\(world, sess\)/.test(executeSource));
     assert(/tool_choice:\s*receiptFirstToolCall/.test(executeSource));
     assert(executeSource.includes("name: 'commit_world_turn' } } : 'auto'"));
     assert(executeSource.includes('name: "commit_world_turn"'));
@@ -311,11 +300,11 @@ test('quest engine is authoritative across prompts, tools, fallbacks, resets, an
     assert(executeSource.includes('faction_reputation: {'));
     assert(executeSource.includes('<world_turn_receipt>'));
     assert(executeSource.includes('quests_update'));
-    assert(actionsSource.includes('applyQuestUpdates(world, sess, args.quests_update)'));
+    assert(/applyQuestUpdates\(world, sess, args\.quests_update\)/.test(actionsSource));
     assert(!actionsSource.includes("'q_' + Date.now()"));
     assert(app.includes('if (!quest || quest.status !== \'completed\' || quest.rewardsGranted) return false'));
     assert(setupSource.includes('quests: []'));
-    assert(setupSource.includes('scheduledEvents: safeJsonClone'));
+    assert(/scheduledEvents:\s*JSON\.parse\(JSON\.stringify\(/.test(setupSource));
     assert(setupSource.includes('inventory: []'));
     assert(html.includes('id="world-quest-modal-overlay"'));
     assert(html.includes('id="m-quest-reward-items"'));
@@ -377,7 +366,8 @@ test('API keys are not exported and device persistence remains opt-in', () => {
     const exportStart = app.indexOf('function exportFullBackup');
     const exportEnd = app.indexOf('function importFullBackup', exportStart);
     assert(!/apiKey\s*:\s*state\.apiKey/.test(app.slice(exportStart, exportEnd)));
-    assert(functionSource('exportFullBackup').includes('...inMemoryBackupPayload()'));
+    assert(/\.\.\.inMemoryBackupPayload\(\)/
+        .test(functionSource('exportFullBackup')));
     const context = buildContext(vm, ['redactGlobalSettingsCredentials']);
     const settings = { localApiKey: 'LOCAL', embeddingApiKey: 'EMBED', localTtsApiKey: 'TTS',
         localImageApiKey: 'IMAGE', labs: { apiKey: 'LABS', model: 'local-model' },
@@ -386,28 +376,26 @@ test('API keys are not exported and device persistence remains opt-in', () => {
     assert(!JSON.stringify(exported).match(/LOCAL|EMBED|TTS|IMAGE|LABS|PRIVATE/));
     assert.equal(exported.labs.model, 'local-model');
     assert.equal(settings.localApiKey, 'LOCAL', 'redaction must not remove credentials from the running app');
-    const saveStart = app.indexOf('async function persistStateSnapshot');
-    const saveEnd = app.indexOf('// Global Error Handler', saveStart);
-    assert(/apiKey:\s*state\.globalSettings\.rememberApiKey\s*\?[\s\S]*:\s*''/.test(app.slice(saveStart, saveEnd)));
+    assert(/apiKey:\s*state\.globalSettings\.rememberApiKey\s*\?[\s\S]*:\s*''/
+        .test(functionSource('persistStateSnapshot')));
 });
 
 test('responsive and accessibility safeguards exist', () => {
     assert(css.includes('@media (max-width: 600px)'));
     assert(css.includes('.world-play-container { flex-direction: column; }'));
-    assert(app.includes("overlay.setAttribute('aria-modal', 'true')"));
-    assert(app.includes("if (event.key === 'Escape')"));
+    assert(accessibility.includes("overlay.setAttribute('aria-modal', 'true')"));
+    assert(accessibility.includes("if (event.key === 'Escape')"));
+    assert(app.includes('HordeAccessibility.setupAccessibility(document)'));
     assert(css.includes('.world-narrative-col {\n    flex: 1;\n    min-width: 0;'));
     assert(/\.world-status-col\s*\{[^}]*min-width:\s*0;[^}]*box-sizing:\s*border-box;/.test(css));
     assert(css.includes('#world-play-view .chat-toolbar'));
 });
 
 test('New Session Setup has explicit commit and reversible dismissal paths', () => {
-    const start = app.indexOf('function openSessionZero');
-    const end = app.indexOf('function openNpcDossier', start);
-    const source = app.slice(start, end);
+    const source = functionSource('openSessionZero');
     assert(source.includes('closeButton.onclick = dismiss'));
     assert(source.includes('saveButton.onclick = saveAndFinish'));
-    assert(source.includes("switchView('worlds')"));
+    assert(/switchView\('worlds'\)/.test(source));
     assert(source.includes("saveStatus.textContent = 'Saved'"));
     assert(html.includes('class="modal modal-md session-zero-modal"'));
     assert(css.includes('.modal-sm .modal-ft-row { padding: 0; }'));
