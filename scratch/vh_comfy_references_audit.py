@@ -33,4 +33,24 @@ class References(unittest.TestCase):
   e,c,b=self.setup();b['references'][1]='assets/photo.png'
   with self.assertRaisesRegex(ValueError,'base64'):e['comfy_generate'](b)
   e['http_request'].assert_not_called()
+ def test_optional_guard_uses_unique_non_overwriting_uploads(self):
+  names=[]
+  for _ in range(2):
+   e,c,b=self.setup();b['referenceGuard']=True
+   self.assertEqual(e['comfy_generate'](b),'result')
+   uploads=[call.args[3].decode('utf-8') for call in e['http_request'].call_args_list]
+   batch=[re.search(r'filename="(horde-guard-[0-9a-f]{32}-[01]\.png)"',upload).group(1) for upload in uploads]
+   self.assertEqual([name.rsplit('-',1)[-1] for name in batch],['0.png','1.png'])
+   self.assertEqual(batch[0].rsplit('-',1)[0],batch[1].rsplit('-',1)[0])
+   for upload in uploads:
+    self.assertIn('name="overwrite"\r\n\r\nfalse',upload)
+    self.assertIn('name="subfolder"\r\n\r\nhorde_reference_guard',upload)
+   names.extend(batch)
+  self.assertEqual(len(names),len(set(names)))
+ def test_default_upload_remains_overwriting(self):
+  e,c,b=self.setup();self.assertEqual(e['comfy_generate'](b),'result')
+  upload=e['http_request'].call_args_list[0].args[3].decode('utf-8')
+  self.assertIn('filename="horde-reference-0.png"',upload)
+  self.assertIn('name="overwrite"\r\n\r\ntrue',upload)
+  self.assertNotIn('name="subfolder"',upload)
 if __name__=='__main__':unittest.main()
