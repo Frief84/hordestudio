@@ -11,7 +11,8 @@ const cases = [
     { name: 'already there then gesture and question', input: 'Wave to Mara and ask whether she saw the courier.' },
     { name: 'free multi-leg route', input: 'Head through the conservatory, cross the gallery, and finish in the observatory.' },
     { name: 'fare route', input: 'Take the ferry to the market.' },
-    { name: 'partial block with independent follow-up', input: `I try to enter the sealed east door, then ask Mara, 'Have you seen the map?'` }
+    { name: 'partial block with independent follow-up', input: `I try to enter the sealed east door, then ask Mara, 'Have you seen the map?'` },
+    { name: 'bare undress (INT-009)', input: 'I undress.' }
 ];
 const references = [
     { id: 'player' }, { id: 'brass_key', type: 'item', name: 'brass key' },

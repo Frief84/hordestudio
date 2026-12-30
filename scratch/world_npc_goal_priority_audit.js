@@ -31,7 +31,8 @@ const oldRule = legacyMetricSession.entityStates.legacy_metric.goalSelection.can
 assert.equal(oldRule.factors.ruleScore, 0);
 assert.deepEqual(oldRule.factors.unsupportedRules,
     [{ source: 'local_danger', reason: 'legacy_location_metric_removed' }]);
-assert.equal(session.entityStates.actor.goalStates.Primary.goalActionIndex, 1);
+const primaryId = goals.runtimeGoalId(npc.id, 'primary', 0);
+assert.equal(session.entityStates.actor.goalStates[primaryId]?.goalActionIndex, 1);
 session.entityStates.actor.goalStatus = 'completed';
 npc.goalPool[1].priority = 10;
 assert.equal(goals.selectNpcGoal(npc, world, session, 2).goal, 'Primary');
@@ -73,7 +74,8 @@ const legacyGoalSession = { entityStates: { legacy_goal: {
 goals.selectNpcGoal(legacyGoalNpc, world, legacyGoalSession, 1);
 assert.equal(legacyGoalSession.entityStates.legacy_goal.goal, legacyGoalNpc.goal);
 assert.equal(legacyGoalSession.entityStates.legacy_goal.goalSelection.candidates.length, 1);
-assert.equal(legacyGoalSession.entityStates.legacy_goal.goalStates[legacyGoalNpc.goal].goalProgress, 37);
+assert.equal(legacyGoalSession.entityStates.legacy_goal.goalStates[
+    goals.runtimeGoalId(legacyGoalNpc.id, 'primary', 0)]?.goalProgress, 37);
 assert.equal(legacyGoalSession.entityStates.legacy_goal.goalActionProgress.goal,
     legacyGoalNpc.goal);
 const ambiguousLegacyNpc = { id: 'ambiguous_goal', goal: `${sharedPrefix}first`,
@@ -81,8 +83,11 @@ const ambiguousLegacyNpc = { id: 'ambiguous_goal', goal: `${sharedPrefix}first`,
 const ambiguousLegacySession = { entityStates: { ambiguous_goal: {
     goal: ambiguousLegacyNpc.goal.slice(0, 200), location: 'room' } } };
 goals.selectNpcGoal(ambiguousLegacyNpc, world, ambiguousLegacySession, 1);
-assert(Object.hasOwn(ambiguousLegacySession.entityStates.ambiguous_goal.goalStates,
-    ambiguousLegacyNpc.goal.slice(0, 200)), 'ambiguous legacy goal must remain intact');
+assert.equal(ambiguousLegacySession.entityStates.ambiguous_goal.goal,
+    ambiguousLegacyNpc.goal.slice(0, 200), 'ambiguous legacy goal must remain intact');
+assert.equal(ambiguousLegacySession.entityStates.ambiguous_goal.goalStates[
+    ambiguousLegacySession.entityStates.ambiguous_goal.goalId]?.goal,
+    ambiguousLegacyNpc.goal.slice(0, 200));
 const start = performance.now();
 for (let turn = 1; turn <= 50; turn++) for (const actor of many)
     goals.selectNpcGoal(actor, world, benchmarkSession, turn);

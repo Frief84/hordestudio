@@ -10,7 +10,8 @@ const world = { id: 'new_world', entities: [
 ], locations: [{ id: 'hall', discoverableItems: ['Scroll'], exits: [{ targetLocationId: 'room' }] },
     { id: 'room', exits: [{ targetLocationId: 'hall' }] }] };
 const session = { id: 's1', playerLocation: 'hall', inventory: ['Pebble'],
-    entityStates: { player: { location: 'hall' }, guide: { location: 'hall' },
+    entityStates: { player: { location: 'hall' }, guide: { location: 'hall', followingPlayer: true,
+            observations: [{ id: 'known_fact', text: 'The bell rang.', sourceType: 'witnessed' }] },
         keeper: { location: 'hall' }, loose_key: { location: 'hall' },
         lever: { location: 'hall' } }, locationStates: {}, dynamicExits: {},
     npcRelationships: {}, engineEvents: [], playerSceneConditions: [],
@@ -28,7 +29,20 @@ const cases = {
     event_emit: { id: 'event_1', type: 'signal', description: 'A bell rings.' },
     time_advance: { minutes: 10 },
     outfit_set: { actor_id: 'player', outfit: 'clean coat' }
+    ,contextual_object_introduce: { id: 'new_lantern', name: 'Lantern', kind: 'item',
+        state_family: 'none', location_id: 'hall', actor_id: 'player' }
+    ,knowledge_share: { actor_id: 'guide', recipient_id: 'keeper', observation_id: 'known_fact' }
+    ,npc_follow: { actor_id: 'guide', following: true }
+    ,npc_goal_set: { actor_id: 'guide', goal: 'Guard the hall' }
+    ,npc_health_change: { target_id: 'guide', effect_id: 'health_test', type: 'damage', amount: 1 }
 };
+const contextual = require('../worlds/contextual-object-resolution');
+contextual.resolve = () => ({ status: 'established', objectId: 'new_lantern',
+    name: 'Lantern', kind: 'item', concept: 'lantern', source: 'test', identity: 'test_lantern' });
+globalThis.HordeNpcHealth = { applyConfirmed(_world, scopedSession, npc) {
+    scopedSession.entityStates[npc.id].healthState = { current: 9 };
+    return true;
+} };
 const registry = createWorldEffectRegistry();
 assert.deepEqual(registry.types().sort(), Object.keys(cases).sort(),
     'every registered operation needs a proxy-instrumented case');
@@ -37,9 +51,19 @@ for (const [type, payload] of Object.entries(cases)) {
     const guardedSession = guardCanonicalWrites(session, 'sess');
     const working = createWorkingState(guardedWorld, guardedSession);
     registry.run([{ type, payload }], working, {
+        actionId: type,
         sessionId: session.id, canMove: () => ({ ok: true }),
+        contextualObjectAuthorizations: new Map([['new_lantern', { locationId: 'hall',
+            proposal: {}, input: '', target: '', allowedEvidence: [] }]]),
+        actionSpeech: [{ speaker: 'guide', statement: 'I agree.' }],
         actionEvents: [{ id: 'proof_scroll', type: 'discovery', status: 'completed',
-            actor_id: 'player', target_id: 'new_scroll', item: 'Scroll' }]
+            actor_id: 'player', target_id: 'new_scroll', item: 'Scroll' },
+            { id: 'proof_lantern', type: 'discovery', status: 'completed',
+                actor_id: 'player', target_id: 'new_lantern', item: 'Lantern' },
+            { type: 'escort', status: 'completed', actor_id: 'guide', target_id: 'player',
+                action: 'join', evidence: 'I agree.' },
+            { type: 'quest', status: 'completed', actor_id: 'guide', action: 'accept',
+                evidence: 'I agree.' }]
     });
     const candidate = working.prepare();
     assert(working.dirtySet.size > 0, `${type} must report dirty state`);

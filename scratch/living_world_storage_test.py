@@ -3,6 +3,7 @@
 import base64
 import io
 import json
+import os
 from pathlib import Path
 import sys
 import tempfile
@@ -16,7 +17,7 @@ import living_world_storage as storage
 
 class LivingWorldStorageTests(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parent)
+        self.temp = tempfile.TemporaryDirectory(dir=os.environ.get("HORDE_TEST_TMP") or Path(__file__).resolve().parent)
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.store = storage.LivingWorldStore(self.root)
@@ -39,6 +40,8 @@ class LivingWorldStorageTests(unittest.TestCase):
         self.assertTrue(self.store.delete("world_1", "one"))
         self.assertEqual(len(list((self.root / "media").rglob("*.bin"))), 1)
         self.assertEqual(self.store.load("world_1", "two")["timeline"]["turnCount"], 8)
+        self.assertTrue(self.store.delete("world_1", "two"))
+        self.assertEqual(len(list((self.root / "media").rglob("*.bin"))), 0)
 
     def test_atomic_failure_preserves_last_valid_file(self):
         self.store.save(self.world, self.timeline("one"))

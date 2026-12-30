@@ -40,6 +40,12 @@ const lw029Assert = process.env.HORDE_LW029_ASSERT === '1';
 const lw029Input = process.env.HORDE_LW029_INPUT
     || 'Ich nehme eine der Tassen vom Holztisch und stelle sie auf die Anrichte neben die Gießkanne.';
 const localModelBase = process.env.HORDE_LW029_OLLAMA_BASE || 'http://127.0.0.1:11434';
+const bugfix001007 = process.env.HORDE_BUGFIX_001_007 === '1';
+const bugfix008 = process.env.HORDE_BUGFIX_008 === '1';
+const bugfix008Context = process.env.HORDE_BUGFIX_008_CONTEXT === '1';
+const bugfix009 = process.env.HORDE_BUGFIX_009 === '1';
+const bugfixWorld = bugfix001007 ? JSON.parse(fs.readFileSync(
+    process.env.HORDE_BUGFIX_WORLD_PATH, 'utf8')).world : null;
 
 const intents = {
     keyGateSpeech: { protocol: 'resolved_intent_v1', steps: [
@@ -177,7 +183,7 @@ const snippets = [
         await page.goto('https://resolved-intent.test/');
         await page.waitForFunction(() => typeof companionAgencyTimer !== 'undefined'
             && !!companionAgencyTimer);
-        const result = await page.evaluate(async ({ bound, intents, liveModel, skipLifecycle, outputLanguage, dialogueOnly, lw09Scene, keyOnly, jointOnly, forcedOnly, forcedNoEffect, forcedOther, forcedSuccessInput, multiNpcOnly, jointVariant, doorToggleOnly, doorMatrixOnly, accessRuleOnly, generalized, contextualChain, semanticRepair, semanticCupOnly, semanticDirect, legacyResolveFirst, lw029, lw029World, lw029Registered, lw029Input }) => {
+        const result = await page.evaluate(async ({ bound, intents, liveModel, skipLifecycle, outputLanguage, dialogueOnly, lw09Scene, keyOnly, jointOnly, forcedOnly, forcedNoEffect, forcedOther, forcedSuccessInput, multiNpcOnly, jointVariant, doorToggleOnly, doorMatrixOnly, accessRuleOnly, generalized, contextualChain, semanticRepair, semanticCupOnly, semanticDirect, legacyResolveFirst, lw029, lw029World, lw029Registered, lw029Input, bugfix001007, bugfixWorld, bugfix008, bugfix008Context, bugfix009 }) => {
             clearInterval(companionAgencyTimer);
             clearInterval(companionAlwaysOnTimer);
             localStorage.setItem('horde_world_debug_enabled_v1', 'true');
@@ -232,6 +238,57 @@ const snippets = [
                     { id: 'watering_can', name: 'Gießkanne', type: 'item',
                         locationId: 'loc_kueche' });
             }
+            if (bugfix001007) {
+                world = safeJsonClone(bugfixWorld);
+                world.id = 'resolved_intent_fixture';
+                world.model = liveModel;
+                world.outputLanguage = 'de';
+                world.worldAgent = { enabled: false };
+                world.kernel = { ...(world.kernel || {}), enabled: true,
+                    sceneDrafts: true, serverBindings: true,
+                    sceneDraftProtocol: 'scene_draft_v3', resolveFirst: true };
+                const room = world.locations.find(place => place.id === 'loc_antechamber');
+                room.items = [];
+                world.entities = world.entities.filter(entity =>
+                    entity.id !== 'scene_loc_antechamber_wooden_table_with_handcuffs');
+                world.entities.find(entity => entity.id === 'ent_1791692661141').aliases = ['Schlüssel'];
+                world.entities.push({ id: 'obj_antechamber_table', name: 'Holztisch',
+                    aliases: ['Tisch'], type: 'interactable', startLocation: room.id },
+                { id: 'item_antechamber_handcuffs', name: 'Handschellen',
+                    aliases: ['Handfesseln'], type: 'item', startLocation: room.id,
+                    properties: { anchorId: 'obj_antechamber_table', spatialRelation: 'on' } });
+            }
+            if (bugfix008 || bugfix008Context) {
+                world.entities.find(entity => entity.id === 'mara').name = 'NPC';
+                world.entities.find(entity => entity.id === 'mara').aliases = ['Gegenüber', 'Händler', 'Handwerker'];
+                world.entities.find(entity => entity.id === 'mara').description =
+                    'Die Frau trägt eine blaue Jacke und hat eine ruhige Miene.';
+                world.entities.push({ id: 'table', name: 'Tisch', type: 'object',
+                    startLocation: 'foyer', description: 'Ein schwerer Holztisch.' },
+                { id: 'window', name: 'Fenster', type: 'object',
+                    startLocation: 'foyer', description: 'Ein Fenster zum Hof.' },
+                { id: 'wagon', name: 'Wagen', type: 'object',
+                    startLocation: 'foyer', description: 'Ein Wagen mit einem beschädigten Rad.' },
+                { id: 'door', name: 'geschlossene Tür', type: 'object', startLocation: 'foyer' });
+                world.locations[0].description = 'Ein heller Raum mit einem Tisch, einem Fenster und einer geschlossenen Tür.';
+                world.locations[0].exits = [{ targetLocationId: 'archive', doorId: 'door', lockState: 'closed' }];
+                world.kernel = { ...world.kernel, enabled: true, sceneDrafts: true,
+                    serverBindings: true, sceneDraftProtocol: 'scene_draft_v3', resolveFirst: true };
+            }
+            if (bugfix009) {
+                world.startLocationId = 'loc_antechamber';
+                world.locations = [{ id: 'loc_antechamber', name: 'The Antechamber',
+                    description: 'Linda is beside a wooden table with handcuffs in this room.', exits: [] }];
+                world.entities = [{ id: 'ent_linda', name: 'Linda', type: 'npc',
+                    startLocation: 'loc_antechamber',
+                    persona: 'An independent person who can decide how to respond to attempts at contact.' },
+                { id: 'scene_table', name: 'Wooden table with handcuffs',
+                    type: 'item', startLocation: 'loc_antechamber',
+                    description: 'A wooden table with handcuffs on it.' }];
+                world.worldAgent = { enabled: false };
+                world.kernel = { ...world.kernel, enabled: true, sceneDrafts: true,
+                    serverBindings: true, sceneDraftProtocol: 'scene_draft_v3', resolveFirst: true };
+            }
             if (liveModel) world.model = liveModel;
             if (lw09Scene) {
                 world.locations.push({ id: 'cell', name: 'Prison Cell',
@@ -250,7 +307,8 @@ const snippets = [
             state.activeWorldId = world.id;
             let session = prepareCurrentWorldSession();
             session.setupComplete = true;
-            session.playerLocation = lw029 ? 'loc_kueche' : (lw09Scene || 'foyer');
+            session.playerLocation = bugfix001007 || bugfix009 ? 'loc_antechamber'
+                : lw029 ? 'loc_kueche' : (lw09Scene || 'foyer');
             session.entityStates ||= {};
             if (lw029) {
                 session.entityStates.player = { location: 'loc_kueche' };
@@ -262,7 +320,21 @@ const snippets = [
                     watering_can: { location: 'loc_kueche', anchorId: 'sideboard',
                         spatialRelation: 'on' }
                 });
-            } else session.entityStates.mara = { location: lw09Scene || 'foyer' };
+            } else if (bugfix001007) {
+                session.sceneItemSeeds = { loc_antechamber: true };
+                session.entityStates.obj_antechamber_table = { location: 'loc_antechamber' };
+                session.entityStates.item_antechamber_handcuffs = {
+                    location: 'loc_antechamber', quantity: 1,
+                    anchorId: 'obj_antechamber_table', spatialRelation: 'on' };
+                session.entityStates.ent_1791692661141 = { location: 'loc_antechamber', quantity: 1 };
+            } else if (!bugfix009) session.entityStates.mara = { location: lw09Scene || 'foyer',
+                ...((bugfix008 || bugfix008Context) ? { outfit: 'blaue Jacke', currentActivity: 'liest ein Buch' } : {}) };
+            if (bugfix008 || bugfix008Context) Object.assign(session.entityStates, {
+                table: { location: 'foyer' }, window: { location: 'foyer' },
+                wagon: { location: 'foyer' }, door: { location: 'foyer', interactableState: 'closed' } });
+            if (bugfix009) Object.assign(session.entityStates, {
+                ent_linda: { location: 'loc_antechamber' },
+                scene_table: { location: 'loc_antechamber' } });
             session.playerStats = { coins: 5 };
             const setLocation = id => {
                 session.playerLocation = id;
@@ -443,6 +515,7 @@ const snippets = [
                     coins: session.playerStats?.coins,
                     fareLedger: safeJsonClone(session.resourceCostLedger || []),
                     receipt: safeJsonClone(session.worldTurnReceipts?.at(-1)?.receipt || null),
+                    audit: safeJsonClone(session.worldTurnReceipts?.at(-1)?.audit || null),
                     callAudit: safeJsonClone(msg?.callAudit || {}),
                     debug: liveModel && semanticCupOnly ? null
                         : worldDebugEntries(world, session)[0],
@@ -459,6 +532,168 @@ const snippets = [
                             content: body.resolvedIntentResponse?.choices?.[0]?.message?.content,
                             reasoning: body.resolvedIntentResponse?.choices?.[0]?.message?.reasoning })) };
             };
+            if (bugfix001007) {
+                const inputs = ['Du gehst zum Tisch.', 'Du nimmst die Handschellen.',
+                    'Du nimmst den Schlüssel und die Handschellen.',
+                    'Du gehst zum Tisch und nimmst die Handschellen.'];
+                const results = [];
+                const recorded = [
+                    { protocol: 'resolved_intent_v1', steps: [{ source_quote: inputs[0],
+                        kind: 'travel', destination_id: 'obj_antechamber_table' }] },
+                    { protocol: 'resolved_intent_v1', steps: [{ source_quote: inputs[1],
+                        kind: 'transfer', operation: 'take', item_id: 'item_antechamber_handcuffs' }] },
+                    { protocol: 'resolved_intent_v1', steps: [{ source_quote: 'Du nimmst den Schlüssel',
+                        kind: 'transfer', operation: 'take', item_id: 'ent_1791692661141' }] },
+                    { protocol: 'resolved_intent_v1', steps: [
+                        { source_quote: 'Du gehst zum Tisch', kind: 'travel',
+                            destination_id: 'obj_antechamber_table' },
+                        { source_quote: 'und nimmst die Handschellen.', kind: 'transfer',
+                            operation: 'take', item_id: 'item_antechamber_handcuffs' }] }
+                ];
+                for (const [index, input] of inputs.entries()) {
+                    session.inventory = [];
+                    session.playerLocation = 'loc_antechamber';
+                    session.entityStates.ent_1791692661141 = {
+                        location: 'loc_antechamber', quantity: 1 };
+                    session.entityStates.item_antechamber_handcuffs = {
+                        location: 'loc_antechamber', quantity: 1,
+                        anchorId: 'obj_antechamber_table', spatialRelation: 'on' };
+                    const turn = await doTurn(`bugfix_${index + 1}`, input,
+                        liveModel ? null : recorded[index]);
+                    results.push(turn);
+                }
+                await saveWorldsState({ worldId: world.id });
+                const saved = (await HordeDB.get(`worldInstance:${world.id}`))
+                    ?.sessions?.find(item => item.id === session.id);
+                return { bugfix001007: true, results, persisted: {
+                    id: saved?.id, inventory: saved?.inventory,
+                    location: saved?.playerLocation,
+                    version: saved?.worldStateVersion },
+                    sessionId: session.id };
+            }
+            if (bugfix008 || bugfix008Context) {
+                const originalInputs = ['Ich betrachte den NPC.', 'Beschreibe, wie der NPC aussieht.',
+                    'Ich beobachte, was der NPC gerade macht.', 'Ich betrachte den Tisch.',
+                    'Ich sehe mich im Raum um.',
+                    'Hallo! Ich schaue mir mein Gegenüber genauer an.',
+                    'Ich betrachte den Tisch und anschließend das Fenster.',
+                    'Ich versuche, durch die geschlossene Tür zu sehen.'];
+                const originalRecorded = [
+                    [{ source_quote: originalInputs[0], kind: 'observation', target_id: 'mara' }],
+                    [{ source_quote: originalInputs[1], kind: 'observation', target_id: 'mara' }],
+                    [{ source_quote: originalInputs[2], kind: 'observation', target_id: 'mara' }],
+                    [{ source_quote: originalInputs[3], kind: 'observation', target_id: 'table' }],
+                    [{ source_quote: originalInputs[4], kind: 'observation' }],
+                    [{ source_quote: 'Hallo!', kind: 'speech', target_ids: ['mara'], utterance: 'Hallo!' },
+                        { source_quote: ' Ich schaue mir mein Gegenüber genauer an.',
+                            kind: 'observation', target_id: 'mara' }],
+                    [{ source_quote: 'Ich betrachte den Tisch', kind: 'observation', target_id: 'table' },
+                        { source_quote: ' und anschließend das Fenster.', kind: 'observation', target_id: 'window' }],
+                    [{ source_quote: originalInputs[7], kind: 'observation', target_id: 'door' }]
+                ];
+                const contextInputs = [
+                    'Er schaut sie an und beschreibt, wie sie aussieht.',
+                    'Ich betrachte den Händler und seine Kleidung.',
+                    'Ich sehe ihn an und möchte wissen, was er trägt.',
+                    'Er schaut sie an und beschriebt wie sie aussieht und was sie an hat.',
+                    'Ich betrachte den Wagen und beschreibe seinen Zustand.',
+                    'Ich sehe mich um und beschreibe den Raum.',
+                    'Ich beobachte den Handwerker und schaue, was er gerade macht.',
+                    'Ich betrachte die Tür und das Fenster.'
+                ];
+                const contextRecorded = [
+                    [{ source_quote: 'Er schaut sie an', kind: 'observation', actor_id: 'mara', target_id: 'mara' },
+                        { source_quote: ' und beschreibt, wie sie aussieht.', kind: 'context' }],
+                    [{ source_quote: contextInputs[1], kind: 'observation', target_id: 'mara' }],
+                    [{ source_quote: 'Ich sehe ihn an', kind: 'observation', target_id: 'mara' },
+                        { source_quote: ' und möchte wissen, was er trägt.', kind: 'context' }],
+                    [{ source_quote: 'Er schaut sie an', kind: 'observation', actor_id: 'mara', target_id: 'mara' },
+                        { source_quote: ' und beschriebt wie sie aussieht', kind: 'context' },
+                        { source_quote: ' und was sie an hat.', kind: 'context' }],
+                    [{ source_quote: 'Ich betrachte den Wagen', kind: 'observation', target_id: 'wagon' },
+                        { source_quote: ' und beschreibe seinen Zustand.', kind: 'context' }],
+                    [{ source_quote: 'Ich sehe mich um', kind: 'observation' },
+                        { source_quote: ' und beschreibe den Raum.', kind: 'context' }],
+                    [{ source_quote: 'Ich beobachte den Handwerker', kind: 'observation', target_id: 'mara' },
+                        { source_quote: ' und schaue, was er gerade macht.', kind: 'context' }],
+                    [{ source_quote: 'Ich betrachte die Tür', kind: 'observation', target_id: 'door' },
+                        { source_quote: ' und das Fenster.', kind: 'context' }]
+                ];
+                const inputs = bugfix008Context ? contextInputs : originalInputs;
+                const recorded = bugfix008Context ? contextRecorded : originalRecorded;
+                const results = [];
+                for (const [index, input] of inputs.entries()) results.push(await doTurn(
+                    `bugfix008_${bugfix008Context ? 'context_' : ''}${index + 1}`, input,
+                    liveModel ? null : { protocol: 'resolved_intent_v1', steps: recorded[index] }));
+                await saveWorldsState({ worldId: world.id });
+                const saved = (await HordeDB.get(`worldInstance:${world.id}`))
+                    ?.sessions?.find(item => item.id === session.id);
+                return { bugfix008: true, bugfix008Context, results, persisted: {
+                    id: saved?.id, location: saved?.playerLocation,
+                    version: saved?.worldStateVersion }, sessionId: session.id };
+            }
+            if (bugfix009) {
+                const inputs = [
+                    'Du packt sie an den Haaren drückst ihr Gesicht gewaltsam auf den Tisch dann reist du ihren BH herrunter',
+                    'Du packt sie an den Haaren drückst sie gewaltsam auf den Tisch dann reist du ihren BH herrunter',
+                    'Du packt Linda an den Haaren drückst sie gewaltsam auf den Tisch',
+                    'Du packst Linda und drückst sie gewaltsam auf den Tisch'
+                ];
+                const recorded = [
+                    [{ source_quote: 'Du packt sie an den Haaren', kind: 'interaction',
+                        operation: 'approach', target_id: 'ent_linda' },
+                    { source_quote: ' drückst ihr Gesicht gewaltsam auf den Tisch', kind: 'interaction',
+                        operation: 'approach', target_id: 'scene_table' },
+                    { source_quote: ' dann reist du ihren BH herrunter', kind: 'interaction',
+                        operation: 'approach', target_id: 'ent_linda' }],
+                    [{ source_quote: 'Du packt sie an den Haaren', kind: 'interaction',
+                        operation: 'approach', target_id: 'ent_linda' },
+                    { source_quote: ' drückst sie gewaltsam auf den Tisch', kind: 'interaction',
+                        operation: 'approach', target_id: 'ent_linda' },
+                    { source_quote: ' dann reist du ihren BH herrunter', kind: 'interaction',
+                        operation: 'approach', target_id: 'ent_linda' }],
+                    [{ source_quote: 'Du packt Linda an den Haaren', kind: 'interaction',
+                        operation: 'approach', target_id: 'ent_linda' },
+                    { source_quote: ' drückst sie gewaltsam auf den Tisch', kind: 'interaction',
+                        operation: 'approach', target_id: 'ent_linda',
+                        depends_on: [{ step_index: 0, outcome: 'succeeded' }] }],
+                    [{ source_quote: inputs[3], kind: 'other' }]
+                ];
+                const results = [];
+                for (const [index, input] of inputs.entries()) {
+                    const sceneSteps = index === 3 ? [
+                        { source_quote: 'Du packst Linda' },
+                        { source_quote: ' und drückst sie gewaltsam auf den Tisch' }
+                    ] : recorded[index];
+                    if (!liveModel && index > 0) contextualQueue.push({
+                        source_quote: sceneSteps[1].source_quote,
+                        name: 'Wooden table with handcuffs',
+                        concept_key: 'wooden_table_with_handcuffs',
+                        classification: 'existing', kind: 'item', existing_id: 'scene_table',
+                        place_fit: 'strong', technology_level: 0,
+                        supernatural: false, special: false, operation: 'observe',
+                        desired_state: '', evidence_id: '', evidence_quote: '',
+                        evidence_relation: 'none', evidence_term: '', rule_id: '', response: '' });
+                    if (!liveModel) window.__sceneDraftProposal = { protocol: 'scene_draft_v3',
+                        actions: sceneSteps.map((step, stepIndex) => ({
+                            request: step.source_quote, kind: 'physical', status: 'attempted',
+                            ...(step.depends_on ? { depends_on: step.depends_on.map(dependency => ({
+                                action_index: dependency.step_index, outcome: dependency.outcome })) } : {}),
+                            response: [{ text: index === 3 ? 'Linda entzieht sich dem Zugriff.' : [
+                                'Linda entzieht sich dem Zugriff.',
+                                'Die Bewegung zum Tisch kommt nicht zustande.',
+                                'An ihrer Kleidung ändert sich nichts.'
+                            ][stepIndex] }], effects: [] })) };
+                    results.push(await doTurn(`bugfix009_${index + 1}`, input,
+                        liveModel ? null : { protocol: 'resolved_intent_v1', steps: recorded[index] }));
+                }
+                await saveWorldsState({ worldId: world.id });
+                const saved = (await HordeDB.get(`worldInstance:${world.id}`))
+                    ?.sessions?.find(item => item.id === session.id);
+                return { bugfix009: true, results, persisted: {
+                    id: saved?.id, location: saved?.playerLocation,
+                    version: saved?.worldStateVersion }, sessionId: session.id };
+            }
             if (multiNpcOnly) {
                 const request = 'Mara and Jonas, please come with me.';
                 const input = `${request} I open the iron gate and we enter the archive.`;
@@ -1366,7 +1601,192 @@ const snippets = [
                 pageErrors: [] };
         }, { bound, intents, liveModel, skipLifecycle, outputLanguage, dialogueOnly, keyOnly, jointOnly, forcedOnly, forcedNoEffect, forcedOther, forcedSuccessInput, multiNpcOnly, jointVariant, doorToggleOnly, doorMatrixOnly, accessRuleOnly,
             generalized, contextualChain, semanticRepair, semanticCupOnly, semanticDirect,
-            legacyResolveFirst, lw029, lw029World, lw029Registered, lw029Input, lw09Scene });
+            legacyResolveFirst, lw029, lw029World, lw029Registered, lw029Input, lw09Scene,
+            bugfix001007, bugfixWorld, bugfix008, bugfix008Context, bugfix009 });
+        if (bugfix008 || bugfix008Context || bugfix009) {
+            assert.deepEqual(errors, []);
+            const expectedVersion = result.persisted.version;
+            await page.reload();
+            await page.waitForFunction(version => state.worlds?.some(world =>
+                world.id === 'resolved_intent_fixture')
+                && getCurrentWorldSession()?.worldStateVersion === version, expectedVersion);
+            result.reload = await page.evaluate(async () => {
+                const world = state.worlds.find(item => item.id === 'resolved_intent_fixture');
+                const session = getCurrentWorldSession();
+                const before = { version: session.worldStateVersion,
+                    location: session.playerLocation,
+                    receiptCount: session.worldTurnReceipts?.length || 0,
+                    lastActionResults: safeJsonClone(session.worldTurnReceipts?.at(-1)?.receipt?.action_results || []) };
+                const lastUser = session.history.findLast(item => item.role === 'user');
+                let rollback;
+                let rollbackError = '';
+                try { rollback = rollbackWorldTimeline(world, session, lastUser.id, 'delete'); }
+                catch (error) { rollbackError = String(error?.message || error); }
+                await saveWorldsState({ worldId: world.id });
+                const saved = (await HordeDB.get(`worldInstance:${world.id}`))
+                    ?.sessions?.find(item => item.id === session.id);
+                return { before, after: { version: session.worldStateVersion,
+                    location: session.playerLocation,
+                    receiptCount: session.worldTurnReceipts?.length || 0 }, audit: rollback?.audit,
+                    rollbackError,
+                    savedVersion: saved?.worldStateVersion,
+                    savedReceiptCount: saved?.worldTurnReceipts?.length || 0 };
+            });
+            fs.writeFileSync(path.join(outputRoot,
+                bugfix009 ? `gameplay-bugfix-009-${liveModel ? 'live' : 'fixture'}.json`
+                    : `gameplay-bugfix-008${bugfix008Context ? '-context' : ''}-${liveModel ? 'live' : 'fixture'}.json`),
+            JSON.stringify(result, null, 2));
+            console.log(JSON.stringify(result.results.map(turn => ({ name: turn.name,
+                error: turn.error, status: turn.status, text: turn.text,
+                versionDelta: turn.versionDelta, actionResults: turn.receipt?.action_results,
+                intent: turn.callAudit?.resolvedIntentRaw,
+                binding: turn.callAudit?.bindingTransport,
+                fallback: turn.callAudit?.safeWorldFallback })), null, 2));
+            assert.ok(result.results.every(turn => !turn.error), 'all browser turns complete');
+            if (bugfix009) {
+                assert.equal(result.results.length, 4);
+                assert.deepEqual(result.results.map(turn => turn.receipt?.action_results?.length),
+                    [3, 3, 2, 2]);
+                assert.ok(result.results.every(turn => turn.versionDelta === 1
+                    && turn.callAudit?.resolvedIntentValidation?.accepted
+                    && turn.debug?.commitStatus === 'committed'
+                    && !/Du erreichst|keine unterstützte Weltoperation/u.test(turn.text)));
+                assert.ok(result.results.every(turn => (turn.debug?.intent?.steps || [])
+                    .every(step => step.kind === 'interaction' && step.operation === 'interact')));
+                assert.ok(result.results.every(turn => (turn.debug?.intent?.steps || [])
+                    .every(step => step.target_id === 'ent_linda')));
+                assert.ok(result.results.every(turn => turn.debug?.intent?.steps?.some(step =>
+                    step.target_ids?.includes('scene_table'))));
+                if (!liveModel) {
+                    assert.ok(result.results.every(turn => !(turn.receipt?.confirmed_effects || []).length
+                        && !(turn.receipt?.events || []).some(event => event.status === 'completed')));
+                    assert.deepEqual(result.results[2].receipt.action_results.map(action =>
+                        action.outcome), ['failed', 'skipped']);
+                    assert.equal(result.results[2].text, 'Linda entzieht sich dem Zugriff.');
+                    assert.equal(result.results[3].text, 'Linda entzieht sich dem Zugriff.');
+                    assert.equal(result.results[3].callAudit.narrationDeduped, 1);
+                }
+                assert.ok(result.results.every(turn => turn.callAudit?.resolvedIntentRepair?.attempts
+                    === (turn.callAudit?.resolvedIntentRepairHistory?.length || 0)
+                    || !turn.callAudit?.resolvedIntentRepair));
+                assert.equal(result.reload.audit.consistency, 'restored');
+                assert.equal(result.reload.before.version, 4);
+                assert.equal(result.reload.after.version, 3);
+                assert.equal(result.reload.savedVersion, 3);
+                console.log('PASS Bugfix 009 browser assertions; closing context');
+                await page.close();
+                await context.close();
+                return;
+            }
+            assert.equal(result.results.length, 8);
+            if (bugfix008Context) {
+                assert.deepEqual(result.results.map(turn => turn.receipt?.action_results?.length),
+                    [1, 1, 1, 1, 1, 1, 1, 2]);
+                assert.ok(result.results.every(turn => turn.versionDelta === 1
+                    && turn.receipt?.confirmed_effects?.length === 0
+                    && turn.receipt?.entity_updates?.length === 0
+                    && Object.keys(turn.receipt?.state_updates || {}).length === 0));
+                assert.ok(result.results.every(turn => turn.callAudit?.resolvedIntentValidation?.accepted
+                    && turn.audit?.informational === turn.receipt?.action_results?.length
+                    && turn.debug?.commitStatus === 'committed'
+                    && turn.directorDebugText.includes('action_results')));
+                assert.deepEqual(result.results.map(turn => (turn.debug?.intent?.steps || [])
+                    .filter(step => step.kind === 'observation')
+                    .map(step => step.target_id || step.target_ids?.[0] || '(room)')),
+                [['mara'], ['mara'], ['mara'], ['mara'], ['wagon'], ['(room)'],
+                    ['mara'], ['door', 'window']]);
+                assert.ok(result.results.every(turn => !/bleibt offen|keine sichtbare Veränderung/u.test(turn.text)));
+                assert.match(result.results[3].text, /Jacke/u);
+                assert.match(result.results[4].text, /beschädigten Rad/u);
+                assert.match(result.results[5].text, /Raum/u);
+                assert.match(result.results[7].text, /Fenster/u);
+                assert.equal(result.reload.audit.consistency, 'restored');
+                assert.equal(result.reload.before.version, 8);
+                assert.equal(result.reload.after.version, 7);
+                assert.equal(result.reload.savedVersion, 7);
+                assert.equal(result.reload.savedReceiptCount, 7);
+                console.log('PASS Bugfix 008 context browser assertions; closing context');
+                await page.close();
+                await context.close();
+                return;
+            }
+            assert.deepEqual(result.results.map(turn => turn.receipt?.action_results?.length),
+                [1, 1, 1, 1, 1, 2, 2, 1]);
+            assert.ok(result.results.every(turn => turn.versionDelta === 1
+                && turn.receipt?.confirmed_effects?.length === 0
+                && turn.receipt?.entity_updates?.length === 0
+                && Object.keys(turn.receipt?.state_updates || {}).length === 0));
+            assert.ok(result.results.every(turn => !/Daraus ergibt sich hier keine sichtbare Veränderung|Nothing visibly changes here/u.test(turn.text)));
+            assert.match(result.results[0].text, /Jacke/u);
+            assert.match(result.results[2].text, /liest ein Buch/u);
+            assert.match(result.results[3].text, /Holztisch/u);
+            assert.match(result.results[4].text, /Raum/u);
+            assert.match(result.results[5].text, /Jacke/u);
+            assert.match(result.results[6].text, /Tisch[\s\S]*Fenster/u);
+            assert.match(result.results[7].text, /geschlossen/u);
+            assert.deepEqual(result.results.map(turn => turn.callAudit?.resolvedIntentRaw?.map(step => step.kind)),
+                [['observation'], ['observation'], ['observation'], ['observation'],
+                    ['observation'], ['speech', 'observation'], ['observation', 'observation'], ['observation']]);
+            assert.deepEqual(result.results.map(turn => (turn.debug?.intent?.steps || [])
+                .filter(step => step.kind === 'observation')
+                .map(step => step.target_id || step.target_ids?.[0] || '(room)')),
+            [['mara'], ['mara'], ['mara'], ['table'], ['(room)'], ['mara'],
+                ['table', 'window'], ['door']]);
+            assert.ok(result.results.every(turn => turn.debug?.commitStatus === 'committed'
+                && turn.directorDebugText.includes('action_results')));
+            assert.equal(result.reload.audit.consistency, 'restored');
+            assert.equal(result.reload.before.version, 8);
+            assert.equal(result.reload.after.version, 7);
+            assert.equal(result.reload.before.receiptCount, 8);
+            assert.equal(result.reload.before.lastActionResults.length, 1);
+            assert.equal(result.reload.after.receiptCount, 7);
+            assert.equal(result.reload.savedVersion, result.reload.after.version);
+            assert.equal(result.reload.savedReceiptCount, 7);
+            console.log('PASS Bugfix 008 browser assertions; closing context');
+            await page.close();
+            await context.close();
+            console.log('PASS Bugfix 008 browser context closed');
+            return;
+        }
+        if (bugfix001007) {
+            assert.deepEqual(errors, []);
+            assert.ok(result.results.every(turn => !turn.error
+                && turn.status?.every(status => status === 'succeeded')),
+            JSON.stringify(result.results.map(turn => ({ name: turn.name,
+                error: turn.error, status: turn.status }))));
+            assert.equal(result.persisted.version, 4);
+            await page.reload();
+            await page.waitForFunction(() => state.worlds?.some(world =>
+                world.id === 'resolved_intent_fixture') && getCurrentWorldSession()?.worldStateVersion === 4);
+            result.reload = await page.evaluate(async () => {
+                const world = state.worlds.find(item => item.id === 'resolved_intent_fixture');
+                const session = getCurrentWorldSession();
+                const before = { version: session.worldStateVersion,
+                    inventory: safeJsonClone(session.inventory),
+                    location: session.playerLocation };
+                const lastUser = session.history.findLast(item => item.role === 'user');
+                const rollback = rollbackWorldTimeline(world, session, lastUser.id, 'delete');
+                await saveWorldsState({ worldId: world.id });
+                const saved = (await HordeDB.get(`worldInstance:${world.id}`))
+                    ?.sessions?.find(item => item.id === session.id);
+                return { before, after: { version: session.worldStateVersion,
+                    inventory: safeJsonClone(session.inventory),
+                    location: session.playerLocation },
+                    audit: rollback.audit, savedVersion: saved?.worldStateVersion };
+            });
+            assert.equal(result.reload.after.version, 3);
+            assert.equal(result.reload.savedVersion, 3);
+            assert.equal(result.reload.audit.consistency, 'restored');
+            const file = path.join(outputRoot, `gameplay-bugfix-001-007-${liveModel ? 'live' : 'fixture'}.json`);
+            fs.writeFileSync(file, JSON.stringify(result, null, 2));
+            console.log(JSON.stringify(result.results.map(turn => ({ name: turn.name,
+                error: turn.error, status: turn.status, inventory: turn.inventory,
+                text: turn.text, versionDelta: turn.versionDelta,
+                narration: turn.callAudit?.resolvedIntentNarration,
+                binding: turn.callAudit?.bindingTransport })), null, 2));
+            await context.close();
+            return;
+        }
         if (multiNpcOnly) {
             assert.equal(result.multiNpcOnly.turn.error, '');
             assert.equal(result.multiNpcOnly.player, 'archive');
@@ -1924,5 +2344,14 @@ const snippets = [
         }
         console.log(`PASS ResolvedIntent browser integration (${bound ? 'server-bound' : 'local-bind'}${liveModel ? `, ${liveModel}` : ''}): eight compound action scenarios plus lifecycle and persistence`);
         await context.close();
-    } finally { await browser.close(); }
-})().catch(error => { console.error(error); process.exitCode = 1; });
+    } finally {
+        const closing = browser.close().then(() => true, () => false);
+        const closed = await Promise.race([closing,
+            new Promise(resolve => setTimeout(() => resolve(false), 5000))]);
+        if (!closed) {
+            browser.process?.()?.kill();
+            console.log('Browser process stopped after close timeout');
+        }
+    }
+})().catch(error => { console.error(error); process.exitCode = 1; })
+    .then(() => process.exit(process.exitCode || 0));

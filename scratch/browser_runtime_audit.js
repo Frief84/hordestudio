@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const { browserOptions } = require('./browser_runtime');
 assert.deepEqual(browserOptions({}, 'linux', () => true), { headless: true });
-assert.deepEqual(browserOptions({}, 'win32', () => true), { headless: true });
+assert.deepEqual(browserOptions({}, 'win32', () => true), { headless: true, executablePath: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe' });
 assert.deepEqual(browserOptions({}, 'darwin', () => false), { headless: true });
 assert.equal(browserOptions({}, 'darwin', () => true).executablePath, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome');
 assert.equal(browserOptions({ HORDE_BROWSER_EXECUTABLE: '/fixture/browser' }, 'linux').executablePath, '/fixture/browser');

@@ -7,8 +7,11 @@ const editor = require('../assets/worlds/map-editor.js');
 const { buildContext, functionSource, app } = require('./app_source.js');
 const ctx = buildContext(vm, ['ensureWorldDoorIds', 'worldExitRequirement', 'validateWorldData', 'normalizeAuthoredWorld'], {
     HordeMapEditor: editor, state: { worlds: [] }, console,
+    isPlainObject: value => !!value && typeof value === 'object' && !Array.isArray(value),
     HordeWorldLore: require('../assets/worlds/world-lore.js')
 });
+ctx.requirePlainObject = (value, label) =>
+    require('../infrastructure/transfer/shape-validation.js').requirePlainObject(value, label, ctx.isPlainObject);
 const world = { id: 'map_test', name: 'Map audit', entities: [{ id: 'key', type: 'item', name: 'Brass key' }], lorebook: [], locations: [
     { id: 'a', name: 'Room A', mapType: 'room', parentLocationId: 'building', mapFloor: '2', exits: [{ targetLocationId: 'b', text: 'to Room B', travelTime: 7, cost: '2 coins', requiredItem: 'Old key', allowCheckUnlock: true }] },
     { id: 'b', name: 'Room B', mapType: 'room', exits: [{ targetLocationId: 'a', text: 'to Room A', travelTime: 7, cost: '2 coins', requiredItem: 'Old key' }, { targetLocationId: 'c', text: 'to Room C', isOneWay: true, travelTime: 3 }] },

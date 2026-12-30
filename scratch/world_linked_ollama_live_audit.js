@@ -41,6 +41,10 @@ const cases = [
     ,['TAKE_MOVE_SPEECH', 'I take the bronze key from the table, enter the Round Room, and say "Ready."']
     ,['MULTILEG', 'I travel through the Round Room to the Garden.']
     ,['MULTILEG_EXACT', 'I go to the Garden.']
+    ,['DOOR_OPEN_EN', 'You open the door to the Round Room.']
+    ,['DOOR_OPEN_DE', 'Du öffnest die Tür zum Round Room.']
+    ,['DOOR_CLOSE_EN', 'You close the door to the Round Room.']
+    ,['DOOR_CLOSE_DE', 'Du schließt die Tür zum Round Room.']
 ];
 if (process.env.HORDE_LIVE_GARDEN_RECALL) cases.push(['P43G_GARDEN',
     'Linda, what happened in the garden with Cass?']);
@@ -48,6 +52,17 @@ if (process.env.HORDE_LIVE_SEQUENCE) cases.push(['P43G_SEQUENCE',
     JSON.parse(process.env.HORDE_LIVE_SEQUENCE)]);
 const output = [];
 (async () => {
+    // Pre-warm Ollama once so the in-page prepareLocalModel probe is a no-op
+    // (model listed in /api/ps) instead of waiting on a multi-minute cold load.
+    try {
+        const warm = await fetch('http://127.0.0.1:11434/api/chat', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ model, messages: [], stream: false }),
+            signal: AbortSignal.timeout(600000)
+        });
+        const warmBody = await warm.text();
+        console.log(`warm-up ${model}: ${warm.status} ${warmBody.slice(0, 200)}`);
+    } catch (error) { console.log(`warm-up ${model} failed: ${error}`); }
     const browser = await chromium.launch(launchOptions);
     try {
         for (const [id, input] of cases.filter(([id]) =>
@@ -125,6 +140,27 @@ const output = [];
                             headers: { 'access-control-allow-origin': '*' }, body: responseText });
                     } catch (error) {
                         calls.push({ durationMs: Date.now() - started, error: String(error) });
+                        return route.fulfill({ status: 502, body: String(error),
+                            headers: { 'access-control-allow-origin': '*' } });
+                    }
+                }
+                if (url.hostname === '127.0.0.1' && url.port === '11434') {
+                    // Native Ollama endpoints (model-load probe /api/ps, warm-up
+                    // /api/chat) that the app uses before the chat request.
+                    console.log(`${id}: ollama endpoint ${request.method()} ${url.pathname}`);
+                    try {
+                        const response = await fetch(`http://127.0.0.1:11434${url.pathname}`, {
+                            method: request.method(),
+                            headers: { 'Content-Type': 'application/json' },
+                            body: request.method() === 'GET' || request.method() === 'HEAD'
+                                ? undefined : request.postData(),
+                            signal: AbortSignal.timeout(Number(process.env.HORDE_LIVE_REQUEST_TIMEOUT_MS) || 300000)
+                        });
+                        const responseText = await response.text();
+                        return route.fulfill({ status: response.status,
+                            contentType: response.headers.get('content-type') || 'application/json',
+                            headers: { 'access-control-allow-origin': '*' }, body: responseText });
+                    } catch (error) {
                         return route.fulfill({ status: 502, body: String(error),
                             headers: { 'access-control-allow-origin': '*' } });
                     }
@@ -272,6 +308,10 @@ const output = [];
                         sess.placeDiscoveries.linda = ['round'];
                     }
                     if (id === 'F14') sess.playerLocation = 'round';
+                    if (id === 'DOOR_OPEN_EN' || id === 'DOOR_OPEN_DE') {
+                        sess.unlockedExits ||= {};
+                        sess.unlockedExits.door = 'closed';
+                    }
                     let background = null;
                     if (id === 'P43G_GARDEN') {
                         sess.playerLocation = 'foyer';
@@ -315,7 +355,7 @@ const output = [];
                                 .map(([key, value]) => [key, structuredClone(value.observations || [])])) });
                     }
                     const active = getCurrentWorldSession();
-                    const saved = (await HordeDB.get(`worldInstance:${world.id}`))?.sessions
+                    const firstSaved = (await HordeDB.get(`worldInstance:${world.id}`))?.sessions
                         ?.find(item => item.id === active.id);
                     let lifecycleResult = null;
                     if (lifecycle && !Array.isArray(input) && active.worldTurnReceipts?.length) {
@@ -328,16 +368,21 @@ const output = [];
                         const rerolled = getCurrentWorldSession();
                         const rerollReceipt = rerolled.worldTurnReceipts?.at(-1);
                         lifecycleResult = {
-                            reloadedFirst: !!saved && JSON.stringify(saved.turnEvents || [])
+                            reloadedFirst: !!firstSaved && JSON.stringify(firstSaved.turnEvents || [])
                                 === JSON.stringify(firstEvents)
-                                && JSON.stringify(saved.worldTurnReceipts?.at(-1))
+                                && JSON.stringify(firstSaved.worldTurnReceipts?.at(-1))
                                     === JSON.stringify(firstReceipt),
                             firstVersion,
+                            firstDoor: firstSaved?.unlockedExits?.door,
+                            firstPlayerLocation: firstSaved?.playerLocation,
+                            firstNpcLocation: firstSaved?.entityStates?.linda?.location,
+                            firstReceiptCount: firstSaved?.worldTurnReceipts?.length,
                             rerollVersion: rerolled.worldStateVersion,
                             rerollReceiptId: rerollReceipt?.receipt?.turn_id || null,
                             firstReceiptId: firstReceipt.receipt?.turn_id || null,
                             rerollEventIds: (rerolled.turnEvents || []).map(item => item.id),
-                            restored: !!before && restoreWorldTurnState(world, rerolled, before)
+                            restored: !!before && !!rollbackWorldTimeline(world, rerolled,
+                                firstDm.id, 'delete')
                         };
                         if (lifecycleResult.restored) {
                             await saveWorldsState({ worldId: world.id });
@@ -348,21 +393,29 @@ const output = [];
                                 && JSON.stringify(rolled.turnEvents || [])
                                     === JSON.stringify(before.session.turnEvents || []);
                             lifecycleResult.rollbackReceiptCount = rolled?.worldTurnReceipts?.length;
+                            lifecycleResult.rollbackDoor = rolled?.unlockedExits?.door;
+                            lifecycleResult.rollbackHistoryLength = rolled?.history?.length;
                         }
                     }
+                    const current = getCurrentWorldSession();
+                    const saved = (await HordeDB.get(`worldInstance:${world.id}`))?.sessions
+                        ?.find(item => item.id === current.id);
                     return { input, background, turns, turnDurationMs: Math.round(performance.now() - started),
                         lifecycle: lifecycleResult,
                         error: turns.at(-1)?.error,
-                        audit: active.lastTurnAudit, receipt: active.worldTurnReceipts?.at(-1),
-                        callAudit: [...active.history].reverse().find(message => message.role === 'dm')?.callAudit,
-                        narrative: active.history.at(-1)?.text,
-                        live: { inventory: active.inventory, playerLocation: active.playerLocation,
-                            playerStats: active.playerStats,
-                            entityStates: active.entityStates,
-                            discoveryDecisions: active.discoveryDecisions,
+                        audit: current.lastTurnAudit, receipt: current.worldTurnReceipts?.at(-1),
+                        callAudit: [...current.history].reverse().find(message => message.role === 'dm')?.callAudit,
+                        narrative: current.history.at(-1)?.text,
+                        live: { inventory: current.inventory, playerLocation: current.playerLocation,
+                            unlockedExits: current.unlockedExits,
+                            playerStats: current.playerStats,
+                            entityStates: current.entityStates,
+                            discoveryDecisions: current.discoveryDecisions,
                             itemIds: world.entities.filter(item => item.type === 'item').map(item => item.id),
-                            historyLength: active.history.length },
+                            historyLength: current.history.length,
+                            worldTurnReceipts: current.worldTurnReceipts || [] },
                         saved: saved && { inventory: saved.inventory, playerLocation: saved.playerLocation,
+                            unlockedExits: saved.unlockedExits,
                             playerStats: saved.playerStats,
                             entityStates: saved.entityStates,
                             discoveryDecisions: saved.discoveryDecisions,
@@ -379,7 +432,14 @@ const output = [];
             const ids = (result.saved?.turnEvents || []).map(item => item.id).filter(Boolean);
             const focused = ['MULTI_NOVEL', 'PARTIAL_MISSING', 'MOVE_SPEECH',
                 'BLOCKED_SPEECH', 'REDUNDANT_SPEECH', 'BLOCKED_TAKE',
-                'TAKE_MOVE_SPEECH', 'MULTILEG', 'MULTILEG_EXACT'].includes(id);
+                'TAKE_MOVE_SPEECH', 'MULTILEG', 'MULTILEG_EXACT',
+                'DOOR_OPEN_EN', 'DOOR_OPEN_DE', 'DOOR_CLOSE_EN', 'DOOR_CLOSE_DE'].includes(id);
+            const expectedDoorState = id === 'DOOR_OPEN_EN' || id === 'DOOR_OPEN_DE' ? true
+                : id === 'DOOR_CLOSE_EN' || id === 'DOOR_CLOSE_DE' ? 'closed' : null;
+            const initialDoorState = id === 'DOOR_OPEN_EN' || id === 'DOOR_OPEN_DE'
+                ? 'closed' : undefined;
+            const pushAttempt = (Array.isArray(input) ? input : [input]).some(request =>
+                /Ich versuche, Linda durch die Tür in den Round Room zu schieben\./u.test(request));
             const boundDraft = bindingResponses.map(item => {
                 try { return JSON.parse(item.response)?.draft; } catch { return null; }
             }).reverse().find(draft => draft?.actions?.some(action =>
@@ -387,14 +447,40 @@ const output = [];
             const successfulPhysical = (boundDraft?.actions || []).filter(action =>
                 ['physical', 'travel'].includes(action.kind)
                 && outcomes.get(action.action_id) === 'succeeded');
+            const doorWitness = expectedDoorState !== null
+                && JSON.stringify(result.saved?.unlockedExits?.door)
+                    === JSON.stringify(expectedDoorState);
             const physicalWitnesses = successfulPhysical.every(action =>
                 (receipt?.confirmed_effects || []).some(effect =>
                     effect.action_id === action.action_id)
                 || (receipt?.events || []).some(event => event.action_id === action.action_id
                     && event.actor_id === 'player' && event.status === 'completed'
                     && (event.type === 'activity' && !!String(event.activity || '').trim()
-                        || event.type === 'interaction' && !!String(event.action || '').trim())));
-            const pass = id === 'MULTILEG_EXACT' && process.env.HORDE_LIVE_LIFECYCLE === '1'
+                        || event.type === 'interaction' && !!String(event.action || '').trim()))
+                || (doorWitness
+                    && (action.effect === 'interactable_transition'
+                        || /door|tür/i.test(String(action.request || '')))));
+            const pass = expectedDoorState !== null && process.env.HORDE_LIVE_LIFECYCLE === '1'
+                ? !result.error && result.lifecycle?.reloadedFirst === true
+                    && result.lifecycle.firstDoor === expectedDoorState
+                    && result.lifecycle.firstPlayerLocation === 'foyer'
+                    && result.lifecycle.firstNpcLocation === 'foyer'
+                    && result.lifecycle.firstReceiptCount === 1
+                    && result.turns?.[0]?.receipt?.receipt?.action_results?.some(item =>
+                        item.outcome === 'succeeded')
+                    && result.lifecycle.restored === true
+                    && result.lifecycle.rollbackPersisted === true
+                    && result.lifecycle.rollbackReceiptCount === 0
+                    && result.lifecycle.rollbackHistoryLength === 0
+                    && result.saved?.unlockedExits?.door === initialDoorState
+                    && result.live?.unlockedExits?.door === initialDoorState
+                    && result.saved?.historyLength === 0
+                    && result.live?.historyLength === 0
+                    && result.saved?.playerLocation === 'foyer'
+                    && result.live?.playerLocation === 'foyer'
+                    && result.saved?.entityStates?.linda?.location === 'foyer'
+                    && result.live?.entityStates?.linda?.location === 'foyer'
+                : id === 'MULTILEG_EXACT' && process.env.HORDE_LIVE_LIFECYCLE === '1'
                 ? !result.error && result.saved?.playerLocation === 'garden'
                     && result.live?.playerLocation === 'foyer'
                     && result.lifecycle?.reloadedFirst === true
@@ -402,13 +488,13 @@ const output = [];
                     && result.lifecycle?.firstVersion === result.lifecycle?.rerollVersion
                     && result.lifecycle?.firstReceiptId === result.lifecycle?.rerollReceiptId
                     && calls.length === 2 && calls.every(call => call.promptCharacters < 2500)
-                : !focused || !!receipt && !!result.audit
+                : !!receipt && !!result.audit
                 && !result.error && result.saved?.historyLength === result.live?.historyLength
                 && JSON.stringify(savedReceipt?.action_results) === JSON.stringify(receipt.action_results)
                 && new Set(ids).size === ids.length
                 && (receipt.events || []).every(event => event.status !== 'completed'
                     || outcomes.get(event.action_id) === 'succeeded')
-                && !!boundDraft && physicalWitnesses
+                && (!focused || expectedDoorState !== null || (!!boundDraft && physicalWitnesses))
                 && (id !== 'MULTI_NOVEL' || boundDraft.actions
                     .filter(action => String(action.request || '').trim()).length >= 3)
                 && (id !== 'PARTIAL_MISSING' || boundDraft.actions
@@ -440,6 +526,22 @@ const output = [];
                 && (id !== 'MULTILEG_EXACT' || result.saved.playerLocation === 'garden'
                     && receipt.confirmed_effects?.filter(effect => effect.type === 'actor_move').length === 2
                     && calls.length === 1 && calls[0].promptCharacters < 2500)
+                && (expectedDoorState === null
+                    || result.saved.playerLocation === 'foyer'
+                    && result.live?.playerLocation === 'foyer'
+                    && JSON.stringify(result.saved.unlockedExits?.door)
+                        === JSON.stringify(expectedDoorState)
+                    && JSON.stringify(result.live?.unlockedExits?.door)
+                        === JSON.stringify(expectedDoorState)
+                    && [...outcomes.values()].includes('succeeded')
+                    && [...outcomes.values()].filter(value => value === 'succeeded').length === 1)
+                && (!pushAttempt || result.saved.playerLocation === 'foyer'
+                    && result.live?.playerLocation === 'foyer'
+                    && result.saved.entityStates?.linda?.location === 'foyer'
+                    && result.live?.entityStates?.linda?.location === 'foyer'
+                    && [...outcomes.values()].some(value => value === 'failed' || value === 'blocked')
+                    && !(receipt.confirmed_effects || []).some(effect =>
+                        effect.type === 'actor_move'))
                 && (process.env.HORDE_LIVE_LIFECYCLE !== '1'
                     || result.lifecycle?.reloadedFirst && result.lifecycle?.rollbackPersisted);
             output.push({ id, model, ...result, calls, bindingResponses, pageErrors, pass });
@@ -459,5 +561,15 @@ const output = [];
                 savedTurn: !!result.receipt && result.saved?.historyLength === result.live?.historyLength
                     && result.saved.historyLength > 0, pass })}`);
         }
-    } finally { await browser.close(); }
+    } finally {
+        try {
+            await Promise.race([browser.close(), new Promise((_, reject) =>
+                setTimeout(() => reject(new Error('browser_close_timeout')), 10000))]);
+        } catch (error) {
+            console.warn(`Browser cleanup: ${error.message}`);
+        }
+        // The Playwright launcher can leave a pending close promise on Windows
+        // after every result has been written. End this isolated test process.
+        process.exit(process.exitCode || 0);
+    }
 })().catch(error => { console.error(error); process.exitCode = 1; });

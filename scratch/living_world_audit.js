@@ -1159,6 +1159,8 @@ test('a confirmed agenda yields to its pool goal without repeating either action
     context.normalizeLivingWorldState(world, sess);
     assert.equal(tickTurn(world, sess, 1).goals, 1);
     assert.equal(sess.entityStates.npc_1.goal, 'first errand');
+    const firstGoalId = sess.entityStates.npc_1.goalId;
+    assert(firstGoalId, 'the completed agenda has no stable goal identity');
     const resolvedTurn = sess.entityStates.npc_1.goalResolvedTurn;
     assert.equal(resolvedTurn, 1, 'completion did not record when it happened');
     assert.equal(sess.entityStates.npc_1.goalCompletionProof?.eventId,
@@ -1168,7 +1170,9 @@ test('a confirmed agenda yields to its pool goal without repeating either action
     assert.equal(es.goal, 'second errand', 'the pool goal was never adopted');
     assert.equal(es.goalStatus, 'completed', 'the regenerated agenda never completed');
     assert.equal(es.goalResolvedTurn, 2);
-    assert.equal(es.goalStates['first errand'].goalStatus, 'completed');
+    assert.equal(es.goalStates[firstGoalId]?.goalStatus, 'completed');
+    assert.equal(es.goalStates[firstGoalId]?.goalCompletionProof?.eventId,
+        sess.turnEvents[0].id, 'the saved goal lost its confirmed completion proof');
     assert.equal(sess.turnEvents.filter(event => event.actor_id === 'npc_1' && event.committed).length, 2);
     for (let turn = 3; turn <= 60; turn++) tickTurn(world, sess, turn);
     assert.equal(es.goal, 'second errand', 'an exhausted pool kept regenerating');

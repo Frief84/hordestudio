@@ -47,7 +47,7 @@ const accepted = executeLinkedActions({ actions: [
         { action_id: 'discover', outcome: 'succeeded' } ], action_effects: {
             entity_introduce: [{ id: 'npc_tavi', name: 'Tavi',
                 location_id: 'amber_alcove', persona: 'patient cartographer' }] } },
-    { action_id: 'enter', status: 'resolved', depends_on: [
+    { action_id: 'enter', kind: 'physical', status: 'resolved', depends_on: [
         { action_id: 'meet', outcome: 'succeeded' } ], action_effects: {
             actor_move: [{ actor_id: 'player', to_location_id: 'amber_alcove' }] } },
     { action_id: 'trust', status: 'resolved', state_conditions: [

@@ -579,19 +579,19 @@ if (stressProfile) {
         context.runLivingWorldTick(world, sess);
     }
     const elapsedMs = performance.now() - start;
+    const cpuMs = (({ user, system }) => (user + system) / 1000)(process.cpuUsage(cpu));
     assert.equal(sess.lastLivingWorldTick, 120);
     assert.equal(sess.scheduledEvents.length, 500);
     assert.equal(sess.factions.length, 200);
     if (stressProfile) console.log('STRESS_PROFILE', JSON.stringify({ size: 'limit',
         elapsedMs: Math.round(elapsedMs),
-        cpuMs: Math.round((({ user, system }) => (user + system) / 1000)(process.cpuUsage(cpu))),
+        cpuMs: Math.round(cpuMs),
         heapUsedBytes: process.memoryUsage().heapUsed,
         ...stressTimes }));
-    // This now exercises the full ID/name ambiguity checks. The former stub
-    // benchmark used a cheaper first-match lookup, so retain a bounded 20 s
-    // guard for the actual resolver across noisy desktop CI hosts.
-    assert(elapsedMs < 20000, `Exact-limit simulation took too long: ${elapsedMs.toFixed(0)}ms`);
-    console.log(`PASS exact-limit stress: 2,000 locations, 5,000 NPCs, 500 events, 200 factions, 120 turns in ${elapsedMs.toFixed(0)}ms`);
+    // The full resolver is CPU-bound. Process CPU time keeps the 20 s work
+    // budget while excluding time lost to unrelated load on the host.
+    assert(cpuMs < 20000, `Exact-limit simulation used too much CPU: ${cpuMs.toFixed(0)}ms (wall ${elapsedMs.toFixed(0)}ms)`);
+    console.log(`PASS exact-limit stress: 2,000 locations, 5,000 NPCs, 500 events, 200 factions, 120 turns in ${elapsedMs.toFixed(0)}ms wall / ${cpuMs.toFixed(0)}ms CPU`);
 }
 
 console.log('PASS living-world regression suite');

@@ -185,7 +185,8 @@ test('living world bootstraps visible local state and reports schedules and agen
     assert(renderSource.includes('visibleCards.length'));
     assert(scheduleSource.includes('activeSchedules'));
     assert(scheduleSource.includes('return { moves: moveCount, active: activeCount }'));
-    assert(entityEditorSource.includes('Starting Living World Agenda'));
+    assert(entityEditorSource.includes('Primary goals, one per line'));
+    assert(entityEditorSource.includes('ent-goal-pool'));
     assert(entityEditorSource.includes('ent-goal-autonomy'));
 });
 

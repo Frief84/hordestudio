@@ -211,7 +211,7 @@ assert.deepEqual(Array.from(accompaniedIds), ['cassy']);
 const accompaniedTarget = ctx.resolveWorldMovementTarget(accompaniedWorld, 'gate', directEscortTarget, true, accompaniedSession);
 assert.equal(accompaniedTarget?.id, 'cellar');
 ctx.globalThis.HordeWorldLore = {
-    access: () => ({ ok: false, reason: 'authored denial' }),
+    access: () => ({ ok: true }),
     placeAwareness: () => ({ known: false }),
     rememberPlace: () => {}
 };
