@@ -1,0 +1,98 @@
+[
+  {
+    "name": "world_resolved_intent_contract_audit",
+    "exitCode": 0,
+    "durationMs": 481,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_gameplay_repair_20261113\\world_resolved_intent_contract_audit.log"
+  },
+  {
+    "name": "world_intent_reliability_audit",
+    "exitCode": 0,
+    "durationMs": 365,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_gameplay_repair_20261113\\world_intent_reliability_audit.log"
+  },
+  {
+    "name": "world_linked_execution_audit",
+    "exitCode": 0,
+    "durationMs": 125,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_gameplay_repair_20261113\\world_linked_execution_audit.log"
+  },
+  {
+    "name": "world_linked_contract_audit",
+    "exitCode": 0,
+    "durationMs": 163,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_gameplay_repair_20261113\\world_linked_contract_audit.log"
+  },
+  {
+    "name": "world_linked_hardening_audit",
+    "exitCode": 0,
+    "durationMs": 189,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_gameplay_repair_20261113\\world_linked_hardening_audit.log"
+  },
+  {
+    "name": "worlds2_stacked_inventory_regression",
+    "exitCode": 0,
+    "durationMs": 452,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_gameplay_repair_20261113\\worlds2_stacked_inventory_regression.log"
+  },
+  {
+    "name": "worlds2_inventory_consequence_regression",
+    "exitCode": 0,
+    "durationMs": 302,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_gameplay_repair_20261113\\worlds2_inventory_consequence_regression.log"
+  },
+  {
+    "name": "world_physical_reachability_audit",
+    "exitCode": 0,
+    "durationMs": 119,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_gameplay_repair_20261113\\world_physical_reachability_audit.log"
+  },
+  {
+    "name": "world_npc_goal_actions_audit",
+    "exitCode": 0,
+    "durationMs": 119,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_gameplay_repair_20261113\\world_npc_goal_actions_audit.log"
+  },
+  {
+    "name": "world_npc_goal_progress_audit",
+    "exitCode": 0,
+    "durationMs": 98,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_gameplay_repair_20261113\\world_npc_goal_progress_audit.log"
+  },
+  {
+    "name": "movement_ledger_stress_test",
+    "exitCode": 1,
+    "durationMs": 179,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_gameplay_repair_20261113\\movement_ledger_stress_test.log"
+  },
+  {
+    "name": "living_world_repair_unit_20261112",
+    "exitCode": 0,
+    "durationMs": 107,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_gameplay_repair_20261113\\living_world_repair_unit_20261112.log"
+  },
+  {
+    "name": "living_worlds_gameplay_repair_20261113/p1_regression",
+    "exitCode": 0,
+    "durationMs": 104,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_gameplay_repair_20261113\\living_worlds_gameplay_repair_20261113_p1_regression.log"
+  },
+  {
+    "name": "living_worlds_gameplay_repair_20261113/inventory_identity_regression",
+    "exitCode": 0,
+    "durationMs": 122,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_gameplay_repair_20261113\\living_worlds_gameplay_repair_20261113_inventory_identity_regression.log"
+  },
+  {
+    "name": "living_worlds_gameplay_repair_20261113/container_intent_regression",
+    "exitCode": 0,
+    "durationMs": 92,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_gameplay_repair_20261113\\living_worlds_gameplay_repair_20261113_container_intent_regression.log"
+  },
+  {
+    "name": "living_worlds_gameplay_repair_20261113/object_engine_audit",
+    "exitCode": 0,
+    "durationMs": 209,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_gameplay_repair_20261113\\living_worlds_gameplay_repair_20261113_object_engine_audit.log"
+  }
+]

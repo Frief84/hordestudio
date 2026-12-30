@@ -1,0 +1,83 @@
+{
+  "worldId": "world_haus_am_apfelbaum_gameplay_object_test_20261113",
+  "timelineId": "wsess_object_engine_20261113",
+  "count": 38,
+  "passed": 38,
+  "blocked": [
+    "E05_remote_take_axe",
+    "E09_reuse_given_axe",
+    "E18_cup_not_on_table",
+    "E21_closed_chest_reject",
+    "E28_closed_chest_reject",
+    "E29_reload_closed_reject",
+    "E36_nonexistent_item",
+    "E37_remote_chest"
+  ],
+  "finalState": {
+    "playerLocation": "loc_kueche",
+    "inventory": [
+      {
+        "id": "item_axt",
+        "name": "Axt",
+        "quantity": 1
+      },
+      {
+        "id": "item_tasse",
+        "name": "Tasse",
+        "quantity": 1
+      },
+      {
+        "id": "item_verbindungsstueck",
+        "name": "Verbindungsstück",
+        "quantity": 1
+      }
+    ],
+    "entityStates": {
+      "npc_mara": {
+        "location": "loc_garten",
+        "inventory": []
+      },
+      "npc_jonas": {
+        "location": "loc_kueche",
+        "inventory": []
+      },
+      "item_axt": {
+        "location": "",
+        "quantity": 0,
+        "containerId": "",
+        "anchorId": "",
+        "spatialRelation": ""
+      },
+      "item_tasse": {
+        "location": "",
+        "quantity": 0,
+        "containerId": "",
+        "anchorId": "",
+        "spatialRelation": ""
+      },
+      "item_truhe": {
+        "location": "loc_schuppen",
+        "quantity": 1,
+        "interactableState": "open"
+      },
+      "obj_fenster": {
+        "location": "loc_kueche",
+        "interactableState": "open"
+      },
+      "item_verbindungsstueck": {
+        "location": "",
+        "quantity": 0,
+        "containerId": "",
+        "anchorId": "",
+        "spatialRelation": ""
+      },
+      "item_schnur": {
+        "location": "loc_schuppen",
+        "quantity": 1,
+        "containerId": "item_truhe",
+        "anchorId": "",
+        "spatialRelation": ""
+      }
+    }
+  }
+}

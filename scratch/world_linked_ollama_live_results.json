@@ -1,0 +1,1312 @@
+[
+  {
+    "id": "DOOR_OPEN_EN",
+    "model": "gemma4:31b-it-q4_K_M",
+    "input": "You open the door to the Round Room.",
+    "background": null,
+    "turns": [
+      {
+        "index": 1,
+        "input": "You open the door to the Round Room.",
+        "durationMs": 220278,
+        "error": "",
+        "audit": {
+          "turn": 2,
+          "protocol": "scene_draft_v3",
+          "actions": [
+            {
+              "action_id": "turn_555bc4638c6b4352a5262f89_action_0",
+              "outcome": "succeeded"
+            }
+          ],
+          "accepted": 1,
+          "actionExecution": {
+            "status": "succeeded",
+            "outcomes": {
+              "turn_555bc4638c6b4352a5262f89_action_0": "succeeded"
+            },
+            "intentValidation": {
+              "accepted": true,
+              "stepCount": 1,
+              "travelTargets": []
+            },
+            "intentRepair": null,
+            "intentNormalization": []
+          },
+          "informational": 0,
+          "rejected": [],
+          "world_state_version": 1,
+          "cast_checksum_match": true,
+          "dirtyKeys": [
+            "entity:linda",
+            "entity:key",
+            "history",
+            "session:livingWorldActivity",
+            "session:_worldEpoch",
+            "session:worldModelAttempts",
+            "session:worldModelTotals",
+            "time",
+            "session:worldClock",
+            "session:unlockedExits"
+          ],
+          "compilerRepairs": [],
+          "repairCount": 0,
+          "turnResolution": {
+            "status": "clean",
+            "turnId": "turn_555bc4638c6b4352a5262f89",
+            "diagnosticId": "turn_555bc4638c6b4352a5262f89_1_diag",
+            "model": "gemma4:31b-it-q4_K_M",
+            "originalFailure": null,
+            "failures": [],
+            "repairResults": [],
+            "discarded": null,
+            "confirmedEffects": [
+              {
+                "type": "interactable_transition",
+                "action_id": "turn_555bc4638c6b4352a5262f89_action_0",
+                "result": "changed",
+                "payload": "{\"target_id\":\"door\",\"to_state\":\"open\",\"actor_id\":\"player\"}"
+              }
+            ],
+            "calls": [
+              {
+                "kind": "modelLoad",
+                "at": "2026-12-26T00:37:47.485Z",
+                "startedAt": "2026-12-26T00:36:01.347Z",
+                "attemptId": "555bc463-8c6b-4352-a526-2f89e12f785e",
+                "retryOfAttemptId": null,
+                "sessionId": "wsess_1798245361246",
+                "provider": "local",
+                "outcome": "ok",
+                "model": "gemma4:31b-it-q4_K_M",
+                "status": 200,
+                "maxTokens": null,
+                "reasoningEffort": null,
+                "durationMs": 106137,
+                "usage": null
+              },
+              {
+                "kind": "resolvedIntent",
+                "at": "2026-12-26T00:38:56.446Z",
+                "startedAt": "2026-12-26T00:37:47.485Z",
+                "attemptId": "555bc463-8c6b-4352-a526-2f89e12f785e",
+                "retryOfAttemptId": null,
+                "sessionId": "wsess_1798245361246",
+                "provider": "local",
+                "outcome": "ok",
+                "model": "gemma4:31b-it-q4_K_M",
+                "status": 200,
+                "maxTokens": 900,
+                "reasoningEffort": "none",
+                "durationMs": 68960,
+                "usage": {
+                  "input": 1823,
+                  "output": 44,
+                  "total": 1867
+                },
+                "providerTiming": {
+                  "promptTokens": null,
+                  "outputTokens": null,
+                  "loadMs": null,
+                  "promptEvalMs": null,
+                  "outputEvalMs": null
+                }
+              },
+              {
+                "kind": "resolvedIntentNarration",
+                "at": "2026-12-26T00:39:41.514Z",
+                "startedAt": "2026-12-26T00:38:56.502Z",
+                "attemptId": "555bc463-8c6b-4352-a526-2f89e12f785e",
+                "retryOfAttemptId": null,
+                "sessionId": "wsess_1798245361246",
+                "provider": "local",
+                "outcome": "timeout",
+                "model": "gemma4:31b-it-q4_K_M",
+                "status": 0,
+                "maxTokens": 400,
+                "reasoningEffort": "none",
+                "durationMs": 45011,
+                "usage": null
+              }
+            ]
+          },
+          "binding": {
+            "turnId": "turn_555bc4638c6b4352a5262f89",
+            "worldActionIds": [],
+            "gestureActionIds": [],
+            "repairs": [],
+            "actionSpans": [
+              {
+                "start": 0,
+                "end": 36,
+                "action_id": "turn_555bc4638c6b4352a5262f89_action_0"
+              }
+            ]
+          }
+        },
+        "receipt": {
+          "receipt": {
+            "summary": "Du gehst der Handlung nach.",
+            "action_resolution": {
+              "kind": "physical",
+              "status": "resolved",
+              "outcome": "Du gehst der Handlung nach."
+            },
+            "scene": {
+              "player_location_id": "foyer",
+              "player_location_changed": false,
+              "present_character_ids": [
+                "linda"
+              ]
+            },
+            "events": [
+              {
+                "type": "environment",
+                "actor_id": "player",
+                "target_id": "door",
+                "status": "completed",
+                "action": "open",
+                "action_id": "turn_555bc4638c6b4352a5262f89_action_0",
+                "passage_id": "turn_555bc4638c6b4352a5262f89_action_0_p0",
+                "id": "evt_wsess_1798245361246_1_0",
+                "evidence": "Du gehst der Handlung nach."
+              }
+            ],
+            "entity_updates": [],
+            "state_updates": {},
+            "action_results": [
+              {
+                "action_id": "turn_555bc4638c6b4352a5262f89_action_0",
+                "outcome": "succeeded"
+              }
+            ],
+            "confirmed_effects": [
+              {
+                "action_id": "turn_555bc4638c6b4352a5262f89_action_0",
+                "source": "player",
+                "actor_id": "player",
+                "type": "interactable_transition",
+                "payload": {
+                  "target_id": "door",
+                  "to_state": "open",
+                  "actor_id": "player"
+                },
+                "origin": "proposal",
+                "result": "changed",
+                "event_indices": [
+                  0
+                ]
+              }
+            ],
+            "check_results": [],
+            "speech_attributions": [],
+            "passage_speakers": [
+              {
+                "passage_id": "turn_555bc4638c6b4352a5262f89_action_0_p0",
+                "speaker_id": null
+              }
+            ],
+            "turn_id": "turn_555bc4638c6b4352a5262f89",
+            "passages": [
+              {
+                "id": "turn_555bc4638c6b4352a5262f89_action_0_p0",
+                "action_id": "turn_555bc4638c6b4352a5262f89_action_0",
+                "text": "Du gehst der Handlung nach."
+              }
+            ],
+            "start_scene": {
+              "player_location_id": "foyer",
+              "actor_locations": {
+                "linda": "foyer",
+                "key": "foyer"
+              }
+            },
+            "clock": {
+              "absolute_minutes": 485
+            }
+          },
+          "audit": {
+            "turn": 2,
+            "protocol": "scene_draft_v3",
+            "actions": [
+              {
+                "action_id": "turn_555bc4638c6b4352a5262f89_action_0",
+                "outcome": "succeeded"
+              }
+            ],
+            "accepted": 1,
+            "actionExecution": {
+              "status": "succeeded",
+              "outcomes": {
+                "turn_555bc4638c6b4352a5262f89_action_0": "succeeded"
+              },
+              "intentValidation": {
+                "accepted": true,
+                "stepCount": 1,
+                "travelTargets": []
+              },
+              "intentRepair": null,
+              "intentNormalization": []
+            },
+            "informational": 0,
+            "rejected": [],
+            "world_state_version": 1,
+            "cast_checksum_match": true,
+            "dirtyKeys": [
+              "entity:linda",
+              "entity:key",
+              "history",
+              "session:livingWorldActivity",
+              "session:_worldEpoch",
+              "session:worldModelAttempts",
+              "session:worldModelTotals",
+              "time",
+              "session:worldClock",
+              "session:unlockedExits"
+            ],
+            "compilerRepairs": [],
+            "repairCount": 0,
+            "turnResolution": {
+              "status": "clean",
+              "turnId": "turn_555bc4638c6b4352a5262f89",
+              "diagnosticId": "turn_555bc4638c6b4352a5262f89_1_diag",
+              "model": "gemma4:31b-it-q4_K_M",
+              "originalFailure": null,
+              "failures": [],
+              "repairResults": [],
+              "discarded": null,
+              "confirmedEffects": [
+                {
+                  "type": "interactable_transition",
+                  "action_id": "turn_555bc4638c6b4352a5262f89_action_0",
+                  "result": "changed",
+                  "payload": "{\"target_id\":\"door\",\"to_state\":\"open\",\"actor_id\":\"player\"}"
+                }
+              ],
+              "calls": [
+                {
+                  "kind": "modelLoad",
+                  "at": "2026-12-26T00:37:47.485Z",
+                  "startedAt": "2026-12-26T00:36:01.347Z",
+                  "attemptId": "555bc463-8c6b-4352-a526-2f89e12f785e",
+                  "retryOfAttemptId": null,
+                  "sessionId": "wsess_1798245361246",
+                  "provider": "local",
+                  "outcome": "ok",
+                  "model": "gemma4:31b-it-q4_K_M",
+                  "status": 200,
+                  "maxTokens": null,
+                  "reasoningEffort": null,
+                  "durationMs": 106137,
+                  "usage": null
+                },
+                {
+                  "kind": "resolvedIntent",
+                  "at": "2026-12-26T00:38:56.446Z",
+                  "startedAt": "2026-12-26T00:37:47.485Z",
+                  "attemptId": "555bc463-8c6b-4352-a526-2f89e12f785e",
+                  "retryOfAttemptId": null,
+                  "sessionId": "wsess_1798245361246",
+                  "provider": "local",
+                  "outcome": "ok",
+                  "model": "gemma4:31b-it-q4_K_M",
+                  "status": 200,
+                  "maxTokens": 900,
+                  "reasoningEffort": "none",
+                  "durationMs": 68960,
+                  "usage": {
+                    "input": 1823,
+                    "output": 44,
+                    "total": 1867
+                  },
+                  "providerTiming": {
+                    "promptTokens": null,
+                    "outputTokens": null,
+                    "loadMs": null,
+                    "promptEvalMs": null,
+                    "outputEvalMs": null
+                  }
+                },
+                {
+                  "kind": "resolvedIntentNarration",
+                  "at": "2026-12-26T00:39:41.514Z",
+                  "startedAt": "2026-12-26T00:38:56.502Z",
+                  "attemptId": "555bc463-8c6b-4352-a526-2f89e12f785e",
+                  "retryOfAttemptId": null,
+                  "sessionId": "wsess_1798245361246",
+                  "provider": "local",
+                  "outcome": "timeout",
+                  "model": "gemma4:31b-it-q4_K_M",
+                  "status": 0,
+                  "maxTokens": 400,
+                  "reasoningEffort": "none",
+                  "durationMs": 45011,
+                  "usage": null
+                }
+              ]
+            },
+            "binding": {
+              "turnId": "turn_555bc4638c6b4352a5262f89",
+              "worldActionIds": [],
+              "gestureActionIds": [],
+              "repairs": [],
+              "actionSpans": [
+                {
+                  "start": 0,
+                  "end": 36,
+                  "action_id": "turn_555bc4638c6b4352a5262f89_action_0"
+                }
+              ]
+            }
+          }
+        },
+        "turnEvents": [
+          {
+            "type": "environment",
+            "actor_id": "player",
+            "target_id": "door",
+            "status": "completed",
+            "action": "open",
+            "action_id": "turn_555bc4638c6b4352a5262f89_action_0",
+            "passage_id": "turn_555bc4638c6b4352a5262f89_action_0_p0",
+            "id": "evt_wsess_1798245361246_1_0",
+            "evidence": "Du gehst der Handlung nach.",
+            "committed": true,
+            "turn": 2,
+            "location_id": "foyer",
+            "world_time": {
+              "absolute_minute": 485
+            },
+            "world_state_version": 1
+          }
+        ],
+        "inventory": [],
+        "playerLocation": "foyer",
+        "npcObservations": {
+          "linda": [
+            {
+              "id": "obs_0_you_open_the_door_to_the_round_room",
+              "eventId": "",
+              "text": "You open the door to the Round Room.",
+              "sourceType": "unknown",
+              "source": "unknown",
+              "sourceNpcId": "",
+              "sourceObservationId": "",
+              "originObservationId": "",
+              "originNpcId": "",
+              "reportedSourceType": "",
+              "deliveryActionId": "",
+              "deliveryEventId": "",
+              "deliveryLocationId": "",
+              "evidenceMode": "inference",
+              "confidence": 0.55,
+              "visibility": "private",
+              "contradicted": false,
+              "allowedToShare": true,
+              "learnedAt": {
+                "turn": 0,
+                "absoluteMinute": 0
+              },
+              "turn": 0
+            }
+          ]
+        }
+      }
+    ],
+    "turnDurationMs": 220283,
+    "lifecycle": null,
+    "error": "",
+    "audit": {
+      "turn": 2,
+      "protocol": "scene_draft_v3",
+      "actions": [
+        {
+          "action_id": "turn_555bc4638c6b4352a5262f89_action_0",
+          "outcome": "succeeded"
+        }
+      ],
+      "accepted": 1,
+      "actionExecution": {
+        "status": "succeeded",
+        "outcomes": {
+          "turn_555bc4638c6b4352a5262f89_action_0": "succeeded"
+        },
+        "intentValidation": {
+          "accepted": true,
+          "stepCount": 1,
+          "travelTargets": []
+        },
+        "intentRepair": null,
+        "intentNormalization": []
+      },
+      "informational": 0,
+      "rejected": [],
+      "world_state_version": 1,
+      "cast_checksum_match": true,
+      "dirtyKeys": [
+        "entity:linda",
+        "entity:key",
+        "history",
+        "session:livingWorldActivity",
+        "session:_worldEpoch",
+        "session:worldModelAttempts",
+        "session:worldModelTotals",
+        "time",
+        "session:worldClock",
+        "session:unlockedExits"
+      ],
+      "compilerRepairs": [],
+      "repairCount": 0,
+      "turnResolution": {
+        "status": "clean",
+        "turnId": "turn_555bc4638c6b4352a5262f89",
+        "diagnosticId": "turn_555bc4638c6b4352a5262f89_1_diag",
+        "model": "gemma4:31b-it-q4_K_M",
+        "originalFailure": null,
+        "failures": [],
+        "repairResults": [],
+        "discarded": null,
+        "confirmedEffects": [
+          {
+            "type": "interactable_transition",
+            "action_id": "turn_555bc4638c6b4352a5262f89_action_0",
+            "result": "changed",
+            "payload": "{\"target_id\":\"door\",\"to_state\":\"open\",\"actor_id\":\"player\"}"
+          }
+        ],
+        "calls": [
+          {
+            "kind": "modelLoad",
+            "at": "2026-12-26T00:37:47.485Z",
+            "startedAt": "2026-12-26T00:36:01.347Z",
+            "attemptId": "555bc463-8c6b-4352-a526-2f89e12f785e",
+            "retryOfAttemptId": null,
+            "sessionId": "wsess_1798245361246",
+            "provider": "local",
+            "outcome": "ok",
+            "model": "gemma4:31b-it-q4_K_M",
+            "status": 200,
+            "maxTokens": null,
+            "reasoningEffort": null,
+            "durationMs": 106137,
+            "usage": null
+          },
+          {
+            "kind": "resolvedIntent",
+            "at": "2026-12-26T00:38:56.446Z",
+            "startedAt": "2026-12-26T00:37:47.485Z",
+            "attemptId": "555bc463-8c6b-4352-a526-2f89e12f785e",
+            "retryOfAttemptId": null,
+            "sessionId": "wsess_1798245361246",
+            "provider": "local",
+            "outcome": "ok",
+            "model": "gemma4:31b-it-q4_K_M",
+            "status": 200,
+            "maxTokens": 900,
+            "reasoningEffort": "none",
+            "durationMs": 68960,
+            "usage": {
+              "input": 1823,
+              "output": 44,
+              "total": 1867
+            },
+            "providerTiming": {
+              "promptTokens": null,
+              "outputTokens": null,
+              "loadMs": null,
+              "promptEvalMs": null,
+              "outputEvalMs": null
+            }
+          },
+          {
+            "kind": "resolvedIntentNarration",
+            "at": "2026-12-26T00:39:41.514Z",
+            "startedAt": "2026-12-26T00:38:56.502Z",
+            "attemptId": "555bc463-8c6b-4352-a526-2f89e12f785e",
+            "retryOfAttemptId": null,
+            "sessionId": "wsess_1798245361246",
+            "provider": "local",
+            "outcome": "timeout",
+            "model": "gemma4:31b-it-q4_K_M",
+            "status": 0,
+            "maxTokens": 400,
+            "reasoningEffort": "none",
+            "durationMs": 45011,
+            "usage": null
+          }
+        ]
+      },
+      "binding": {
+        "turnId": "turn_555bc4638c6b4352a5262f89",
+        "worldActionIds": [],
+        "gestureActionIds": [],
+        "repairs": [],
+        "actionSpans": [
+          {
+            "start": 0,
+            "end": 36,
+            "action_id": "turn_555bc4638c6b4352a5262f89_action_0"
+          }
+        ]
+      }
+    },
+    "receipt": {
+      "receipt": {
+        "summary": "Du gehst der Handlung nach.",
+        "action_resolution": {
+          "kind": "physical",
+          "status": "resolved",
+          "outcome": "Du gehst der Handlung nach."
+        },
+        "scene": {
+          "player_location_id": "foyer",
+          "player_location_changed": false,
+          "present_character_ids": [
+            "linda"
+          ]
+        },
+        "events": [
+          {
+            "type": "environment",
+            "actor_id": "player",
+            "target_id": "door",
+            "status": "completed",
+            "action": "open",
+            "action_id": "turn_555bc4638c6b4352a5262f89_action_0",
+            "passage_id": "turn_555bc4638c6b4352a5262f89_action_0_p0",
+            "id": "evt_wsess_1798245361246_1_0",
+            "evidence": "Du gehst der Handlung nach."
+          }
+        ],
+        "entity_updates": [],
+        "state_updates": {},
+        "action_results": [
+          {
+            "action_id": "turn_555bc4638c6b4352a5262f89_action_0",
+            "outcome": "succeeded"
+          }
+        ],
+        "confirmed_effects": [
+          {
+            "action_id": "turn_555bc4638c6b4352a5262f89_action_0",
+            "source": "player",
+            "actor_id": "player",
+            "type": "interactable_transition",
+            "payload": {
+              "target_id": "door",
+              "to_state": "open",
+              "actor_id": "player"
+            },
+            "origin": "proposal",
+            "result": "changed",
+            "event_indices": [
+              0
+            ]
+          }
+        ],
+        "check_results": [],
+        "speech_attributions": [],
+        "passage_speakers": [
+          {
+            "passage_id": "turn_555bc4638c6b4352a5262f89_action_0_p0",
+            "speaker_id": null
+          }
+        ],
+        "turn_id": "turn_555bc4638c6b4352a5262f89",
+        "passages": [
+          {
+            "id": "turn_555bc4638c6b4352a5262f89_action_0_p0",
+            "action_id": "turn_555bc4638c6b4352a5262f89_action_0",
+            "text": "Du gehst der Handlung nach."
+          }
+        ],
+        "start_scene": {
+          "player_location_id": "foyer",
+          "actor_locations": {
+            "linda": "foyer",
+            "key": "foyer"
+          }
+        },
+        "clock": {
+          "absolute_minutes": 485
+        }
+      },
+      "audit": {
+        "turn": 2,
+        "protocol": "scene_draft_v3",
+        "actions": [
+          {
+            "action_id": "turn_555bc4638c6b4352a5262f89_action_0",
+            "outcome": "succeeded"
+          }
+        ],
+        "accepted": 1,
+        "actionExecution": {
+          "status": "succeeded",
+          "outcomes": {
+            "turn_555bc4638c6b4352a5262f89_action_0": "succeeded"
+          },
+          "intentValidation": {
+            "accepted": true,
+            "stepCount": 1,
+            "travelTargets": []
+          },
+          "intentRepair": null,
+          "intentNormalization": []
+        },
+        "informational": 0,
+        "rejected": [],
+        "world_state_version": 1,
+        "cast_checksum_match": true,
+        "dirtyKeys": [
+          "entity:linda",
+          "entity:key",
+          "history",
+          "session:livingWorldActivity",
+          "session:_worldEpoch",
+          "session:worldModelAttempts",
+          "session:worldModelTotals",
+          "time",
+          "session:worldClock",
+          "session:unlockedExits"
+        ],
+        "compilerRepairs": [],
+        "repairCount": 0,
+        "turnResolution": {
+          "status": "clean",
+          "turnId": "turn_555bc4638c6b4352a5262f89",
+          "diagnosticId": "turn_555bc4638c6b4352a5262f89_1_diag",
+          "model": "gemma4:31b-it-q4_K_M",
+          "originalFailure": null,
+          "failures": [],
+          "repairResults": [],
+          "discarded": null,
+          "confirmedEffects": [
+            {
+              "type": "interactable_transition",
+              "action_id": "turn_555bc4638c6b4352a5262f89_action_0",
+              "result": "changed",
+              "payload": "{\"target_id\":\"door\",\"to_state\":\"open\",\"actor_id\":\"player\"}"
+            }
+          ],
+          "calls": [
+            {
+              "kind": "modelLoad",
+              "at": "2026-12-26T00:37:47.485Z",
+              "startedAt": "2026-12-26T00:36:01.347Z",
+              "attemptId": "555bc463-8c6b-4352-a526-2f89e12f785e",
+              "retryOfAttemptId": null,
+              "sessionId": "wsess_1798245361246",
+              "provider": "local",
+              "outcome": "ok",
+              "model": "gemma4:31b-it-q4_K_M",
+              "status": 200,
+              "maxTokens": null,
+              "reasoningEffort": null,
+              "durationMs": 106137,
+              "usage": null
+            },
+            {
+              "kind": "resolvedIntent",
+              "at": "2026-12-26T00:38:56.446Z",
+              "startedAt": "2026-12-26T00:37:47.485Z",
+              "attemptId": "555bc463-8c6b-4352-a526-2f89e12f785e",
+              "retryOfAttemptId": null,
+              "sessionId": "wsess_1798245361246",
+              "provider": "local",
+              "outcome": "ok",
+              "model": "gemma4:31b-it-q4_K_M",
+              "status": 200,
+              "maxTokens": 900,
+              "reasoningEffort": "none",
+              "durationMs": 68960,
+              "usage": {
+                "input": 1823,
+                "output": 44,
+                "total": 1867
+              },
+              "providerTiming": {
+                "promptTokens": null,
+                "outputTokens": null,
+                "loadMs": null,
+                "promptEvalMs": null,
+                "outputEvalMs": null
+              }
+            },
+            {
+              "kind": "resolvedIntentNarration",
+              "at": "2026-12-26T00:39:41.514Z",
+              "startedAt": "2026-12-26T00:38:56.502Z",
+              "attemptId": "555bc463-8c6b-4352-a526-2f89e12f785e",
+              "retryOfAttemptId": null,
+              "sessionId": "wsess_1798245361246",
+              "provider": "local",
+              "outcome": "timeout",
+              "model": "gemma4:31b-it-q4_K_M",
+              "status": 0,
+              "maxTokens": 400,
+              "reasoningEffort": "none",
+              "durationMs": 45011,
+              "usage": null
+            }
+          ]
+        },
+        "binding": {
+          "turnId": "turn_555bc4638c6b4352a5262f89",
+          "worldActionIds": [],
+          "gestureActionIds": [],
+          "repairs": [],
+          "actionSpans": [
+            {
+              "start": 0,
+              "end": 36,
+              "action_id": "turn_555bc4638c6b4352a5262f89_action_0"
+            }
+          ]
+        }
+      }
+    },
+    "callAudit": {
+      "main": 0,
+      "providerFallback": 0,
+      "receiptRepair": 0,
+      "narrativeFollowUp": 0,
+      "narrativeRescue": 0,
+      "chronicleClassifier": 0,
+      "turnPathConfig": {
+        "savedResolveFirst": null,
+        "resolveFirst": true,
+        "sceneDraftProtocol": "scene_draft_v3",
+        "sceneDrafts": true,
+        "serverBindings": true,
+        "linked": true,
+        "inventory": true,
+        "dynamicDiscovery": true
+      },
+      "metrics": {
+        "loreCharacters": 3065,
+        "mainPromptCharacters": 0,
+        "repairPromptCharacters": 0,
+        "firstTokenMs": 1,
+        "firstContentMs": 1,
+        "localValidationMs": 3,
+        "generationMs": 220108,
+        "outputCharacters": 561,
+        "estimatedInputTokens": 0,
+        "tokenEstimateMethod": "characters / 3.2",
+        "earlyAbortReason": null,
+        "intentPromptCharacters": 23494,
+        "intentEstimatedTokens": 7342,
+        "intentOutputReserve": 900,
+        "intentContextLimit": 32768,
+        "contextSources": {
+          "lore": 3065,
+          "locationDescription": 42,
+          "npcPerspectives": 1030,
+          "ledgerAndArchive": 0,
+          "memoryMatrix": 0,
+          "sourceLinkedRecall": 0,
+          "recentHistory": 36,
+          "schema": 36873,
+          "sceneGuidance": 13926
+        },
+        "syntheticScenePayloadCharacters": 74023,
+        "contextBudget": {
+          "basis": "estimated_from_characters",
+          "tokenDivisor": 3.2,
+          "parts": {
+            "lore": {
+              "characters": 3065,
+              "estimatedTokens": 958
+            },
+            "locationDescription": {
+              "characters": 42,
+              "estimatedTokens": 14
+            },
+            "npcPerspectives": {
+              "characters": 1030,
+              "estimatedTokens": 322
+            },
+            "ledgerAndArchive": {
+              "characters": 0,
+              "estimatedTokens": 0
+            },
+            "memoryMatrix": {
+              "characters": 0,
+              "estimatedTokens": 0
+            },
+            "sourceLinkedRecall": {
+              "characters": 0,
+              "estimatedTokens": 0
+            },
+            "recentHistory": {
+              "characters": 36,
+              "estimatedTokens": 12
+            },
+            "schema": {
+              "characters": 36873,
+              "estimatedTokens": 11523
+            },
+            "sceneGuidance": {
+              "characters": 13926,
+              "estimatedTokens": 4352
+            }
+          },
+          "estimatedTokens": 17181
+        },
+        "resolvedNarrationPromptCharacters": 4944,
+        "resolvedNarrationEstimatedTokens": 1945
+      },
+      "intentInterpretationCalls": 1,
+      "resolvedIntentRaw": [
+        {
+          "kind": "interaction",
+          "operation": "open",
+          "target": "door",
+          "target_ids": [],
+          "actor_id": "",
+          "source_quote": "You open the door to the Round Room."
+        }
+      ],
+      "resolvedIntentInitial": [
+        {
+          "kind": "interaction",
+          "operation": "open"
+        }
+      ],
+      "resolvedIntentNormalization": [],
+      "resolvedIntentValidation": {
+        "accepted": true,
+        "stepCount": 1,
+        "travelTargets": []
+      },
+      "clockPhases": {
+        "preSimulationMinute": 485,
+        "postSimulationMinute": 485,
+        "lastNpcSimulationMinute": 0,
+        "narrationMinute": 485
+      },
+      "bindingTransport": "local",
+      "resolvedIntentNarrationCalls": 1,
+      "resolvedIntentNarration": {
+        "accepted": false,
+        "reason": 23,
+        "conflicts": []
+      },
+      "protocol": "scene_draft_v3",
+      "calls": [
+        {
+          "kind": "modelLoad",
+          "at": "2026-12-26T00:37:47.485Z",
+          "startedAt": "2026-12-26T00:36:01.347Z",
+          "attemptId": "555bc463-8c6b-4352-a526-2f89e12f785e",
+          "retryOfAttemptId": null,
+          "sessionId": "wsess_1798245361246",
+          "provider": "local",
+          "outcome": "ok",
+          "model": "gemma4:31b-it-q4_K_M",
+          "status": 200,
+          "maxTokens": null,
+          "reasoningEffort": null,
+          "durationMs": 106137,
+          "usage": null
+        },
+        {
+          "kind": "resolvedIntent",
+          "at": "2026-12-26T00:38:56.446Z",
+          "startedAt": "2026-12-26T00:37:47.485Z",
+          "attemptId": "555bc463-8c6b-4352-a526-2f89e12f785e",
+          "retryOfAttemptId": null,
+          "sessionId": "wsess_1798245361246",
+          "provider": "local",
+          "outcome": "ok",
+          "model": "gemma4:31b-it-q4_K_M",
+          "status": 200,
+          "maxTokens": 900,
+          "reasoningEffort": "none",
+          "durationMs": 68960,
+          "usage": {
+            "input": 1823,
+            "output": 44,
+            "total": 1867
+          },
+          "providerTiming": {
+            "promptTokens": null,
+            "outputTokens": null,
+            "loadMs": null,
+            "promptEvalMs": null,
+            "outputEvalMs": null
+          }
+        },
+        {
+          "kind": "resolvedIntentNarration",
+          "at": "2026-12-26T00:39:41.514Z",
+          "startedAt": "2026-12-26T00:38:56.502Z",
+          "attemptId": "555bc463-8c6b-4352-a526-2f89e12f785e",
+          "retryOfAttemptId": null,
+          "sessionId": "wsess_1798245361246",
+          "provider": "local",
+          "outcome": "timeout",
+          "model": "gemma4:31b-it-q4_K_M",
+          "status": 0,
+          "maxTokens": 400,
+          "reasoningEffort": "none",
+          "durationMs": 45011,
+          "usage": null
+        }
+      ]
+    },
+    "narrative": "Du gehst der Handlung nach.",
+    "live": {
+      "inventory": [],
+      "playerLocation": "foyer",
+      "unlockedExits": {
+        "door": true
+      },
+      "playerStats": {},
+      "entityStates": {
+        "linda": {
+          "location": "foyer",
+          "observations": [
+            {
+              "id": "obs_0_you_open_the_door_to_the_round_room",
+              "eventId": "",
+              "text": "You open the door to the Round Room.",
+              "sourceType": "unknown",
+              "source": "unknown",
+              "sourceNpcId": "",
+              "sourceObservationId": "",
+              "originObservationId": "",
+              "originNpcId": "",
+              "reportedSourceType": "",
+              "deliveryActionId": "",
+              "deliveryEventId": "",
+              "deliveryLocationId": "",
+              "evidenceMode": "inference",
+              "confidence": 0.55,
+              "visibility": "private",
+              "contradicted": false,
+              "allowedToShare": true,
+              "learnedAt": {
+                "turn": 0,
+                "absoluteMinute": 0
+              },
+              "turn": 0
+            }
+          ]
+        },
+        "key": {
+          "location": "foyer",
+          "observations": []
+        }
+      },
+      "itemIds": [
+        "key"
+      ],
+      "historyLength": 2
+    },
+    "saved": {
+      "inventory": [],
+      "playerLocation": "foyer",
+      "unlockedExits": {
+        "door": true
+      },
+      "playerStats": {},
+      "entityStates": {
+        "linda": {
+          "location": "foyer",
+          "observations": [
+            {
+              "id": "obs_0_you_open_the_door_to_the_round_room",
+              "eventId": "",
+              "text": "You open the door to the Round Room.",
+              "sourceType": "unknown",
+              "source": "unknown",
+              "sourceNpcId": "",
+              "sourceObservationId": "",
+              "originObservationId": "",
+              "originNpcId": "",
+              "reportedSourceType": "",
+              "deliveryActionId": "",
+              "deliveryEventId": "",
+              "deliveryLocationId": "",
+              "evidenceMode": "inference",
+              "confidence": 0.55,
+              "visibility": "private",
+              "contradicted": false,
+              "allowedToShare": true,
+              "learnedAt": {
+                "turn": 0,
+                "absoluteMinute": 0
+              },
+              "turn": 0
+            }
+          ]
+        },
+        "key": {
+          "location": "foyer",
+          "observations": []
+        }
+      },
+      "historyLength": 2,
+      "turnEvents": [
+        {
+          "type": "environment",
+          "actor_id": "player",
+          "target_id": "door",
+          "status": "completed",
+          "action": "open",
+          "action_id": "turn_555bc4638c6b4352a5262f89_action_0",
+          "passage_id": "turn_555bc4638c6b4352a5262f89_action_0_p0",
+          "id": "evt_wsess_1798245361246_1_0",
+          "evidence": "Du gehst der Handlung nach.",
+          "committed": true,
+          "turn": 2,
+          "location_id": "foyer",
+          "world_time": {
+            "absolute_minute": 485
+          },
+          "world_state_version": 1
+        }
+      ],
+      "worldTurnReceipts": [
+        {
+          "receipt": {
+            "summary": "Du gehst der Handlung nach.",
+            "action_resolution": {
+              "kind": "physical",
+              "status": "resolved",
+              "outcome": "Du gehst der Handlung nach."
+            },
+            "scene": {
+              "player_location_id": "foyer",
+              "player_location_changed": false,
+              "present_character_ids": [
+                "linda"
+              ]
+            },
+            "events": [
+              {
+                "type": "environment",
+                "actor_id": "player",
+                "target_id": "door",
+                "status": "completed",
+                "action": "open",
+                "action_id": "turn_555bc4638c6b4352a5262f89_action_0",
+                "passage_id": "turn_555bc4638c6b4352a5262f89_action_0_p0",
+                "id": "evt_wsess_1798245361246_1_0",
+                "evidence": "Du gehst der Handlung nach."
+              }
+            ],
+            "entity_updates": [],
+            "state_updates": {},
+            "action_results": [
+              {
+                "action_id": "turn_555bc4638c6b4352a5262f89_action_0",
+                "outcome": "succeeded"
+              }
+            ],
+            "confirmed_effects": [
+              {
+                "action_id": "turn_555bc4638c6b4352a5262f89_action_0",
+                "source": "player",
+                "actor_id": "player",
+                "type": "interactable_transition",
+                "payload": {
+                  "target_id": "door",
+                  "to_state": "open",
+                  "actor_id": "player"
+                },
+                "origin": "proposal",
+                "result": "changed",
+                "event_indices": [
+                  0
+                ]
+              }
+            ],
+            "check_results": [],
+            "speech_attributions": [],
+            "passage_speakers": [
+              {
+                "passage_id": "turn_555bc4638c6b4352a5262f89_action_0_p0",
+                "speaker_id": null
+              }
+            ],
+            "turn_id": "turn_555bc4638c6b4352a5262f89",
+            "passages": [
+              {
+                "id": "turn_555bc4638c6b4352a5262f89_action_0_p0",
+                "action_id": "turn_555bc4638c6b4352a5262f89_action_0",
+                "text": "Du gehst der Handlung nach."
+              }
+            ],
+            "start_scene": {
+              "player_location_id": "foyer",
+              "actor_locations": {
+                "linda": "foyer",
+                "key": "foyer"
+              }
+            },
+            "clock": {
+              "absolute_minutes": 485
+            }
+          },
+          "audit": {
+            "turn": 2,
+            "protocol": "scene_draft_v3",
+            "actions": [
+              {
+                "action_id": "turn_555bc4638c6b4352a5262f89_action_0",
+                "outcome": "succeeded"
+              }
+            ],
+            "accepted": 1,
+            "actionExecution": {
+              "status": "succeeded",
+              "outcomes": {
+                "turn_555bc4638c6b4352a5262f89_action_0": "succeeded"
+              },
+              "intentValidation": {
+                "accepted": true,
+                "stepCount": 1,
+                "travelTargets": []
+              },
+              "intentRepair": null,
+              "intentNormalization": []
+            },
+            "informational": 0,
+            "rejected": [],
+            "world_state_version": 1,
+            "cast_checksum_match": true,
+            "dirtyKeys": [
+              "entity:linda",
+              "entity:key",
+              "history",
+              "session:livingWorldActivity",
+              "session:_worldEpoch",
+              "session:worldModelAttempts",
+              "session:worldModelTotals",
+              "time",
+              "session:worldClock",
+              "session:unlockedExits"
+            ],
+            "compilerRepairs": [],
+            "repairCount": 0,
+            "turnResolution": {
+              "status": "clean",
+              "turnId": "turn_555bc4638c6b4352a5262f89",
+              "diagnosticId": "turn_555bc4638c6b4352a5262f89_1_diag",
+              "model": "gemma4:31b-it-q4_K_M",
+              "originalFailure": null,
+              "failures": [],
+              "repairResults": [],
+              "discarded": null,
+              "confirmedEffects": [
+                {
+                  "type": "interactable_transition",
+                  "action_id": "turn_555bc4638c6b4352a5262f89_action_0",
+                  "result": "changed",
+                  "payload": "{\"target_id\":\"door\",\"to_state\":\"open\",\"actor_id\":\"player\"}"
+                }
+              ],
+              "calls": [
+                {
+                  "kind": "modelLoad",
+                  "at": "2026-12-26T00:37:47.485Z",
+                  "startedAt": "2026-12-26T00:36:01.347Z",
+                  "attemptId": "555bc463-8c6b-4352-a526-2f89e12f785e",
+                  "retryOfAttemptId": null,
+                  "sessionId": "wsess_1798245361246",
+                  "provider": "local",
+                  "outcome": "ok",
+                  "model": "gemma4:31b-it-q4_K_M",
+                  "status": 200,
+                  "maxTokens": null,
+                  "reasoningEffort": null,
+                  "durationMs": 106137,
+                  "usage": null
+                },
+                {
+                  "kind": "resolvedIntent",
+                  "at": "2026-12-26T00:38:56.446Z",
+                  "startedAt": "2026-12-26T00:37:47.485Z",
+                  "attemptId": "555bc463-8c6b-4352-a526-2f89e12f785e",
+                  "retryOfAttemptId": null,
+                  "sessionId": "wsess_1798245361246",
+                  "provider": "local",
+                  "outcome": "ok",
+                  "model": "gemma4:31b-it-q4_K_M",
+                  "status": 200,
+                  "maxTokens": 900,
+                  "reasoningEffort": "none",
+                  "durationMs": 68960,
+                  "usage": {
+                    "input": 1823,
+                    "output": 44,
+                    "total": 1867
+                  },
+                  "providerTiming": {
+                    "promptTokens": null,
+                    "outputTokens": null,
+                    "loadMs": null,
+                    "promptEvalMs": null,
+                    "outputEvalMs": null
+                  }
+                },
+                {
+                  "kind": "resolvedIntentNarration",
+                  "at": "2026-12-26T00:39:41.514Z",
+                  "startedAt": "2026-12-26T00:38:56.502Z",
+                  "attemptId": "555bc463-8c6b-4352-a526-2f89e12f785e",
+                  "retryOfAttemptId": null,
+                  "sessionId": "wsess_1798245361246",
+                  "provider": "local",
+                  "outcome": "timeout",
+                  "model": "gemma4:31b-it-q4_K_M",
+                  "status": 0,
+                  "maxTokens": 400,
+                  "reasoningEffort": "none",
+                  "durationMs": 45011,
+                  "usage": null
+                }
+              ]
+            },
+            "binding": {
+              "turnId": "turn_555bc4638c6b4352a5262f89",
+              "worldActionIds": [],
+              "gestureActionIds": [],
+              "repairs": [],
+              "actionSpans": [
+                {
+                  "start": 0,
+                  "end": 36,
+                  "action_id": "turn_555bc4638c6b4352a5262f89_action_0"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "calls": [
+      {
+        "durationMs": 68953,
+        "status": 200,
+        "maxTokens": 900,
+        "promptCharacters": 9263,
+        "contextCharacters": 7998,
+        "schemaCharacters": 14199,
+        "reasoningEffort": "none",
+        "responseCharacters": 546,
+        "contentCharacters": 0,
+        "reasoningCharacters": 0,
+        "usage": null,
+        "rawResponse": "{\"id\":\"chatcmpl-TE6S2LOGCUPKWB6TJXDFH6TZLN\",\"object\":\"chat.completion\",\"created\":1798245536,\"model\":\"gemma4:31b-it-q4_K_M\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"protocol\\\":\\\"resolved_intent_v1\\\",\\\"steps\\\":[{\\\"source_quote\\\":\\\"You open the door to the Round Room.\\\",\\\"kind\\\":\\\"interaction\\\",\\\"target_id\\\":\\\"door\\\",\\\"operation\\\":\\\"open\\\"}]}\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":1823,\"prompt_tokens_details\":{\"cached_tokens\":0},\"completion_tokens\":44,\"total_tokens\":1867}}\n",
+        "providerTiming": null
+      }
+    ],
+    "bindingResponses": [],
+    "pageErrors": [],
+    "pass": false
+  }
+]

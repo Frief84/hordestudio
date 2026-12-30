@@ -1,0 +1,25 @@
+{
+  "source": "C:/Users/Frieder/Downloads/Haus_am_Apfelbaum.horde_world",
+  "sourceSha256": "d85f589822f85b04217f580114ce90311d3e19185220df861a32191b4a87b72d",
+  "copy": "N:\\Horde Studio\\app\\scratch\\living_worlds_gameplay_repair_20261113\\Haus_am_Apfelbaum_Gameplay_Object_Test.horde_world",
+  "copySha256": "3e946bf0737a701827563b563d39e4c7aa0aa08abcb971838c4489ec8fa825e5",
+  "worldId": "world_haus_am_apfelbaum_gameplay_object_test_20261113",
+  "worldName": "Haus am Apfelbaum – Gameplay Object Test",
+  "inventory": true,
+  "objectIds": [
+    "item_axt",
+    "item_tasse",
+    "item_truhe",
+    "obj_fenster",
+    "obj_apfelbaum",
+    "item_gartenschlauch",
+    "item_verbindungsstueck",
+    "item_schnur",
+    "obj_kuechentisch"
+  ],
+  "npcIds": [
+    "npc_mara",
+    "npc_jonas",
+    "npc_elif"
+  ]
+}

@@ -1,0 +1,157 @@
+{
+  "recovery": {
+    "originalRejected": true,
+    "normalizedAccessOnly": true
+  },
+  "afterSave": {
+    "id": "world_1794518276200",
+    "name": "Bellford",
+    "score": 14,
+    "lint": [
+      "\"Smithy\" leads to \"Village Square\", but \"Village Square\" has no way back — the connection works in one direction only. Add the return exit, or tick 1-Way if that is intended.",
+      "\"River Gate\" leads to \"Village Square\", but \"Village Square\" has no way back — the connection works in one direction only. Add the return exit, or tick 1-Way if that is intended.",
+      "\"Smithy\" is unreachable — no chain of exits leads there from the start location.",
+      "\"River Gate\" is unreachable — no chain of exits leads there from the start location."
+    ],
+    "broken": [],
+    "stored": true
+  },
+  "afterReload": {
+    "name": "Bellford",
+    "locations": 5,
+    "npcs": 5,
+    "start": null,
+    "firstLocation": "village_square"
+  },
+  "gameplay": {
+    "from": "village_square",
+    "to": "inn",
+    "moved": {
+      "ok": true,
+      "moved": true,
+      "reason": "",
+      "previousLocation": "village_square",
+      "destination": "inn",
+      "path": [
+        "village_square",
+        "inn"
+      ],
+      "travelMinutes": 2,
+      "travelLegs": [
+        {
+          "from": {
+            "id": "village_square",
+            "name": "Village Square",
+            "mapType": "area",
+            "description": "The heart of Bellford, the village square is a lively place filled with the sounds of chatter and the aroma of freshly baked bread. A large oak tree provides shade for those seeking rest.",
+            "appearance": "A central gathering place with a well, a few benches, and a small market stall.",
+            "items": [],
+            "access": {
+              "default": "open"
+            },
+            "exits": [
+              {
+                "targetLocationId": "inn",
+                "text": "to Inn",
+                "travelTime": 2,
+                "mode": "walk",
+                "isOneWay": false,
+                "lockState": "unlocked",
+                "routeName": "",
+                "cost": "",
+                "requiredItem": "",
+                "allowCheckUnlock": false,
+                "doorId": "door:inn::village_square"
+              }
+            ],
+            "visuals": {
+              "backgroundAssetId": "",
+              "backgroundPosition": "center"
+            },
+            "regionId": "",
+            "region": "",
+            "tags": []
+          },
+          "to": {
+            "id": "inn",
+            "name": "The Bellford Inn",
+            "mapType": "building",
+            "description": "A cozy inn with a warm fireplace and inviting scent of pine. Innkeeper Mara greets visitors with a friendly smile.",
+            "appearance": "A small building with a wooden sign hanging above the door and a few lanterns glowing in the windows.",
+            "items": [],
+            "access": {
+              "default": "open"
+            },
+            "exits": [
+              {
+                "targetLocationId": "village_square",
+                "text": "to Village Square",
+                "travelTime": 2,
+                "mode": "walk",
+                "isOneWay": false,
+                "lockState": "unlocked",
+                "routeName": "",
+                "cost": "",
+                "requiredItem": "",
+                "allowCheckUnlock": false,
+                "doorId": "door:inn::village_square"
+              },
+              {
+                "targetLocationId": "inn_kitchen",
+                "text": "to Inn Kitchen",
+                "travelTime": 1,
+                "mode": "walk",
+                "isOneWay": false,
+                "lockState": "unlocked",
+                "routeName": "",
+                "cost": "",
+                "requiredItem": "",
+                "allowCheckUnlock": false,
+                "doorId": "door:inn::inn_kitchen"
+              }
+            ],
+            "visuals": {
+              "backgroundAssetId": "",
+              "backgroundPosition": "center"
+            },
+            "regionId": "",
+            "region": "",
+            "tags": []
+          },
+          "exit": {
+            "targetLocationId": "inn",
+            "text": "to Inn",
+            "travelTime": 2,
+            "mode": "walk",
+            "isOneWay": false,
+            "lockState": "unlocked",
+            "routeName": "",
+            "cost": "",
+            "requiredItem": "",
+            "allowCheckUnlock": false,
+            "doorId": "door:inn::village_square"
+          },
+          "mode": "walk",
+          "travelTime": 2,
+          "routeName": "",
+          "cost": "",
+          "fare": null
+        }
+      ],
+      "doorChanges": [],
+      "relockRequested": false,
+      "relocked": false,
+      "followersMoved": [],
+      "explicitCompanionsMoved": []
+    },
+    "inventory": [],
+    "npcStates": {
+      "innkeeper_mara": "inn",
+      "cook_tomas": "inn_kitchen",
+      "smith_ivo": "smithy",
+      "guard_lea": "river_gate",
+      "trader_nia": "village_square"
+    }
+  },
+  "errors": []
+}

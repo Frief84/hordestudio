@@ -1,0 +1,206 @@
+[
+  {
+    "name": "world_resolved_intent_contract_audit",
+    "exitCode": 0,
+    "durationMs": 381,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\world_resolved_intent_contract_audit.log"
+  },
+  {
+    "name": "world_intent_reliability_audit",
+    "exitCode": 0,
+    "durationMs": 413,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\world_intent_reliability_audit.log"
+  },
+  {
+    "name": "world_linked_execution_audit",
+    "exitCode": 0,
+    "durationMs": 129,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\world_linked_execution_audit.log"
+  },
+  {
+    "name": "world_linked_contract_audit",
+    "exitCode": 0,
+    "durationMs": 174,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\world_linked_contract_audit.log"
+  },
+  {
+    "name": "world_linked_hardening_audit",
+    "exitCode": 0,
+    "durationMs": 199,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\world_linked_hardening_audit.log"
+  },
+  {
+    "name": "worlds2_stacked_inventory_regression",
+    "exitCode": 0,
+    "durationMs": 502,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\worlds2_stacked_inventory_regression.log"
+  },
+  {
+    "name": "worlds2_inventory_consequence_regression",
+    "exitCode": 0,
+    "durationMs": 315,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\worlds2_inventory_consequence_regression.log"
+  },
+  {
+    "name": "world_physical_reachability_audit",
+    "exitCode": 0,
+    "durationMs": 120,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\world_physical_reachability_audit.log"
+  },
+  {
+    "name": "world_npc_goal_actions_audit",
+    "exitCode": 0,
+    "durationMs": 116,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\world_npc_goal_actions_audit.log"
+  },
+  {
+    "name": "world_npc_goal_progress_audit",
+    "exitCode": 0,
+    "durationMs": 101,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\world_npc_goal_progress_audit.log"
+  },
+  {
+    "name": "movement_ledger_stress_test",
+    "exitCode": 1,
+    "durationMs": 199,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\movement_ledger_stress_test.log"
+  },
+  {
+    "name": "world_turn_context_audit",
+    "exitCode": 0,
+    "durationMs": 94,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\world_turn_context_audit.log"
+  },
+  {
+    "name": "world_long_memory_audit",
+    "exitCode": 0,
+    "durationMs": 90,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\world_long_memory_audit.log"
+  },
+  {
+    "name": "world_general_turn_matrix_audit",
+    "exitCode": 0,
+    "durationMs": 556,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\world_general_turn_matrix_audit.log"
+  },
+  {
+    "name": "world_generalized_response_audit",
+    "exitCode": 0,
+    "durationMs": 287,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\world_generalized_response_audit.log"
+  },
+  {
+    "name": "world_transaction_feedback_audit",
+    "exitCode": 0,
+    "durationMs": 315,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\world_transaction_feedback_audit.log"
+  },
+  {
+    "name": "world_turn_transaction_audit",
+    "exitCode": 0,
+    "durationMs": 300,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\world_turn_transaction_audit.log"
+  },
+  {
+    "name": "world_action_resolution_audit",
+    "exitCode": 0,
+    "durationMs": 284,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\world_action_resolution_audit.log"
+  },
+  {
+    "name": "world_scene_draft_audit",
+    "exitCode": 0,
+    "durationMs": 118,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\world_scene_draft_audit.log"
+  },
+  {
+    "name": "world_scene_items_audit",
+    "exitCode": 0,
+    "durationMs": 150,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\world_scene_items_audit.log"
+  },
+  {
+    "name": "world_session_boundary_audit",
+    "exitCode": 0,
+    "durationMs": 318,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\world_session_boundary_audit.log"
+  },
+  {
+    "name": "world_speech_contract_regression",
+    "exitCode": 0,
+    "durationMs": 159,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\world_speech_contract_regression.log"
+  },
+  {
+    "name": "world_communication_audit",
+    "exitCode": 0,
+    "durationMs": 135,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\world_communication_audit.log"
+  },
+  {
+    "name": "world_direct_move_contract_regression",
+    "exitCode": 0,
+    "durationMs": 178,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\world_direct_move_contract_regression.log"
+  },
+  {
+    "name": "world_urgent_deadline_regression",
+    "exitCode": 0,
+    "durationMs": 489,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\world_urgent_deadline_regression.log"
+  },
+  {
+    "name": "worlds2_check_transaction_regression",
+    "exitCode": 0,
+    "durationMs": 277,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\worlds2_check_transaction_regression.log"
+  },
+  {
+    "name": "worlds2_escort_handoff_regression",
+    "exitCode": 0,
+    "durationMs": 310,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\worlds2_escort_handoff_regression.log"
+  },
+  {
+    "name": "worlds2_route_escort_regression",
+    "exitCode": 0,
+    "durationMs": 382,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\worlds2_route_escort_regression.log"
+  },
+  {
+    "name": "living_worlds_gameplay_repair_20261113/p1_regression",
+    "exitCode": 0,
+    "durationMs": 104,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\living_worlds_gameplay_repair_20261113_p1_regression.log"
+  },
+  {
+    "name": "living_worlds_gameplay_repair_20261113/inventory_identity_regression",
+    "exitCode": 0,
+    "durationMs": 128,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\living_worlds_gameplay_repair_20261113_inventory_identity_regression.log"
+  },
+  {
+    "name": "living_worlds_gameplay_repair_20261113/container_intent_regression",
+    "exitCode": 0,
+    "durationMs": 94,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\living_worlds_gameplay_repair_20261113_container_intent_regression.log"
+  },
+  {
+    "name": "living_worlds_gameplay_repair_20261113/object_engine_audit",
+    "exitCode": 0,
+    "durationMs": 208,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\living_worlds_gameplay_repair_20261113_object_engine_audit.log"
+  },
+  {
+    "name": "living_worlds_core_consistency_20261113/core_consistency_regression",
+    "exitCode": 0,
+    "durationMs": 119,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\living_worlds_core_consistency_20261113_core_consistency_regression.log"
+  },
+  {
+    "name": "living_worlds_core_consistency_20261113/context_budget_regression",
+    "exitCode": 0,
+    "durationMs": 89,
+    "log": "N:\\Horde Studio\\app\\scratch\\living_worlds_core_consistency_20261113\\living_worlds_core_consistency_20261113_context_budget_regression.log"
+  }
+]

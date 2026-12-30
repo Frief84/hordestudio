@@ -1,0 +1,495 @@
+{
+  "id": "world_haus_am_apfelbaum_test",
+  "name": "Haus am Apfelbaum – NPC-Testwelt",
+  "schemaVersion": 2,
+  "sourceModel": "",
+  "kernel": {
+    "enabled": true,
+    "sceneLocationLimit": 12,
+    "memoryMode": "ledger",
+    "repairMode": "adaptive",
+    "compactTools": true
+  },
+  "gameRules": {
+    "profileId": "custom",
+    "vitalStatId": "",
+    "currencyStatId": "",
+    "currencyName": "",
+    "zeroHpMode": "fail_forward",
+    "modules": {
+      "stats": false,
+      "health": false,
+      "conditions": false,
+      "checks": false,
+      "inventory": false,
+      "commerce": false,
+      "quests": false,
+      "relationships": true,
+      "schedules": true,
+      "livingWorld": true
+    },
+    "dice": {
+      "resolution": "automatic",
+      "sides": 20,
+      "modifierMode": "per_stat",
+      "defaultDifficulty": 11,
+      "criticals": false
+    }
+  },
+  "sandboxConfig": {
+    "enabled": true,
+    "politics": false,
+    "conflict": false,
+    "law": false,
+    "seasons": true,
+    "growth": false,
+    "scale": "local",
+    "calendar": "Heutiger Kalender",
+    "seasonDays": 91,
+    "principles": "Kleiner Wohnhaushalt; Motivation, Wege, Zeitpläne, Nachbarschaft, Gespräche und Wissen verändern den Alltag. Neue Informationen brauchen eine Quelle."
+  },
+  "locations": [
+    {
+      "id": "loc_haus",
+      "name": "Haus am Apfelbaum",
+      "exits": [
+        {
+          "text": "to Flur",
+          "travelTime": 1,
+          "isOneWay": false
+        },
+        {
+          "text": "to Garten",
+          "travelTime": 1,
+          "isOneWay": false
+        }
+      ]
+    },
+    {
+      "id": "loc_flur",
+      "name": "Flur",
+      "exits": [
+        {
+          "text": "to Haus am Apfelbaum",
+          "travelTime": 1,
+          "isOneWay": false
+        },
+        {
+          "text": "to Wohnzimmer",
+          "travelTime": 1,
+          "isOneWay": false
+        },
+        {
+          "text": "to Küche",
+          "travelTime": 1,
+          "isOneWay": false
+        },
+        {
+          "text": "to Maras Zimmer",
+          "travelTime": 1,
+          "isOneWay": false
+        },
+        {
+          "text": "to Jonas’ Zimmer",
+          "travelTime": 1,
+          "isOneWay": false
+        },
+        {
+          "text": "to Elifs Zimmer",
+          "travelTime": 1,
+          "isOneWay": false
+        }
+      ]
+    },
+    {
+      "id": "loc_wohnzimmer",
+      "name": "Wohnzimmer",
+      "exits": [
+        {
+          "text": "to Flur",
+          "travelTime": 1,
+          "isOneWay": false
+        },
+        {
+          "text": "to Küche",
+          "travelTime": 1,
+          "isOneWay": false
+        }
+      ]
+    },
+    {
+      "id": "loc_kueche",
+      "name": "Küche",
+      "exits": [
+        {
+          "text": "to Flur",
+          "travelTime": 1,
+          "isOneWay": false
+        },
+        {
+          "text": "to Wohnzimmer",
+          "travelTime": 1,
+          "isOneWay": false
+        },
+        {
+          "text": "to Garten",
+          "travelTime": 1,
+          "isOneWay": false
+        }
+      ]
+    },
+    {
+      "id": "loc_zimmer_mara",
+      "name": "Maras Zimmer",
+      "exits": [
+        {
+          "text": "to Flur",
+          "travelTime": 1,
+          "isOneWay": false
+        }
+      ]
+    },
+    {
+      "id": "loc_zimmer_jonas",
+      "name": "Jonas’ Zimmer",
+      "exits": [
+        {
+          "text": "to Flur",
+          "travelTime": 1,
+          "isOneWay": false
+        }
+      ]
+    },
+    {
+      "id": "loc_zimmer_elif",
+      "name": "Elifs Zimmer",
+      "exits": [
+        {
+          "text": "to Flur",
+          "travelTime": 1,
+          "isOneWay": false
+        }
+      ]
+    },
+    {
+      "id": "loc_garten",
+      "name": "Garten",
+      "exits": [
+        {
+          "text": "to Haus am Apfelbaum",
+          "travelTime": 2,
+          "isOneWay": false
+        },
+        {
+          "text": "to Küche",
+          "travelTime": 2,
+          "isOneWay": false
+        },
+        {
+          "text": "to Geräteschuppen",
+          "travelTime": 2,
+          "isOneWay": false
+        }
+      ]
+    },
+    {
+      "id": "loc_schuppen",
+      "name": "Geräteschuppen",
+      "exits": [
+        {
+          "text": "to Garten",
+          "travelTime": 1,
+          "isOneWay": false
+        }
+      ]
+    }
+  ],
+  "npcs": [
+    {
+      "id": "npc_mara",
+      "name": "Mara Seidel",
+      "startLocation": "loc_garten",
+      "schedule": [
+        {
+          "time": "08:00",
+          "locationId": "loc_garten",
+          "activity": "Beete prüfen und gießen",
+          "days": [
+            "saturday",
+            "sunday"
+          ]
+        },
+        {
+          "time": "10:00",
+          "locationId": "loc_schuppen",
+          "activity": "Gartengeräte für den Pflanztag zusammensuchen",
+          "days": [
+            "saturday"
+          ]
+        },
+        {
+          "time": "12:00",
+          "locationId": "loc_kueche",
+          "activity": "Mitbewohner zum Mittagessen treffen",
+          "days": [
+            "saturday",
+            "sunday"
+          ]
+        },
+        {
+          "time": "15:00",
+          "locationId": "loc_garten",
+          "activity": "Gemüsebeete pflegen und mit anderen reden",
+          "days": [
+            "saturday",
+            "sunday"
+          ]
+        },
+        {
+          "time": "19:00",
+          "locationId": "loc_wohnzimmer",
+          "activity": "Gemeinsamer Abend",
+          "days": [
+            "saturday",
+            "sunday"
+          ]
+        },
+        {
+          "time": "22:30",
+          "locationId": "loc_zimmer_mara",
+          "activity": "Lesen und schlafen",
+          "days": [
+            "saturday",
+            "sunday"
+          ]
+        },
+        {
+          "time": "08:30",
+          "locationId": "loc_garten",
+          "activity": "Vor der Arbeit kurz nach den Pflanzen sehen",
+          "days": [
+            "weekday"
+          ]
+        },
+        {
+          "time": "18:00",
+          "locationId": "loc_kueche",
+          "activity": "Abendessen zubereiten",
+          "days": [
+            "weekday"
+          ]
+        },
+        {
+          "time": "21:00",
+          "locationId": "loc_wohnzimmer",
+          "activity": "Sich mit den Mitbewohnern austauschen",
+          "days": [
+            "weekday"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_jonas",
+      "name": "Jonas Weber",
+      "startLocation": "loc_kueche",
+      "schedule": [
+        {
+          "time": "08:15",
+          "locationId": "loc_kueche",
+          "activity": "Frühstück und Kaffee",
+          "days": [
+            "saturday",
+            "sunday"
+          ]
+        },
+        {
+          "time": "10:00",
+          "locationId": "loc_garten",
+          "activity": "Schlauchanschluss prüfen",
+          "days": [
+            "saturday"
+          ]
+        },
+        {
+          "time": "11:00",
+          "locationId": "loc_schuppen",
+          "activity": "Reparaturmaterial suchen",
+          "days": [
+            "saturday"
+          ]
+        },
+        {
+          "time": "12:00",
+          "locationId": "loc_kueche",
+          "activity": "Mittagessen mit den Mitbewohnern",
+          "days": [
+            "saturday",
+            "sunday"
+          ]
+        },
+        {
+          "time": "16:00",
+          "locationId": "loc_garten",
+          "activity": "Gartengeräte reparieren",
+          "days": [
+            "saturday",
+            "sunday"
+          ]
+        },
+        {
+          "time": "19:00",
+          "locationId": "loc_wohnzimmer",
+          "activity": "Gemeinsamer Abend",
+          "days": [
+            "saturday",
+            "sunday"
+          ]
+        },
+        {
+          "time": "22:30",
+          "locationId": "loc_zimmer_jonas",
+          "activity": "Schlafen",
+          "days": [
+            "saturday",
+            "sunday"
+          ]
+        },
+        {
+          "time": "07:30",
+          "locationId": "loc_kueche",
+          "activity": "Vor der Arbeit frühstücken",
+          "days": [
+            "weekday"
+          ]
+        },
+        {
+          "time": "18:30",
+          "locationId": "loc_schuppen",
+          "activity": "Kleine Reparaturarbeiten",
+          "days": [
+            "weekday"
+          ]
+        },
+        {
+          "time": "21:00",
+          "locationId": "loc_wohnzimmer",
+          "activity": "Entspannen",
+          "days": [
+            "weekday"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_elif",
+      "name": "Elif Demir",
+      "startLocation": "loc_wohnzimmer",
+      "schedule": [
+        {
+          "time": "09:00",
+          "locationId": "loc_wohnzimmer",
+          "activity": "Am Esstisch Pflanzenschilder skizzieren",
+          "days": [
+            "saturday",
+            "sunday"
+          ]
+        },
+        {
+          "time": "10:00",
+          "locationId": "loc_kueche",
+          "activity": "Tee kochen und mit anderen sprechen",
+          "days": [
+            "saturday"
+          ]
+        },
+        {
+          "time": "12:00",
+          "locationId": "loc_kueche",
+          "activity": "Gemeinsames Mittagessen",
+          "days": [
+            "saturday",
+            "sunday"
+          ]
+        },
+        {
+          "time": "15:00",
+          "locationId": "loc_zimmer_elif",
+          "activity": "Die Zeichnungen kolorieren",
+          "days": [
+            "saturday",
+            "sunday"
+          ]
+        },
+        {
+          "time": "17:00",
+          "locationId": "loc_garten",
+          "activity": "Pflanzenschilder platzieren",
+          "days": [
+            "saturday",
+            "sunday"
+          ]
+        },
+        {
+          "time": "19:00",
+          "locationId": "loc_wohnzimmer",
+          "activity": "Gemeinsamer Abend",
+          "days": [
+            "saturday",
+            "sunday"
+          ]
+        },
+        {
+          "time": "23:00",
+          "locationId": "loc_zimmer_elif",
+          "activity": "Schlafen",
+          "days": [
+            "saturday",
+            "sunday"
+          ]
+        },
+        {
+          "time": "09:00",
+          "locationId": "loc_zimmer_elif",
+          "activity": "Illustrationsaufträge bearbeiten",
+          "days": [
+            "weekday"
+          ]
+        },
+        {
+          "time": "12:30",
+          "locationId": "loc_kueche",
+          "activity": "Mittagspause",
+          "days": [
+            "weekday"
+          ]
+        },
+        {
+          "time": "18:30",
+          "locationId": "loc_wohnzimmer",
+          "activity": "Mitbewohner treffen",
+          "days": [
+            "weekday"
+          ]
+        }
+      ]
+    }
+  ],
+  "items": [],
+  "interactables": [],
+  "narrativeMentions": {
+    "Axt": [],
+    "Tasse": [
+      "loc_kueche"
+    ],
+    "Fenster": [
+      "loc_wohnzimmer"
+    ],
+    "Kiste": [
+      "loc_schuppen"
+    ],
+    "Apfelbaum": [
+      "loc_garten"
+    ]
+  }
+}

@@ -1,0 +1,115 @@
+[
+  {
+    "testId": "T062",
+    "input": "Ich versuche, das Fenster zu öffnen.",
+    "status": "BLOCKED",
+    "error": "World turn was not saved: World intent semantic validation failed: unknown_intent_target at step 1. Your input has been preserved.. Your action is still in the input box.",
+    "intent": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich versuche, das Fenster zu öffnen.",
+          "kind": "interaction",
+          "target_id": "window",
+          "operation": "open"
+        }
+      ]
+    },
+    "timelineId": "wsess_audit_1794520750766"
+  },
+  {
+    "testId": "T063",
+    "input": "Ich versuche, das Fenster zu öffnen.",
+    "status": "BLOCKED",
+    "error": "World turn was not saved: World intent semantic validation failed: unknown_intent_target at step 1. Your input has been preserved.. Your action is still in the input box.",
+    "intent": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich versuche, das Fenster zu öffnen.",
+          "kind": "interaction",
+          "target_id": "window",
+          "operation": "open"
+        }
+      ]
+    },
+    "timelineId": "wsess_audit_1794520750766"
+  },
+  {
+    "testId": "T064",
+    "input": "Wie ist das Fenster beschaffen?",
+    "status": "PASS",
+    "error": "",
+    "intent": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Wie ist das Fenster beschaffen?",
+          "kind": "observation"
+        }
+      ]
+    },
+    "timelineId": "wsess_audit_1794520750766"
+  },
+  {
+    "testId": "T065",
+    "input": "Wie ist das Fenster beschaffen?",
+    "status": "FAIL",
+    "error": "World turn was not saved: World intent semantic validation failed: unknown_intent_target at step 1. Your input has been preserved.. Your action is still in the input box.",
+    "intent": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Wie ist das Fenster beschaffen?",
+          "kind": "observation",
+          "target_id": "fenster"
+        }
+      ]
+    },
+    "timelineId": "wsess_audit_1794520750766"
+  },
+  {
+    "testId": "T067",
+    "input": "Ich sehe Mara ruhig an. „Mara, du machst dir Sorgen, dass du die Beete bis Sonntagnachmittag nicht fertig bekommst. Und dann ist da noch der kaputte Gartenschlauch, der dir die Arbeit zusätzlich erschwert. Stimmt das?“ Ich beobachte aufmerksam ihre Reaktion.",
+    "status": "FAIL",
+    "error": "World turn was not saved: World intent semantic validation failed: intent_source_coverage_failed. Your input has been preserved.. Your action is still in the input box.",
+    "intent": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich sehe Mara ruhig an.",
+          "kind": "gesture"
+        }
+      ]
+    },
+    "timelineId": "wsess_audit_1794520750766"
+  },
+  {
+    "testId": "T068",
+    "input": "Ich sehe Mara ruhig an. „Mara, du machst dir Sorgen, dass du die Beete bis Sonntagnachmittag nicht fertig bekommst. Und dann ist da noch der kaputte Gartenschlauch, der dir die Arbeit zusätzlich erschwert. Stimmt das?“ Ich beobachte aufmerksam ihre Reaktion.",
+    "status": "FAIL",
+    "error": "World turn was not saved: World intent semantic validation failed: intent_source_coverage_failed. Your input has been preserved.. Your action is still in the input box.",
+    "intent": {
+      "protocol": "resolved_intent_v1",
+      "steps": [
+        {
+          "source_quote": "Ich sehe Mara ruhig an.",
+          "kind": "observation",
+          "target_id": "npc_mara"
+        },
+        {
+          "source_quote": "„Mara, du machst dir Sorgen, dass du die Beete bis Sonntagnachmittag nicht fertig bekommst. Und dann ist da noch der kaputte Gartenschlauch, der dir die Arbeit zusätzlich erschwert. Stimmt das?“",
+          "kind": "question",
+          "utterance": "Mara, du machst dir Sorgen, dass du die Beete bis Sonntagnachmittag nicht fertig bekommst. Und dann ist da noch der kaputte Gartenschlauch, der dir die Arbeit zusätzlich erschwert. Stimmt das?",
+          "recipient_id": "npc_mara"
+        },
+        {
+          "source_quote": "Ich beobachte aufmerksam ihre Reaktion.",
+          "kind": "observation",
+          "target_id": "npc_mara"
+        }
+      ]
+    },
+    "timelineId": "wsess_audit_1794520750766"
+  }
+]

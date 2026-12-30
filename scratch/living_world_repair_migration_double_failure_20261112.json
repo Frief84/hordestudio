@@ -1,0 +1,164 @@
+{
+  "preview": {
+    "version": 0,
+    "score": 24,
+    "preview": 6,
+    "sourceUnchanged": false
+  },
+  "migrated": {
+    "version": 4,
+    "ids": [
+      "house",
+      "room",
+      "road"
+    ],
+    "entities": [
+      "smith",
+      "key"
+    ],
+    "groups": [
+      "smiths"
+    ],
+    "storedVersion": 4,
+    "migrationHistory": 1
+  },
+  "reload": {
+    "version": 4,
+    "ids": [
+      "house",
+      "room",
+      "road"
+    ]
+  },
+  "rollback": {
+    "calls": 3,
+    "previewUnchanged": true,
+    "restoredDraft": true,
+    "restoredLibrary": true,
+    "library": {
+      "id": "migration-rollback",
+      "name": "Legacy audit copy",
+      "locations": [
+        {
+          "id": "house",
+          "name": "Smith House",
+          "region": "Greenfield",
+          "mapType": "building",
+          "exits": [
+            {
+              "target": "road",
+              "transport": "horse",
+              "minutes": 12
+            }
+          ]
+        },
+        {
+          "id": "room",
+          "name": "Kitchen",
+          "region": "Greenfield",
+          "mapType": "room",
+          "inside": "Smith House",
+          "exits": []
+        },
+        {
+          "id": "road",
+          "name": "Old Road",
+          "region": "Greenfield",
+          "exits": [
+            "back to Smith House"
+          ]
+        }
+      ],
+      "entities": [
+        {
+          "id": "smith",
+          "name": "Mara Smith",
+          "homeLocation": "Smith House",
+          "startLocation": "Kitchen",
+          "type": "npc"
+        },
+        {
+          "id": "key",
+          "name": "Iron Key",
+          "startLocation": "Kitchen",
+          "type": "item"
+        }
+      ],
+      "groups": [
+        {
+          "id": "smiths",
+          "name": "Smiths",
+          "homeLocation": "Smith House"
+        }
+      ]
+    },
+    "before": {
+      "id": "migration-rollback",
+      "name": "Legacy audit copy",
+      "locations": [
+        {
+          "id": "house",
+          "name": "Smith House",
+          "region": "Greenfield",
+          "mapType": "building",
+          "exits": [
+            {
+              "target": "road",
+              "transport": "horse",
+              "minutes": 12
+            }
+          ]
+        },
+        {
+          "id": "room",
+          "name": "Kitchen",
+          "region": "Greenfield",
+          "mapType": "room",
+          "inside": "Smith House",
+          "exits": []
+        },
+        {
+          "id": "road",
+          "name": "Old Road",
+          "region": "Greenfield",
+          "exits": [
+            "back to Smith House"
+          ]
+        }
+      ],
+      "entities": [
+        {
+          "id": "smith",
+          "name": "Mara Smith",
+          "homeLocation": "Smith House",
+          "startLocation": "Kitchen",
+          "type": "npc"
+        },
+        {
+          "id": "key",
+          "name": "Iron Key",
+          "startLocation": "Kitchen",
+          "type": "item"
+        }
+      ],
+      "groups": [
+        {
+          "id": "smiths",
+          "name": "Smiths",
+          "homeLocation": "Smith House"
+        }
+      ]
+    },
+    "version": 0
+  },
+  "rawBeforeReload": "back to Smith House",
+  "rollbackReload": {
+    "version": 0,
+    "exit": {
+      "text": "back to Smith House",
+      "targetLocationId": "house"
+    }
+  },
+  "rawStored": "back to Smith House",
+  "errors": []
+}

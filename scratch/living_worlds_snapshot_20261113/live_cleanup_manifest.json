@@ -1,0 +1,259 @@
+{
+  "format": 1,
+  "entries": [
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_snapshot_live_v6/checkpoint_20.json",
+      "bytes": 22199,
+      "sha256": "35e9f755de632eefd15bab1a9d25cd2a23a54151f3a851900550fafc5ddeceda",
+      "content": "summary, small state comparison or reload evidence",
+      "dependencies": [
+        "retained audit evidence"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_snapshot_live_v6/environment.json",
+      "bytes": 3049,
+      "sha256": "25258463772e62ecad82ff7f772b88adb34bbb7a0883ee955799d7a7422b83b8",
+      "content": "summary, small state comparison or reload evidence",
+      "dependencies": [
+        "retained audit evidence"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_snapshot_live_v6/full_session_checkpoint_20.json",
+      "bytes": 1802087,
+      "sha256": "c46c844098223e88236d972c5dd357c3c08e49d933043a8d5a39e5dcfd41535b",
+      "content": "complete compact session checkpoint",
+      "dependencies": [
+        "restore from compressed fixture for regression"
+      ],
+      "action": "gzip_fixture",
+      "fixture": "live_20_session_20.json.gz"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_snapshot_live_v6/mid_reload.json",
+      "bytes": 3841,
+      "sha256": "bc88e789c78e52bc11d6c0cca95f5916bf24cd5ee1134706a64ba53460ebbfcd",
+      "content": "summary, small state comparison or reload evidence",
+      "dependencies": [
+        "retained audit evidence"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_snapshot_live_v6/model_traces.jsonl",
+      "bytes": 626071,
+      "sha256": "b4cbca84d0717ee50ef135cddd203640f5ab25f2af13310d14eae5807b25962e",
+      "content": "raw model and turn trace",
+      "dependencies": [
+        "extract from verified archive if needed"
+      ],
+      "action": "archive_zip",
+      "archive": "live_20_raw.zip",
+      "member": "model_traces.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_snapshot_live_v6/reload.json",
+      "bytes": 97013,
+      "sha256": "f95c0508d2c97965d1eb18e9c8da3405c1f1753e1e1a255332dc4955a240819c",
+      "content": "summary, small state comparison or reload evidence",
+      "dependencies": [
+        "retained audit evidence"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_snapshot_live_v6/summary.json",
+      "bytes": 18247,
+      "sha256": "9f1c0388aec3b6cfff9b39c496f233f1a2f0634d1b9987f024d5ab0c86bebd88",
+      "content": "summary, small state comparison or reload evidence",
+      "dependencies": [
+        "retained audit evidence"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_snapshot_live_v6/turns.jsonl",
+      "bytes": 710321,
+      "sha256": "308a0f7337e67d0c7b64249cab02db07704c37bf1350e752ae392e362bc021c5",
+      "content": "raw model and turn trace",
+      "dependencies": [
+        "extract from verified archive if needed"
+      ],
+      "action": "archive_zip",
+      "archive": "live_20_raw.zip",
+      "member": "turns.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_snapshot_200_v6/checkpoint_100.json",
+      "bytes": 22196,
+      "sha256": "923e16540949bc68d079db811d22ed36bf7fdefba35630bbaa8e037c7f09c566",
+      "content": "summary, small state comparison or reload evidence",
+      "dependencies": [
+        "retained audit evidence"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_snapshot_200_v6/checkpoint_150.json",
+      "bytes": 22255,
+      "sha256": "db297d0715c485437737721d60f4512ffdcaa4cc850efb0f33a0e7da5442e294",
+      "content": "summary, small state comparison or reload evidence",
+      "dependencies": [
+        "retained audit evidence"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_snapshot_200_v6/checkpoint_20.json",
+      "bytes": 22160,
+      "sha256": "1df791fb593c3f4dc190fe3399a5c7310f837fe3ae3633f149a5104dd92015bd",
+      "content": "summary, small state comparison or reload evidence",
+      "dependencies": [
+        "retained audit evidence"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_snapshot_200_v6/checkpoint_200.json",
+      "bytes": 22160,
+      "sha256": "61ae1119bd5a2a617d21f763f8f1677aa4187f461258ae282cfcf0ab5ac53790",
+      "content": "summary, small state comparison or reload evidence",
+      "dependencies": [
+        "retained audit evidence"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_snapshot_200_v6/checkpoint_50.json",
+      "bytes": 22129,
+      "sha256": "d66b75155bff16180198478e44c541de71fe3a61d6f782307aa1904a907462e1",
+      "content": "summary, small state comparison or reload evidence",
+      "dependencies": [
+        "retained audit evidence"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_snapshot_200_v6/environment.json",
+      "bytes": 3049,
+      "sha256": "e4d7e01626c505b52ff552a467dda3cfa90637f8c6dd8b0fc7072a5ecdf31b69",
+      "content": "summary, small state comparison or reload evidence",
+      "dependencies": [
+        "retained audit evidence"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_snapshot_200_v6/full_session_checkpoint_100.json",
+      "bytes": 12749344,
+      "sha256": "09897afed16e2cf6ca6ac27b6b92781edcdeeeaaf2776943b180143b3e5bd63a",
+      "content": "complete compact session checkpoint",
+      "dependencies": [
+        "restore from compressed fixture for regression"
+      ],
+      "action": "gzip_fixture",
+      "fixture": "live_200_session_100.json.gz"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_snapshot_200_v6/full_session_checkpoint_150.json",
+      "bytes": 24047161,
+      "sha256": "baacbed17d2e957bcdcb583028fa2800751851d9cbb3629b2f1d2af0493a59d3",
+      "content": "complete compact session checkpoint",
+      "dependencies": [
+        "restore from compressed fixture for regression"
+      ],
+      "action": "gzip_fixture",
+      "fixture": "live_200_session_150.json.gz"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_snapshot_200_v6/full_session_checkpoint_20.json",
+      "bytes": 1777215,
+      "sha256": "c84842b9c1a9a1f1590b5c47b9f51bee292b6583e81193d71bbc682f1583d19c",
+      "content": "complete compact session checkpoint",
+      "dependencies": [
+        "restore from compressed fixture for regression"
+      ],
+      "action": "gzip_fixture",
+      "fixture": "live_200_session_20.json.gz"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_snapshot_200_v6/full_session_checkpoint_200.json",
+      "bytes": 35963629,
+      "sha256": "ea11c4b16e7065184f29e7f7770871e02af273ca1fd71abad2d53211c3659db8",
+      "content": "complete compact session checkpoint",
+      "dependencies": [
+        "restore from compressed fixture for regression"
+      ],
+      "action": "gzip_fixture",
+      "fixture": "live_200_session_200.json.gz"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_snapshot_200_v6/full_session_checkpoint_50.json",
+      "bytes": 5580058,
+      "sha256": "e4b4c6fd1d4d29c37d6828ef8032a9a2108dbd8dacbc08de1805c6e2a9c34092",
+      "content": "complete compact session checkpoint",
+      "dependencies": [
+        "restore from compressed fixture for regression"
+      ],
+      "action": "gzip_fixture",
+      "fixture": "live_200_session_50.json.gz"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_snapshot_200_v6/mid_reload.json",
+      "bytes": 3843,
+      "sha256": "988f59323ec3ca849953347d8b3be579cf3559ffa91ed4d86d7d9a4c9de96e12",
+      "content": "summary, small state comparison or reload evidence",
+      "dependencies": [
+        "retained audit evidence"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_snapshot_200_v6/model_traces.jsonl",
+      "bytes": 6731432,
+      "sha256": "4edf61051c62b1a4fd6b9f8c2dccdceeba144e2b3a14dbde763fdcf28457c977",
+      "content": "raw model and turn trace",
+      "dependencies": [
+        "extract from verified archive if needed"
+      ],
+      "action": "archive_zip",
+      "archive": "live_200_raw.zip",
+      "member": "model_traces.jsonl"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_snapshot_200_v6/reload.json",
+      "bytes": 804955,
+      "sha256": "248fe74538370fbf26b3f489620e691ab08450add883386272cf64d91d0058d0",
+      "content": "summary, small state comparison or reload evidence",
+      "dependencies": [
+        "retained audit evidence"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_snapshot_200_v6/summary.json",
+      "bytes": 126827,
+      "sha256": "1301cc81c25c7c62e674e36dbd395fefde6889480dac2269e66662649b8f5c24",
+      "content": "summary, small state comparison or reload evidence",
+      "dependencies": [
+        "retained audit evidence"
+      ],
+      "action": "keep"
+    },
+    {
+      "path": "scratch/living_worlds_core_consistency_20261113/live_long_snapshot_200_v6/turns.jsonl",
+      "bytes": 7316270,
+      "sha256": "36251bd3071518d375542e5324b67191ec38e445c1ae875ea2855bf9ce99d3db",
+      "content": "raw model and turn trace",
+      "dependencies": [
+        "extract from verified archive if needed"
+      ],
+      "action": "archive_zip",
+      "archive": "live_200_raw.zip",
+      "member": "turns.jsonl"
+    }
+  ]
+}

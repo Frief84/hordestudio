@@ -1,0 +1,28 @@
+[
+  {
+    "label": "baseline",
+    "serialBytes": 18346253,
+    "historyEntries": 200,
+    "shardBlobBytes": 1311564,
+    "writeMs": 615,
+    "readMs": [
+      186,
+      156,
+      163
+    ],
+    "storageUsageBytes": 4497408
+  },
+  {
+    "label": "compact",
+    "serialBytes": 2655289,
+    "historyEntries": 200,
+    "shardBlobBytes": 184221,
+    "writeMs": 60,
+    "readMs": [
+      42,
+      28,
+      243
+    ],
+    "storageUsageBytes": 3371008
+  }
+]

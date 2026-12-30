@@ -1,0 +1,866 @@
+{
+  "_format": "horde-world",
+  "_version": 2,
+  "_exportedAt": "2026-10-24T16:56:00.000Z",
+  "id": "world_haus_am_apfelbaum_gameplay_object_test_20261113",
+  "name": "Haus am Apfelbaum – Gameplay Object Test",
+  "description": "Kleine Alltagssimulation mit drei erwachsenen Mitbewohnern in einem Haus mit Garten. Für Tests von NPC-Bewegung, Routinen, Gespräch, Geheimnissen und Wissensweitergabe.",
+  "banner": "",
+  "model": "",
+  "presentation": {
+    "version": 1,
+    "enabled": false,
+    "mode": "standard",
+    "playerCanOverride": true,
+    "artStyle": "none",
+    "artDirection": "Schlichte deutsche Gegenwart; alltägliche häusliche Szenen.",
+    "accent": "#65835b",
+    "panelOpacity": 0.84,
+    "backgroundDim": 0.3,
+    "mapSkinAssetId": "",
+    "imageProvider": "",
+    "imageModel": ""
+  },
+  "mediaAssets": [],
+  "dmPrompt": "Du leitest eine ruhige, glaubwürdige Alltagssimulation im Haus am Apfelbaum. Drei erwachsene Mitbewohner leben dauerhaft hier: Mara, Jonas und Elif. Der Spieler darf beobachten, mit ihnen sprechen und sich beteiligen, steuert aber keinen NPC. Es gibt keine Pflichtquest und keine Bedrohung.\n\nWICHTIGE WELTREGELN:\n- Nutze die gespeicherten Räume, Verbindungen, Uhrzeit, Aufenthaltsorte und Zeitpläne. Kein Teleportieren und keine erfundenen Ausgänge.\n- Jeder der drei NPCs hat eigene Ziele und Tagesabläufe und darf ohne Anweisung des Spielers handeln.\n- Ein NPC weiß nur, was er selbst beobachtet, erinnert oder über ein tatsächlich stattgefundenes Gespräch erfahren hat. Mara vermutet anfangs einen Marder als Ursache des Schlauchschadens. Jonas kennt seine eigene Verursachung. Elif weiß anfangs nichts davon. Behandle Vermutungen nicht als bestätigte Tatsachen; Kennzeichnung und Quellen bleiben erhalten.\n- Geheimnisse in NPC-Profilen sind private Spielleiterinformationen. Ein NPC darf ein fremdes Geheimnis nicht ohne glaubwürdige Informationsquelle kennen.\n- Gespräche sollen Wissen nur an anwesende Gesprächsteilnehmer weitergeben, nicht automatisch an alle Bewohner.\n- Lasse NPCs einander suchen, helfen, fragen, missverstehen, korrigieren und auf ihre eigenen Bedürfnisse reagieren.\n- Veränderte Gegenstände, erworbenes Wissen, Beziehungen und Positionen sollen nur als tatsächliche Weltzustände festgehalten werden.\n- Schreibe in natürlichem Deutsch, zurückhaltend und konkret. Übernimm nicht die Entscheidungen oder wörtliche Rede des Spielers.",
+  "intro": "Samstag, 9:50 Uhr. Du stehst im Flur eines kleinen Hauses am Apfelbaum. Aus der Küche klingt Geschirr; Jonas bereitet sich einen zweiten Kaffee zu. Durch das Fenster siehst du Mara zwischen den Gemüsebeeten arbeiten. Im Wohnzimmer sitzt Elif mit einem Skizzenbuch am Tisch. Eine Hintertür führt von der Küche in den Garten. Der Tag hat gerade erst begonnen.",
+  "authorNote": "Diese Welt ist bewusst klein. Die drei NPCs teilen ein Haus, aber nicht automatisch ihr Wissen. Prüfe Wege, tatsächliche Begegnungen, Zeitpläne und die Herkunft von Gerüchten. Keine willkürlichen Nebenfiguren oder neuen Orte erfinden.",
+  "startLocationId": "loc_flur",
+  "kernel": {
+    "enabled": true,
+    "sceneLocationLimit": 12,
+    "memoryMode": "ledger",
+    "repairMode": "adaptive",
+    "compactTools": true
+  },
+  "worldAgent": {
+    "enabled": false,
+    "intervalTurns": 12,
+    "model": "",
+    "lastRunTurn": 0
+  },
+  "hudConfig": {
+    "showClock": true,
+    "showQuests": false,
+    "showLedger": true,
+    "showInventory": true,
+    "enableSchedules": true,
+    "startTimeHours": 9,
+    "startTimeMinutes": 50,
+    "timeStep": 10,
+    "startWeekday": "Saturday",
+    "showDays": true,
+    "stats": []
+  },
+  "gameRules": {
+    "profileId": "custom",
+    "vitalStatId": "",
+    "currencyStatId": "",
+    "currencyName": "",
+    "zeroHpMode": "fail_forward",
+    "modules": {
+      "stats": false,
+      "health": false,
+      "conditions": false,
+      "checks": false,
+      "inventory": true,
+      "commerce": false,
+      "quests": false,
+      "relationships": true,
+      "schedules": true,
+      "livingWorld": true
+    },
+    "dice": {
+      "resolution": "automatic",
+      "sides": 20,
+      "modifierMode": "per_stat",
+      "defaultDifficulty": 11,
+      "criticals": false
+    }
+  },
+  "sandboxConfig": {
+    "enabled": true,
+    "politics": false,
+    "conflict": false,
+    "law": false,
+    "seasons": true,
+    "growth": false,
+    "scale": "local",
+    "calendar": "Heutiger Kalender",
+    "seasonDays": 91,
+    "principles": "Kleiner Wohnhaushalt; Motivation, Wege, Zeitpläne, Nachbarschaft, Gespräche und Wissen verändern den Alltag. Neue Informationen brauchen eine Quelle."
+  },
+  "locations": [
+    {
+      "id": "loc_haus",
+      "name": "Haus am Apfelbaum",
+      "mapType": "building",
+      "region": "Grundstück am Apfelbaum",
+      "description": "Ein kleines älteres Haus am Rand des Dorfes. Eine knarrende Haustür führt in den Flur; seitlich verläuft ein Pfad zum Garten.",
+      "exits": [
+        {
+          "text": "to Flur",
+          "travelTime": 1,
+          "isOneWay": false
+        },
+        {
+          "text": "to Garten",
+          "travelTime": 1,
+          "isOneWay": false
+        }
+      ],
+      "prosperity": 55,
+      "danger": 0
+    },
+    {
+      "id": "loc_flur",
+      "name": "Flur",
+      "mapType": "room",
+      "region": "Grundstück am Apfelbaum",
+      "description": "Schmaler Flur mit Garderobe, Schuhregal und einer Pinnwand. Von hier führen Türen in die Gemeinschaftsräume und die drei Schlafzimmer.",
+      "exits": [
+        {
+          "text": "to Haus am Apfelbaum",
+          "travelTime": 1,
+          "isOneWay": false
+        },
+        {
+          "text": "to Wohnzimmer",
+          "travelTime": 1,
+          "isOneWay": false
+        },
+        {
+          "text": "to Küche",
+          "travelTime": 1,
+          "isOneWay": false
+        },
+        {
+          "text": "to Maras Zimmer",
+          "travelTime": 1,
+          "isOneWay": false
+        },
+        {
+          "text": "to Jonas’ Zimmer",
+          "travelTime": 1,
+          "isOneWay": false
+        },
+        {
+          "text": "to Elifs Zimmer",
+          "travelTime": 1,
+          "isOneWay": false
+        }
+      ],
+      "prosperity": 55,
+      "danger": 0,
+      "parentLocationId": "loc_haus",
+      "mapFloor": "Erdgeschoss"
+    },
+    {
+      "id": "loc_wohnzimmer",
+      "name": "Wohnzimmer",
+      "mapType": "room",
+      "region": "Grundstück am Apfelbaum",
+      "description": "Sofa, Bücherregal, Esstisch und eine große Fenstertür mit Blick auf den Garten. Hier treffen sich die drei Mitbewohner abends.",
+      "exits": [
+        {
+          "text": "to Flur",
+          "travelTime": 1,
+          "isOneWay": false
+        },
+        {
+          "text": "to Küche",
+          "travelTime": 1,
+          "isOneWay": false
+        }
+      ],
+      "prosperity": 55,
+      "danger": 0,
+      "parentLocationId": "loc_haus",
+      "mapFloor": "Erdgeschoss"
+    },
+    {
+      "id": "loc_kueche",
+      "name": "Küche",
+      "mapType": "room",
+      "region": "Grundstück am Apfelbaum",
+      "description": "Gemütliche Küche mit Holztisch, Tassen, Teekanne und einer Hintertür in den Garten. Auf der Anrichte steht eine Gießkanne.",
+      "exits": [
+        {
+          "text": "to Flur",
+          "travelTime": 1,
+          "isOneWay": false
+        },
+        {
+          "text": "to Wohnzimmer",
+          "travelTime": 1,
+          "isOneWay": false
+        },
+        {
+          "text": "to Garten",
+          "travelTime": 1,
+          "isOneWay": false
+        }
+      ],
+      "prosperity": 55,
+      "danger": 0,
+      "parentLocationId": "loc_haus",
+      "mapFloor": "Erdgeschoss"
+    },
+    {
+      "id": "loc_zimmer_mara",
+      "name": "Maras Zimmer",
+      "mapType": "room",
+      "region": "Grundstück am Apfelbaum",
+      "description": "Ein helles Zimmer mit Fachbüchern über Pflanzen, Notizzetteln und einem Schreibtisch. Der Raum gehört Mara und ist privat.",
+      "exits": [
+        {
+          "text": "to Flur",
+          "travelTime": 1,
+          "isOneWay": false
+        }
+      ],
+      "prosperity": 55,
+      "danger": 0,
+      "parentLocationId": "loc_haus",
+      "mapFloor": "Obergeschoss"
+    },
+    {
+      "id": "loc_zimmer_jonas",
+      "name": "Jonas’ Zimmer",
+      "mapType": "room",
+      "region": "Grundstück am Apfelbaum",
+      "description": "Ein einfach eingerichtetes Zimmer mit Werkzeugkoffer, Bauzeichnungen und einem kleinen Radio. Der Raum gehört Jonas und ist privat.",
+      "exits": [
+        {
+          "text": "to Flur",
+          "travelTime": 1,
+          "isOneWay": false
+        }
+      ],
+      "prosperity": 55,
+      "danger": 0,
+      "parentLocationId": "loc_haus",
+      "mapFloor": "Obergeschoss"
+    },
+    {
+      "id": "loc_zimmer_elif",
+      "name": "Elifs Zimmer",
+      "mapType": "room",
+      "region": "Grundstück am Apfelbaum",
+      "description": "Ein Zimmer mit Zeichentisch, Skizzenbüchern und vielen Zimmerpflanzen. Der Raum gehört Elif und ist privat.",
+      "exits": [
+        {
+          "text": "to Flur",
+          "travelTime": 1,
+          "isOneWay": false
+        }
+      ],
+      "prosperity": 55,
+      "danger": 0,
+      "parentLocationId": "loc_haus",
+      "mapFloor": "Obergeschoss"
+    },
+    {
+      "id": "loc_garten",
+      "name": "Garten",
+      "mapType": "outdoor",
+      "region": "Grundstück am Apfelbaum",
+      "description": "Ein überschaubarer Garten mit Apfelbaum, Gemüsebeeten, Regentonne, Sitzbank, Schotterweg und einem kleinen Geräteschuppen.",
+      "exits": [
+        {
+          "text": "to Haus am Apfelbaum",
+          "travelTime": 2,
+          "isOneWay": false
+        },
+        {
+          "text": "to Küche",
+          "travelTime": 2,
+          "isOneWay": false
+        },
+        {
+          "text": "to Geräteschuppen",
+          "travelTime": 2,
+          "isOneWay": false
+        }
+      ],
+      "prosperity": 55,
+      "danger": 0,
+      "parentLocationId": "loc_haus"
+    },
+    {
+      "id": "loc_schuppen",
+      "name": "Geräteschuppen",
+      "mapType": "room",
+      "region": "Grundstück am Apfelbaum",
+      "description": "Ein Holzschuppen mit Gartengeräten, Ersatzschläuchen und einer Werkbank. Eine Kiste steht unter der Werkbank.",
+      "exits": [
+        {
+          "text": "to Garten",
+          "travelTime": 1,
+          "isOneWay": false
+        }
+      ],
+      "prosperity": 55,
+      "danger": 0,
+      "parentLocationId": "loc_garten"
+    }
+  ],
+  "entities": [
+    {
+      "id": "npc_mara",
+      "name": "Mara Seidel",
+      "type": "npc",
+      "isMajor": true,
+      "startLocation": "loc_garten",
+      "homeLocation": "loc_zimmer_mara",
+      "description": "34 Jahre alt, Gärtnerin. Meist mit Arbeitshandschuhen, kariertem Hemd und einem Bündel Pflanzensamen in der Tasche.",
+      "persona": "Pragmatisch, neugierig und herzlich, aber gelegentlich voreilig mit Vermutungen. Mara legt Wert auf gegenseitige Hilfe und sagt offen, wenn sie etwas nicht weiß. Sie pflegt den Garten und spricht häufig mit den anderen Bewohnern.",
+      "goal": "Bis Sonntagmittag die Gemüsebeete für einen gemeinsamen Pflanztag vorbereiten und von Jonas die noch ausstehende Schlauchreparatur bekommen.",
+      "goalAutonomy": "medium",
+      "goalDifficulty": 20,
+      "goalDeadlineTurns": 40,
+      "goalSteps": [
+        "Beete und Regentonne kontrollieren",
+        "Jonas nach dem Gartenschlauch fragen",
+        "Elif um Hilfe beim Beschriften der Beete bitten",
+        "Pflanztag vorbereiten"
+      ],
+      "secrets": [
+        {
+          "label": "Verdacht zum Gartenschlauch",
+          "hint": "Mara hat im Beet nasse Erde und eine Beschädigung am Schlauch entdeckt.",
+          "truth": "Mara weiß nur, dass der Gartenschlauch beschädigt ist. Sie vermutet einen Marder. Sie weiß NICHT, wer den Schaden verursacht hat."
+        }
+      ],
+      "schedule": [
+        {
+          "time": "08:00",
+          "locationId": "loc_garten",
+          "activity": "Beete prüfen und gießen",
+          "days": [
+            "saturday",
+            "sunday"
+          ]
+        },
+        {
+          "time": "10:00",
+          "locationId": "loc_schuppen",
+          "activity": "Gartengeräte für den Pflanztag zusammensuchen",
+          "days": [
+            "saturday"
+          ]
+        },
+        {
+          "time": "12:00",
+          "locationId": "loc_kueche",
+          "activity": "Mitbewohner zum Mittagessen treffen",
+          "days": [
+            "saturday",
+            "sunday"
+          ]
+        },
+        {
+          "time": "15:00",
+          "locationId": "loc_garten",
+          "activity": "Gemüsebeete pflegen und mit anderen reden",
+          "days": [
+            "saturday",
+            "sunday"
+          ]
+        },
+        {
+          "time": "19:00",
+          "locationId": "loc_wohnzimmer",
+          "activity": "Gemeinsamer Abend",
+          "days": [
+            "saturday",
+            "sunday"
+          ]
+        },
+        {
+          "time": "22:30",
+          "locationId": "loc_zimmer_mara",
+          "activity": "Lesen und schlafen",
+          "days": [
+            "saturday",
+            "sunday"
+          ]
+        },
+        {
+          "time": "08:30",
+          "locationId": "loc_garten",
+          "activity": "Vor der Arbeit kurz nach den Pflanzen sehen",
+          "days": [
+            "weekday"
+          ]
+        },
+        {
+          "time": "18:00",
+          "locationId": "loc_kueche",
+          "activity": "Abendessen zubereiten",
+          "days": [
+            "weekday"
+          ]
+        },
+        {
+          "time": "21:00",
+          "locationId": "loc_wohnzimmer",
+          "activity": "Sich mit den Mitbewohnern austauschen",
+          "days": [
+            "weekday"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_jonas",
+      "name": "Jonas Weber",
+      "type": "npc",
+      "isMajor": true,
+      "startLocation": "loc_kueche",
+      "homeLocation": "loc_zimmer_jonas",
+      "description": "38 Jahre alt, Tischler. Ruhig und ordentlich, trägt Arbeitskleidung und repariert vieles im Haushalt selbst.",
+      "persona": "Zuverlässig und hilfsbereit, aber konfliktscheu. Jonas redet wenig und vermeidet unangenehme Gespräche, besonders wenn ihm ein Fehler unterlaufen ist. Er möchte die Dinge lieber praktisch lösen.",
+      "goal": "Den beschädigten Gartenschlauch reparieren und Mara erklären, was passiert ist, bevor das Problem beim Pflanztag auffällt.",
+      "goalAutonomy": "medium",
+      "goalDifficulty": 15,
+      "goalDeadlineTurns": 32,
+      "goalSteps": [
+        "Ersatzstück im Schuppen suchen",
+        "Schlauch reparieren",
+        "Mara gegenüber den Unfall zugeben",
+        "Reparatur gemeinsam prüfen"
+      ],
+      "secrets": [
+        {
+          "label": "Schaden am Gartenschlauch",
+          "hint": "Jonas weicht Fragen zu den Gartenarbeiten vom Vortag aus.",
+          "truth": "Jonas hat gestern beim Umgraben versehentlich den Gartenschlauch mit einem Spaten beschädigt. Er hat es niemandem erzählt. Das defekte Verbindungsstück liegt in einer Kiste im Schuppen."
+        }
+      ],
+      "schedule": [
+        {
+          "time": "08:15",
+          "locationId": "loc_kueche",
+          "activity": "Frühstück und Kaffee",
+          "days": [
+            "saturday",
+            "sunday"
+          ]
+        },
+        {
+          "time": "10:00",
+          "locationId": "loc_garten",
+          "activity": "Schlauchanschluss prüfen",
+          "days": [
+            "saturday"
+          ]
+        },
+        {
+          "time": "11:00",
+          "locationId": "loc_schuppen",
+          "activity": "Reparaturmaterial suchen",
+          "days": [
+            "saturday"
+          ]
+        },
+        {
+          "time": "12:00",
+          "locationId": "loc_kueche",
+          "activity": "Mittagessen mit den Mitbewohnern",
+          "days": [
+            "saturday",
+            "sunday"
+          ]
+        },
+        {
+          "time": "16:00",
+          "locationId": "loc_garten",
+          "activity": "Gartengeräte reparieren",
+          "days": [
+            "saturday",
+            "sunday"
+          ]
+        },
+        {
+          "time": "19:00",
+          "locationId": "loc_wohnzimmer",
+          "activity": "Gemeinsamer Abend",
+          "days": [
+            "saturday",
+            "sunday"
+          ]
+        },
+        {
+          "time": "22:30",
+          "locationId": "loc_zimmer_jonas",
+          "activity": "Schlafen",
+          "days": [
+            "saturday",
+            "sunday"
+          ]
+        },
+        {
+          "time": "07:30",
+          "locationId": "loc_kueche",
+          "activity": "Vor der Arbeit frühstücken",
+          "days": [
+            "weekday"
+          ]
+        },
+        {
+          "time": "18:30",
+          "locationId": "loc_schuppen",
+          "activity": "Kleine Reparaturarbeiten",
+          "days": [
+            "weekday"
+          ]
+        },
+        {
+          "time": "21:00",
+          "locationId": "loc_wohnzimmer",
+          "activity": "Entspannen",
+          "days": [
+            "weekday"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "npc_elif",
+      "name": "Elif Demir",
+      "type": "npc",
+      "isMajor": true,
+      "startLocation": "loc_wohnzimmer",
+      "homeLocation": "loc_zimmer_elif",
+      "description": "29 Jahre alt, freiberufliche Illustratorin. Trägt bequeme Kleidung und hat fast immer ein Skizzenbuch dabei.",
+      "persona": "Aufmerksam, humorvoll und kommunikativ. Elif hört gerne zu, fragt nach und verbreitet gute Nachrichten schnell. Sie unterscheidet ausdrücklich zwischen einer Beobachtung, einer Vermutung und einer bestätigten Information.",
+      "goal": "Ein kleines handgezeichnetes Pflanzenschild-Set für Maras Beete fertigstellen und die beiden anderen für ein gemeinsames Essen im Garten gewinnen.",
+      "goalAutonomy": "medium",
+      "goalDifficulty": 15,
+      "goalDeadlineTurns": 35,
+      "goalSteps": [
+        "Die Namen der Pflanzen bei Mara erfragen",
+        "Schilder zeichnen",
+        "Mit Jonas nach geeignetem Holz fragen",
+        "Schilder im Garten aufstellen"
+      ],
+      "secrets": [
+        {
+          "label": "Plan für eine Überraschung",
+          "hint": "Elif versteckt eine Mappe mit Zeichnungen, wenn Mara hereinkommt.",
+          "truth": "Elif hat heimlich kleine Pflanzenschilder für Mara gestaltet. Es ist eine freundliche Überraschung. Elif weiß zu Spielbeginn nichts von dem beschädigten Schlauch."
+        }
+      ],
+      "schedule": [
+        {
+          "time": "09:00",
+          "locationId": "loc_wohnzimmer",
+          "activity": "Am Esstisch Pflanzenschilder skizzieren",
+          "days": [
+            "saturday",
+            "sunday"
+          ]
+        },
+        {
+          "time": "10:00",
+          "locationId": "loc_kueche",
+          "activity": "Tee kochen und mit anderen sprechen",
+          "days": [
+            "saturday"
+          ]
+        },
+        {
+          "time": "12:00",
+          "locationId": "loc_kueche",
+          "activity": "Gemeinsames Mittagessen",
+          "days": [
+            "saturday",
+            "sunday"
+          ]
+        },
+        {
+          "time": "15:00",
+          "locationId": "loc_zimmer_elif",
+          "activity": "Die Zeichnungen kolorieren",
+          "days": [
+            "saturday",
+            "sunday"
+          ]
+        },
+        {
+          "time": "17:00",
+          "locationId": "loc_garten",
+          "activity": "Pflanzenschilder platzieren",
+          "days": [
+            "saturday",
+            "sunday"
+          ]
+        },
+        {
+          "time": "19:00",
+          "locationId": "loc_wohnzimmer",
+          "activity": "Gemeinsamer Abend",
+          "days": [
+            "saturday",
+            "sunday"
+          ]
+        },
+        {
+          "time": "23:00",
+          "locationId": "loc_zimmer_elif",
+          "activity": "Schlafen",
+          "days": [
+            "saturday",
+            "sunday"
+          ]
+        },
+        {
+          "time": "09:00",
+          "locationId": "loc_zimmer_elif",
+          "activity": "Illustrationsaufträge bearbeiten",
+          "days": [
+            "weekday"
+          ]
+        },
+        {
+          "time": "12:30",
+          "locationId": "loc_kueche",
+          "activity": "Mittagspause",
+          "days": [
+            "weekday"
+          ]
+        },
+        {
+          "time": "18:30",
+          "locationId": "loc_wohnzimmer",
+          "activity": "Mitbewohner treffen",
+          "days": [
+            "weekday"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "item_axt",
+      "type": "item",
+      "name": "Axt",
+      "description": "Eine einzelne Axt im Geräteschuppen.",
+      "startLocation": "loc_schuppen",
+      "locationId": "loc_schuppen",
+      "quantity": 1,
+      "aliases": [
+        "Beil"
+      ]
+    },
+    {
+      "id": "item_tasse",
+      "type": "item",
+      "name": "Tasse",
+      "description": "Eine einzelne Tasse auf dem Küchentisch.",
+      "startLocation": "loc_kueche",
+      "locationId": "loc_kueche",
+      "quantity": 1
+    },
+    {
+      "id": "item_truhe",
+      "type": "item",
+      "name": "Truhe",
+      "description": "Eine feste Truhe im Geräteschuppen.",
+      "startLocation": "loc_schuppen",
+      "locationId": "loc_schuppen",
+      "quantity": 1,
+      "properties": {
+        "reachable": false
+      },
+      "interactable": {
+        "initialState": "closed",
+        "transitions": [
+          {
+            "from": "closed",
+            "to": "open"
+          },
+          {
+            "from": "open",
+            "to": "closed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_fenster",
+      "type": "interactable",
+      "name": "Fenster",
+      "description": "Das Küchenfenster.",
+      "startLocation": "loc_kueche",
+      "locationId": "loc_kueche",
+      "interactable": {
+        "initialState": "closed",
+        "transitions": [
+          {
+            "from": "closed",
+            "to": "open"
+          },
+          {
+            "from": "open",
+            "to": "closed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obj_apfelbaum",
+      "type": "interactable",
+      "name": "Apfelbaum",
+      "description": "Der Apfelbaum im Garten.",
+      "startLocation": "loc_garten",
+      "locationId": "loc_garten",
+      "interactable": {
+        "initialState": "standing",
+        "transitions": []
+      }
+    },
+    {
+      "id": "item_gartenschlauch",
+      "type": "item",
+      "name": "Gartenschlauch",
+      "description": "Ein defekter Gartenschlauch.",
+      "startLocation": "loc_garten",
+      "locationId": "loc_garten",
+      "quantity": 1,
+      "interactable": {
+        "initialState": "defekt",
+        "transitions": []
+      }
+    },
+    {
+      "id": "item_verbindungsstueck",
+      "type": "item",
+      "name": "Verbindungsstück",
+      "description": "Ein Verbindungsstück in der Truhe.",
+      "startLocation": "loc_schuppen",
+      "locationId": "loc_schuppen",
+      "quantity": 1,
+      "properties": {
+        "containerId": "item_truhe"
+      }
+    },
+    {
+      "id": "item_schnur",
+      "type": "item",
+      "name": "Schnur",
+      "description": "Eine Schnur in der Truhe.",
+      "startLocation": "loc_schuppen",
+      "locationId": "loc_schuppen",
+      "quantity": 1,
+      "properties": {
+        "containerId": "item_truhe"
+      }
+    },
+    {
+      "id": "obj_kuechentisch",
+      "type": "interactable",
+      "name": "Küchentisch",
+      "description": "Der Tisch in der Küche.",
+      "startLocation": "loc_kueche",
+      "locationId": "loc_kueche",
+      "interactable": {
+        "initialState": "standing",
+        "transitions": []
+      }
+    }
+  ],
+  "factions": [],
+  "startingLives": [
+    {
+      "id": "origin_gast",
+      "icon": "🏡",
+      "name": "Hausgast",
+      "role": "Gast",
+      "socialRank": "Gast",
+      "title": "",
+      "legalStatus": "eingeladen",
+      "description": "Du bist für einen Tag zu Besuch. Alle drei Bewohner kennen dich flüchtig, aber du kennst nicht ihre privaten Angelegenheiten.",
+      "startLocationId": "loc_flur",
+      "factionId": "",
+      "factionReputation": 0,
+      "inventory": [],
+      "obligations": [
+        "Die Privatsphäre der Bewohner respektieren"
+      ],
+      "privileges": [
+        "Gemeinschaftsräume und Garten betreten"
+      ],
+      "holdings": [],
+      "outfit": "Alltagskleidung",
+      "statOverrides": {},
+      "intro": ""
+    },
+    {
+      "id": "origin_mitbewohner",
+      "icon": "🔑",
+      "name": "Vierter Mitbewohner",
+      "role": "Mitbewohner",
+      "socialRank": "gleichberechtigt",
+      "title": "",
+      "legalStatus": "Mitbewohner",
+      "description": "Du wohnst ebenfalls im Haus und kennst die gemeinsamen Räume und alltäglichen Gewohnheiten, aber nicht die Geheimnisse der anderen.",
+      "startLocationId": "loc_flur",
+      "factionId": "",
+      "factionReputation": 0,
+      "inventory": [
+        "Hausschlüssel"
+      ],
+      "obligations": [
+        "Gemeinschaftsräume pfleglich behandeln"
+      ],
+      "privileges": [
+        "Gemeinschaftsräume und Garten betreten"
+      ],
+      "holdings": [],
+      "outfit": "Bequeme Kleidung",
+      "statOverrides": {},
+      "intro": ""
+    }
+  ],
+  "lorebook": [
+    {
+      "id": "lore_haus",
+      "keyword": "Haus am Apfelbaum,Mitbewohner,Wohngemeinschaft",
+      "text": "Mara, Jonas und Elif teilen sich dieses kleine Haus. Jeder hat ein eigenes Schlafzimmer. Wohnzimmer, Küche, Flur und Garten werden gemeinsam genutzt."
+    },
+    {
+      "id": "lore_garten",
+      "keyword": "Garten,Apfelbaum,Beete,Pflanztag",
+      "text": "Im Garten stehen ein Apfelbaum, Gemüsebeete und ein Geräteschuppen. Am Sonntag soll ein kleiner gemeinsamer Pflanztag stattfinden."
+    }
+  ],
+  "relationships": [
+    {
+      "a": "npc_mara",
+      "b": "npc_jonas",
+      "label": "gute Freunde, gelegentlich genervt von unabgesprochenen Reparaturen",
+      "score": 35,
+      "reason": "Sie wohnen lange zusammen und schätzen einander, diskutieren aber oft über den Garten."
+    },
+    {
+      "a": "npc_mara",
+      "b": "npc_elif",
+      "label": "enge Freundinnen, unterstützen sich kreativ",
+      "score": 65,
+      "reason": "Elif hilft Mara gerne, und Mara respektiert Elifs Arbeit."
+    },
+    {
+      "a": "npc_jonas",
+      "b": "npc_elif",
+      "label": "freundliche Mitbewohner und gelegentliche Projektpartner",
+      "score": 40,
+      "reason": "Jonas hilft beim Bauen, Elif bei Entwürfen; beide vertrauen einander."
+    }
+  ],
+  "_mediaManifest": {
+    "schema": 1,
+    "count": 0,
+    "embedded": true
+  }
+}

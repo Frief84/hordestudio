@@ -1,0 +1,10 @@
+const fs = require('fs');
+const csv = fs.readFileSync('docs/architecture/app-modularization/FUNCTION_INVENTORY.csv', 'utf8').split('\n');
+console.log('=== full rows 775-800 ===');
+for (let i = 774; i < 800 && i < csv.length; i++) console.log((i + 1) + ': ' + csv[i]);
+console.log('=== full rows 1510-1532 ===');
+for (let i = 1509; i < 1532 && i < csv.length; i++) console.log((i + 1) + ': ' + csv[i]);
+console.log('=== full reference rows 628-632 ===');
+for (let i = 627; i < 632 && i < csv.length; i++) console.log((i + 1) + ': ' + csv[i]);
+console.log('=== full rows 705,706,746,753 ===');
+for (const r of [705, 706, 746, 753]) console.log(r + ': ' + csv[r - 1]);
