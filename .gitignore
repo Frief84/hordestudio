@@ -34,3 +34,26 @@ runtime/
 
 # Generated manual Living Worlds audit runs; retain locally, not in Git
 /scratch/living-world-manual-*/
+
+# Generated audit/test artefacts: retained locally, never re-added to Git.
+# (Untracking these patterns was done with `git rm --cached`; the files
+# themselves stay on disk.)
+/scratch/*.log
+/scratch/**/*.log
+/scratch/**/*.txt
+/scratch/*.cpuprofile
+/scratch/*.horde_world
+/scratch/*.out
+/scratch/*.json
+/scratch/**/*.png
+/scratch/phase*/
+/scratch/*-check/
+/scratch/*-run*/
+/scratch/*-final*/
+/scratch/*-probe*/
+/scratch/*-strict/
+/scratch/*-benchmark/
+/worlds/tests/artifacts/
+/docs/vh2/*/*.png
+/audit-inventory.txt
+/horde-audit-step1.txt

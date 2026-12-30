@@ -1,1 +1,0 @@
-PASS: v1 Worlds migrate atomically; failed or low-space upgrade preserves turns, reload restores both, downgrade is blocked
