@@ -35,9 +35,15 @@ runtime/
 # Generated manual Living Worlds audit runs; retain locally, not in Git
 /scratch/living-world-manual-*/
 
+# Branch split: test and audit material lives exclusively on the `test`
+# branch. On `main` these trees must never be re-added; the files stay
+# on local disk (untracked) and are backed up on `test`. See AGENTS.md.
+# (Untracking was done with `git rm --cached`; the files stay on disk.)
+/scratch/
+/worlds/tests/
+/documentation-reports/
+
 # Generated audit/test artefacts: retained locally, never re-added to Git.
-# (Untracking these patterns was done with `git rm --cached`; the files
-# themselves stay on disk.)
 /scratch/*.log
 /scratch/**/*.log
 /scratch/**/*.txt

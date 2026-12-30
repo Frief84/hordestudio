@@ -23,3 +23,38 @@ Start with [docs/development/README.md](docs/development/README.md), then read o
 3. Keep source comments and all new or updated documentation in clear English. Preserve user-facing text, prompt and world content, and third-party notices when doing comment-only work.
 4. Check the working tree before staging. Stage only task files, review the staged diff, and follow the requested commit boundary. Do not stage scratch artifacts or historical migration reports.
 5. After editing any classic-script module, verify it parses (`node --check <file>`) — a single parse failure in a live-loaded module silently removes its global and breaks every dependent consumer (see the 2026-12-25 `contextual-object-resolution.js` incident).
+
+## Branch workflow (`main` vs `test`)
+
+Since the branch split, no file is maintained in both branches:
+
+- **`main` is the playable application only**: productive source code,
+  playable worlds and runtime resources, launchers, installation and
+  packaging scripts (`scripts/build-portable.sh`,
+  `scripts/portable-package.py`, `scripts/portable/*`,
+  `scripts/stage-node-runtimes.py`), and the complete user,
+  architecture and developer documentation, including the release
+  notes and the change table in `docs/releases/`. Do not commit test
+  or audit material to `main`; `.gitignore` blocks `scratch/`,
+  `worlds/tests/` and `documentation-reports/` there.
+- **`test` holds exclusively test and audit material**: automated
+  tests (`scratch/`, `worlds/tests/`), test worlds and fixtures,
+  test helpers, the engine gate (`scripts/check-engine.js`) and all
+  verification scripts (including `scripts/verify-portable-*.py`),
+  benchmarks and baselines, historical audit and repair reports, and
+  worth-keeping test artefacts. `test` alone is not a runnable app.
+- **Run tests from a combined assembly**: assemble a temporary
+  working copy from `main` plus the files of `test` (relative paths
+  unchanged), then run the engine gate, Phase 3 / Phase 3.2 and
+  benchmarks there. Never weaken a test to make it pass.
+- **Promotion to `main` is selective only**: verify the change in the
+  combined assembly first, then cherry-pick or hand-port only the
+  productive files. Never merge `test` into `main` wholesale — that
+  would reintroduce every removed test file.
+- **Packaging verification runs from the combined assembly** (or
+  `test`), because `scripts/build-portable.sh` calls the
+  verification scripts that live on `test`. The portable package
+  itself must contain only the playable application from `main`.
+- Keep community release notes in `docs/releases/` plain and free of
+  internal function names, file paths and implementation details;
+  keep technical evidence in the change-audit appendix.
