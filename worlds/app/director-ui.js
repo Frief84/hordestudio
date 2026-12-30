@@ -307,7 +307,7 @@ function renderWorldNpcDebugger(world, sess) {
     const summary = document.getElementById('world-debug-summary');
     const states = npcs.map(npc => sess.entityStates?.[npc.id] || {});
     const allGoals = states.flatMap(state => [state.goal ? state.goalStatus : null,
-        ...Object.entries(state.goalStates || {}).filter(([goal]) => goal !== state.goal)
+        ...Object.entries(state.goalStates || {}).filter(([id]) => id !== state.goalId)
             .map(([, saved]) => saved?.goalStatus)]);
     const minute = sess.worldClock?.absoluteMinutes;
     if (summary) summary.textContent = `World minute ${minute == null ? '—' : minute} · Turn ${label(sess.turnCount)} · ${npcs.length} NPCs · ${allGoals.filter(status => status === 'active').length} active goals · ${allGoals.filter(status => status === 'blocked').length} blocked goals · ${events.filter(event => Number(event.turn) === Number(sess.turnCount)).length} current-turn events`;
@@ -350,6 +350,11 @@ function renderWorldNpcDebugger(world, sess) {
             : lastEvent ? `Confirmed: ${lastEvent.type || 'event'}` : '—');
         line(card, 'Main goal', state.goal);
         line(card, 'Status', state.goalWaitStatus || state.goalStatus || '—');
+        const currentActivity = Object.values(state.activityRegister || {}).find(item =>
+            item.goalId === state.goalId
+            && item.recurrence === (Number(state.goalRecurrenceCount) || 0));
+        if (currentActivity) line(card, 'Lifecycle',
+            `${currentActivity.status} · ${Math.round(currentActivity.progress)}% · ${currentActivity.id}`);
         line(card, 'Last action', progress?.lastResult || (lastEvent ? `${lastEvent.type || 'event'} · ${lastEvent.id || 'no ID'}` : '—'));
         line(card, progress?.lastCheckedTurn != null ? 'Last NPC action turn'
             : state.goalSelection?.turn != null ? 'Last NPC decision minute' : 'Last world tick',
@@ -424,34 +429,89 @@ function renderWorldNpcDebugger(world, sess) {
     }
     const goals = section('Goals and planning');
     line(goals, 'Selected main goal', state.goal);
+    line(goals, 'Planned activity', state.plannedActivity);
+    line(goals, 'Actual activity', state.currentActivity || state.goal);
+    line(goals, 'Schedule decision', compact(state.scheduleDecision));
+    line(goals, 'Recent schedule outcomes', compact((state.scheduleHistory || []).slice(-10)));
     line(goals, 'Selection turn', state.goalSelection?.turn);
+    line(goals, 'Waiting reason', state.goalSelection?.waitReason || state.goalWaitStatus);
     (Array.isArray(state.goalSelection?.candidates) ? state.goalSelection.candidates : []).forEach(candidate =>
         line(goals, `Ranked ${candidate.goal} · score ${label(candidate.score)}`, compact(candidate.factors)));
     const pool = [...(Array.isArray(npc.goalPool) ? npc.goalPool : []),
+        ...(Array.isArray(npc.longTermGoals) ? npc.longTermGoals : []),
         ...(Array.isArray(state.goalPool) ? state.goalPool : [])];
-    const names = [...new Set([state.goal, ...pool.map(item => typeof item === 'string' ? item : item?.goal),
-        ...Object.keys(state.goalStates || {})].filter(Boolean))];
-    names.slice(0, 30).forEach(name => {
-        const authored = pool.find(item => (typeof item === 'string' ? item : item?.goal) === name);
-        const saved = name === state.goal ? state : state.goalStates?.[name] || {};
+    const records = Object.entries(state.goalStates || {}).filter(([, item]) => item)
+        .map(([id, item]) => item.goal ? item : { ...item, goal: id,
+            goalId: item.goalId || id });
+    if (state.goal && !records.some(item => item.goalId === state.goalId))
+        records.unshift(state);
+    const goalEntries = new Map();
+    records.slice(0, 30).forEach(record => {
+        const name = record.goal;
+        const authored = pool.find(item => typeof item === 'object'
+            && item?.id === record.goalId) || pool.find(item =>
+            (typeof item === 'string' ? item : item?.goal) === name);
+        const saved = record.goalId === state.goalId ? state : record;
         const entry = document.createElement('details');
         const heading = document.createElement('summary');
-        heading.textContent = `${name} · ${saved.goalStatus || (name === state.goal ? 'active' : '—')}`;
+        heading.textContent = `${name} · ${saved.goalStatus || (name === state.goal ? 'active' : 'pending')}`
+            + `${Number.isFinite(saved.goalPriority) ? ` · priority ${Math.round(saved.goalPriority)}` : ''}`;
         entry.appendChild(heading);
-        for (const [title, value] of [['Priority', saved.goalPriority ?? authored?.priority],
+        for (const [title, value] of [['ID', saved.goalId],
+            ['Type', saved.goalType || authored?.type],
+            ['Horizon', saved.goalHorizon || authored?.horizon],
+            ['Origin', saved.goalOrigin || authored?.origin],
+            ['Situational trigger', authored?.trigger],
+            ['Activity resource', authored?.resource],
+            ['Dependencies', saved.goalDependencies || authored?.dependsOn],
+            ['Last change', saved.goalChangeReason],
+            ['Created turn', saved.goalCreatedTurn], ['Updated turn', saved.goalUpdatedTurn],
+            ['Priority', saved.goalPriority ?? authored?.priority],
             ['Urgency', saved.goalUrgency ?? authored?.urgency], ['Progress', saved.goalProgress],
             ['Action index', saved.goalActionIndex], ['Step index', saved.goalStepIndex],
             ['Current action', saved.goalActionProgress?.effect || saved.goalActionProposal?.effect],
             ['Action status', saved.goalActionProgress?.status],
             ['Prerequisites', authored?.conditions || saved.goalConditions],
             ['Blocked reason', saved.goalActionProgress?.blockedReason || saved.goalBlockedReason],
+            ['Blocked detail', saved.goalActionProgress?.blockedDetail || saved.goalBlockedDetail],
             ['Last checked turn', saved.goalActionProgress?.lastCheckedTurn],
             ['Completion condition', saved.goalCompletion || authored?.completion],
             ['Completion proof', saved.goalCompletionProof],
-            ['Confirmed event ID', saved.goalActionProgress?.eventId]]) line(entry, title, compact(value));
-        goals.appendChild(entry);
+            ['Confirmed beats', saved.goalBeatProofs],
+            ['Author Override', saved.goalAuthorOverride],
+            ['Confirmed event IDs', saved.goalConfirmedEvents ||
+                (saved.goalActionProgress?.eventId ? [saved.goalActionProgress.eventId] : [])]])
+            line(entry, title, compact(value));
+        goalEntries.set(saved.goalId || name, { entry,
+            parentId: saved.goalParentId || authored?.parentId,
+            id: saved.goalId });
     });
-    if (!names.length) line(goals, 'Goals', '—');
+    const byId = new Map([...goalEntries.values()].filter(item => item.id)
+        .map(item => [item.id, item]));
+    for (const item of goalEntries.values()) {
+        const parent = byId.get(item.parentId);
+        if (parent && parent !== item) parent.entry.appendChild(item.entry);
+        else goals.appendChild(item.entry);
+    }
+    if (!records.length) line(goals, 'Goals', '—');
+    const activities = section('Activity lifecycle');
+    const activityEntries = Object.values(state.activityRegister || {});
+    for (const activity of activityEntries.slice(-30)) {
+        const entry = document.createElement('details');
+        const heading = document.createElement('summary');
+        heading.textContent = `${activity.goal} · ${activity.status} · ${Math.round(activity.progress)}%`;
+        entry.appendChild(heading);
+        for (const [title, value] of [['ID', activity.id], ['Goal ID', activity.goalId],
+            ['Recurrence', activity.recurrence], ['Started minute', activity.startedAt],
+            ['Ended minute', activity.endedAt], ['Active minutes', activity.elapsedActiveMinutes],
+            ['Target minutes', activity.durationMinutes], ['Reason', activity.transitionReason],
+            ['Wait reason', activity.waitReason],
+            ['Transitions', activity.transitions], ['Completion proof', activity.completionProof],
+            ['Confirmed event IDs', activity.confirmedEventIds]])
+            line(entry, title, compact(value));
+        activities.appendChild(entry);
+    }
+    if (!activityEntries.length) line(activities, 'Activities', '—');
     const knowledge = section('Personal knowledge');
     const observations = Array.isArray(state.observations) ? state.observations : [];
     observations.slice(-40).reverse().forEach(item => {
@@ -1214,7 +1274,8 @@ function renderWorldTurnDebug(world, sess) {
     const search = String(document.getElementById('world-turn-debug-search')?.value || '').trim().toLowerCase();
     const filter = document.getElementById('world-turn-debug-filter')?.value || 'all';
     const visible = rows.filter(row => {
-        const warning = row.kind === 'warning' || row.saved?.audit?.turnResolution?.status === 'repaired'
+        const warning = row.kind === 'warning' || ['repaired', 'partial', 'unresolved']
+            .includes(row.saved?.audit?.turnResolution?.status)
             || (Array.isArray(row.saved?.audit?.rejected)
                 ? row.saved.audit.rejected.length : Number(row.saved?.audit?.rejected) || 0) > 0;
         if (filter === 'failed' && row.kind !== 'failed') return false;

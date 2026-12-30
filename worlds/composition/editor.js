@@ -87,6 +87,8 @@ function getWorldEditorController() {
         get requireString() { return requireString; },
         get safeJsonClone() { return safeJsonClone; },
         get saveState() { return saveState; },
+        get saveLivingWorldDefinition() { return saveLivingWorldDefinition; },
+        get deleteLivingWorldBridgeWorld() { return deleteLivingWorldBridgeWorld; },
         get saveStateInFlight() { return saveStateInFlight; },
         set saveStateInFlight(value) { saveStateInFlight = value; },
         get saveWorldGameRuleControls() { return saveWorldGameRuleControls; },

@@ -303,7 +303,8 @@ function detectPlayerOutfitIntent(input) {
         const item = (0, __hordeExtractPorts___.normalizeOutfitItem)(remove[1]);
         if (item) return { mode: 'remove', item };
     }
-    if (/\bI\b[^.!?]{0,25}\b(?:strip|stripped|undress|undressed|get|got)\b[^.!?]{0,20}\b(?:naked|undressed|bare|out of my clothes)\b/i.test(prose)) {
+    if (/\bI\s+(?:undress|strip)(?:\s+(?:completely|fully|entirely))?\s*(?:[.!?;]|$|and\b)/i.test(prose)
+        || /\bI\b[^.!?]{0,25}\b(?:strip|stripped|undress|undressed|get|got)\b[^.!?]{0,20}\b(?:naked|undressed|bare|out of my clothes)\b/i.test(prose)) {
         return { mode: 'clear', item: '' };
     }
     return null;

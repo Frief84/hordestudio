@@ -18,6 +18,31 @@ Die frühere Phase-4-Architekturprüfung verglich die Verbindung der vorhandenen
 
 ## NPCs und Wissensgrenzen
 
+Phase 1/2 der NPC-Aktivitäten verwendet denselben Goal-Selector,
+`goalStates` im Timeline-Zustand und den vorhandenen Linked-Action-Executor.
+Langfristige Ziele stammen aus dem World Editor; situative Ziele entstehen aus
+konfigurierten Bedarfsregeln. Teilziele sind über stabile Eltern-IDs und
+Abhängigkeiten verbunden. Risiko wird aus zugänglichen Beobachtungen und
+individueller Disposition bewertet; `requiredSkills` begrenzen die Auswahl und
+Ausführung. Unterbrechungen bleiben als suspendierte Goal-Snapshots erhalten.
+Der World Agent kann Pläne über die bestehende Proposal-Schnittstelle anbieten;
+erst ein bestätigter Effect kann Fortschritt und Abschluss belegen.
+`NPC_ACTIVITY_BENCHMARK.md` dokumentiert deterministische und Browser-Prüfungen.
+Beziehungen, soziale Aktivitäten und Schedule-Verpflichtungen sind spätere
+Erweiterungen dieser Auswahl, keine zusätzlichen Simulationen.
+
+Phase 3 stores each NPC activity in `entityStates[npcId].activityRegister`.
+The activity ID combines NPC, goal slot, and recurrence; each instance retains
+pending, active, suspended, blocked, completed, failed, or abandoned status,
+simulated duration, progress, transition reasons, and committed event proofs.
+The goal selector remains the only planner and the linked executor remains the
+only source of physical action effects. Local item sightings use the existing
+knowledge writer only when an item is currently visible and reachable. Routes
+still require known places and observed remote item locations. The existing
+session snapshot owns save, reload, and rewind. The Director reads the register
+without changing it. The current schedule arbitration is preserved; schedule
+expansion and relationship driven choices are outside Phase 3.
+
 `npc-goal-actions.js` wählt und prüft NPC-Ziele, Fortschritt, Prioritäten und Offscreen-Schritte; `background-sim.js` führt den World-Tick. Bestätigte NPC-Effects und Events gehen durch dieselben Zustands- und Belegregeln. `perception.js` verteilt konfigurierte Reize aus bestätigten Events über Ortsverbindungen und Kanäle wie Hören und Sehen. Entfernte Figuren erhalten nur ausdrücklich freigegebenen Wahrnehmungstext. Persönliche Beobachtungen stehen in `entityStates[npcId].observations`; Wissensweitergabe unterscheidet eigenes Erleben von Bericht/Gerücht und bewahrt Quellenbezüge. Interne Kostenereignisse sind keine öffentlichen Weltreize. NPC-Autonomie ist implementiert, aber ihre erzählerische Qualität und lange Live-Kampagnen sind nicht allgemein abgenommen.
 
 ## Weltdefinierte Checks und Kosten

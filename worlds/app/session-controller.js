@@ -646,15 +646,29 @@ function openNpcDossier(npcId) {
         const goal = content.querySelector('#dossier-goal').value.trim();
         const why = content.querySelector('#dossier-goal-why').value.trim();
         const goalChanged = goal !== es.goal;
+        if (goalChanged) globalThis.HordeNpcGoalActions?.rememberNpcGoal(es);
         es.goal = goal.slice(0, 200);
         if (goal) {
+            if (goalChanged) {
+                delete es.goalId;
+                delete es.goalCompletionProof;
+                delete es.goalBeatProofs;
+                delete es.goalActionProgress;
+                delete es.goalActionProposal;
+                es.goalStepIndex = 0;
+                es.goalActionIndex = 0;
+            }
             if (why) es.goalMotivation = why.slice(0, 200);
             else delete es.goalMotivation;
             es.goalProgress = livingClamp(parseInt(goalProgressInput.value) || 0, 0, 100);
             es.goalAutonomy = content.querySelector('#dossier-goal-autonomy').value;
             es.goalDifficulty = livingClamp(es.goalDifficulty == null ? 50 : es.goalDifficulty, 0, 100);
             es.goalSteps = Array.isArray(es.goalSteps) ? es.goalSteps : [];
-            if (goalChanged || !es.goalStatus) es.goalStatus = es.goalProgress >= 100 ? 'completed' : 'active';
+            es.goalStatus = es.goalProgress >= 100 ? 'completed' : 'active';
+            if (es.goalStatus === 'completed') es.goalCompletionProof = {
+                condition: { type: 'author_override' }, turn: sess.turnCount || 0 };
+            else if (es.goalCompletionProof?.condition?.type === 'author_override')
+                delete es.goalCompletionProof;
         } else {
             delete es.goalMotivation;
             delete es.goalProgress;
@@ -665,6 +679,12 @@ function openNpcDossier(npcId) {
             delete es.goalDeadlineTurn;
             delete es.goalStatus;
         }
+        es.goalOrigin = 'author_override';
+        es.goalChangeReason = 'Author Override: dossier goal edit';
+        es.goalUpdatedTurn = sess.turnCount || 0;
+        es.goalAuthorOverride = { turn: sess.turnCount || 0, goal: es.goal || '',
+            progress: es.goalProgress ?? null };
+        globalThis.HordeNpcGoalActions?.rememberNpcGoal(es);
         await (0, __hordeExtractPorts__.saveWorldsState)();
         (0, __hordeExtractPorts__.showToast)(goal ? `🎯 Goal set for ${npc.name}` : `Goal cleared for ${npc.name}`, 'success');
     };

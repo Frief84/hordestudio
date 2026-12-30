@@ -13,6 +13,10 @@ const suites = [
     'multiplayer_engine_audit', 'multiplayer_release_transaction_regression', 'multiplayer_model_deadline_regression',
     'video_worlds_audit', 'video_worlds_release_job_regression', 'vh_release_ownership_audit',
     'world_scene_draft_audit',
+    'world_working_state_audit', 'world_linked_contract_audit',
+    'world_linked_execution_audit', 'world_linked_hardening_audit',
+    'world_linked_generalization_audit', 'world_linked_safety_audit',
+    'world_registered_effect_proxy_audit', 'world_lore_audit', 'map_editor_audit',
     'world_turn_context_audit',
     'browser_runtime_audit', 'freaky_preset_integration_audit',
     'vh2_age_engine_audit',
@@ -43,7 +47,9 @@ const suites = [
     'worlds2_life_seed_timeout_audit',
     'sandbox_world_audit', 'society_audit', 'companion_creation_lifecycle_audit',
     'always_on_vh_audit', 'persistence_hotfix_audit', 'world_schema_migration_audit',
-    'settings_persistence_audit'
+    'settings_persistence_audit', 'npc_activity_benchmark_audit',
+    'npc_activity_needs_audit', 'npc_activity_hierarchy_audit',
+    'npc_activity_world_import_audit', 'npc_activity_fulltick_audit'
 ];
 for (const file of ['app.js', 'infrastructure/transfer/shape-validation.js', 'chat/transfer/validation.js', 'ui/formatting.js', 'chat/presentation/markdown.js', 'ui/context-controls.js', 'large-archive.js', 'worlds/model-client.js', 'human-package.js', 'virtual_humans/engine/vh-life-schema.js', 'virtual_humans/frontend/vh-workspace.js', 'virtual_humans/frontend/vh-assistant-ui.js', 'virtual_humans/frontend/vh-page-builder.js', 'virtual_humans/frontend/vh-setup-ui.js', 'virtual_humans/engine/vh-simulation-core.js', 'virtual_humans/engine/vh-activity-engine.js', 'virtual_humans/engine/vh-conversation-engine.js', 'virtual_humans/engine/vh-world-engine.js', 'virtual_humans/engine/vh-host-worker.js', 'virtual_humans/engine/vh-cognition-engine.js', 'virtual_humans/engine/vh2-kernel-worker.js', 'virtual_humans/engine/vh2-story-engine.js', 'virtual_humans/engine/vh2-health-engine.js', 'virtual_humans/engine/vh2-presence-engine.js', 'virtual_humans/engine/vh2-plans-engine.js', 'virtual_humans/engine/vh2-agency-engine.js', 'virtual_humans/engine/vh2-npc-travel.js', 'virtual_humans/engine/vh2-social-bonds.js', 'virtual_humans/engine/vh2-population-engine.js', 'virtual_humans/engine/vh2-people-engine.js', 'virtual_humans/engine/vh2-exploration-engine.js', 'virtual_humans/engine/vh2-lifestyle-engine.js', 'virtual_humans/engine/vh2-transport-engine.js', 'virtual_humans/engine/vh2-episodes-engine.js', 'virtual_humans/engine/vh2-travel-engine.js', 'virtual_humans/engine/vh2-relationship-lifecycle.js', 'virtual_humans/engine/vh2-decision-engine.js', 'virtual_humans/engine/vh2-communication-engine.js', 'virtual_humans/frontend/vh2-dashboard.js', 'virtual_humans/engine/vh2-psychology-engine.js', 'virtual_humans/engine/vh2-followthrough-engine.js', 'virtual_humans/frontend/vh2-horde-integration.js']) {
     const syntax = spawnSync(process.execPath, ['--check', file], { cwd: root, stdio: 'inherit' });

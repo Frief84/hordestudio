@@ -732,6 +732,26 @@ function bind(proposal, context, canonical) {
             });
             if (!action.state_conditions.length) delete action.state_conditions;
         }
+        if (Array.isArray(action.state_conditions) && Array.isArray(action.effects?.interactable_transition)) {
+            // The state an interaction reaches is its outcome, never a fact
+            // that must already hold: a transition to that state requires the
+            // current state to differ, so such a condition can only describe
+            // the goal. The executor still validates the transition from the
+            // current state; remove only this exact postcondition.
+            action.state_conditions = action.state_conditions.filter((condition, conditionIndex) => {
+                if (condition?.fact !== 'interactable_state' || condition.operator !== 'equals') return true;
+                const value = String(condition.value || '');
+                const subject = String(condition.subject_id || '');
+                const matching = action.effects.interactable_transition.find(transition =>
+                    String(transition?.to_state || '') === value
+                    && (!subject || String(transition?.target_id || '') === subject));
+                if (!matching) return true;
+                repairs.push({ type: 'discard_effect_postcondition',
+                    detail: `actions.${index}.state_conditions.${conditionIndex}` });
+                return false;
+            });
+            if (!action.state_conditions.length) delete action.state_conditions;
+        }
         if (action.kind === 'physical' && action.status === 'resolved'
             && Array.isArray(action.response) && Array.isArray(action.effects?.item_transfer)
             && !action.response.some(paragraph => Array.isArray(paragraph?.events)

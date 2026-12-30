@@ -31,8 +31,13 @@ DATA_URL = re.compile(r"^data:([a-z0-9.+-]+/[a-z0-9.+-]+);base64,([A-Za-z0-9+/]*
 SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,159}$")
 MEDIA_REF = "$livMedia"
 _LOCK = threading.RLock()
+_UNSPECIFIED = object()
 LOCAL_BGM = re.compile(r"^/?assets/bgm/([A-Za-z0-9][A-Za-z0-9._-]*\.(?:ogg|mp3|wav|flac))$", re.I)
 BG_MIME = {"ogg": "audio/ogg", "mp3": "audio/mpeg", "wav": "audio/wav", "flac": "audio/flac"}
+
+
+class RevisionConflict(ValueError):
+    """The caller saved against an older bridge revision."""
 
 
 def _now() -> str:
@@ -217,21 +222,182 @@ class LivingWorldStore:
     def __init__(self, root: Path, bgm_root: Path | None = None):
         self.root = Path(root)
         self.bgm_root = Path(bgm_root) if bgm_root else self.root.parent / "assets" / "bgm"
+        self._list_cache: dict[str, tuple[tuple[int, int], dict, list[str]]] = {}
 
-    def save(self, world: dict, timeline: dict) -> dict:
+    def _definition_path(self, world_id: str) -> Path:
+        safe_id = _require_id(world_id, "world id")
+        return self.root / (hashlib.sha256(safe_id.encode("utf-8")).hexdigest() + ".liv_definition")
+
+    def _timeline_tombstone_path(self, world_id: str, timeline_id: str) -> Path:
+        return self.root / (_filename(_require_id(world_id, "world id"),
+                                      _require_id(timeline_id, "timeline id")) + ".deleted")
+
+    def _definition(self, world_id: str) -> dict | None:
+        path = self._definition_path(world_id)
+        if not path.exists():
+            return None
+        if path.stat().st_size > MAX_ENTRY:
+            raise ValueError("Living World definition exceeds its size limit.")
+        value = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(value, dict) or value.get("worldId") != world_id \
+                or not isinstance(value.get("revision"), str):
+            raise ValueError("Damaged Living World definition.")
+        return value
+
+    def save_definition(self, world: dict, expected_revision: str | None) -> dict:
+        if not isinstance(world, dict):
+            raise ValueError("Living World definition must be an object.")
+        world_id = _require_id(world.get("id"), "world id")
+        raw_world = json.dumps(world, ensure_ascii=False, separators=(",", ":"),
+                               allow_nan=False).encode("utf-8")
+        media: dict[str, tuple[bytes, str]] = {}
+        encoded_world = _walk_media(_embed_local_bgm(world, self.bgm_root), media)
+        if len(media) > MAX_FILES - 2:
+            raise ValueError("Too many Living World media files.")
+        with _LOCK:
+            previous = self._definition(world_id)
+            legacy = next((entry for entry in self.catalog()["worlds"]
+                if entry["worldId"] == world_id), None) if previous is None else None
+            current_revision = previous["revision"] if previous else legacy["revision"] if legacy else None
+            if expected_revision != current_revision:
+                raise RevisionConflict("Living World changed in another browser. Reload or save a separate copy.")
+            revision = hashlib.sha256(raw_world).hexdigest()
+            record = {"worldId": world_id, "revision": revision,
+                      "updatedAt": _now(), "world": encoded_world, "deleted": False,
+                      "media": [{"path": path, "sha256": hashlib.sha256(content).hexdigest(),
+                                 "mime": mime, "bytes": len(content)}
+                                for path, (content, mime) in sorted(media.items())]}
+            raw_record = json.dumps(record, ensure_ascii=False, separators=(",", ":"),
+                                    allow_nan=False).encode("utf-8")
+            if len(raw_record) > MAX_ENTRY:
+                raise ValueError("Living World definition exceeds its size limit.")
+            for path, (content, _) in media.items():
+                target = self.root / path
+                if not target.exists() or hashlib.sha256(target.read_bytes()).digest() != hashlib.sha256(content).digest():
+                    _atomic_write(target, content)
+            _atomic_write(self._definition_path(world_id), raw_record)
+        return {"worldId": world_id, "revision": revision}
+
+    def delete_world(self, world_id: str, expected_revision: str | None) -> dict:
+        with _LOCK:
+            previous = self._definition(world_id)
+            legacy = next((entry for entry in self.catalog()["worlds"]
+                if entry["worldId"] == world_id), None) if previous is None else None
+            current_revision = previous["revision"] if previous else legacy["revision"] if legacy else None
+            if current_revision != expected_revision:
+                raise RevisionConflict("Living World changed in another browser. Reload before deleting.")
+            revision = hashlib.sha256(os.urandom(32)).hexdigest()
+            record = {"worldId": world_id, "revision": revision,
+                      "updatedAt": _now(), "deleted": True}
+            _atomic_write(self._definition_path(world_id), json.dumps(record,
+                ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8"))
+            for item in self.list():
+                if item.get("worldId") == world_id and item.get("timelineId"):
+                    (self.root / _filename(world_id, item["timelineId"])).unlink()
+            self.collect_orphan_media()
+        return {"worldId": world_id, "revision": revision, "deleted": True}
+
+    def catalog(self) -> dict:
+        with _LOCK:
+            records = {}
+            for path in self.root.glob("*.liv_definition") if self.root.exists() else []:
+                try:
+                    value = json.loads(path.read_text(encoding="utf-8"))
+                    world_id = _require_id(value.get("worldId"), "world id")
+                    if path != self._definition_path(world_id) or not isinstance(value.get("revision"), str):
+                        raise ValueError("Damaged Living World definition.")
+                    if not value.get("deleted") and isinstance(value.get("media"), list):
+                        document = {"format": FORMAT, "version": VERSION,
+                            "worldId": world_id, "timelineId": "definition",
+                            "world": value.get("world"), "timeline": {"id": "definition", "history": []},
+                            "media": value["media"]}
+                        _check_document(document)
+                        assets = {}
+                        for entry in value["media"]:
+                            asset = self.root / entry["path"]
+                            if asset.stat().st_size > MAX_ENTRY:
+                                raise ValueError("Living World media file exceeds its size limit.")
+                            assets[entry["path"]] = (asset.read_bytes(), entry["mime"])
+                        value = {**value, "world": _hydrate_document(document, assets)["world"]}
+                    records[world_id] = value
+                except (OSError, ValueError, TypeError, json.JSONDecodeError) as error:
+                    raise ValueError(f"Damaged Living World definition {path.name}: {error}") from error
+            # Existing installations have timeline files but no definition
+            # records. Expose their newest complete definition for migration.
+            explicit_ids = set(records)
+            newest = {}
+            legacy_timelines = {}
+            timelines = self.list()
+            for item in timelines:
+                if item.get("error"):
+                    raise ValueError(f"Damaged Living World file {item['file']}: {item['error']}")
+                world_id = item["worldId"]
+                if world_id in explicit_ids:
+                    continue
+                legacy_timelines.setdefault(world_id, []).append(item)
+                if world_id not in newest or (item.get("updatedAt") or "") > (newest[world_id].get("updatedAt") or ""):
+                    newest[world_id] = item
+            for world_id, item in newest.items():
+                loaded = self.load(world_id, item["timelineId"])
+                world = loaded["world"]
+                for other in legacy_timelines[world_id]:
+                    if other is item:
+                        continue
+                    other_world = self.load(world_id, other["timelineId"])["world"]
+                    for field in ("entities", "locations", "mediaAssets"):
+                        if not isinstance(world.get(field), list):
+                            world[field] = []
+                        known = {value.get("id") for value in world[field]
+                                 if isinstance(value, dict)}
+                        for value in other_world.get(field, []):
+                            if not isinstance(value, dict):
+                                continue
+                            if field in ("entities", "locations") and value.get("sessionOrigin") != other["timelineId"]:
+                                continue
+                            if value.get("id") not in known:
+                                world[field].append(value)
+                                known.add(value.get("id"))
+                raw = json.dumps(loaded["world"], ensure_ascii=False,
+                                 separators=(",", ":"), allow_nan=False).encode("utf-8")
+                records[world_id] = {"worldId": world_id,
+                    "world": loaded["world"], "revision": hashlib.sha256(raw).hexdigest(),
+                    "updatedAt": item["updatedAt"], "deleted": False, "legacy": True}
+            deleted_timelines = []
+            for path in self.root.glob("*.liv_world.deleted") if self.root.exists() else []:
+                value = json.loads(path.read_text(encoding="utf-8"))
+                if (path != self._timeline_tombstone_path(value.get("worldId"), value.get("timelineId"))
+                        or not isinstance(value.get("revision"), str)):
+                    raise ValueError(f"Damaged Living World timeline tombstone {path.name}.")
+                deleted_timelines.append(value)
+            return {"worlds": list(records.values()), "timelines": timelines,
+                    "deletedTimelines": deleted_timelines}
+
+    def save(self, world: dict, timeline: dict, expected_revision: str | None | object = _UNSPECIFIED) -> dict:
         document, media = _document(world, timeline, self.bgm_root)
         raw = json.dumps(document, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8")
         if len(raw) > MAX_ENTRY:
             raise ValueError("Living World state exceeds the 256 MB file limit.")
         name = _filename(document["worldId"], document["timelineId"])
         with _LOCK:
+            definition = self._definition(document["worldId"])
+            if definition and definition.get("deleted"):
+                raise RevisionConflict("Living World was deleted in another browser. Restore it as a separate copy.")
+            target_file = self.root / name
+            tombstone_file = self._timeline_tombstone_path(document["worldId"], document["timelineId"])
+            current_revision = hashlib.sha256(target_file.read_bytes()).hexdigest() if target_file.exists() else \
+                json.loads(tombstone_file.read_text(encoding="utf-8"))["revision"] if tombstone_file.exists() else None
+            if expected_revision is not _UNSPECIFIED and expected_revision != current_revision:
+                raise RevisionConflict("Living World timeline changed in another browser. Reload or save a separate copy.")
             for path, (content, _) in media.items():
                 target = self.root / path
                 if not target.exists() or target.stat().st_size != len(content) or hashlib.sha256(target.read_bytes()).digest() != hashlib.sha256(content).digest():
                     _atomic_write(target, content)
-            _atomic_write(self.root / name, raw)
+            _atomic_write(target_file, raw)
+            if tombstone_file.exists():
+                tombstone_file.unlink()
         return {"file": name, "worldId": document["worldId"], "timelineId": document["timelineId"],
-                "updatedAt": document["updatedAt"], "mediaCount": len(media)}
+                "updatedAt": document["updatedAt"], "mediaCount": len(media),
+                "revision": hashlib.sha256(raw).hexdigest()}
 
     def _read(self, world_id: str, timeline_id: str) -> tuple[dict, dict[str, tuple[bytes, str]]]:
         name = _filename(_require_id(world_id, "world id"), _require_id(timeline_id, "timeline id"))
@@ -249,7 +415,6 @@ class LivingWorldStore:
                 raise ValueError(f"Living World media file is too large: {entry['path']}")
             content = asset.read_bytes()
             media[entry["path"]] = (content, entry["mime"])
-        _hydrate_document(document, media)
         return document, media
 
     def load(self, world_id: str, timeline_id: str) -> dict:
@@ -260,36 +425,102 @@ class LivingWorldStore:
     def list(self) -> list[dict]:
         result = []
         with _LOCK:
-            for path in sorted(self.root.glob("*.liv_world")) if self.root.exists() else []:
+            paths = sorted(self.root.glob("*.liv_world")) if self.root.exists() else []
+            current_names = {path.name for path in paths}
+            for name in set(self._list_cache) - current_names:
+                del self._list_cache[name]
+            for path in paths:
                 try:
-                    if path.stat().st_size > MAX_ENTRY:
+                    status = path.stat()
+                    if status.st_size > MAX_ENTRY:
                         raise ValueError("File exceeds size limit.")
-                    data = _check_document(json.loads(path.read_text(encoding="utf-8")))
-                    result.append({"worldId": data["worldId"], "timelineId": data["timelineId"],
+                    signature = (status.st_mtime_ns, status.st_size)
+                    cached = self._list_cache.get(path.name)
+                    if cached is None or cached[0] != signature:
+                        raw = path.read_bytes()
+                        data = _check_document(json.loads(raw))
+                        summary = {"worldId": data["worldId"], "timelineId": data["timelineId"],
                                    "worldName": data["world"]["name"],
                                    "timelineName": data["timeline"].get("name", ""),
                                    "updatedAt": data.get("updatedAt"), "file": path.name,
-                                   "missingMedia": [entry["path"] for entry in data["media"]
-                                                    if not (self.root / entry["path"]).is_file()]})
+                                   "revision": hashlib.sha256(raw).hexdigest()}
+                        media_paths = [entry["path"] for entry in data["media"]]
+                        self._list_cache[path.name] = (signature, summary, media_paths)
+                    _, summary, media_paths = self._list_cache[path.name]
+                    result.append({**summary, "missingMedia": [name for name in media_paths
+                        if not (self.root / name).is_file()]})
                 except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError) as error:
                     result.append({"file": path.name, "error": str(error)})
         return result
 
     def delete(self, world_id: str, timeline_id: str) -> bool:
-        """Remove one timeline file; shared media remains available to other files."""
+        """Remove one timeline file and unused media after checking all references."""
         name = _filename(_require_id(world_id, "world id"), _require_id(timeline_id, "timeline id"))
         with _LOCK:
             target = self.root / name
             if not target.exists():
                 return False
             target.unlink()
+            self.collect_orphan_media()
             return True
+
+    def delete_timeline(self, world_id: str, timeline_id: str,
+                        expected_revision: str | None) -> dict:
+        name = _filename(_require_id(world_id, "world id"), _require_id(timeline_id, "timeline id"))
+        with _LOCK:
+            target = self.root / name
+            tombstone = self._timeline_tombstone_path(world_id, timeline_id)
+            current_revision = hashlib.sha256(target.read_bytes()).hexdigest() if target.exists() else \
+                json.loads(tombstone.read_text(encoding="utf-8"))["revision"] if tombstone.exists() else None
+            if expected_revision != current_revision:
+                raise RevisionConflict("Living World timeline changed in another browser. Reload before deleting.")
+            revision = hashlib.sha256(os.urandom(32)).hexdigest()
+            record = {"worldId": world_id, "timelineId": timeline_id,
+                      "revision": revision, "deleted": True, "updatedAt": _now()}
+            _atomic_write(tombstone, json.dumps(record, ensure_ascii=False,
+                separators=(",", ":"), allow_nan=False).encode("utf-8"))
+            if target.exists():
+                target.unlink()
+            self.collect_orphan_media()
+            return record
+
+    def collect_orphan_media(self) -> int:
+        """Collect only unreferenced content-addressed files; damaged manifests stop collection."""
+        with _LOCK:
+            files = self.list()
+            if any(item.get("error") for item in files):
+                return 0
+            referenced = {name for item in files
+                for name in self._list_cache[item["file"]][2]}
+            for definition_path in self.root.glob("*.liv_definition") if self.root.exists() else []:
+                try:
+                    definition = json.loads(definition_path.read_text(encoding="utf-8"))
+                    for entry in definition.get("media", []):
+                        name = entry["path"]
+                        if not re.fullmatch(r"media/(images|audio|other)/[a-f0-9]{64}\.bin", name):
+                            raise ValueError("Invalid media reference.")
+                        referenced.add(name)
+                except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError):
+                    return 0
+            removed = 0
+            for kind in ("images", "audio", "other"):
+                directory = self.root / "media" / kind
+                if not directory.is_dir() or directory.is_symlink():
+                    continue
+                for path in directory.glob("*.bin"):
+                    relative = f"media/{kind}/{path.name}"
+                    if (not path.is_symlink()
+                            and re.fullmatch(r"[a-f0-9]{64}\.bin", path.name)
+                            and relative not in referenced):
+                        path.unlink()
+                        removed += 1
+            return removed
 
     def export(self, world_id: str, timeline_id: str, app_version: str) -> bytes:
         with _LOCK:
             document, media = self._read(world_id, timeline_id)
         name = _filename(world_id, timeline_id)
-        document_raw = json.dumps(document, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        document_raw = json.dumps(document, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8")
         files = {f"worlds/{name}": document_raw, **{path: value[0] for path, value in media.items()}}
         if len(files) + 1 > MAX_FILES or sum(len(content) for content in files.values()) > MAX_ARCHIVE - 1024 * 1024:
             raise ValueError("This timeline exceeds the portable ZIP limits.")
@@ -302,7 +533,7 @@ class LivingWorldStore:
                 "dependencies": [item["path"] for item in document["media"]]}
         output = io.BytesIO()
         with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_STORED, allowZip64=False) as archive:
-            archive.writestr("meta.json", json.dumps(meta, ensure_ascii=False, separators=(",", ":")))
+            archive.writestr("meta.json", json.dumps(meta, ensure_ascii=False, separators=(",", ":"), allow_nan=False))
             for path, content in sorted(files.items()):
                 archive.writestr(path, content)
         result = output.getvalue()

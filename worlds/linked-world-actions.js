@@ -282,6 +282,7 @@ function createWorldEffectRegistry(legacyEffectKeys = [], capability = null) {
             permission: verdict.permission }];
         // The confirmed passage can use the actor's carried key. Keep the
         // opening in the same Working State transaction as the movement.
+        let openedForPassage = false;
         if (verdict.doorId && verdict.autoOpen
             && working.getSession('unlockedExits')?.[verdict.doorId] !== true) {
             if (verdict.requiredItem
@@ -303,6 +304,7 @@ function createWorldEffectRegistry(legacyEffectKeys = [], capability = null) {
                 target_id: verdict.doorId, to_state: 'open',
                 key: verdict.requiredItem, from_location_id: from,
                 to_location_id: target.id });
+            openedForPassage = true;
         }
         if (value.mode === 'journey') {
             if (value.actor_id === 'player' || value.companion_ids?.length
@@ -318,6 +320,10 @@ function createWorldEffectRegistry(legacyEffectKeys = [], capability = null) {
         for (const companion of companions) {
             if (companion === value.actor_id || actorLocation(working, companion) !== from)
                 throw new BlockedAction('companion_unavailable');
+            if (value.actor_id === 'player'
+                && working.getEntity(companion).state?.followingPlayer !== true
+                && context.forcedTravelNpcId !== companion)
+                throw new BlockedAction('companion_consent_or_transport_unconfirmed');
             if (context.canMove) {
                 const allowed = context.canMove(scene.world, scene.session,
                     companion, from, value.to_location_id,
@@ -367,7 +373,7 @@ function createWorldEffectRegistry(legacyEffectKeys = [], capability = null) {
         const startState = context.turnStartUnlockedExits?.[verdict.doorId];
         const wasLocked = verdict.doorId && (startState === 'locked' || startState === 'sealed'
             || startState === undefined && verdict.doorAuthoredInitiallyLocked === true);
-        if (wasLocked && value.mode !== 'teleport') {
+        if (wasLocked && openedForPassage && value.mode !== 'teleport') {
             const preference = context.doorPassagePreferenceFor?.(value.actor_id === 'player'
                 ? context.playerInput : context.actionRequest) || 'locked';
             const nextState = preference === 'open' ? true
@@ -513,6 +519,18 @@ function createWorldEffectRegistry(legacyEffectKeys = [], capability = null) {
             throw new Error('unknown_interactable_transition');
         if (!exits.some(entry => entry.locationId === actorPlace))
             throw new BlockedAction('interactable_out_of_reach');
+        const request = String(context.actionRequest || '').normalize('NFKC').toLocaleLowerCase();
+        const namedDoorIds = [...new Set((working.getLocation(actorPlace).definition?.exits || [])
+            .filter(exit => typeof exit === 'object' && exit.doorId)
+            .filter(exit => {
+                const targetRef = String(exit.targetLocationId || exit.to || exit.targetName || '').trim();
+                const target = sceneForDoors.world.locations?.find(place =>
+                    place.id === targetRef || place.name === targetRef);
+                return target?.name && request.includes(String(target.name)
+                    .normalize('NFKC').toLocaleLowerCase());
+            }).map(exit => exit.doorId))];
+        if (namedDoorIds.length === 1 && namedDoorIds[0] !== value.target_id)
+            throw new BlockedAction('door_target_mismatch');
         const requiredItem = exits.map(entry => entry.exit.requiredItem || entry.exit.lockKeyItem).find(Boolean);
         const currentDoorState = working.getSession('unlockedExits')?.[value.target_id];
         const legacySealed = currentDoorState === undefined && exits.some(entry =>
@@ -599,9 +617,10 @@ function createWorldEffectRegistry(legacyEffectKeys = [], capability = null) {
             const state = entity.state;
             if (state.goal && state.goal !== goal) {
                 goalApi.rememberNpcGoal(state);
-                if (state.goalStates?.[state.goal]?.goalStatus === 'active')
-                    state.goalStates[state.goal].goalStatus = 'interrupted';
+                if (state.goalStates?.[state.goalId]?.goalStatus === 'active')
+                    state.goalStates[state.goalId].goalStatus = 'suspended';
             }
+            if (state.goal !== goal) delete state.goalId;
             state.goal = goal;
             state.goalStatus = 'active';
             state.goalProgress = 0;
@@ -616,7 +635,9 @@ function createWorldEffectRegistry(legacyEffectKeys = [], capability = null) {
                 'goalCompletion', 'goalDeadlineTurn']) delete state[field];
             state.goalPool ||= [];
             if (!state.goalPool.some(item => (typeof item === 'string' ? item : item?.goal) === goal))
-                state.goalPool.push({ goal, priority: 70 });
+                state.goalPool.push({ id: goalApi.runtimeGoalId(value.actor_id,
+                    'consented_goal', `${working.session?.turnCount || 0}:${state.goalPool.length}`),
+                    goal, priority: 70 });
             state.goalPool = state.goalPool.slice(-20);
         });
     });
@@ -714,6 +735,10 @@ function createWorldEffectRegistry(legacyEffectKeys = [], capability = null) {
             throw new BlockedAction('item_instance_not_held');
         const looseItem = itemEntity.definition?.type === 'item'
             && placement(itemEntity) === value.from_id;
+        if (sourceIsLocation && itemEntity.definition?.type === 'item'
+            && !looseItem && placement(itemEntity)
+            && placement(itemEntity) !== value.from_id)
+            throw new BlockedAction('item_out_of_reach');
         const destinationIsLocation = !!working.getLocation(value.to_id).definition;
         const itemContainer = own(itemEntity.state, 'containerId')
             ? itemEntity.state.containerId : itemEntity.definition?.properties?.containerId;
@@ -1881,6 +1906,12 @@ function executeLinkedActions(plan, world, session, context = {}) {
                 ? -1 : b.type === 'contextual_object_introduce'
                     && ['item_transfer', 'interactable_transition'].includes(a.type)
                     || b.type === 'item_introduce' && a.type === 'item_transfer' ? 1 : 0);
+            if (!['travel', 'physical'].includes(action.kind)
+                && operations.some(operation => operation.type === 'actor_move'
+                    && (operation.payload?.actor_id === 'player'
+                        || (operation.payload?.companion_ids || []).includes('player')))) {
+                throw new BlockedAction('unrequested_player_movement');
+            }
             if (actionChecks.length) {
                 const denied = operations.find(operation => actionChecks.some(check =>
                     !check.allowed_effects.includes(operation.type)));
@@ -2164,7 +2195,22 @@ function executeLinkedActions(plan, world, session, context = {}) {
                     || !!registryApi.technicalEffects.get(operation.type)?.eventTypes;
                 const needsEvent = worldReaction || context.requireEffectWitnesses === true
                     && eventBound && !['time_advance', 'time_skip_minutes'].includes(operation.type);
-                return needsEvent && !witnessed(operation, actionEvents, moveTransitions);
+                if (!needsEvent) return false;
+                if (witnessed(operation, actionEvents, moveTransitions)) return false;
+                // A door/interactable transition the engine itself applied is
+                // proven by its execution record: the reducer changed the
+                // interactable state, so the effect happened even if the
+                // narration event is loosely typed. This keeps the guard strict
+                // for every other effect type.
+                if (operation.type === 'interactable_transition'
+                    && executedOperations.some(executed => executed.type === 'interactable_transition'
+                        && executed.result === 'changed'
+                        && executed.payload?.target_id === operation.payload?.target_id
+                        && (executed.payload?.actor_id == null
+                            || operation.payload?.actor_id == null
+                            || executed.payload.actor_id === operation.payload.actor_id)))
+                    return false;
+                return true;
             });
             if (unwitnessed) {
                 const error = new Error(worldReaction ? 'unwitnessed_world_effect'

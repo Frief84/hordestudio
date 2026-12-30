@@ -353,22 +353,45 @@ function runLivingWorldTick(world, sess, options = {}) {
     });
 
     const advanceNpcGoals = (simulationMinute, simulationStep) => {
+        // A host without the goal module has no executor to inspect or commit
+        // steps. Avoid rebuilding NPC indexes and proposals for that no-op path.
+        if (!globalThis.HordeNpcGoalActions) return;
         const npcIndex = (0, __hordeExtractPorts_.buildNpcLocationIndex)(world, sess);
         (0, __hordeExtractPorts_.sessionNpcs)(world, sess).forEach(npc => {
         const entState = sess.entityStates?.[npc.id];
         if (!entState || !(0, __hordeExtractPorts_.isNpcActive)(entState)) return;
         if (npc.playable === true && !globalThis.HordeNpcPersonality?.config(world, npc).playable) return;
+        try {
         const decisionContext = { knowsPlace: (actorId, placeId) =>
             globalThis.HordeWorldLore?.placeAwareness(
                 (0, __hordeExtractPorts_.worldForSession)(world, sess), actorId, placeId, sess).known === true };
         const previousGoal = entState.goal;
         const previousDecisionMinute = entState.goalSelection?.turn;
+        // A present, reachable item is direct evidence. The option builder
+        // applies the same local visibility and container rules as execution.
+        for (const option of globalThis.HordeNpcGoalActions.npcGoalOptions(npc,
+            (0, __hordeExtractPorts_.worldForSession)(world, sess), sess, decisionContext)) {
+            if (option.effect?.type !== 'item_transfer'
+                || option.effect.payload.from_id !== entState.location
+                || option.effect.payload.to_id !== npc.id) continue;
+            const item = world.entities?.find(entry => entry.id === option.effect.payload.item_id);
+            if (!item) continue;
+            (0, __hordeExtractPorts_.addNpcKnowledge)(world, sess, npc.id, {
+                id: `obs_local_${npc.id}_${item.id}_${entState.location}`,
+                entityId: item.id, locationId: entState.location,
+                text: `${item.name || item.id} is at ${entState.location}`,
+                sourceType: 'witnessed', evidenceMode: 'direct', confidence: 1,
+                sourceLocationId: entState.location, turn,
+                absoluteMinute: simulationMinute, allowedToShare: true
+            });
+        }
         globalThis.HordeNpcGoalActions?.evaluateObservationReactions(npc,
             (0, __hordeExtractPorts_.worldForSession)(world, sess), sess, turn);
         globalThis.HordeNpcPersonality?.evaluate(world, sess, npc, simulationMinute,
             npcSimulationDebug(world, sess, 'motivation', simulationMinute));
         globalThis.HordeNpcGoalActions?.selectNpcGoal(npc,
             (0, __hordeExtractPorts_.worldForSession)(world, sess), sess, simulationStep, decisionContext);
+        globalThis.HordeNpcGoalActions?.syncNpcActivities(npc, sess, simulationMinute, turn);
         if (entState.goal !== previousGoal || entState.goalSelection?.turn !== previousDecisionMinute)
             (0, __hordeExtractPorts_.worldDebugActivity)(world, sess, 'npc_goal_selected', {
                 module: 'goal', npcId: npc.id, previousGoal: previousGoal || null,
@@ -377,7 +400,7 @@ function runLivingWorldTick(world, sess, options = {}) {
             }, { turn, worldMinute: simulationMinute });
         if (!entState.goal) return;
         if (entState.goalAutonomy === 'paused' && entState.goalStatus === 'active') {
-            entState.goalStatus = 'interrupted';
+            entState.goalStatus = 'suspended';
             if (entState.goalActionProgress) {
                 entState.goalActionProgress.resumeStatus = entState.goalActionProgress.status;
                 entState.goalActionProgress.status = 'interrupted';
@@ -388,7 +411,8 @@ function runLivingWorldTick(world, sess, options = {}) {
             }, { turn, worldMinute: simulationMinute });
             return;
         }
-        if (entState.goalStatus === 'interrupted' && entState.goalAutonomy !== 'paused') {
+        if (['interrupted', 'suspended'].includes(entState.goalStatus)
+            && entState.goalAutonomy !== 'paused') {
             entState.goalStatus = 'active';
             if (entState.goalActionProgress?.status === 'interrupted') {
                 entState.goalActionProgress.status = entState.goalActionProgress.resumeStatus || 'proposed';
@@ -401,6 +425,31 @@ function runLivingWorldTick(world, sess, options = {}) {
             if (globalThis.HordeNpcGoalActions?.goalStepKey(npc, pendingStep,
                 (0, __hordeExtractPorts_.worldForSession)(world, sess), sess) !== entState.goalActionProgress.key)
                 entState.goalStatus = 'active';
+            else {
+                const alternative = globalThis.HordeNpcGoalActions?.decideNpcGoalStep(npc,
+                    (0, __hordeExtractPorts_.worldForSession)(world, sess), sess, decisionContext);
+                if (alternative && JSON.stringify(alternative.effect)
+                    !== JSON.stringify(entState.goalActionProgress.effect)) {
+                    entState.goalStatus = 'active';
+                    entState.goalChangeReason = `alternative after ${entState.goalBlockedReason || 'blockage'}`;
+                    entState.goalUpdatedTurn = turn;
+                }
+            }
+        }
+        if (entState.goalStatus === 'blocked' && !entState.goalActionProgress?.effect
+            && globalThis.HordeNpcGoalActions?.decideNpcGoalStep(npc,
+                (0, __hordeExtractPorts_.worldForSession)(world, sess), sess,
+                decisionContext)) {
+            entState.goalStatus = 'active';
+            entState.goalBlockedReason = '';
+            entState.goalChangeReason = 'blockage cleared by available action';
+        }
+        globalThis.HordeNpcGoalActions?.syncNpcActivities(npc, sess, simulationMinute, turn);
+        if ((entState.goalDependencies || []).some(id => !Object.values(entState.goalStates || {})
+            .some(saved => saved?.goalId === id && saved.goalStatus === 'completed'))) {
+            entState.goalStatus = 'blocked';
+            entState.goalBlockedReason = 'awaiting_subgoal_dependency';
+            return;
         }
         const goalDefinition = globalThis.HordeNpcGoalActions
             ?.goalDefinition(npc, entState.goal, entState) || {};
@@ -410,9 +459,14 @@ function runLivingWorldTick(world, sess, options = {}) {
         const freeStep = !authoredActions && globalThis.HordeNpcGoalActions
             ?.decideNpcGoalStep(npc, (0, __hordeExtractPorts_.worldForSession)(world, sess), sess, decisionContext);
         const executableGoal = authoredActions || !!freeStep;
-        if (entState.goalDerivedFromMotivation && !executableGoal) {
+        if ((entState.goalDerivedFromMotivation || entState.goalType === 'situational')
+            && !executableGoal) {
             entState.goalStatus = 'blocked';
-            entState.goalBlockedReason = 'awaiting_validated_action';
+            entState.goalBlockedReason = entState.goalRoute?.status === 'blocked'
+                ? entState.goalRoute.blockedReason : entState.goalType === 'situational'
+                ? 'no_known_resource' : 'awaiting_validated_action';
+            entState.goalBlockedObservationCount = (entState.observations || []).length;
+            globalThis.HordeNpcGoalActions?.rememberNpcGoal(entState);
             return;
         }
         if (entState.location === sess.playerLocation && !executableGoal) return;
@@ -437,15 +491,12 @@ function runLivingWorldTick(world, sess, options = {}) {
         // A goal with authored actions uses the same linked reducer as a player
         // turn. Progress and rumour follow the committed effect, never the roll.
         if (executableGoal) {
+            const activity = Object.values(entState.activityRegister || {}).find(entry =>
+                entry.goalId === entState.goalId && entry.status === 'active'
+                && entry.recurrence === (Number(entState.goalRecurrenceCount) || 0));
+            if (activity && activity.durationMinutes > activity.elapsedActiveMinutes) return;
             let index = authoredActions
                 ? livingClamp(entState.goalActionIndex || 0, 0, actionSteps.length) : 0;
-            while (authoredActions && index < actionSteps.length - 1
-                && globalThis.HordeNpcGoalActions?.npcGoalStepSatisfied(npc,
-                    actionSteps[index], world, sess)) {
-                index++;
-                entState.goalActionIndex = index;
-                entState.goalProgress = Math.round(100 * index / actionSteps.length);
-            }
             const step = authoredActions ? actionSteps[index] : freeStep;
             if (!step) return;
             (0, __hordeExtractPorts_.worldDebugActivity)(world, sess, 'npc_goal_step_planned', {
@@ -484,6 +535,7 @@ function runLivingWorldTick(world, sess, options = {}) {
             }
             entState.goalActionProgress = {
                 ...entState.goalActionProgress, npcId: npc.id, goal: entState.goal,
+                goalId: entState.goalId,
                 index, effect: step.effect, actorId: npc.id,
                 targetId: step.targetId || step.effect?.payload?.target_id
                     || step.effect?.payload?.item_id
@@ -512,27 +564,35 @@ function runLivingWorldTick(world, sess, options = {}) {
                 }
                 entState.goalStatus = 'blocked';
                 entState.goalBlockedReason = result?.reason || 'goal_action_unavailable';
+                entState.goalBlockedDetail = result?.detail || '';
                 globalThis.HordeNpcGoalActions?.recordNpcGoalStep(npc, step, sess,
-                    turn, inspection, { ok: false, reason: entState.goalBlockedReason });
+                    turn, inspection, { ok: false, reason: entState.goalBlockedReason,
+                        detail: entState.goalBlockedDetail });
+                globalThis.HordeNpcGoalActions?.rememberNpcGoal(entState);
                 (0, __hordeExtractPorts_.worldDebugActivity)(world, sess, 'npc_goal_step_blocked', {
                     npcId: npc.id, goal: entState.goal, stepIndex: index,
-                    reason: entState.goalBlockedReason, step: step.effect || null
+                    reason: entState.goalBlockedReason, detail: entState.goalBlockedDetail,
+                    step: step.effect || null
                 }, { turn, worldMinute: simulationMinute });
                 return;
             }
             Object.assign(world, result.candidate.world);
             Object.assign(sess, result.candidate.session);
             const state = sess.entityStates[npc.id];
-            if (step.effect?.type === 'item_consume') {
-                const consumed = (world.entities || []).find(item => item.id === step.effect.payload?.item_id);
+            if (['item_consume', 'interactable_transition'].includes(step.effect?.type)) {
+                const resourceId = step.effect.type === 'item_consume'
+                    ? step.effect.payload?.item_id : step.effect.payload?.target_id;
+                const consumed = (world.entities || []).find(item => item.id === resourceId)
+                    || (world.entities || []).find(item => item.type === 'item'
+                        && resourceId?.startsWith(`${item.id}_`));
                 const effects = consumed?.properties?.needEffects;
                 if (Array.isArray(effects) && effects.length) globalThis.HordeNpcNeeds?.applyConfirmed(
                     world, sess, npc, effects, { committed: true, id: result.event?.id,
-                        source: 'item_consume' }, npcSimulationDebug(world, sess, 'needs', simulationMinute));
+                        source: step.effect.type }, npcSimulationDebug(world, sess, 'needs', simulationMinute));
                 const healthEffects = consumed?.properties?.healthEffects;
                 if (Array.isArray(healthEffects) && healthEffects.length) globalThis.HordeNpcHealth?.applyConfirmed(
                     world, sess, npc, healthEffects, { committed: true, id: result.event?.id,
-                        source: 'item_consume' }, npcSimulationDebug(world, sess, 'health', simulationMinute));
+                        source: step.effect.type }, npcSimulationDebug(world, sess, 'health', simulationMinute));
             }
             // A confirmed goal effect supersedes a timetable description for
             // this turn; the next schedule sync may resume the authored block.
@@ -545,7 +605,7 @@ function runLivingWorldTick(world, sess, options = {}) {
             if (authoredActions) state.goalActionIndex = index + 1;
             else {
                 state.goalActionProposal = null;
-                state.goalLastAction = { goal: state.goal, turn,
+                state.goalLastAction = { goal: state.goal, goalId: state.goalId, turn,
                     effect: step.effect, source: step.source, reason: step.reason || '' };
             }
             state.goalProgress = authoredActions
@@ -555,6 +615,12 @@ function runLivingWorldTick(world, sess, options = {}) {
             delete state.goalWaitStatus;
             globalThis.HordeNpcGoalActions?.recordNpcGoalStep(npc, step, sess,
                 turn, inspection, result);
+            state.goalConfirmedEvents = [...new Set([...(state.goalConfirmedEvents || []),
+                ...(result.events || [result.event]).map(event => event?.id).filter(Boolean)])].slice(-30);
+            const beatProofs = globalThis.HordeNpcGoalActions?.confirmNpcGoalBeats(
+                npc, step, world, sess, result.event) || [];
+            state.goalUpdatedTurn = turn;
+            state.goalChangeReason = `confirmed action: ${result.event?.id || ''}`;
             const completion = globalThis.HordeNpcGoalActions?.goalCompletionProof(
                 npc, step, world, sess, result.event);
             if (completion) {
@@ -563,14 +629,23 @@ function runLivingWorldTick(world, sess, options = {}) {
                 state.goalResolvedTurn = turn;
                 state.goalCompletionProof = completion;
                 state.goalActionProgress.status = 'completed';
+                state.goalChangeReason = `completed by ${completion.eventId}`;
             }
+            globalThis.HordeNpcGoalActions?.rememberNpcGoal(state);
+            if (completion) globalThis.HordeNpcGoalActions
+                ?.completeParentFromConfirmedChildren(state, turn, result.event.id);
+            const concurrentGoals = globalThis.HordeNpcGoalActions
+                ?.confirmConcurrentNpcGoals(npc, step, world, sess, result.event, turn) || [];
             (0, __hordeExtractPorts_.worldDebugActivity)(world, sess, 'npc_goal_step_executed', {
                 npcId: npc.id, goal: state.goal, stepIndex: index,
                 effect: step.effect || null, result: 'confirmed',
                 eventIds: (result.events || [result.event]).map(event => event?.id).filter(Boolean),
                 completionCondition: state.goalCompletion || npc.goalCompletion || null,
-                completionProof: completion || null
+                completionProof: completion || null, concurrentGoals
             }, { turn, worldMinute: simulationMinute });
+            if (beatProofs.length) (0, __hordeExtractPorts_.worldDebugActivity)(world, sess,
+                'npc_goal_beat_confirmed', { npcId: npc.id, goal: state.goal,
+                    beatProofs }, { turn, worldMinute: simulationMinute });
             sess.turnEvents = Array.isArray(sess.turnEvents) ? sess.turnEvents : [];
             for (const confirmed of result.events || [result.event]) {
                 const event = { ...confirmed, turn, location_id: originLocation,
@@ -641,65 +716,34 @@ function runLivingWorldTick(world, sess, options = {}) {
         // A free goal without a grounded action remains open. Narrative beats
         // cannot certify a physical outcome or complete an agenda.
         if (!authoredActions) {
-            entState.goalBlockedReason = 'awaiting_goal_decision';
+            entState.goalBlockedReason = entState.goalRoute?.status === 'blocked'
+                ? entState.goalRoute.blockedReason : 'awaiting_goal_decision';
             entState.goalWaitStatus = 'awaiting_decision';
             (0, __hordeExtractPorts_.worldDebugActivity)(world, sess, 'npc_goal_step_blocked', {
                 npcId: npc.id, goal: entState.goal, reason: 'awaiting_goal_decision'
             }, { turn, worldMinute: simulationMinute });
             return;
         }
-        const autonomyRate = { low: 0.28, medium: 0.52, high: 0.78 }[entState.goalAutonomy] || 0.52;
-        const difficultyPenalty = (entState.goalDifficulty || 50) / 250;
-        const roll = (0, __hordeExtractPorts_.stableWorldRoll)(`${world.id}|${sess.id}|${npc.id}|goal|${turn}`);
-        if (roll > Math.max(0.08, autonomyRate - difficultyPenalty)) return;
-        const gain = 1 + Math.floor((0, __hordeExtractPorts_.stableWorldRoll)(`${npc.id}|gain|${turn}`) * (entState.goalAutonomy === 'high' ? 5 : 3));
-        const previous = entState.goalProgress || 0;
-        entState.goalProgress = livingClamp(previous + gain, 0, 100);
-        goalCount++;
-        (0, __hordeExtractPorts_.worldDebugActivity)(world, sess, 'npc_goal_progress', {
-            npcId: npc.id, goal: entState.goal, previousProgress: previous,
-            progress: entState.goalProgress, source: 'legacy_goal_progress',
-            completionProof: null
-        }, { turn, worldMinute: simulationMinute });
-
-        // Legacy progress has no confirmed effect. Keep authored steps as
-        // intentions only; they cannot become witnessed facts or world news.
-        if (entState.goalSteps.length > 0) {
-            const stepSize = 100 / entState.goalSteps.length;
-            entState.goalStepIndex = livingClamp(Math.floor(Math.max(0, entState.goalProgress - 0.001) / stepSize), 0, entState.goalSteps.length - 1);
-        }
-        const crossedMilestone = Math.floor(previous / 25) < Math.floor(entState.goalProgress / 25);
-        const stepLocation = world.locations.find(item => item.id === entState.location);
-        const whereabouts = stepLocation ? ` at ${stepLocation.name}` : '';
-        const finalIndex = entState.goalSteps.length - 1;
-        const completing = entState.goalProgress >= 100;
-
-        const beatWitnesses = (0, __hordeExtractPorts_.witnessesAt)(npcIndex, sess, entState.location, npc.id, turn);
-        if (entState.goalSteps.length > 0) {
-            entState.goalStepReported = completing ? finalIndex : entState.goalStepIndex;
-        }
-
-        if (completing) {
-            entState.goalStatus = 'completed';
-            entState.goalResolvedTurn = turn;
-            (0, __hordeExtractPorts_.worldDebugActivity)(world, sess, 'npc_goal_completed', {
-                npcId: npc.id, goal: entState.goal,
-                completionCondition: entState.goalCompletion || npc.goalCompletion || null,
-                completionProof: entState.goalCompletionProof || null,
-                source: 'legacy_progress_completion'
-            }, { turn, worldMinute: simulationMinute });
-            (0, __hordeExtractPorts_.addWorldNews)(sess, `${npc.name}${whereabouts} has concluded their pursuit of: ${entState.goal}. No specific action was confirmed.`, {
-                id: `news_goal_complete_${npc.id}_${turn}`, locationId: entState.location, type: 'npc_goal', playerVisible: false,
-                knownBy: beatWitnesses
-            });
-        } else if (crossedMilestone && entState.goalSteps.length === 0) {
-            // Only agendas with no authored beats fall back to the vague line.
-            (0, __hordeExtractPorts_.addWorldNews)(sess, `${npc.name} made significant off-screen progress toward: ${entState.goal}.`, {
-                id: `news_goal_${npc.id}_${turn}`, locationId: entState.location, type: 'npc_goal', playerVisible: false,
-                knownBy: beatWitnesses
-            });
+        // Prose beats are intentions. Waiting for a grounded action must not
+        // mutate progress, report a beat, or resolve a goal.
+        } finally {
+            globalThis.HordeNpcGoalActions?.syncNpcActivities(npc, sess, simulationMinute, turn);
+            const latest = sess.entityStates?.[npc.id];
+            if (latest?.activityRegister) {
+                latest.activityDebugCounts ||= {};
+                for (const activity of Object.values(latest.activityRegister)) {
+                    const seen = Number(latest.activityDebugCounts[activity.id]) || 0;
+                    for (const transition of activity.transitions.slice(seen))
+                        (0, __hordeExtractPorts_.worldDebugActivity)(world, sess,
+                            'npc_activity_transition', { npcId: npc.id,
+                                activityId: activity.id, goalId: activity.goalId,
+                                ...transition }, { turn, worldMinute: transition.minute });
+                    latest.activityDebugCounts[activity.id] = activity.transitions.length;
+                }
+            }
         }
         });
+        if (!globalThis.HordeNpcGoalActions) return;
         const conversations = (0, __hordeExtractPorts_.buildNpcLocationIndex)(world, sess);
         let conversationSpeakers = new Map((0, __hordeExtractPorts_.sessionNpcs)(world, sess).map(npc => [npc.id, npc]));
         for (const [place, occupants] of conversations) {

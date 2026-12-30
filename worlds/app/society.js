@@ -352,6 +352,8 @@ function normalizeNpcKnowledgeEntry(raw, defaults = {}) {
     return {
         id: String(item.id || defaults.id || livingId('obs', `${turn}_${text}`)).slice(0, 100),
         eventId: String(item.eventId || item.event_id || defaults.eventId || '').slice(0, 100),
+        ...(item.entityId ? { entityId: String(item.entityId).slice(0, 100) } : {}),
+        ...(item.locationId ? { locationId: String(item.locationId).slice(0, 100) } : {}),
         text,
         sourceType,
         source: sourceType,
@@ -400,6 +402,10 @@ function addNpcKnowledge(world, sess, npcRef, raw, defaults = {}) {
             && ((entry.eventId && item.eventId === entry.eventId)
                 || String(item.text || '').toLowerCase() === entry.text.toLowerCase())));
     if (duplicate) {
+        if (entry.sourceType === 'witnessed' && entry.entityId
+            && duplicate.entityId === entry.entityId
+            && entry.learnedAt.absoluteMinute >= (duplicate.learnedAt?.absoluteMinute || 0))
+            Object.assign(duplicate, entry);
         if (entry.confidence > Number(duplicate.confidence || 0)) Object.assign(duplicate, entry);
         return duplicate;
     }
@@ -562,7 +568,8 @@ function normalizeLivingWorldState(world, sess) {
     if (!Array.isArray(sess.worldNews)) sess.worldNews = [];
     (0, __hordeExtractPorts.normalizeWorldConsequences)(world, sess);
     Object.values(sess.entityStates || {}).forEach(entState => {
-        entState.observations = (Array.isArray(entState.observations) ? entState.observations : [])
+        if (!Array.isArray(entState.observations)) entState.observations = [];
+        else if (entState.observations.length) entState.observations = entState.observations
             .map(item => (0, __hordeExtractPorts.normalizeNpcKnowledgeEntry)(item)).filter(Boolean);
     });
     (0, __hordeExtractPorts.normalizeWorldSocietyState)(world, sess);
@@ -783,6 +790,7 @@ function normalizeLivingWorldState(world, sess) {
             entState.goalDifficulty = livingClamp(npc.goalDifficulty == null ? 50 : npc.goalDifficulty, 0, 100);
             entState.goalAutonomy = ['paused', 'low', 'medium', 'high'].includes(npc.goalAutonomy)
                 ? npc.goalAutonomy : 'medium';
+            if (npc.goalDeadlineTurn != null) entState.goalDeadlineTurn = Math.max(1, parseInt(npc.goalDeadlineTurn, 10) || 1);
             entState.goalStatus = 'active';
             if (npc.goalCompletion) entState.goalCompletion = structuredClone(npc.goalCompletion);
             entState.goalSteps = (Array.isArray(npc.goalSteps) ? npc.goalSteps : [])
@@ -805,12 +813,29 @@ function normalizeLivingWorldState(world, sess) {
             entState.goalStepReported = (entState.goalProgress || 0) > 0 ? reachedIndex : -1;
         }
         if (entState.goal) {
+            // Apply later editor changes to the live state only. Timeline
+            // snapshots retain their earlier authored values for rewind.
+            const authoredConfig = JSON.stringify({ difficulty: npc.goalDifficulty ?? 50,
+                autonomy: npc.goalAutonomy || 'medium', deadline: npc.goalDeadlineTurn ?? null });
+            if (entState.goalAuthoredConfig !== authoredConfig) {
+                entState.goalDifficulty = livingClamp(npc.goalDifficulty == null ? 50 : npc.goalDifficulty, 0, 100);
+                entState.goalAutonomy = ['paused', 'low', 'medium', 'high'].includes(npc.goalAutonomy)
+                    ? npc.goalAutonomy : 'medium';
+                if (entState.goal === authoredGoal) {
+                    if (npc.goalDeadlineTurn != null) entState.goalDeadlineTurn = Math.max(1, parseInt(npc.goalDeadlineTurn, 10) || 1);
+                    else if (entState.goalAuthoredConfig != null) delete entState.goalDeadlineTurn;
+                }
+                entState.goalAuthoredConfig = authoredConfig;
+            }
             entState.goalProgress = livingClamp(entState.goalProgress || 0, 0, 100);
             entState.goalDifficulty = livingClamp(entState.goalDifficulty == null ? 50 : entState.goalDifficulty, 0, 100);
             entState.goalAutonomy = ['paused', 'low', 'medium', 'high'].includes(entState.goalAutonomy) ? entState.goalAutonomy : 'medium';
-            entState.goalStatus = ['active', 'waiting', 'completed', 'failed', 'blocked',
-                'interrupted', 'abandoned'].includes(entState.goalStatus) ? entState.goalStatus : 'active';
-            entState.goalSteps = (Array.isArray(entState.goalSteps) ? entState.goalSteps : []).map(step => String(step).slice(0, 160)).slice(0, 20);
+            entState.goalStatus = ['pending', 'active', 'suspended', 'waiting',
+                'completed', 'failed', 'blocked', 'interrupted', 'abandoned']
+                .includes(entState.goalStatus) ? entState.goalStatus : 'active';
+            if (!Array.isArray(entState.goalSteps)) entState.goalSteps = [];
+            else if (entState.goalSteps.length) entState.goalSteps = entState.goalSteps
+                .map(step => String(step).slice(0, 160)).slice(0, 20);
             entState.goalStepIndex = livingClamp(entState.goalStepIndex || 0, 0, Math.max(0, entState.goalSteps.length - 1));
             // -1 means "nothing announced yet"; timelines saved before beats
             // existed adopt it so their opening beat still surfaces.
@@ -818,7 +843,8 @@ function normalizeLivingWorldState(world, sess) {
                 ? livingClamp(entState.goalStepReported, -1, Math.max(0, entState.goalSteps.length - 1))
                 : -1;
             if (entState.goalDeadlineTurn != null) entState.goalDeadlineTurn = Math.max(1, parseInt(entState.goalDeadlineTurn) || 1);
-            entState.goalHistory = (Array.isArray(entState.goalHistory) ? entState.goalHistory : [])
+            if (!Array.isArray(entState.goalHistory)) entState.goalHistory = [];
+            else if (entState.goalHistory.length) entState.goalHistory = entState.goalHistory
                 .map(item => String(item || '').trim().slice(0, 200)).filter(Boolean).slice(-10);
             if (Array.isArray(npc.goalActionSteps) && npc.goalActionSteps.length
                 && entState.goal === authoredGoal) {

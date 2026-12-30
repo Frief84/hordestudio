@@ -106,3 +106,32 @@ test('other timeline dynamic objects survive rollback', () => {
     assert.equal(world.entities.find(item => item.id === 'other'), otherEntity);
     assert.equal(world.entities.some(item => item.id === 'later'), false);
 });
+
+test('door and companion state survives reload and is restored by edit, delete, and rewind', () => {
+    const { world, sess, turn } = fixture();
+    sess.unlockedExits = { gate: 'closed' };
+    sess.entityStates.mara.followingPlayer = false;
+    const original = api.captureWorldTurnState(world, sess);
+    turn('door', 'Open the door and move with Mara', s => {
+        s.unlockedExits.gate = true;
+        s.playerLocation = 'room-b';
+        s.entityStates.mara.location = 'room-b';
+        s.entityStates.mara.followingPlayer = true;
+    });
+    const reloaded = clone(sess);
+    assert.equal(reloaded.unlockedExits.gate, true);
+    assert.equal(reloaded.entityStates.mara.location, 'room-b');
+    assert.equal(reloaded.entityStates.mara.followingPlayer, true);
+    for (const action of ['edit', 'delete', 'rewind']) {
+        const copy = clone(reloaded);
+        const result = api.rollbackWorldTimeline(world, copy, 'udoor', action);
+        assert.equal(result.audit.consistency, 'restored');
+        assert.deepEqual(api.captureWorldTurnState(world, copy).session, original.session);
+        assert.equal(copy.unlockedExits.gate, 'closed');
+        assert.equal(copy.playerLocation, 'room-a');
+        assert.equal(copy.entityStates.mara.location, 'room-a');
+        assert.equal(copy.entityStates.mara.followingPlayer, false);
+        assert.equal(copy.worldTurnReceipts.length, 0);
+        assert.equal(copy.history.length, 0);
+    }
+});

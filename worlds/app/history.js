@@ -310,9 +310,10 @@ function rollbackWorldTimeline(world, sess, messageId, action = 'delete') {
             throw new Error('World state restore failed.');
         sess.history.splice(plan.start);
         const restored = (0, __hordeExtractPorts______.captureWorldTurnState)(world, sess);
-        const consistent = (0, __hordeExtractPorts______.worldSnapshotDiff)(plan.snapshot.session, restored.session) === null
-            && (0, __hordeExtractPorts______.worldSnapshotDiff)(plan.snapshot.world, restored.world) === null;
-        if (!consistent) throw new Error('Restored World state differs from the selected checkpoint.');
+        const sessionDiff = (0, __hordeExtractPorts______.worldSnapshotDiff)(plan.snapshot.session, restored.session);
+        const worldDiff = (0, __hordeExtractPorts______.worldSnapshotDiff)(plan.snapshot.world, restored.world);
+        if (sessionDiff !== null || worldDiff !== null) throw new Error(
+            `Restored World state differs from the selected checkpoint (session: ${[...Object.keys(sessionDiff?.p || {}), ...(sessionDiff?.d || [])].join(',') || sessionDiff?.t || 'none'}; world: ${[...Object.keys(worldDiff?.p || {}), ...(worldDiff?.d || [])].join(',') || worldDiff?.t || 'none'}).`);
         const audit = { action, sessionId: sess.id, timelineId: sess.id,
             originalTurnId: plan.originalTurnId, targetTurnId: plan.snapshot.receiptCheckpoint.tail?.receipt?.turn_id || null,
             beforeVersion, afterVersion: sess.worldStateVersion,

@@ -1,0 +1,118 @@
+{
+  "id": "npc-activity-time-dependent",
+  "name": "Time-dependent activity test world",
+  "description": "NPC performs a cooking activity that takes 60 minutes to complete",
+  "startLocationId": "hall",
+  "hudConfig": {
+    "timeStep": 5,
+    "startTimeHours": 8,
+    "enableSchedules": true
+  },
+  "locations": [
+    {
+      "id": "hall",
+      "name": "Hall",
+      "exits": [
+        {
+          "targetLocationId": "kitchen",
+          "text": "to Kitchen"
+        }
+      ]
+    },
+    {
+      "id": "kitchen",
+      "name": "Kitchen",
+      "exits": [
+        {
+          "targetLocationId": "hall",
+          "text": "to Hall"
+        }
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "npc2",
+      "type": "npc",
+      "name": "Ben",
+      "startLocation": "hall",
+      "goal": "Cook food",
+      "longTermGoals": [
+        {
+          "goal": "Cook food",
+          "id": "goal2"
+        }
+      ],
+      "schedule": [
+        {
+          "time": "08:00",
+          "locationId": "kitchen",
+          "activity": "Cook food"
+        }
+      ],
+      "needProfile": {
+        "enabled": true,
+        "needs": {
+          "sustenance": {
+            "enabled": true,
+            "causes": {
+              "hunger": {
+                "enabled": true,
+                "start": 80,
+                "rate": 0
+              },
+              "thirst": {
+                "enabled": false
+              }
+            }
+          }
+        }
+      },
+      "personalityTraits": {
+        "caution": 80
+      }
+    },
+    {
+      "id": "food",
+      "type": "item",
+      "name": "Food",
+      "locationId": "kitchen",
+      "properties": {
+        "npcConsumable": true,
+        "needEffects": [
+          {
+            "need": "sustenance",
+            "cause": "hunger",
+            "delta": -45
+          }
+        ]
+      }
+    }
+  ],
+  "settings": {
+    "npcNeedsEnabled": true
+  },
+  "npcActivityRules": [
+    {
+      "id": "hunger",
+      "trigger": {
+        "need": "sustenance",
+        "cause": "hunger",
+        "atLeast": 60
+      },
+      "goal": "Cook food",
+      "priority": 70,
+      "durationMinutes": 60,
+      "resource": {
+        "need": "sustenance",
+        "cause": "hunger"
+      },
+      "completion": {
+        "type": "need_at_most",
+        "need": "sustenance",
+        "cause": "hunger",
+        "value": 45
+      }
+    }
+  ]
+}

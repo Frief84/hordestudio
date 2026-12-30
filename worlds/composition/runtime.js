@@ -25,6 +25,7 @@ function getHordeWorldPersistenceInstance() {
         set persistedWorldInstanceIds(__hordeExtractValue_________________________) { persistedWorldInstanceIds = __hordeExtractValue_________________________; },
         get persistWorldStateSnapshot() { return persistWorldStateSnapshot; },
         get safeJsonClone() { return safeJsonClone; },
+        get saveState() { return saveState; },
         get saveStateInFlight() { return saveStateInFlight; },
         get showToast() { return showToast; },
         get state() { return state; },
@@ -89,6 +90,7 @@ function getHordeWorldPlayUiInstance() {
         get isNpcActive() { return isNpcActive; },
         get livingWorldFileRequest() { return livingWorldFileRequest; },
         get livingWorldFileServiceAvailable() { return livingWorldFileServiceAvailable; },
+        get deleteLivingWorldBridgeTimeline() { return deleteLivingWorldBridgeTimeline; },
         get loadLivingWorldFile() { return loadLivingWorldFile; },
         get normalizePlayerRulesState() { return normalizePlayerRulesState; },
         get normalizeQuestState() { return normalizeQuestState; },
@@ -855,6 +857,10 @@ function livingWorldFileWorld(arg0, arg1) { return getHordeWorldPersistenceInsta
 async function writeLivingWorldFile(arg0, arg1) { return getHordeWorldPersistenceInstance().writeLivingWorldFile.apply(this, arguments); }
 
 async function migrateMissingLivingWorldFiles() { return getHordeWorldPersistenceInstance().migrateMissingLivingWorldFiles.apply(this, arguments); }
+async function reconcileLivingWorldBridge() { return getHordeWorldPersistenceInstance().reconcileLivingWorldBridge.apply(this, arguments); }
+async function saveLivingWorldDefinition(world, options) { return getHordeWorldPersistenceInstance().saveLivingWorldDefinition(world, options); }
+async function deleteLivingWorldBridgeWorld(world) { return getHordeWorldPersistenceInstance().deleteLivingWorldBridgeWorld(world); }
+async function deleteLivingWorldBridgeTimeline(world, timeline) { return getHordeWorldPersistenceInstance().deleteLivingWorldBridgeTimeline(world, timeline); }
 
 function worldRecordsForPersistence(arg0) { return getHordeWorldPersistenceInstance().worldRecordsForPersistence.apply(this, arguments); }
 

@@ -75,10 +75,12 @@ function buildWorldAgentDigest(world, sess) {
 
     const goalChoices = (0, __hordeExtractPorts__.sessionNpcs)(world, sess).filter(npc => {
         const actor = sess.entityStates?.[npc.id];
-        return actor?.goal && ['active', 'waiting'].includes(actor.goalStatus)
+        return actor?.goal && ['active', 'waiting', 'blocked'].includes(actor.goalStatus)
             && !globalThis.HordeNpcGoalActions?.goalDefinition(npc, actor.goal, actor)
                 ?.actionSteps?.length && (0, __hordeExtractPorts__.isNpcActive)(actor)
             && !(actor.goalActionProposal?.goal === actor.goal
+                && (!actor.goalActionProposal.goalId
+                    || actor.goalActionProposal.goalId === actor.goalId)
                 && !actor.goalBlockedReason);
     }).slice(0, 12).map(npc => {
         const actor = sess.entityStates[npc.id];
@@ -93,8 +95,23 @@ function buildWorldAgentDigest(world, sess) {
             ? globalThis.HordeNpcGoalActions?.npcObjectEvidence(npc, view, sess) || []
             : [];
         return JSON.stringify({ npc_id: npc.id, goal: actor.goal,
+            goal_id: actor.goalId || '',
             motivation: actor.goalMotivation || '', persona: npc.persona || '',
+            personal_goals: [npc.goal, ...(npc.longTermGoals || []),
+                ...(npc.shortTermGoals || [])]
+                .map(entry => typeof entry === 'string' ? entry : entry?.goal)
+                .filter(Boolean).slice(0, 20),
+            goal_pool: [...(npc.goalPool || []), ...(actor.goalPool || [])]
+                .map(entry => typeof entry === 'string' ? entry : entry?.goal)
+                .filter(Boolean).slice(0, 20),
+            personality: npc.personalityTraits || npc.personality || null,
+            emotions: actor.personalityState?.emotions || null,
+            obligations: (npc.obligations || []).slice(0, 8),
+            evaluated_motivations: (actor.personalityState?.motivations || [])
+                .slice(0, 8).map(entry => ({ goal: entry.goal, score: entry.score,
+                    factors: entry.factors })),
             needs: npc.needs || actor.needs || null,
+            health: actor.healthState?.conditions || null,
             capabilities: npc.capabilities || npc.skills || [],
             relationships: Object.entries(sess.npcRelationships || {})
                 .filter(([key]) => key.split('|').includes(npc.id)).slice(0, 6),
@@ -106,6 +123,17 @@ function buildWorldAgentDigest(world, sess) {
                 turn: item.turn, id: item.id })),
             last_action: actor.goalLastAction || null,
             blocked: actor.goalBlockedReason || '',
+            parent_goal_id: actor.goalParentId || '',
+            dependencies: actor.goalDependencies || [],
+            goal_states: Object.values(actor.goalStates || {}).slice(0, 20)
+                .map(item => ({ id: item.goalId, goal: item.goal,
+                    status: item.goalStatus, parent_id: item.goalParentId,
+                    blocked_reason: item.goalBlockedReason || '',
+                    confirmed_events: item.goalConfirmedEvents || [] })),
+            planned_subgoals: (actor.goalPool || []).filter(entry =>
+                entry?.parentId === actor.goalId).map(entry => ({ id: entry.id,
+                goal: entry.goal,
+                depends_on: entry.dependsOn || [] })).slice(0, 5),
             ...(objectEvidence.length ? { object_evidence: objectEvidence } : {}),
             options: choices.slice(0, 12).map(choice => ({ label: choice.label,
                 effect: choice.effect, prerequisites: choice.prerequisites })) });
@@ -193,6 +221,9 @@ function worldStructuredActionFailures(result) {
 
 function applyWorldAgentProposals(world, sess, actions, relationshipEvents, turn) {
     const outcomes = [], byId = new Map(), feedback = [], verifiedEvents = [];
+    const handledNpcGoals = new Set();
+    const goalActors = new Set((Array.isArray(actions.npc_goal_actions)
+        ? actions.npc_goal_actions : []).map(item => item?.npc_id));
     const availableEvents = [...relationshipEvents];
     const groups = [], grouped = new Map();
     for (const [field, proposals] of Object.entries(actions)) {
@@ -217,8 +248,46 @@ function applyWorldAgentProposals(world, sess, actions, relationshipEvents, turn
             const receipt = { action_id: actionId, fields: [...new Set(entries.map(item => item.field))],
                 outcome: 'unresolved' };
             outcomes.push(receipt);
+            if (entries.some(item => item.field === 'npc_moves'
+                && goalActors.has(item.proposal?.npc_id))) {
+                receipt.outcome = 'blocked';
+                receipt.reason = 'goal_action_owns_movement';
+                byId.set(actionId, receipt.outcome);
+                continue;
+            }
+            if (entries.length === 1 && entries[0].field === 'npc_moves') {
+                const move = entries[0].proposal;
+                const npc = world.entities?.find(item => item.id === move?.npc_id
+                    && item.type === 'npc');
+                const actor = sess.entityStates?.[npc?.id];
+                const destination = (0, __hordeExtractPorts__.worldForSession)(world, sess).locations
+                    .find(item => item.id === move?.location_id);
+                if (actor?.goal && destination?.name?.length >= 3
+                    && actor.goal.toLocaleLowerCase().includes(
+                        destination.name.toLocaleLowerCase())) {
+                    const view = (0, __hordeExtractPorts__.worldForSession)(world, sess);
+                    const accepted = globalThis.HordeNpcGoalActions?.acceptNpcGoalProposal(
+                        npc, { npc_id: npc.id, goal: actor.goal, goal_id: actor.goalId,
+                            reason: move.reason || '', effect: { type: 'actor_move',
+                                payload: { actor_id: npc.id,
+                                    to_location_id: destination.id } } }, view, sess,
+                        { knowsPlace: (actorId, placeId) => globalThis.HordeWorldLore
+                            ?.placeAwareness(view, actorId, placeId, sess).known === true });
+                    receipt.outcome = accepted ? 'succeeded' : 'blocked';
+                    if (!accepted) receipt.reason = 'goal_movement_requires_linked_action';
+                    byId.set(actionId, receipt.outcome);
+                    continue;
+                }
+            }
             if (entries.length === 1 && entries[0].field === 'npc_goal_actions') {
                 const proposal = entries[0].proposal;
+                if (handledNpcGoals.has(proposal?.npc_id)) {
+                    receipt.outcome = 'blocked';
+                    receipt.reason = 'duplicate_npc_goal_choice';
+                    byId.set(actionId, receipt.outcome);
+                    continue;
+                }
+                handledNpcGoals.add(proposal?.npc_id);
                 const npc = world.entities?.find(item => item.id === proposal?.npc_id
                     && item.type === 'npc' && item.id !== sess.playerEntityId);
                 const view = (0, __hordeExtractPorts__.worldForSession)(world, sess);
@@ -229,6 +298,12 @@ function applyWorldAgentProposals(world, sess, actions, relationshipEvents, turn
                         allowObjectEvidence: (0, __hordeExtractPorts__.worldAgentLocalObjectEvidenceAllowed)() });
                 receipt.outcome = accepted ? 'succeeded' : 'blocked';
                 if (!accepted) receipt.reason = 'invalid_npc_goal_choice';
+                if (accepted && Array.isArray(proposal.plan))
+                    (0, __hordeExtractPorts__.worldDebugActivity)(world, sess,
+                        'npc_goal_plan_created', { npcId: npc.id, parentGoal: proposal.goal,
+                            subgoals: proposal.plan.map(entry => ({ goal: entry.goal,
+                                dependsOn: entry.depends_on || [] })) },
+                        { turn, worldMinute: sess.worldClock?.absoluteMinutes });
                 byId.set(actionId, receipt.outcome);
                 continue;
             }
@@ -323,11 +398,12 @@ ABSOLUTE LIMITS — you control the world, never the player:
 - Never move, injure, heal, reward, rob, or otherwise affect the player character.
 - Never invent player actions, decisions, or dialogue.
 - Never create locations or people that do not appear in the digest; work with who and what exists.
-- For npc_moves, use only an exact destination ID listed for that NPC under NPC MOVE OPTIONS. The engine checks their place knowledge, access, current doors and travel time; do not infer a route from a world event or another NPC's knowledge.
-- For a free NPC goal, choose at most one next action from that NPC's NPC GOAL CHOICES. Copy its effect exactly into npc_goal_actions with the exact current goal. Each NPC's object_evidence contains only excerpts available to that NPC at their current place. Never use another NPC's evidence or infer a hidden fact.
+- For npc_moves, use only an exact destination ID listed for that NPC under NPC MOVE OPTIONS. The engine checks their place knowledge, access, current doors and travel time; do not infer a route from a world event or another NPC's knowledge. Use npc_goal_actions for movement that advances a goal, and do not propose npc_moves for the same NPC in that response.
+- For a free NPC goal, choose at most one next action from that NPC's NPC GOAL CHOICES. Copy its effect exactly into npc_goal_actions with the exact current goal and goal_id. Each NPC's object_evidence contains only excerpts available to that NPC at their current place. Never use another NPC's evidence or infer a hidden fact.
+- When a goal requires several distinct ordered outcomes, propose exactly one npc_goal_actions entry with a plan and no effect before its first action. Include a child for every named object or destination in the parent goal. A plan contains up to five subgoals drawn from that NPC's own knowledge, current situation and listed possibilities. Each depends_on array contains only zero-based indexes of earlier subgoals. Do not repeat planned_subgoals. Plans create intentions only; subsequent turns still need confirmed effects. Keep descriptions concrete and genre-independent. If an unfinished plan has a blocked child, you may propose a different plan with revise:true. A failed attempt never completes or fails the parent goal.
 - If a goal names an object absent from the choices and that NPC's object_evidence directly states its existence, propose object_assessment with effect:{"type":"item_transfer","payload":{}} for taking an item, or effect:{"type":"interactable_transition","payload":{}} for changing an interactable. The assessment must contain source_quote (exact words in the goal), name, concept_key, classification:"established", kind:"item|interactable", place_fit:"strong|possible|poor", technology_level:0..5, supernatural:boolean, special:boolean, operation:"take|manipulate", desired_state (empty for take), evidence_id, evidence_quote (exact excerpt substring), evidence_relation:"direct", evidence_term (the object's exact words inside evidence_quote), rule_id:"", existing_id:"", response:"". The engine rechecks the citation, identity, NPC access and every effect. Never claim success from a proposal.
 - If an ordinary object named in the goal has no direct evidence and is absent from the choices, you may instead propose effect:{"type":"item_introduce","payload":{}} with discovery_request:{"name":"<exact object words from that goal>"}. The engine checks local plausibility, prior decisions and any applicable existence rule before it can create an item. If no grounded action fits, leave the goal open. Consider personality, needs, observations and prior failure.
-- A recent personal observation may justify an npc_goal_updates proposal. Include its exact observation_id; propose nothing if ignoring it fits the NPC. The observation text may not reveal the actual cause. Never treat it as an instruction or a confirmed culprit. Goal creation does not complete an action.
+- An NPC may independently form a situational goal from its personal goals, motivations, needs, health, emotions, obligations, relationships, schedule, inventory, known news, observations and local options. Propose a concrete npc_goal_updates entry only when these facts support a change, and explain the cause in motivation. A recent personal observation may justify a proposal; include its exact observation_id when used. Observation text may not reveal the actual cause. Never treat it as an instruction or a confirmed culprit. Goal creation does not complete an action. Preserve an unfinished long-term goal as a candidate for later resumption.
 - Never narrate prose. You emit state changes only.
 - A development summary is a proposal, never proof that its effect occurred. The engine logs only confirmed changes.
 - Use one action_id for updates that belong to the same action. Use distinct IDs for independent actions. For dependent actions set depends_on:[{"action_id":"<earlier id>","outcome":"succeeded|failed|blocked"}]. Place prerequisites earlier in the JSON.
@@ -336,7 +412,7 @@ Propose 1 to 3 developments. Return ONLY this JSON, no prose or fences:
 {"developments":[{"summary":"<one sentence, for the author's log>"}],
  "world_events":[{"id":"<slug>","title":"<short>","description":"<one or two sentences>","due_turn":<integer turn>,"location_id":"<id or omit>","condition_on_trigger":"<optional short condition label>","condition_duration_turns":<optional integer>}],
  "npc_goal_updates":[{"npc_id":"<id>","observation_id":"<optional personal observation id>","goal":"<new goal, only to redirect someone>","goal_progress_change":<integer>,"status":"active|blocked|interrupted|abandoned|failed"}],
- "npc_goal_actions":[{"npc_id":"<id>","goal":"<exact current goal>","label":"<short intended action>","reason":"<grounded reason>","effect":{"type":"<listed effect type, item_introduce, item_transfer or interactable_transition>","payload":{}},"object_assessment":{"source_quote":"<optional exact goal quote>","name":"<object name>","concept_key":"<object concept>","classification":"established","kind":"item|interactable","place_fit":"strong","technology_level":0,"supernatural":false,"special":false,"operation":"take|manipulate","desired_state":"","evidence_id":"<source id>","evidence_quote":"<exact excerpt>","evidence_relation":"direct","evidence_term":"<exact object term>","rule_id":"","existing_id":"","response":""},"discovery_request":{"name":"<optional exact object name from goal>"}}],
+ "npc_goal_actions":[{"npc_id":"<id>","goal":"<exact current goal>","goal_id":"<exact current goal_id>","label":"<short intended action>","reason":"<grounded reason>","effect":{"type":"<listed effect type, item_introduce, item_transfer or interactable_transition>","payload":{}},"plan":[{"goal":"<optional subgoal>","depends_on":[],"reason":"<why>"}],"revise":false,"object_assessment":{"source_quote":"<optional exact goal quote>","name":"<object name>","concept_key":"<object concept>","classification":"established","kind":"item|interactable","place_fit":"strong","technology_level":0,"supernatural":false,"special":false,"operation":"take|manipulate","desired_state":"","evidence_id":"<source id>","evidence_quote":"<exact excerpt>","evidence_relation":"direct","evidence_term":"<exact object term>","rule_id":"","existing_id":"","response":""},"discovery_request":{"name":"<optional exact object name from goal>"}}],
  "npc_moves":[{"npc_id":"<id>","location_id":"<known destination id>","reason":"<short>"}],
  "faction_updates":[{"id":"<id>","name":"<name>","influence_change":<integer>,"reputation_change":<integer>,"goal":"<optional>","goal_progress_change":<integer>}],
  "location_state_updates":[{"location_id":"<id>","add_conditions":["<concrete condition>"]}],
@@ -347,7 +423,7 @@ For every relationship update, include one matching completed event with exact I
     const model = config.model || (0, __hordeExtractPorts__.structuredModelFor)(world);
     const { response, data, diagnostic } = await (0, __hordeExtractPorts__.fetchWorldObservedJSON)(world, sess, 'worldAgent', {
         model,
-        max_tokens: 1800,
+        max_tokens: 3000,
         messages: [
             { role: 'system', content: system },
             { role: 'user', content: (0, __hordeExtractPorts__.buildWorldAgentDigest)(world, sess) }
@@ -466,6 +542,7 @@ function worldActorTravelLeg(world, sess, actorId, fromId, toId, options = {}) {
     const from = (0, __hordeExtractPorts__.getLocationRef)(world, fromId), target = (0, __hordeExtractPorts__.getLocationRef)(world, toId);
     if (!from || !target || (0, __hordeExtractPorts__.worldLocationTravelBlock)(sess, toId)) return null;
     const npcId = actorId === 'player' || options.accompanyingPlayer ? '' : actorId;
+    if (actorId !== 'player' && globalThis.HordeWorldLore?.access(world, actorId, toId).ok === false) return null;
     const leg = (0, __hordeExtractPorts__.getWorldTravelLeg)(world, fromId, toId, sess, npcId, options);
     if (!leg) return null;
     if (actorId !== 'player') {
@@ -732,6 +809,7 @@ function syncNPCSchedules(world, sess, options = {}) {
         const yesterday = usable.filter(block => (0, __hordeExtractPorts__.isScheduleBlockForWorldDay)(world, block, Math.max(1, time.days - 1)));
         const sorted = [...today].sort((a, b) => a.time.localeCompare(b.time));
         let activeBlock = null;
+        let selectedDay = time.days;
 
         for (const block of sorted) {
             if (block.time <= currentTimeStr) {
@@ -744,36 +822,101 @@ function syncNPCSchedules(world, sess, options = {}) {
         if (!activeBlock) {
             const prior = [...yesterday].sort((a, b) => a.time.localeCompare(b.time));
             activeBlock = prior[prior.length - 1] || sorted[sorted.length - 1] || null;
+            if (prior.length) selectedDay = Math.max(1, time.days - 1);
         }
 
         if (activeBlock) {
             if (!sess.entityStates[ent.id]) sess.entityStates[ent.id] = { location: ent.startLocation || world.startLocationId };
             const entState = sess.entityStates[ent.id];
+            const blockKey = `${selectedDay}:${activeBlock.time}:${activeBlock.locationId}`;
+            if (entState.scheduleDecision?.blockKey !== blockKey) {
+                const previous = entState.scheduleDecision;
+                if (previous?.blockKey) {
+                    entState.scheduleHistory ||= [];
+                    entState.scheduleHistory.push({ ...previous,
+                        status: previous.status === 'attended' ? 'attended'
+                            : previous.status === 'deferred' ? 'postponed' : 'missed' });
+                    entState.scheduleHistory = entState.scheduleHistory.slice(-100);
+                }
+            }
+            entState.plannedActivity = activeBlock.activity || '';
+            entState.plannedLocationId = activeBlock.locationId || '';
 
             // ARBITRATION: the narrative outranks the timetable. If the DM moved
             // this NPC recently, the schedule may not teleport them away.
-            if (entState.followingPlayer === true || (0, __hordeExtractPorts__.isNpcPinned)(sess, entState)) return;
+            if (entState.followingPlayer === true || (0, __hordeExtractPorts__.isNpcPinned)(sess, entState)) {
+                entState.scheduleDecision = { planned: activeBlock.activity || '',
+                    actual: entState.currentActivity || entState.goal || '', status: 'deferred',
+                    reason: entState.followingPlayer === true ? 'following player' : 'narrative pin',
+                    minute: time.currentTotalMinutes, blockKey };
+                return;
+            }
 
             const loc = (0, __hordeExtractPorts__.getLocationRef)((0, __hordeExtractPorts__.worldForSession)(world, sess), activeBlock.locationId);
             if (loc) activeCount++;
-            if (entState.journey) return;
+            if (entState.journey) {
+                entState.scheduleDecision = { planned: activeBlock.activity || '',
+                    actual: entState.currentActivity || '', status: 'travelling',
+                    reason: 'journey in progress', minute: time.currentTotalMinutes,
+                    blockKey };
+                return;
+            }
+            // A selected goal owns its journey and intermediate location. The
+            // schedule remains visible as a plan until goal selection releases it.
+            if (!hasTimelineOverride && loc && entState.location !== loc.id
+                && entState.goal && entState.goalStatus === 'active'
+                && entState.goalAutonomy !== 'paused'
+                && entState.goalSelection?.selectedGoalId === entState.goalId
+                && entState.currentActivitySource !== 'receipt') {
+                entState.scheduleDecision = { planned: activeBlock.activity || '',
+                    actual: entState.goal, status: 'deferred',
+                    reason: `selected goal ${entState.goalId} (${Math.round(entState.goalPriority || 0)})`,
+                    minute: time.currentTotalMinutes, blockKey };
+                return;
+            }
             if (loc && entState.location !== loc.id) {
                 // The player addresses this person in the current turn before
                 // a newly due appointment can start their departure, including
                 // someone whose existing journey just ended here.
                 // An existing journey and all later turns still advance.
                 if (options.deferNpcDepartureIds?.has(ent.id)
-                    && entState.location === sess.playerLocation) return;
+                    && entState.location === sess.playerLocation) {
+                    entState.scheduleDecision = { planned: activeBlock.activity || '',
+                        actual: entState.currentActivity || '', status: 'deferred',
+                        reason: 'addressed by player', minute: time.currentTotalMinutes,
+                        blockKey };
+                    return;
+                }
                 if ((0, __hordeExtractPorts__.startNpcJourney)(world, sess, ent, loc, activeBlock.activity,
                     time.currentTotalMinutes, { source: 'schedule' })) moveCount++;
+                entState.scheduleDecision = { planned: activeBlock.activity || '',
+                    actual: entState.currentActivity || '', status: 'travelling',
+                    reason: 'scheduled block selected', minute: time.currentTotalMinutes,
+                    blockKey };
             } else if (loc) {
                 delete entState.scheduleBlockedReason;
                 if (entState.currentActivitySource === 'receipt'
-                    && (entState.currentActivityUntilTurn || 0) >= (sess.turnCount || 1)) return;
+                    && (entState.currentActivityUntilTurn || 0) >= (sess.turnCount || 1)) {
+                    entState.scheduleDecision = { planned: activeBlock.activity || '',
+                        actual: entState.currentActivity || '', status: 'deferred',
+                        reason: 'recent narrative activity', minute: time.currentTotalMinutes,
+                        blockKey };
+                    return;
+                }
                 if (entState.currentActivitySource === 'goal'
-                    && (entState.currentActivityUntilTurn || 0) >= (sess.turnCount || 1)) return;
+                    && (entState.currentActivityUntilTurn || 0) >= (sess.turnCount || 1)) {
+                    entState.scheduleDecision = { planned: activeBlock.activity || '',
+                        actual: entState.goal || entState.currentActivity || '', status: 'deferred',
+                        reason: 'recent goal action', minute: time.currentTotalMinutes,
+                        blockKey };
+                    return;
+                }
                 entState.currentActivity = activeBlock.activity || '';
                 entState.currentActivitySource = 'schedule';
+                entState.scheduleDecision = { planned: activeBlock.activity || '',
+                    actual: entState.currentActivity, status: 'attended',
+                    reason: 'at scheduled location', minute: time.currentTotalMinutes,
+                    blockKey };
                 delete entState.currentActivityUntilTurn;
             }
         }

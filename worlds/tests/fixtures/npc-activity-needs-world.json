@@ -1,0 +1,240 @@
+{
+  "id": "world_npc_activity_needs_v1",
+  "name": "NPC Activity Needs Benchmark",
+  "description": "A small neutral world for repeatable NPC activity checks.",
+  "startLocationId": "hall",
+  "hudConfig": {
+    "timeStep": 5
+  },
+  "locations": [
+    {
+      "id": "hall",
+      "name": "Hall",
+      "exits": [
+        {
+          "targetLocationId": "kitchen",
+          "text": "to Kitchen"
+        },
+        {
+          "targetLocationId": "yard",
+          "text": "to Yard"
+        },
+        {
+          "targetLocationId": "study",
+          "doorId": "study_door",
+          "requiredItem": "study_key",
+          "lockState": "locked",
+          "text": "to Study"
+        }
+      ]
+    },
+    {
+      "id": "kitchen",
+      "name": "Kitchen",
+      "exits": [
+        {
+          "targetLocationId": "hall",
+          "text": "to Hall"
+        },
+        {
+          "targetLocationId": "yard",
+          "text": "to Yard"
+        }
+      ]
+    },
+    {
+      "id": "yard",
+      "name": "Yard",
+      "exits": [
+        {
+          "targetLocationId": "hall",
+          "text": "to Hall"
+        },
+        {
+          "targetLocationId": "kitchen",
+          "text": "to Kitchen"
+        },
+        {
+          "targetLocationId": "study",
+          "text": "to Study"
+        }
+      ]
+    },
+    {
+      "id": "study",
+      "name": "Study",
+      "exits": [
+        {
+          "targetLocationId": "yard",
+          "text": "to Yard"
+        },
+        {
+          "targetLocationId": "hall",
+          "doorId": "study_door",
+          "requiredItem": "study_key",
+          "lockState": "locked",
+          "text": "to Hall"
+        }
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "ada",
+      "type": "npc",
+      "name": "Ada",
+      "startLocation": "hall",
+      "goal": "Take Apple",
+      "longTermGoals": [
+        "Go to Study"
+      ],
+      "personalityTraits": {
+        "curiosity": 80
+      }
+    },
+    {
+      "id": "ben",
+      "type": "npc",
+      "name": "Ben",
+      "startLocation": "kitchen",
+      "goal": "Take Water flask",
+      "longTermGoals": [
+        "Go to Yard"
+      ],
+      "personalityTraits": {
+        "caution": 80
+      }
+    },
+    {
+      "id": "cyra",
+      "type": "npc",
+      "name": "Cyra",
+      "startLocation": "hall",
+      "goal": "Take Study key",
+      "longTermGoals": [
+        "Go to Study"
+      ],
+      "personalityTraits": {
+        "determination": 80
+      }
+    },
+    {
+      "id": "daro",
+      "type": "npc",
+      "name": "Daro",
+      "startLocation": "yard",
+      "goal": "Go to Hall",
+      "longTermGoals": [
+        "Take Bread"
+      ],
+      "personalityTraits": {
+        "sociability": 80
+      }
+    },
+    {
+      "id": "apple",
+      "type": "item",
+      "name": "Apple",
+      "locationId": "hall",
+      "properties": {
+        "npcConsumable": true,
+        "needEffects": [
+          {
+            "need": "sustenance",
+            "cause": "hunger",
+            "delta": -45
+          }
+        ]
+      }
+    },
+    {
+      "id": "bread",
+      "type": "item",
+      "name": "Bread",
+      "locationId": "kitchen",
+      "properties": {
+        "npcConsumable": true,
+        "needEffects": [
+          {
+            "need": "hunger",
+            "delta": -20
+          }
+        ]
+      }
+    },
+    {
+      "id": "water",
+      "type": "item",
+      "name": "Water flask",
+      "locationId": "kitchen",
+      "properties": {
+        "npcConsumable": true,
+        "needEffects": [
+          {
+            "need": "thirst",
+            "delta": -30
+          }
+        ]
+      }
+    },
+    {
+      "id": "well",
+      "type": "interactable",
+      "name": "Well",
+      "locationId": "yard",
+      "interactable": {
+        "initialState": "ready",
+        "transitions": [
+          {
+            "from": "ready",
+            "to": "used"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bed",
+      "type": "interactable",
+      "name": "Bed",
+      "locationId": "study",
+      "interactable": {
+        "initialState": "ready",
+        "transitions": [
+          {
+            "from": "ready",
+            "to": "used"
+          }
+        ]
+      }
+    },
+    {
+      "id": "study_key",
+      "type": "item",
+      "name": "Study key",
+      "locationId": "hall"
+    }
+  ],
+  "settings": {
+    "npcNeedsEnabled": true
+  },
+  "npcActivityRules": [
+    {
+      "id": "sustenance",
+      "trigger": {
+        "need": "sustenance",
+        "atLeast": 60
+      },
+      "goal": "Restore sustenance",
+      "priority": 70,
+      "resource": {
+        "need": "sustenance",
+        "cause": "hunger"
+      },
+      "completion": {
+        "type": "need_at_most",
+        "need": "sustenance",
+        "value": 45
+      }
+    }
+  ]
+}

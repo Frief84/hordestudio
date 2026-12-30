@@ -1656,6 +1656,11 @@ async function init() {
 
     const startupAt=performance.now();
     await loadState();
+    try { await reconcileLivingWorldBridge(); }
+    catch (error) {
+        console.error('Living World bridge reconciliation failed:', error);
+        showToast(`Living Worlds are using this browser's cache: ${error.message}`, 'error');
+    }
     hordePrimaryStateLoaded = true;
     window.__hordeStartup.loadStateMs=performance.now()-startupAt;
     setupNavigation();
@@ -1688,9 +1693,19 @@ async function init() {
     setupPresetImport();
     setupPresetEditor();
     setupWorldImport();
-    // Existing browser timelines are copied into new files only when no file
-    // already exists. The original IndexedDB shards remain the recovery copy.
-    void migrateMissingLivingWorldFiles();
+    let bridgeSyncInFlight = false;
+    const refreshBridgeWorlds = async () => {
+        if (bridgeSyncInFlight || worldTurnInProgress || worldMutationInProgress) return;
+        bridgeSyncInFlight = true;
+        try {
+            if (await reconcileLivingWorldBridge()) renderWorlds();
+        } catch (error) {
+            console.error('Living World bridge refresh failed:', error);
+            showToast(`Living World bridge sync failed: ${error.message}`, 'error');
+        } finally { bridgeSyncInFlight = false; }
+    };
+    window.addEventListener('focus', refreshBridgeWorlds);
+    setInterval(refreshBridgeWorlds, 30000);
     setupCompanionsLogic();
     setupCatalogModelSearchFields();
     startCompanionAgencyEngine();

@@ -40,7 +40,8 @@ function sources(npc) {
         description: npc.description, occupation: npc.occupation, goal: npc.goal,
         shortTermGoals: npc.shortTermGoals, longTermGoals: npc.longTermGoals,
         preferences: npc.preferences, dislikes: npc.dislikes })
-        .map(([key, value]) => [key, Array.isArray(value) ? value.join('\n') : String(value || '').trim()])
+        .map(([key, value]) => [key, Array.isArray(value) ? value.map(entry =>
+            typeof entry === 'string' ? entry : entry?.goal || '').join('\n') : String(value || '').trim()])
         .filter(([, value]) => value));
 }
 function fingerprint(npc) {
@@ -227,7 +228,8 @@ function confirmedExperience(world, session, npc, event, minute) {
         ...profile.categories.preferences, ...profile.categories.dislikes]
         .find(entry => sharedWords(entry.value, evidence));
     const goal = [npc.goal, ...(Array.isArray(npc.shortTermGoals) ? npc.shortTermGoals : []),
-        ...(Array.isArray(npc.longTermGoals) ? npc.longTermGoals : []),
+        ...(Array.isArray(npc.longTermGoals) ? npc.longTermGoals.map(entry =>
+            typeof entry === 'string' ? entry : entry?.goal) : []),
         ...(Array.isArray(npc.goalPool) ? npc.goalPool : [])
             .map(entry => typeof entry === 'string' ? entry : entry?.goal)]
         .find(value => typeof value === 'string' && sharedWords(value, evidence));
@@ -316,7 +318,8 @@ function evaluate(world, session, npc, minute, debug, context = {}) {
     const developedGoals = Object.entries(object(data.developed?.goals))
         .filter(([, strength]) => Number(strength) > 0).map(([goal]) => goal);
     const authored = [npc.goal, ...(Array.isArray(npc.shortTermGoals) ? npc.shortTermGoals : []),
-        ...(Array.isArray(npc.longTermGoals) ? npc.longTermGoals : []),
+        ...(Array.isArray(npc.longTermGoals) ? npc.longTermGoals.map(entry =>
+            typeof entry === 'string' ? entry : entry?.goal) : []),
         ...(Array.isArray(npc.goalPool) ? npc.goalPool : [])
             .map(entry => typeof entry === 'string' ? entry : entry?.goal),
         ...(Array.isArray(state.goalPool) ? state.goalPool : [])

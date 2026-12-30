@@ -1,0 +1,80 @@
+{
+  "id": "npc-activity-blocked-world",
+  "name": "Blocked activity test world",
+  "description": "NPC's goal blocked by locked door; external resolution opens door",
+  "startLocationId": "hall",
+  "hudConfig": {
+    "timeStep": 5
+  },
+  "locations": [
+    {
+      "id": "hall",
+      "name": "Hall",
+      "exits": [
+        {
+          "targetLocationId": "room",
+          "text": "to Room",
+          "doorId": "room_door",
+          "requiredItem": "room_key",
+          "lockState": "locked"
+        }
+      ]
+    },
+    {
+      "id": "room",
+      "name": "Room",
+      "exits": [
+        {
+          "targetLocationId": "hall",
+          "text": "to Hall",
+          "doorId": "room_door",
+          "requiredItem": "room_key",
+          "lockState": "locked"
+        }
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "npc4",
+      "type": "npc",
+      "name": "Daro",
+      "startLocation": "hall",
+      "goal": "Go to Room",
+      "longTermGoals": [
+        {
+          "goal": "Go to Room",
+          "id": "goal4",
+          "completion": {
+            "type": "exit_open",
+            "doorId": "room_door"
+          }
+        }
+      ],
+      "personalityTraits": {
+        "sociability": 80
+      }
+    },
+    {
+      "id": "room_key",
+      "type": "item",
+      "name": "Room key",
+      "locationId": "hall"
+    },
+    {
+      "id": "room_door",
+      "type": "interactable",
+      "name": "Room door",
+      "locationId": "hall",
+      "interactable": {
+        "initialState": "closed",
+        "transitions": [
+          {
+            "from": "closed",
+            "to": "open"
+          }
+        ]
+      }
+    }
+  ]
+}

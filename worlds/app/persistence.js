@@ -1,6 +1,121 @@
 /* Existing implementation relocated; live application ports. */
 (function (__hordeExtractRoot________) {
 function create(__hordeExtractPorts________) {
+let bridgeLedger = null;
+async function loadBridgeLedger() {
+    if (!bridgeLedger) {
+        const stored = await (0, __hordeExtractPorts________.HordeDB).get('worldBridgeLedger');
+        bridgeLedger = stored && typeof stored === 'object' && !Array.isArray(stored)
+            ? stored : { definitions: {}, timelines: {} };
+        bridgeLedger.definitions ||= {};
+        bridgeLedger.timelines ||= {};
+    }
+    return bridgeLedger;
+}
+async function storeBridgeLedger() {
+    await (0, __hordeExtractPorts________.HordeDB).set('worldBridgeLedger', bridgeLedger);
+}
+async function bridgeFingerprint(value) {
+    const bytes = new TextEncoder().encode(JSON.stringify(value));
+    const digest = await crypto.subtle.digest('SHA-256', bytes);
+    return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
+}
+async function saveLivingWorldDefinition(world, { required = false } = {}) {
+    if (!world) return false;
+    if (!await (0, __hordeExtractPorts________.livingWorldFileServiceAvailable)()) {
+        if (required) throw new Error('The local Living World file service is unavailable.');
+        return false;
+    }
+    const ledger = await loadBridgeLedger();
+    const fingerprint = await bridgeFingerprint(world);
+    const response = await (0, __hordeExtractPorts________.livingWorldFileRequest)('save-definition', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ world, expectedRevision: ledger.definitions[world.id]?.revision || null })
+    });
+    const result = await response.json();
+    ledger.definitions[world.id] = { revision: result.revision, fingerprint };
+    await storeBridgeLedger();
+    return true;
+}
+async function deleteLivingWorldBridgeWorld(world) {
+    const ledger = await loadBridgeLedger();
+    const expectedRevision = ledger.definitions[world.id]?.revision || null;
+    const pending = await (0, __hordeExtractPorts________.HordeDB).get('worldBridgePendingDeletes') || {};
+    pending[world.id] = { expectedRevision, world: (0, __hordeExtractPorts________.safeJsonClone)(world),
+        instance: (0, __hordeExtractPorts________.safeJsonClone)((0, __hordeExtractPorts________.state).worldInstances?.[world.id] || null) };
+    await (0, __hordeExtractPorts________.HordeDB).set('worldBridgePendingDeletes', pending);
+    if (await (0, __hordeExtractPorts________.livingWorldFileServiceAvailable)()) {
+        try { await flushBridgePendingDeletes(); }
+        catch (error) {
+            (0, __hordeExtractPorts________.showToast)(`Bridge deletion queued for reconnection: ${error.message}`, 'error');
+        }
+    } else (0, __hordeExtractPorts________.showToast)('Bridge is offline. World deletion will sync on reconnection.', 'error');
+}
+async function flushBridgePendingDeletes() {
+    const pending = await (0, __hordeExtractPorts________.HordeDB).get('worldBridgePendingDeletes') || {};
+    const ledger = await loadBridgeLedger();
+    for (const [id, entry] of Object.entries(pending)) {
+        try {
+            const result = await (await (0, __hordeExtractPorts________.livingWorldFileRequest)('delete-world', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ worldId: id, expectedRevision: entry.expectedRevision })
+            })).json();
+            ledger.definitions[id] = { revision: result.revision, fingerprint: null, deleted: true };
+            delete pending[id];
+        } catch (error) {
+            if (!/changed in another browser/i.test(error.message || '')) throw error;
+            const conflicts = await (0, __hordeExtractPorts________.HordeDB).get('worldBridgeConflicts') || {};
+            conflicts[id] = { ...entry, reason: 'delete_conflict', savedAt: new Date().toISOString() };
+            await (0, __hordeExtractPorts________.HordeDB).set('worldBridgeConflicts', conflicts);
+            (0, __hordeExtractPorts________.state).worldBridgeConflicts = conflicts;
+            delete pending[id];
+            (0, __hordeExtractPorts________.showToast)(`Deletion of ${entry.world?.name || id} conflicted with another browser. The local version is in recovery storage.`, 'error');
+        }
+    }
+    await (0, __hordeExtractPorts________.HordeDB).set('worldBridgePendingDeletes', pending);
+    await storeBridgeLedger();
+}
+async function deleteLivingWorldBridgeTimeline(world, timeline) {
+    const ledger = await loadBridgeLedger();
+    const key = `${world.id}\0${timeline.id}`;
+    const pending = await (0, __hordeExtractPorts________.HordeDB).get('worldBridgePendingTimelineDeletes') || {};
+    pending[key] = { world: (0, __hordeExtractPorts________.safeJsonClone)(world),
+        instance: { activeSessionId: timeline.id,
+            sessions: [(0, __hordeExtractPorts________.safeJsonClone)(timeline)] },
+        expectedRevision: ledger.timelines[key]?.revision || null };
+    await (0, __hordeExtractPorts________.HordeDB).set('worldBridgePendingTimelineDeletes', pending);
+    if (await (0, __hordeExtractPorts________.livingWorldFileServiceAvailable)()) {
+        try { await flushBridgePendingTimelineDeletes(); }
+        catch (error) {
+            (0, __hordeExtractPorts________.showToast)(`Timeline deletion queued for reconnection: ${error.message}`, 'error');
+        }
+    } else (0, __hordeExtractPorts________.showToast)('Bridge is offline. Timeline deletion will sync on reconnection.', 'error');
+}
+async function flushBridgePendingTimelineDeletes() {
+    const pending = await (0, __hordeExtractPorts________.HordeDB).get('worldBridgePendingTimelineDeletes') || {};
+    const ledger = await loadBridgeLedger();
+    for (const [key, entry] of Object.entries(pending)) {
+        const [worldId, timelineId] = key.split('\0');
+        try {
+            const result = await (await (0, __hordeExtractPorts________.livingWorldFileRequest)('delete-timeline', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ worldId, timelineId, expectedRevision: entry.expectedRevision })
+            })).json();
+            ledger.timelines[key] = { revision: result.revision, fingerprint: null, deleted: true };
+            delete pending[key];
+        } catch (error) {
+            if (!/changed in another browser/i.test(error.message || '')) throw error;
+            const conflicts = await (0, __hordeExtractPorts________.HordeDB).get('worldBridgeConflicts') || {};
+            conflicts[key] = { ...entry, reason: 'timeline_delete_conflict', savedAt: new Date().toISOString() };
+            await (0, __hordeExtractPorts________.HordeDB).set('worldBridgeConflicts', conflicts);
+            (0, __hordeExtractPorts________.state).worldBridgeConflicts = conflicts;
+            delete pending[key];
+            (0, __hordeExtractPorts________.showToast)(`Deletion of timeline ${timelineId} conflicted. Its local copy is in recovery storage.`, 'error');
+        }
+    }
+    await (0, __hordeExtractPorts________.HordeDB).set('worldBridgePendingTimelineDeletes', pending);
+    await storeBridgeLedger();
+}
 async function compressWorldShard(json) {
     const stream = new Blob([json], { type: 'application/json' }).stream()
         .pipeThrough(new CompressionStream('gzip'));
@@ -105,14 +220,22 @@ async function writeLivingWorldFile(world, timeline, { required = false } = {}) 
     }
     const key = `${world.id}\0${timeline.id}`;
     // Capture the committed state now. Later turns may mutate the live objects.
-    const payload = JSON.stringify({ world: (0, __hordeExtractPorts________.livingWorldFileWorld)(world, timeline.id),
-        timeline: (0, __hordeExtractPorts________.safeJsonClone)(timeline) });
+    const timelineCopy = (0, __hordeExtractPorts________.safeJsonClone)(timeline);
+    const payloadWorld = (0, __hordeExtractPorts________.livingWorldFileWorld)(world, timeline.id);
     const previous = (0, __hordeExtractPorts________.livingWorldFileWrites).get(key) || Promise.resolve();
     const current = previous.catch(() => {}).then(async () => {
+        await saveLivingWorldDefinition(world, { required: true });
+        const ledger = await loadBridgeLedger();
+        const payload = JSON.stringify({ world: payloadWorld, timeline: timelineCopy,
+            expectedRevision: ledger.timelines[key]?.revision || null });
         const response = await (0, __hordeExtractPorts________.livingWorldFileRequest)('save', {
             method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload
         });
-        return response.json();
+        const result = await response.json();
+        ledger.timelines[key] = { revision: result.revision,
+            fingerprint: await bridgeFingerprint({ world: payloadWorld, timeline: timelineCopy }) };
+        await storeBridgeLedger();
+        return result;
     });
     (0, __hordeExtractPorts________.livingWorldFileWrites).set(key, current);
     try {
@@ -151,6 +274,148 @@ async function migrateMissingLivingWorldFiles() {
         console.error('Living World file migration failed:', error);
         (0, __hordeExtractPorts________.showToast)(`Living World file migration failed: ${error.message}`, 'error');
     }
+}
+
+async function reconcileLivingWorldBridge() {
+    if (!await (0, __hordeExtractPorts________.livingWorldFileServiceAvailable)()) return false;
+    await flushBridgePendingDeletes();
+    await flushBridgePendingTimelineDeletes();
+    const ledger = await loadBridgeLedger();
+    const catalog = await (await (0, __hordeExtractPorts________.livingWorldFileRequest)('catalog')).json();
+    if (!Array.isArray(catalog.worlds) || !Array.isArray(catalog.timelines))
+        throw new Error('The Living World bridge catalog is damaged.');
+    const deletedTimelines = new Map((catalog.deletedTimelines || []).map(entry =>
+        [`${entry.worldId}\0${entry.timelineId}`, entry]));
+    const remoteIds = new Set(catalog.worlds.map(entry => entry.worldId));
+    const preexistingIds = new Set((0, __hordeExtractPorts________.state).worldBridgePreexistingWorldIds || []);
+    const remoteTimelines = new Map();
+    for (const entry of catalog.timelines) {
+        if (entry.error) throw new Error(`Damaged .liv_world file ${entry.file}: ${entry.error}`);
+        const key = `${entry.worldId}\0${entry.timelineId}`;
+        remoteTimelines.set(key, entry);
+    }
+    let changed = false;
+    const cloneLocal = (world, reason) => {
+        const copy = (0, __hordeExtractPorts________.safeJsonClone)(world);
+        copy.id = `world_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+        copy.name = `${copy.name} (local conflict copy)`;
+        const instance = (0, __hordeExtractPorts________.state).worldInstances?.[world.id];
+        if (instance) (0, __hordeExtractPorts________.state).worldInstances[copy.id] =
+            (0, __hordeExtractPorts________.safeJsonClone)(instance);
+        (0, __hordeExtractPorts________.state).worlds.push(copy);
+        changed = true;
+        (0, __hordeExtractPorts________.showToast)(`${world.name}: ${reason}. Local changes were kept as a separate World.`, 'error');
+    };
+    for (const remote of catalog.worlds) {
+        const id = remote.worldId;
+        const index = (0, __hordeExtractPorts________.state).worlds.findIndex(world => world.id === id);
+        const local = index < 0 ? null : (0, __hordeExtractPorts________.state).worlds[index];
+        const stamp = ledger.definitions[id];
+        const localFingerprint = local ? await bridgeFingerprint(local) : null;
+        if (remote.deleted) {
+            if (local) {
+                if ((!stamp && preexistingIds.has(id))
+                    || (stamp && localFingerprint !== stamp.fingerprint)) {
+                    const conflicts = await (0, __hordeExtractPorts________.HordeDB).get('worldBridgeConflicts') || {};
+                    conflicts[id] = { world: local, instance: (0, __hordeExtractPorts________.state).worldInstances?.[id],
+                        reason: 'deleted_on_bridge', savedAt: new Date().toISOString() };
+                    await (0, __hordeExtractPorts________.HordeDB).set('worldBridgeConflicts', conflicts);
+                    (0, __hordeExtractPorts________.state).worldBridgeConflicts = conflicts;
+                    (0, __hordeExtractPorts________.showToast)(`${local.name} was deleted on the bridge. Its different browser copy was retained in recovery storage.`, 'error');
+                }
+                (0, __hordeExtractPorts________.state).worlds.splice(index, 1);
+                delete (0, __hordeExtractPorts________.state).worldInstances[id];
+                changed = true;
+            }
+            ledger.definitions[id] = { revision: remote.revision, fingerprint: null, deleted: true };
+            continue;
+        }
+        if (!remote.world || remote.world.id !== id) throw new Error(`Invalid bridge World ${id}.`);
+        const remoteFingerprint = await bridgeFingerprint(remote.world);
+        const entries = catalog.timelines.filter(item => item.worldId === id);
+        const loadedEntries = new Map();
+        for (const entry of entries) {
+            const query = new URLSearchParams({ worldId: id, timelineId: entry.timelineId });
+            loadedEntries.set(entry.timelineId,
+                await (await (0, __hordeExtractPorts________.livingWorldFileRequest)(`load?${query}`)).json());
+        }
+        const localSessions = (0, __hordeExtractPorts________.state).worldInstances?.[id]?.sessions || [];
+        let divergent = !!local && localFingerprint !== remoteFingerprint
+            && ((!stamp && preexistingIds.has(id))
+                || (stamp && localFingerprint !== stamp.fingerprint));
+        for (const session of localSessions) {
+            const key = `${id}\0${session.id}`;
+            if (!deletedTimelines.has(key)) continue;
+            const prior = ledger.timelines[key];
+            const fingerprint = await bridgeFingerprint({
+                world: (0, __hordeExtractPorts________.livingWorldFileWorld)(local, session.id), timeline: session });
+            if (!prior || (prior.fingerprint && fingerprint !== prior.fingerprint)) divergent = true;
+        }
+        for (const entry of entries) {
+            const key = `${id}\0${entry.timelineId}`;
+            const saved = localSessions.find(session => session.id === entry.timelineId);
+            if (!saved) changed = true;
+            const prior = ledger.timelines[key];
+            if (saved) {
+                const fingerprint = await bridgeFingerprint({
+                    world: (0, __hordeExtractPorts________.livingWorldFileWorld)(local, saved.id), timeline: saved });
+                const remotePayload = loadedEntries.get(entry.timelineId);
+                const remotePayloadFingerprint = await bridgeFingerprint({
+                    world: remotePayload.world, timeline: remotePayload.timeline });
+                if (fingerprint !== remotePayloadFingerprint
+                    && (!prior || fingerprint !== prior.fingerprint)) divergent = true;
+                if (fingerprint !== remotePayloadFingerprint) changed = true;
+            }
+        }
+        if (divergent) cloneLocal(local, 'another browser has a different version');
+        if (index >= 0) (0, __hordeExtractPorts________.state).worlds[index] = remote.world;
+        else (0, __hordeExtractPorts________.state).worlds.push(remote.world);
+        changed ||= !local || localFingerprint !== remoteFingerprint;
+        const sessions = [];
+        for (const entry of entries) {
+            const key = `${id}\0${entry.timelineId}`;
+            const loaded = loadedEntries.get(entry.timelineId);
+            sessions.push(loaded.timeline);
+            ledger.timelines[key] = { revision: entry.revision,
+                fingerprint: await bridgeFingerprint({ world: loaded.world, timeline: loaded.timeline }) };
+        }
+        const priorInstance = (0, __hordeExtractPorts________.state).worldInstances?.[id] || {};
+        const extra = localSessions.filter(session => !remoteTimelines.has(`${id}\0${session.id}`)
+            && !ledger.timelines[`${id}\0${session.id}`]
+            && !deletedTimelines.has(`${id}\0${session.id}`));
+        (0, __hordeExtractPorts________.state).worldInstances[id] = { ...priorInstance,
+            sessions: [...sessions, ...extra], activeSessionId:
+                [...sessions, ...extra].some(session => session.id === priorInstance.activeSessionId)
+                    ? priorInstance.activeSessionId : sessions[0]?.id || extra[0]?.id || null };
+        if (entries.length !== localSessions.length) changed = true;
+        ledger.definitions[id] = { revision: remote.revision, fingerprint: remoteFingerprint };
+        for (const [key, tombstone] of deletedTimelines)
+            if (key.startsWith(`${id}\0`)) ledger.timelines[key] = {
+                revision: tombstone.revision, fingerprint: null, deleted: true };
+        for (const timeline of extra)
+            await (0, __hordeExtractPorts________.writeLivingWorldFile)(remote.world, timeline, { required: true });
+    }
+    for (const world of (0, __hordeExtractPorts________.state).worlds) {
+        if (remoteIds.has(world.id)) continue;
+        delete ledger.definitions[world.id];
+        for (const key of Object.keys(ledger.timelines))
+            if (key.startsWith(`${world.id}\0`)) delete ledger.timelines[key];
+        await saveLivingWorldDefinition(world, { required: true });
+        for (const timeline of (0, __hordeExtractPorts________.state).worldInstances?.[world.id]?.sessions || [])
+            await (0, __hordeExtractPorts________.writeLivingWorldFile)(world, timeline, { required: true });
+    }
+    if ((0, __hordeExtractPorts________.state).activeWorldId
+        && !(0, __hordeExtractPorts________.state).worlds.some(world =>
+            world.id === (0, __hordeExtractPorts________.state).activeWorldId)) {
+        (0, __hordeExtractPorts________.state).activeWorldId = null;
+        changed = true;
+    }
+    await storeBridgeLedger();
+    if (changed) {
+        __hordeExtractPorts________.worldMediaDirty = true;
+        await (0, __hordeExtractPorts________.saveState)({ allWorldInstances: true, replaceWorldLibrary: true });
+    }
+    return true;
 }
 
 function worldRecordsForPersistence(savingWorldMedia, {
@@ -410,7 +675,7 @@ function normalizeWorldPresentation(world) {
         && typeof asset.id === 'string' && typeof asset.data === 'string').slice(0, (0, __hordeExtractPorts________.WORLD_MEDIA_ASSET_LIMIT));
     return raw;
 }
-return { compressWorldShard, decodeWorldShard, worldPersistenceManifest, verifyWorldPersisted, livingWorldFileServiceAvailable, livingWorldFileRequest, livingWorldFileWorld, writeLivingWorldFile, migrateMissingLivingWorldFiles, worldRecordsForPersistence, loadPersistedWorldInstances, commitWorldMigrationAware, persistWorldStateSnapshot, persistPreparedWorldTurn, saveWorldsState, normalizeWorldPresentation };
+return { compressWorldShard, decodeWorldShard, worldPersistenceManifest, verifyWorldPersisted, livingWorldFileServiceAvailable, livingWorldFileRequest, livingWorldFileWorld, writeLivingWorldFile, saveLivingWorldDefinition, deleteLivingWorldBridgeWorld, deleteLivingWorldBridgeTimeline, migrateMissingLivingWorldFiles, reconcileLivingWorldBridge, worldRecordsForPersistence, loadPersistedWorldInstances, commitWorldMigrationAware, persistWorldStateSnapshot, persistPreparedWorldTurn, saveWorldsState, normalizeWorldPresentation };
 }
 __hordeExtractRoot________.HordeWorldPersistence = { create };
 })(globalThis);

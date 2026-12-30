@@ -1358,7 +1358,8 @@ function processStructuredActions(args) {
             // A goal update may choose or redirect an agenda. Its claimed result
             // cannot stand in for the linked action and its committed receipt,
             // including when an older caller omits movementAuthority.
-            if (gu.status === 'completed' || Number(gu.progress_change || 0) > 0) {
+            if (gu.status === 'completed' || Number(gu.progress_change || 0) !== 0
+                || Number(gu.goal_progress_change || 0) !== 0) {
                 moduleRejections.push({ field: 'npc_goal_updates', module: 'livingWorld',
                     index, reason: 'goal_result_requires_confirmed_action' });
                 return;
@@ -1369,21 +1370,28 @@ function processStructuredActions(args) {
                 if (entState.goal !== String(world.entities.find(item => item.id === rid)
                     ?.goal || '').trim() && !entState.goalPool.some(entry =>
                     (typeof entry === 'string' ? entry : entry?.goal) === entState.goal))
-                    entState.goalPool.push({ goal: entState.goal,
+                    entState.goalPool.push({ id: entState.goalId || globalThis.HordeNpcGoalActions
+                        ?.runtimeGoalId(rid, 'world_agent_previous', `${sess.turnCount || 0}:${entState.goalPool.length}`),
+                        goal: entState.goal,
                         priority: 40 });
-                if (entState.goalStates?.[entState.goal]?.goalStatus === 'active')
-                    entState.goalStates[entState.goal].goalStatus = 'interrupted';
+                if (entState.goalStates?.[entState.goalId]?.goalStatus === 'active')
+                    entState.goalStates[entState.goalId].goalStatus = 'suspended';
                 entState.goalPool = entState.goalPool.slice(-20);
             }
             entState.goal = goal ? goal.slice(0, 200) : '';
+            let proposedGoalId = null;
             if (goalChanged && entState.goal) {
                 entState.goalPool ||= [];
                 if (entState.goal !== String(world.entities.find(item => item.id === rid)
                     ?.goal || '').trim() && !entState.goalPool.some(entry =>
-                    (typeof entry === 'string' ? entry : entry?.goal) === entState.goal))
-                    entState.goalPool.push({ goal: entState.goal, priority: 50,
+                    (typeof entry === 'string' ? entry : entry?.goal) === entState.goal)) {
+                    proposedGoalId = globalThis.HordeNpcGoalActions
+                        ?.runtimeGoalId(rid, 'world_agent', `${sess.turnCount || 0}:${entState.goalPool.length}`);
+                    entState.goalPool.push({ id: proposedGoalId,
+                        goal: entState.goal, priority: 50,
                         ...(trigger ? { sourceObservationId: trigger.id,
                             sourceEventId: trigger.eventId, createdTurn: sess.turnCount || 1 } : {}) });
+                }
                 entState.goalPool = entState.goalPool.slice(-20);
             }
             if (goalChanged) {
@@ -1398,6 +1406,24 @@ function processStructuredActions(args) {
                 delete entState.goalDeadlineTurn;
                 delete entState.goalCompletionProof;
                 delete entState.goalCompletion;
+                delete entState.goalSteps;
+                delete entState.goalStepIndex;
+                delete entState.goalStepReported;
+                delete entState.goalBeatProofs;
+                for (const key of ['goalId', 'goalType', 'goalHorizon', 'goalOrigin',
+                    'goalParentId', 'goalDependencies', 'goalPriority',
+                    'goalCreatedTurn', 'goalUpdatedTurn', 'goalChangeReason',
+                    'goalConfirmedEvents', 'goalPlanDepth', 'goalAuthorOverride']) delete entState[key];
+                if (goal) {
+                    entState.goalId = proposedGoalId || entState.goalPool?.find(entry =>
+                        entry?.goal === goal)?.id;
+                    entState.goalType = 'situational';
+                    entState.goalHorizon = 'situational';
+                    entState.goalOrigin = trigger ? 'observation' : 'world_agent';
+                    entState.goalCreatedTurn = sess.turnCount || 1;
+                    entState.goalUpdatedTurn = sess.turnCount || 1;
+                    entState.goalChangeReason = trigger ? `observation: ${trigger.id}` : 'world agent proposal';
+                }
             }
             if (goal && gu.motivation) entState.goalMotivation = String(gu.motivation).slice(0, 200);
             else if (!goal) {
@@ -1418,7 +1444,6 @@ function processStructuredActions(args) {
                 } else if (!Array.isArray(entState.goalSteps)) {
                     entState.goalSteps = [];
                 }
-                if (gu.progress_change !== undefined) entState.goalProgress = livingClamp((entState.goalProgress || 0) + Number(gu.progress_change || 0), 0, 100);
                 if (gu.deadline_in_turns !== undefined) {
                     const deadline = parseInt(gu.deadline_in_turns) || 0;
                     entState.goalDeadlineTurn = deadline > 0 ? (sess.turnCount || 1) + deadline : null;

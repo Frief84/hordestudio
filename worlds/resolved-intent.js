@@ -7,10 +7,10 @@ const object = value => value !== null && typeof value === 'object' && !Array.is
 const kinds = ['travel', 'interaction', 'transfer', 'speech', 'question', 'observation',
     'wait', 'gesture', 'appearance', 'activity', 'other', 'context'];
 const operations = ['move', 'take', 'drop', 'give', 'consume', 'open', 'close', 'lock',
-    'unlock', 'use', 'interact', 'speak', 'ask', 'observe', 'wait', 'gesture', 'other'];
+    'unlock', 'use', 'interact', 'approach', 'speak', 'ask', 'observe', 'wait', 'gesture', 'other'];
 const fieldsByKind = {
     travel: ['actor_id', 'destination_id', 'exit_index'],
-    interaction: ['actor_id', 'target_id', 'operation', 'to_state'],
+    interaction: ['actor_id', 'target_id', 'target_ids', 'operation', 'to_state'],
     transfer: ['actor_id', 'item_id', 'operation', 'recipient_id', 'container_id',
         'anchor_id', 'from_anchor_id', 'relation', 'quantity'],
     speech: ['actor_id', 'target_ids', 'recipient_id', 'utterance', 'social_purpose'],
@@ -136,9 +136,49 @@ function itemUseReachFailure(step, items, position, locationId) {
     }
     return null;
 }
+// A descriptive continuation is still part of the player's observation, even
+// when an interpreter labels the dependent clause as context. Only an authored
+// reference can introduce a different target; pronouns keep the prior target.
+function observationReference(source, references) {
+    const text = referenceKey(source);
+    const found = new Set();
+    for (const entry of references.filter(item => object(item) && id(item.id)))
+        for (const label of [entry.name,
+        ...(Array.isArray(entry.aliases) ? entry.aliases : [])]) {
+        const key = referenceKey(label);
+        if (!key || key.length < 3) continue;
+        const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        if (new RegExp(`(?:^|[^\\p{L}\\p{N}])${escaped}(?=$|[^\\p{L}\\p{N}])`, 'iu').test(text))
+            found.add(entry.id);
+    }
+    return found.size === 1 ? [...found][0] : '';
+}
+function observationLanguage(source) {
+    return /\b(?:beschr(?:ei|ie)b\w*|beschreib\w*|description|describe\w*|look|watch\w*|inspect\w*|observe\w*|schau\w*|seh\w*|sieh\w*|betracht\w*|beobacht\w*|ausseh\w*|aussieht|trägt|tragen|wear\w*)\b|\bwas\b.{0,80}\b(?:an\s*hat|anhat)\b/iu.test(source)
+        || /^\s*(?:und|and|et|y)\s+(?:sein\w*|ihr\w*|his|her|its|their|d(?:ie|as|er)|the)\s+(?:kleidung|bekleidung|aussehen|zustand|tätigkeit|outfit|appearance|clothing|condition|activity|raum|zimmer|room)\s*[.!?]?\s*$/iu.test(source);
+}
+// Lexical cues classify an attempted manipulation, not its outcome. An
+// approach is only movement toward a target; proximity never proves contact.
+const physicalActionCue = /\b(?:pack\w*|greif\w*|fass\w*|fass\w*|drück\w*|drueck\w*|schieb\w*|stoß\w*|stoss\w*|zieh\w*|reiß\w*|reiss\w*|riss\w*|schlag\w*|stoß\w*|grab\w*|grasp\w*|push\w*|pull\w*|shov\w*|tear\w*|rip\w*|hit\w*|strik\w*|press\w*)\b/iu;
+const approachCue = /\b(?:geh\w*|lauf\w*|näher\w*|naeher\w*|tritt\w*|tret\w*|komm\w*|approach\w*|walk\w*|step\w*|move\w*)\b|^\s*(?:zu[mr]?|an\s+den|toward|towards|closer\s+to)\b/iu;
+function mentionedReferences(source, references) {
+    const text = referenceKey(source);
+    const found = [];
+    for (const entry of references.filter(item => object(item) && id(item.id)))
+        for (const label of [entry.name, ...(Array.isArray(entry.aliases) ? entry.aliases : [])]) {
+            const key = referenceKey(label);
+            if (!key || key.length < 3) continue;
+            const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const match = new RegExp(`(?:^|[^\\p{L}\\p{N}])(${escaped})(?=$|[^\\p{L}\\p{N}])`, 'iu').exec(text);
+            if (match && !found.some(item => item.id === entry.id))
+                found.push({ id: entry.id, type: entry.type, at: match.index });
+        }
+    return found.sort((a, b) => a.at - b.at);
+}
 function normalizeProposal(proposal, context = {}) {
     if (!object(proposal) || !Array.isArray(proposal.steps)) return proposal;
     const originalIndexes = new Map();
+    const mergedOriginalIndexes = new Map();
     let quoteCursor = 0;
     proposal = { ...proposal, steps: proposal.steps.map(step => {
         if (!object(step)) return step;
@@ -244,7 +284,7 @@ function normalizeProposal(proposal, context = {}) {
         if (next.kind === 'transfer' && !next.operation) {
             const text = ` ${String(next.source_quote || '').toLocaleLowerCase()} `;
             const operationCues = [
-                ['take', /\b(?:take|pick\s+up|grab|collect|gather|lift|nehmen|nimm|aufheben|einsammeln|prendre|ramasser|recueillir|tomar|recoger|levantar)\b/iu],
+                ['take', /\b(?:take|pick\s+up|grab|collect|gather|lift|nehm\w*|nimm\w*|nimmt|aufheb\w*|einsammel\w*|prendre|ramasser|recueillir|tomar|recoger|levantar)\b/iu],
                 ['drop', /\b(?:drop|put\s+down|leave|discard|ablegen|hinlegen|fallen\s+lassen|déposer|laisser|dejar|soltar)\b/iu],
                 ['give', /\b(?:give|hand\s+(?:over)?|pass\s+(?:over)?|geben|überreichen|donner|remettre|dar|entregar)\b/iu],
                 ['consume', /\b(?:consume|eat|drink|use\s+up|verbrauchen|essen|trinken|consommer|manger|boire|consumir|comer|beber)\b/iu]
@@ -334,6 +374,113 @@ function normalizeProposal(proposal, context = {}) {
         return next;
         });
     const input = String(context.input || '');
+    // A provider can label several concrete manipulations as one `other`, or
+    // call each one `approach`. Recover the action type and source boundaries
+    // without asserting that any physical contact actually succeeded.
+    for (let index = 0; index < steps.length; index++) {
+        const step = steps[index];
+        if (!object(step) || !['other', 'interaction'].includes(step.kind)
+            || step.kind === 'other' && !physicalActionCue.test(String(step.source_quote || ''))
+            || step.kind === 'interaction' && step.operation !== 'approach'
+                && !(step.operation === 'interact'
+                    && physicalActionCue.test(String(step.source_quote || '')))) continue;
+        const source = String(step.source_quote || '');
+        const split = /\b(?:und|and|dann|then)\s+(?=(?:(?:du|ich|you|i)\s+)?(?:pack\w*|greif\w*|fass\w*|drück\w*|drueck\w*|schieb\w*|stoß\w*|stoss\w*|zieh\w*|reiß\w*|reiss\w*|grab\w*|grasp\w*|push\w*|pull\w*|tear\w*|rip\w*|press\w*)\b)/iu.exec(source);
+        if ((step.kind === 'other' || step.operation === 'approach')
+            && split && split.index > 0) {
+            const originalIndex = originalIndexes.get(step);
+            const first = { source_quote: source.slice(0, split.index), kind: 'interaction',
+                operation: step.operation === 'approach' && approachCue.test(source.slice(0, split.index))
+                    ? 'approach' : 'interact',
+                ...(step.target_id ? { target_id: step.target_id } : {}) };
+            const second = { source_quote: source.slice(split.index), kind: 'interaction',
+                operation: 'interact' };
+            originalIndexes.set(first, originalIndex);
+            originalIndexes.set(second, null);
+            steps.splice(index, 1, first, second);
+            index--;
+            continue;
+        }
+        if (step.kind === 'other' || step.operation === 'approach'
+            && !approachCue.test(source)) {
+            step.kind = 'interaction';
+            step.operation = 'interact';
+        }
+        if (step.kind !== 'interaction' || step.operation !== 'interact') continue;
+        const named = mentionedReferences(source, context.references || []);
+        const previous = steps[index - 1];
+        const previousNpc = [previous?.target_id, ...(previous?.target_ids || [])]
+            .find(value => (context.references || []).some(ref => ref.id === value
+                && ref.type === 'npc'));
+        const pronoun = /\b(?:sie|ihr|ihre|ihren|ihrem|ihres|ihn|ihm|he|she|her|him|his|them|their)\b/iu.test(source);
+        const npcPatient = /\b(?:sie|ihn|her|him|them)\b|\b(?:ihr|sein)\s+(?:gesicht|kopf|arm|hand|körper)\b|\b(?:her|his|their)\s+(?:face|head|arm|hand|body)\b/iu.test(source);
+        if (!step.target_id && named.length) step.target_id = named[0].id;
+        if (previousNpc && npcPatient && step.target_id && step.target_id !== previousNpc
+            && !(context.references || []).some(ref => ref.id === step.target_id
+                && ref.type === 'npc')) {
+            step.target_ids = [...new Set([previousNpc, step.target_id,
+                ...(step.target_ids || [])])];
+            step.target_id = previousNpc;
+        }
+        if (!step.target_id && pronoun && previousNpc) step.target_id = previousNpc;
+        const all = [...new Set([step.target_id, ...(step.target_ids || []),
+            ...named.map(item => item.id),
+            ...(pronoun && previousNpc ? [previousNpc] : [])].filter(Boolean))];
+        // Keep a separately named surface as a reference even when its label
+        // is not in the world's current language. Object resolution will map
+        // it to a registered ID or leave it unconfirmed; this is never an ID.
+        const surface = /\b(?:auf|onto|against|into)\s+(?:(?:den|die|das|dem|der|the|a|an)\s+)?([\p{L}][\p{L}\p{M}-]{2,})\b/iu.exec(source)?.[1];
+        if (surface && step.target_id && (context.references || []).some(ref =>
+            ref.id === step.target_id && ref.type === 'npc')
+            && !all.some(value => value !== step.target_id
+                && (context.references || []).some(ref => ref.id === value))) all.push(surface);
+        if (all.length > 1) step.target_ids = all;
+    }
+    for (let index = 0; index < steps.length; index++) {
+        const step = steps[index];
+        if (!object(step)) continue;
+        const previous = steps[index - 1];
+        const source = String(step.source_quote || '');
+        const explicit = observationReference(source, context.references || []);
+        if (step.kind === 'observation') {
+            // Third-person player prose still describes the player's requested
+            // perception. It cannot authorize the target NPC as actor.
+            step.actor_id = 'player';
+            if (!step.target_id && !step.target_ids?.length && explicit)
+                step.target_id = explicit;
+            else if (!step.target_id && !step.target_ids?.length
+                && previous?.kind === 'observation' && !explicit
+                && /\b(?:sie|ihr|ihn|ihm|sein\w*|ihr\w*|he|she|him|her|his|their|it|its)\b/iu.test(source))
+                step.target_id = previous.target_id || previous.target_ids?.[0];
+        }
+        if (step.kind !== 'context' || previous?.kind !== 'observation'
+            || !previous.source_quote || !source) continue;
+        const previousStart = input.indexOf(previous.source_quote);
+        const contextStart = input.indexOf(source, previousStart + previous.source_quote.length);
+        if (previousStart < 0 || contextStart < 0
+            || input.slice(previousStart + previous.source_quote.length, contextStart).trim()
+                && !/^[,;:.!?\s]+$/u.test(input.slice(
+                    previousStart + previous.source_quote.length, contextStart))) continue;
+        const differentTarget = explicit && (previous.target_id || previous.target_ids?.length)
+            && explicit !== previous.target_id
+            && !(previous.target_ids || []).includes(explicit);
+        const nounContinuation = /^\s*(?:und|and|et|y)\s+(?:d(?:ie|as|en|er|em)|ein\w*|the|a|an)?\s*[\p{L}]/iu.test(source)
+            && !/\b(?:ist|sind|war|waren|is|are|was|were|hat|haben|has|have)\b/iu.test(source);
+        const descriptive = observationLanguage(source) || nounContinuation && !!explicit;
+        if (!descriptive) continue;
+        if (differentTarget) {
+            steps[index] = { source_quote: source, kind: 'observation',
+                actor_id: 'player', target_id: explicit,
+                ...(step.depends_on ? { depends_on: step.depends_on } : {}) };
+            originalIndexes.set(steps[index], originalIndexes.get(step));
+        } else {
+            previous.source_quote = input.slice(previousStart, contextStart + source.length);
+            if (explicit && !previous.target_id && !previous.target_ids?.length)
+                previous.target_id = explicit;
+            mergedOriginalIndexes.set(originalIndexes.get(step), originalIndexes.get(previous));
+            steps.splice(index--, 1);
+        }
+    }
     // Some interpreters emit one copy of a shared question per addressee.
     // One source occurrence is one action with several targets, not two
     // overlapping actions. Repeated occurrences and dependent steps stay
@@ -498,10 +645,91 @@ function normalizeProposal(proposal, context = {}) {
         sourceCursor = end + gap.length;
     }
     const newIndexes = new Map(steps.map((step, index) => [originalIndexes.get(step), index]));
+    for (const [merged, owner] of mergedOriginalIndexes)
+        if (newIndexes.has(owner)) newIndexes.set(merged, newIndexes.get(owner));
     for (const step of steps) if (object(step) && Array.isArray(step.depends_on))
         step.depends_on = step.depends_on.map(dependency => object(dependency)
             ? { ...dependency, step_index: newIndexes.get(dependency.step_index) ?? -1 } : dependency);
     return { ...proposal, steps };
+}
+// A local object is an interaction target, not a mapped travel destination.
+// Only a unique, registered object at the actor's current location can be approached.
+function bindLocalApproaches(proposal, references = [], locationId = '') {
+    if (!object(proposal) || !Array.isArray(proposal.steps)) return proposal;
+    const key = value => String(value || '').normalize('NFKC').toLocaleLowerCase().trim();
+    const locations = references.filter(entry => entry?.type === 'location');
+    const objects = references.filter(entry => entry?.id && entry.type !== 'location'
+        && entry.type !== 'npc');
+    const matches = (entry, value) => [entry.id, entry.name,
+        ...(Array.isArray(entry.aliases) ? entry.aliases : [])].some(label => {
+        const needle = key(label);
+        const phrase = key(value);
+        return needle && phrase && (phrase === needle || phrase.endsWith(` ${needle}`)
+            || phrase.length >= 3 && needle.split(/[^\p{L}\p{N}]+/u).includes(phrase));
+    });
+    return { ...proposal, steps: proposal.steps.map(step => {
+        if (step?.kind !== 'travel') return step;
+        const destination = step.destination_id || '';
+        if (locations.some(entry => matches(entry, destination))) return step;
+        const candidates = objects.filter(entry => matches(entry, destination)
+            || !destination && [entry.name, ...(entry.aliases || [])].some(label => {
+                const needle = key(label);
+                return needle.length >= 3 && new RegExp(`(?:^|[^\\p{L}\\p{N}])${needle
+                    .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=$|[^\\p{L}\\p{N}])`, 'iu')
+                    .test(step.source_quote || '');
+            }));
+        if (candidates.length !== 1 || candidates[0].locationId !== locationId) return step;
+        const { destination_id, exit_index, ...rest } = step;
+        return { ...rest, kind: 'interaction', operation: 'approach',
+            target_id: candidates[0].id };
+    }) };
+}
+// Split a single coordinated pickup only when two distinct registered item
+// names occur in separate source spans. The operation remains model supplied.
+function splitCoordinatedTransfers(proposal, references = [], input = '') {
+    if (!object(proposal) || proposal.steps?.length !== 1
+        || proposal.steps[0]?.kind !== 'transfer' || !proposal.steps[0].operation)
+        return proposal;
+    const step = proposal.steps[0];
+    let source = String(step.source_quote || '');
+    const remaining = String(input || '').startsWith(source)
+        ? String(input).slice(source.length) : '';
+    if (/^\s*(?:,\s*)?(?:und|and|et|y|e)\b/iu.test(remaining))
+        source = String(input);
+    const folded = source.normalize('NFKC').toLocaleLowerCase();
+    const found = [];
+    for (const entry of references.filter(item => item?.type === 'item' && id(item.id))) {
+        const labels = [entry.name, ...(Array.isArray(entry.aliases) ? entry.aliases : [])]
+            .filter(label => typeof label === 'string' && label.trim());
+        const hits = labels.flatMap(label => {
+            const needle = label.normalize('NFKC').toLocaleLowerCase();
+            const at = folded.indexOf(needle);
+            return at >= 0 && !/[\p{L}\p{N}]/u.test(folded[at - 1] || '')
+                && !/[\p{L}\p{N}]/u.test(folded[at + needle.length] || '')
+                ? [{ id: entry.id, start: at, end: at + needle.length }] : [];
+        });
+        if (hits.length) found.push(hits.sort((a, b) => a.start - b.start)[0]);
+    }
+    found.sort((a, b) => a.start - b.start);
+    if (found.length !== 2 || found[0].id === found[1].id
+        || found[0].end > found[1].start) return proposal;
+    const between = source.slice(found[0].end, found[1].start);
+    const connector = /\b(?:und|and|et|y|e)\b/iu.exec(between);
+    if (!connector) return proposal;
+    const connectiveTail = between.slice(connector.index + connector[0].length).trim();
+    if (connectiveTail && !/^(?:(?:also|auch|aussi|también|anche)\s+)?(?:the|a|an|den|die|das|dem|der|ein(?:e|en|em|es)?|le|la|les|el|los|las|un|una|il|lo|i|gli)?\s*$/iu
+        .test(connectiveTail)) return proposal;
+    if (/\b(?:und|and|et|y|e|then|dann)\b/iu
+        .test(source.slice(found[1].end))) return proposal;
+    const boundary = found[0].end + connector.index;
+    const first = source.slice(0, boundary), second = source.slice(boundary);
+    if (!first.trim() || !second.trim()) return proposal;
+    const { item_id, source_quote, depends_on, ...shared } = step;
+    return { ...proposal, steps: [
+        { ...shared, source_quote: first, item_id: found[0].id,
+            ...(depends_on ? { depends_on } : {}) },
+        { ...shared, source_quote: second, item_id: found[1].id }
+    ] };
 }
 function schema() {
     const contract = { type: 'object', additionalProperties: false,
@@ -559,7 +787,7 @@ function schema() {
             ...(kind === 'context' ? [] : ['depends_on'])].map(key => [key,
             key === 'kind' ? { type: 'string', const: kind }
                 : key === 'operation' ? { type: 'string', enum: kind === 'transfer'
-                    ? ['take', 'drop', 'give', 'consume', 'move'] : ['open', 'close', 'lock', 'unlock', 'use', 'interact'] }
+                    ? ['take', 'drop', 'give', 'consume', 'move'] : ['open', 'close', 'lock', 'unlock', 'use', 'interact', 'approach'] }
                     : properties[key]]))
     })) };
     contract.properties.steps.items.anyOf = contract.properties.steps.items.anyOf.flatMap(branch => {
@@ -666,14 +894,19 @@ function validate(intent, context = {}) {
             if (!Array.isArray(step.target_ids) || step.target_ids.length > 8)
                 fail('unknown_intent_target', index);
             else {
-                const resolved = step.target_ids.map(resolveNpc);
+                const resolved = step.target_ids.map(value => {
+                    const npc = resolveNpc(value);
+                    return npc.id || npc.ambiguous || !['observation', 'interaction'].includes(step.kind)
+                        ? npc : uniqueReference(value, referenceEntries);
+                });
                 if (resolved.some(target => !target.id)) fail(resolved.some(target => target.ambiguous)
                     ? 'ambiguous_intent_target' : 'unknown_intent_target', index);
                 else resolvedTargetLists.set(index, resolved.map(target => target.id));
             }
         }
         if (step.destination_id !== undefined && (!id(step.destination_id)
-            || !references.has(step.destination_id))) {
+            || !referenceEntries.some(entry => entry.id === step.destination_id
+                && (!entry.type || entry.type === 'location')))) {
             const location = uniqueReference(step.destination_id, referenceEntries.filter(entry =>
                 entry.type === 'location' || entry.kind === 'location'), true);
             if (location.id) step.destination_id = location.id;
@@ -757,9 +990,12 @@ function validate(intent, context = {}) {
             fail('invalid_transfer_placement', index);
         if (step.relation && !['on', 'under', 'near'].includes(step.relation))
             fail('invalid_intent_relation', index);
-        if (step.kind === 'interaction' && (!['open', 'close', 'lock', 'unlock', 'use', 'interact']
+        if (step.kind === 'interaction' && (!['open', 'close', 'lock', 'unlock', 'use', 'interact', 'approach']
             .includes(step.operation) || !step.target_id))
             fail('invalid_interaction_intent', index);
+        if (step.kind === 'interaction' && step.operation === 'approach'
+            && physicalActionCue.test(step.source_quote))
+            fail('approach_cannot_resolve_contact', index);
         if ((step.kind === 'speech' || step.kind === 'question')
             && typeof step.utterance !== 'string') fail('missing_intent_utterance', index);
         // An unspecified wait uses the existing turn clock. It does not grant
@@ -883,7 +1119,8 @@ function fromLinkedActions(actions, input) {
             ...((action.action_effects?.actor_move || []).map(move => move.to_location_id))]
             .filter(Boolean).map(id => ({ id }))) });
 }
-const api = { schema, validate, normalizeProposal, sourceSpan, recoverDialogue,
+const api = { schema, validate, normalizeProposal, bindLocalApproaches,
+    splitCoordinatedTransfers, sourceSpan, recoverDialogue,
     itemUseReachFailure, fromLinkedActions, kinds, operations };
 root.HordeResolvedIntent = api;
 if (typeof module !== 'undefined') module.exports = api;

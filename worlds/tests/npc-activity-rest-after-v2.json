@@ -1,0 +1,257 @@
+{
+  "scenario": "needs_v2",
+  "npcId": "daro",
+  "hours": 1,
+  "ticks": 12,
+  "modelRequests": 0,
+  "metrics": {
+    "createdGoals": 1,
+    "completedGoals": 1,
+    "confirmedActions": 2,
+    "duplicateGoals": 0,
+    "idleTicks": 10,
+    "needBefore": 80,
+    "needAfter": 35,
+    "events": [
+      {
+        "id": "npc_goal_daro_5_0_12r9kt1_event",
+        "type": "actor_move",
+        "goalId": "goal_18hlcg4",
+        "completed": false
+      },
+      {
+        "id": "npc_goal_daro_10_0_1aca5nw_event",
+        "type": "interactable_transition",
+        "goalId": "goal_18hlcg4",
+        "completed": true
+      }
+    ]
+  },
+  "finalState": {
+    "location": "study",
+    "inventory": [],
+    "needs": {
+      "rest": 65,
+      "sustenance": 29.85,
+      "comfort": 16.616666666666667,
+      "safety": 10,
+      "social": 32.425,
+      "engagement": 38.233333333333334
+    },
+    "observations": [
+      {
+        "entityId": "bed",
+        "locationId": "study",
+        "sourceType": "witnessed"
+      }
+    ],
+    "needState": {
+      "causes": {
+        "sustenance": {
+          "hunger": 29.85,
+          "thirst": 29.85
+        },
+        "rest": {
+          "fatigue": 35,
+          "physicalExhaustion": 80,
+          "mentalExhaustion": 80
+        },
+        "comfort": {
+          "cold": 16.616666666666667,
+          "heat": 16.616666666666667,
+          "hygiene": 16.616666666666667,
+          "bodilyNeeds": 16.616666666666667,
+          "pain": 16.616666666666667
+        },
+        "safety": {
+          "environmentalDanger": 10,
+          "threats": 10,
+          "insecurity": 10
+        },
+        "social": {
+          "loneliness": 32.425,
+          "lackOfAffection": 32.425,
+          "lackOfBelonging": 32.425,
+          "lackOfPrivacy": 32.425
+        },
+        "engagement": {
+          "boredom": 38.233333333333334,
+          "lackOfStimulation": 38.233333333333334,
+          "unfulfilledInterests": 38.233333333333334
+        }
+      },
+      "lastMinute": 485,
+      "lastDelta": {
+        "sustenance": 0,
+        "rest": -15,
+        "comfort": 0,
+        "safety": 0,
+        "social": 0,
+        "engagement": 0
+      },
+      "lastCause": "npc_goal_daro_10_0_1aca5nw_event",
+      "influences": [],
+      "appliedProofIds": [
+        "npc_goal_daro_10_0_1aca5nw_event"
+      ]
+    },
+    "goalPool": [
+      {
+        "id": "goal_18hlcg4",
+        "goal": "Restore rest",
+        "type": "situational",
+        "horizon": "situational",
+        "origin": "need_rule",
+        "priority": 70,
+        "urgency": 20,
+        "completion": {
+          "type": "need_at_most",
+          "need": "rest",
+          "cause": "fatigue",
+          "value": 45
+        },
+        "resource": {
+          "need": "rest",
+          "cause": "fatigue"
+        },
+        "trigger": {
+          "need": "rest",
+          "cause": "fatigue",
+          "atLeast": 60
+        },
+        "triggerArmed": false,
+        "createdTurn": 1,
+        "reason": "need rest >= 60"
+      }
+    ],
+    "goalStates": {
+      "goal_18hlcg4": {
+        "goal": "Restore rest",
+        "goalStatus": "completed",
+        "goalProgress": 100,
+        "goalDifficulty": 50,
+        "goalAutonomy": "medium",
+        "goalMotivation": "",
+        "goalSteps": [],
+        "goalStepIndex": 0,
+        "goalStepReported": -1,
+        "goalActionIndex": 0,
+        "goalActionProgress": {
+          "npcId": "daro",
+          "goal": "Restore rest",
+          "goalId": "goal_18hlcg4",
+          "index": 0,
+          "effect": {
+            "type": "interactable_transition",
+            "payload": {
+              "actor_id": "daro",
+              "target_id": "bed",
+              "to_state": "used"
+            }
+          },
+          "actorId": "daro",
+          "targetId": "bed",
+          "status": "executed",
+          "lastResult": "confirmed",
+          "blockedReason": "",
+          "lastCheckedTurn": 2,
+          "key": "{\"goalId\":\"goal_18hlcg4\",\"goal\":\"Restore rest\",\"effect\":{\"type\":\"interactable_transition\",\"payload\":{\"actor_id\":\"daro\",\"target_id\":\"bed\",\"to_state\":\"used\"}},\"location\":\"study\",\"inventory\":[],\"target\":{\"location\":\"study\"},\"unlocked\":null}",
+          "eventId": "npc_goal_daro_10_0_1aca5nw_event"
+        },
+        "goalCompletion": {
+          "type": "need_at_most",
+          "need": "rest",
+          "cause": "fatigue",
+          "value": 45
+        },
+        "goalCompletionProof": {
+          "eventId": "npc_goal_daro_10_0_1aca5nw_event",
+          "condition": {
+            "type": "need_at_most",
+            "need": "rest",
+            "cause": "fatigue",
+            "value": 45
+          }
+        },
+        "goalId": "goal_18hlcg4",
+        "goalType": "situational",
+        "goalHorizon": "situational",
+        "goalOrigin": "need_rule",
+        "goalParentId": "",
+        "goalDependencies": [],
+        "goalPriority": 78,
+        "goalCreatedTurn": 1,
+        "goalUpdatedTurn": 2,
+        "goalChangeReason": "priority 70 → 78",
+        "goalConfirmedEvents": [],
+        "goalPlanDepth": 0
+      }
+    },
+    "goalSelection": {
+      "turn": 12,
+      "selectedGoal": "",
+      "selectedGoalId": "",
+      "candidates": []
+    },
+    "goalId": "goal_18hlcg4",
+    "goal": "Restore rest",
+    "goalType": "situational",
+    "goalHorizon": "situational",
+    "goalOrigin": "need_rule",
+    "goalParentId": "",
+    "goalDependencies": [],
+    "goalCreatedTurn": 1,
+    "goalUpdatedTurn": 2,
+    "goalChangeReason": "priority 70 → 78",
+    "goalConfirmedEvents": [],
+    "goalPlanDepth": 0,
+    "goalPriority": 78,
+    "goalDerivedFromMotivation": false,
+    "goalStatus": "completed",
+    "goalProgress": 100,
+    "goalDifficulty": 50,
+    "goalAutonomy": "medium",
+    "goalMotivation": "",
+    "goalSteps": [],
+    "goalStepIndex": 0,
+    "goalStepReported": -1,
+    "goalActionIndex": 0,
+    "goalCompletion": {
+      "type": "need_at_most",
+      "need": "rest",
+      "cause": "fatigue",
+      "value": 45
+    },
+    "goalActionProgress": {
+      "npcId": "daro",
+      "goal": "Restore rest",
+      "goalId": "goal_18hlcg4",
+      "index": 0,
+      "effect": {
+        "type": "interactable_transition",
+        "payload": {
+          "actor_id": "daro",
+          "target_id": "bed",
+          "to_state": "used"
+        }
+      },
+      "actorId": "daro",
+      "targetId": "bed",
+      "status": "executed",
+      "lastResult": "confirmed",
+      "blockedReason": "",
+      "lastCheckedTurn": 2,
+      "key": "{\"goalId\":\"goal_18hlcg4\",\"goal\":\"Restore rest\",\"effect\":{\"type\":\"interactable_transition\",\"payload\":{\"actor_id\":\"daro\",\"target_id\":\"bed\",\"to_state\":\"used\"}},\"location\":\"study\",\"inventory\":[],\"target\":{\"location\":\"study\"},\"unlocked\":null}",
+      "eventId": "npc_goal_daro_10_0_1aca5nw_event"
+    },
+    "goalCompletionProof": {
+      "eventId": "npc_goal_daro_10_0_1aca5nw_event",
+      "condition": {
+        "type": "need_at_most",
+        "need": "rest",
+        "cause": "fatigue",
+        "value": 45
+      }
+    }
+  }
+}

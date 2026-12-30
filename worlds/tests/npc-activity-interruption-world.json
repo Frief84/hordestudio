@@ -1,0 +1,109 @@
+{
+  "id": "npc-activity-interruption-world",
+  "name": "Interruption test world",
+  "description": "NPC is cooking when hunger need appears, interrupting activity and resuming later",
+  "startLocationId": "kitchen",
+  "hudConfig": {
+    "timeStep": 5
+  },
+  "locations": [
+    {
+      "id": "hall",
+      "name": "Hall",
+      "exits": [
+        {
+          "targetLocationId": "kitchen",
+          "text": "to Kitchen"
+        }
+      ]
+    },
+    {
+      "id": "kitchen",
+      "name": "Kitchen",
+      "exits": [
+        {
+          "targetLocationId": "hall",
+          "text": "to Hall"
+        }
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "npc3",
+      "type": "npc",
+      "name": "Cyra",
+      "startLocation": "kitchen",
+      "goal": "Cook food",
+      "longTermGoals": [
+        {
+          "goal": "Cook food",
+          "id": "goal3"
+        }
+      ],
+      "goalPriority": 50,
+      "needProfile": {
+        "enabled": true,
+        "needs": {
+          "sustenance": {
+            "enabled": true,
+            "causes": {
+              "hunger": {
+                "enabled": true,
+                "start": 30,
+                "rate": 30
+              },
+              "thirst": {
+                "enabled": false
+              }
+            }
+          }
+        }
+      },
+      "personalityTraits": {
+        "determination": 80
+      }
+    },
+    {
+      "id": "food",
+      "type": "item",
+      "name": "Food",
+      "locationId": "kitchen",
+      "properties": {
+        "npcConsumable": true,
+        "needEffects": [
+          {
+            "need": "sustenance",
+            "cause": "hunger",
+            "delta": -45
+          }
+        ]
+      }
+    }
+  ],
+  "settings": {
+    "npcNeedsEnabled": true
+  },
+  "npcActivityRules": [
+    {
+      "id": "hunger",
+      "trigger": {
+        "need": "sustenance",
+        "cause": "hunger",
+        "atLeast": 60
+      },
+      "goal": "Cook food",
+      "priority": 90,
+      "resource": {
+        "need": "sustenance",
+        "cause": "hunger"
+      },
+      "completion": {
+        "type": "need_at_most",
+        "need": "sustenance",
+        "cause": "hunger",
+        "value": 45
+      }
+    }
+  ]
+}

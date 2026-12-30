@@ -12,12 +12,27 @@ const lore = typeof module !== 'undefined' && module.exports
 const GOAL_FIELDS = ['goal', 'goalStatus', 'goalProgress', 'goalDifficulty',
     'goalAutonomy', 'goalMotivation', 'goalSteps', 'goalStepIndex',
     'goalStepReported', 'goalActionIndex', 'goalActionGoal',
-    'goalActionProposal', 'goalActionProgress', 'goalBlockedReason',
+    'goalActionProposal', 'goalActionProgress', 'goalBlockedReason', 'goalBlockedDetail',
     'goalWaitStatus',
-    'goalCompletion', 'goalCompletionProof', 'goalDeadlineTurn',
-    'goalResolvedTurn', 'goalLastAction'];
+    'goalCompletion', 'goalCompletionProof', 'goalDeadlineTurn', 'goalAuthoredActionSignature',
+    'goalAuthoredDeadlineTurn',
+    'goalResolvedTurn', 'goalLastAction', 'goalId', 'goalType',
+    'goalHorizon', 'goalOrigin', 'goalParentId', 'goalDependencies',
+    'goalPriority', 'goalCreatedTurn', 'goalUpdatedTurn',
+    'goalChangeReason', 'goalConfirmedEvents', 'goalPlanDepth',
+    'goalRecurrenceCount', 'goalBeatProofs', 'goalAuthorOverride',
+    'goalPlanRevision', 'goalRoute', 'goalSearch', 'goalBlockedObservationCount'];
 const copy = value => value === undefined ? undefined : structuredClone(value);
 const clamp = value => Math.max(0, Math.min(100, Number(value) || 0));
+const missingGoalSkills = (npc, state, definition) => {
+    const required = Array.isArray(definition?.requiredSkills) ? definition.requiredSkills : [];
+    const available = new Set([...(Array.isArray(npc?.skills) ? npc.skills : []),
+        ...(Array.isArray(npc?.capabilities) ? npc.capabilities : []),
+        ...(Array.isArray(state?.skills) ? state.skills : [])]
+        .map(value => objectKey(typeof value === 'string' ? value : value?.id || value?.name)));
+    return required.map(value => String(typeof value === 'string' ? value : value?.id || value?.name || ''))
+        .filter(value => value && !available.has(objectKey(value)));
+};
 const objectKey = value => String(value || '').normalize('NFKC').toLocaleLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const stableHash = value => {
@@ -25,6 +40,15 @@ const stableHash = value => {
     for (const char of String(value)) result = Math.imul(result ^ char.charCodeAt(0), 16777619) >>> 0;
     return result.toString(36);
 };
+const goalSlotId = (npcId, source, index) =>
+    `goal_${stableHash(`${npcId}|${source}|${index}`)}`;
+const savedGoal = (state, id, text) => state?.goalStates?.[id]
+    || (!id ? state?.goalStates?.[text] : null);
+const knowsNpcPlace = (npc, session, context, placeId) =>
+    typeof context.knowsPlace === 'function'
+        ? context.knowsPlace(npc.id, placeId) === true
+        : session.entityStates?.[npc.id]?.location === placeId
+            || (session.placeDiscoveries?.[npc.id] || []).includes(placeId);
 // Select only evidence about this goal at the NPC's current place. Authored
 // room prose is visible there; committed events require a direct observation.
 // This is an evidence view for the existing resolver, not another resolver.
@@ -165,7 +189,9 @@ function evaluateObservationReactions(npc, world, session, turn) {
                 (typeof entry === 'string' ? entry : entry?.goal) === name)
                 || name === String(npc.goal || npc.agenda || '').trim()
                 || state.goalPool.length >= 20) continue;
-            const definition = { goal: name,
+            const definition = { id: goalSlotId(npc.id,
+                `reaction:${observation.id}:${String(rule.id || '')}`, state.goalPool.length),
+                goal: name,
                 priority: clamp(template.priority ?? 40),
                 urgency: clamp(template.urgency ?? 0),
                 priorityRules: Array.isArray(template.priorityRules)
@@ -186,11 +212,41 @@ function evaluateObservationReactions(npc, world, session, turn) {
     return { evaluated, added };
 }
 const goalDefinition = (npc, goal, state = null) => {
+    if (state?.goal === goal && state.goalId) {
+        const longTerm = (npc.longTermGoals || []).find((entry, index) =>
+            (typeof entry === 'string' ? entry : entry?.goal) === goal
+            && (entry?.id || goalSlotId(npc.id, 'long_term', index)) === state.goalId);
+        if (longTerm) return { priority: 45, type: 'personal', horizon: 'long',
+            origin: 'world_editor', ...(typeof longTerm === 'string'
+                ? { goal: longTerm } : longTerm) };
+        if ((npc.shortTermGoals || []).some((text, index) => text === goal
+            && (npc.shortTermGoalIds?.[index] || goalSlotId(npc.id, 'short_term', index)) === state.goalId))
+            return { goal, priority: 55, type: 'personal', horizon: 'short', origin: 'world_editor' };
+        for (const [source, entries] of [['authored_pool', npc.goalPool || []],
+            ['runtime_pool', state.goalPool || []]]) {
+            const match = entries.find((entry, index) => {
+                const definition = typeof entry === 'string' ? { goal: entry } : entry;
+                return (definition?.id || goalSlotId(npc.id, source, index)) === state.goalId
+                    && definition.goal === goal;
+            });
+            if (match) return typeof match === 'string' ? { goal: match } : match;
+        }
+    }
     const primary = String(npc.goal || npc.agenda || '').trim();
     if (goal === primary) return { goal, priority: npc.goalPriority ?? 50,
         urgency: npc.goalUrgency, motivation: npc.goalMotivation,
         priorityRules: npc.goalPriorityRules,
-        actionSteps: npc.goalActionSteps, completion: npc.goalCompletion };
+        actionSteps: npc.goalActionSteps, completion: npc.goalCompletion,
+        difficulty: npc.goalDifficulty, deadlineTurn: npc.goalDeadlineTurn,
+        targetId: npc.goalTargetId, significance: npc.goalSignificance,
+        requiredSkills: npc.goalRequiredSkills, origin: 'world_editor' };
+    const longTerm = (npc.longTermGoals || []).find(entry =>
+        (typeof entry === 'string' ? entry : entry?.goal) === goal);
+    if (longTerm) return { priority: 45, type: 'personal', horizon: 'long',
+        origin: 'world_editor', ...(typeof longTerm === 'string'
+            ? { goal: longTerm } : longTerm) };
+    if ((npc.shortTermGoals || []).includes(goal)) return { goal, priority: 55,
+        type: 'personal', horizon: 'short', origin: 'world_editor' };
     return [...(npc.goalPool || []), ...(state?.goalPool || [])]
         .map(entry => typeof entry === 'string' ? { goal: entry } : entry)
         .find(entry => String(entry?.goal || '').trim() === goal);
@@ -204,31 +260,289 @@ function snapshotGoal(state) {
 function rememberNpcGoal(state) {
     if (!state?.goal) return;
     state.goalStates = Object.assign(Object.create(null), state.goalStates || {});
-    state.goalStates[state.goal] = snapshotGoal(state);
+    state.goalStates[state.goalId || state.goal] = snapshotGoal(state);
+}
+// Activities are the timed lifecycle of a selected goal. The goal selector
+// remains responsible for intent and the linked executor for physical effects.
+function syncNpcActivities(npc, session, minute, turn) {
+    const state = session.entityStates?.[npc?.id];
+    if (!state) return;
+    state.activityRegister ||= {};
+    const entries = { ...(state.goalStates || {}) };
+    if (state.goalId && state.goal) entries[state.goalId] = snapshotGoal(state);
+    const statuses = new Set(['pending', 'active', 'suspended', 'blocked',
+        'completed', 'failed', 'abandoned']);
+    for (const [goalId, goal] of Object.entries(entries)) {
+        if (!goal?.goal || !goalId) continue;
+        const recurrence = Math.max(0, Number(goal.goalRecurrenceCount) || 0);
+        const id = `activity:${encodeURIComponent(npc.id)}:${encodeURIComponent(goalId)}:${recurrence}`;
+        let activity = state.activityRegister[id];
+        if (!activity) activity = state.activityRegister[id] = {
+            id, npcId: npc.id, goalId, goal: goal.goal,
+            goalType: goal.goalType || 'personal', recurrence,
+            status: 'pending', createdAt: minute, startedAt: null,
+            endedAt: null, elapsedActiveMinutes: 0, progress: 0,
+            confirmedEventIds: [], transitions: []
+        };
+        const definition = goalDefinition(npc, goal.goal,
+            { ...state, goal: goal.goal, goalId });
+        if (definition?.trigger) activity.trigger = copy(definition.trigger);
+        const duration = Number(definition?.activityDurationMinutes
+            ?? definition?.durationMinutes ?? 0);
+        activity.durationMinutes = Number.isFinite(duration) && duration > 0
+            ? duration : 0;
+        const next = statuses.has(goal.goalStatus) ? goal.goalStatus : 'pending';
+        if (activity.status === 'active' && minute > activity.lastMinute)
+            activity.elapsedActiveMinutes += minute - activity.lastMinute;
+        activity.lastMinute = minute;
+        activity.waitReason = goal.goalWaitStatus || '';
+        const confirmed = goal.goalConfirmedEvents || [];
+        activity.confirmedEventIds = [...new Set([...activity.confirmedEventIds,
+            ...confirmed])];
+        activity.progress = next === 'completed' ? 100 : Math.min(99,
+            Math.max(Number(activity.progress) || 0, Number(goal.goalProgress) || 0,
+                Math.min(95, activity.confirmedEventIds.length * 10),
+                activity.durationMinutes ? 100 * activity.elapsedActiveMinutes
+                    / activity.durationMinutes : 0));
+        if (next === 'completed' && activity.startedAt == null
+            && goal.goalCompletionProof?.eventId) {
+            activity.transitions.push({ from: 'pending', to: 'active',
+                minute, turn, reason: 'confirmed concurrently',
+                progress: activity.progress });
+            activity.status = 'active';
+            activity.startedAt = minute;
+        }
+        if (next !== activity.status) {
+            const reason = next === 'blocked'
+                ? goal.goalBlockedReason || goal.goalActionProgress?.blockedReason || 'blocked prerequisite'
+                : next === 'suspended' ? 'interrupted by goal selection'
+                : next === 'active' && activity.status === 'suspended'
+                    ? 'resumed after interruption'
+                : next === 'active' && activity.status === 'blocked'
+                    ? 'blockage cleared'
+                : goal.goalChangeReason || (next === 'active' ? 'selected' : 'goal status changed');
+            activity.transitions.push({ from: activity.status, to: next,
+                minute, turn, reason, progress: activity.progress });
+            activity.status = next;
+            activity.transitionReason = reason;
+            if (next === 'active' && activity.startedAt == null)
+                activity.startedAt = minute;
+            if (['completed', 'failed', 'abandoned'].includes(next))
+                activity.endedAt = minute;
+        }
+        if (goal.goalCompletionProof?.eventId)
+            activity.completionProof = copy(goal.goalCompletionProof);
+    }
+    const current = Object.values(state.activityRegister).find(entry =>
+        entry.goalId === state.goalId
+        && entry.recurrence === (Number(state.goalRecurrenceCount) || 0)
+        && entry.status === 'active');
+    if (current && state.lastActiveActivityId !== current.id) {
+        if (state.lastActiveActivityId)
+            state.activitySwitches = (Number(state.activitySwitches) || 0) + 1;
+        state.lastActiveActivityId = current.id;
+    }
+}
+function updateSituationalGoals(npc, world, session, turn) {
+    const state = session.entityStates?.[npc?.id];
+    if (!state || !Array.isArray(world.npcActivityRules)) return;
+    state.goalPool ||= [];
+    for (const rule of world.npcActivityRules.slice(0, 20)) {
+        const key = String(rule?.trigger?.need || '');
+        const threshold = Number(rule?.trigger?.atLeast);
+        const cause = String(rule?.trigger?.cause || '');
+        const profile = root.HordeNpcNeeds?.normalizeProfile(npc.needProfile,
+            world.settings?.npcNeedsEnabled === true);
+        if (profile && (!profile.enabled || profile.needs?.[key]?.enabled === false
+            || cause && profile.needs?.[key]?.causes?.[cause]?.enabled === false)) continue;
+        const value = Number(cause ? state.needState?.causes?.[key]?.[cause]
+            : state.needs?.[key]);
+        if (!rule?.id || !rule.goal || !key || !Number.isFinite(threshold)
+            || !Number.isFinite(value)) continue;
+        const id = goalSlotId(npc.id, `situational:${rule.id}`, 0);
+        const existing = state.goalPool.find(entry => entry?.id === id);
+        const active = value >= threshold;
+        if (!active) {
+            if (existing) existing.triggerArmed = false;
+            const saved = state.goalStates?.[id];
+            if (saved?.goalCompletionProof?.eventId && saved.goalStatus !== 'completed') {
+                saved.goalStatus = 'completed';
+                saved.goalProgress = 100;
+                saved.goalChangeReason = 'confirmed need satisfaction';
+                if (state.goalId === id) {
+                    state.goalStatus = 'completed';
+                    state.goalProgress = 100;
+                    state.goalChangeReason = saved.goalChangeReason;
+                }
+            }
+            if (saved && !['completed', 'failed', 'abandoned'].includes(saved.goalStatus)) {
+                saved.goalStatus = 'abandoned';
+                saved.goalChangeReason = `trigger ended: ${key}`;
+                saved.goalUpdatedTurn = turn;
+                if (state.goalId === id) {
+                    state.goalStatus = 'abandoned';
+                    state.goalChangeReason = saved.goalChangeReason;
+                }
+            }
+            continue;
+        }
+        if (existing) {
+            existing.urgency = clamp(value - threshold);
+            const saved = state.goalStates?.[id];
+            if (saved?.goalStatus === 'blocked'
+                && Number(saved.goalBlockedObservationCount) !== (state.observations || []).length) {
+                saved.goalStatus = 'active';
+                saved.goalChangeReason = 'new observation after resource blockage';
+                saved.goalUpdatedTurn = turn;
+                if (state.goalId === id) {
+                    state.goalStatus = 'active';
+                }
+            }
+            if (existing.triggerArmed === false) {
+                existing.triggerArmed = true;
+                if (saved && ['completed', 'abandoned'].includes(saved.goalStatus)) {
+                    saved.goalStatus = 'pending';
+                    saved.goalProgress = 0;
+                    saved.goalCompletionProof = null;
+                    saved.goalConfirmedEvents = [];
+                    saved.goalActionProgress = null;
+                    saved.goalBlockedReason = '';
+                    saved.goalRecurrenceCount = (Number(saved.goalRecurrenceCount) || 0) + 1;
+                    saved.goalChangeReason = `trigger returned: ${key}`;
+                    saved.goalUpdatedTurn = turn;
+                    if (state.goalId === id) {
+                        state.goalStatus = 'pending';
+                        state.goalProgress = 0;
+                        state.goalCompletionProof = null;
+                        state.goalConfirmedEvents = [];
+                        state.goalActionProgress = null;
+                        state.goalBlockedReason = '';
+                        state.goalRecurrenceCount = saved.goalRecurrenceCount;
+                        state.goalChangeReason = saved.goalChangeReason;
+                        state.goalUpdatedTurn = turn;
+                    }
+                }
+            }
+            continue;
+        }
+        if (state.goalPool.length >= 20) continue;
+        state.goalPool.push({ id, goal: String(rule.goal).slice(0, 200),
+            type: 'situational', horizon: 'situational', origin: 'need_rule',
+            priority: clamp(rule.priority ?? 60), urgency: clamp(value - threshold),
+            durationMinutes: Math.max(0, Number(rule.durationMinutes) || 0),
+            completion: copy(rule.completion), resource: copy(rule.resource),
+            trigger: copy(rule.trigger), triggerArmed: true,
+            createdTurn: turn, reason: `need ${key} >= ${threshold}` });
+    }
+}
+function materializeAuthoredSubgoals(npc, state, parents, turn) {
+    if (!parents.some(parent => Array.isArray(parent.subgoals)
+        && parent.subgoals.length)) return;
+    state.goalPool ||= [];
+    const visit = (parent, parentId, depth, ancestors) => {
+        if (depth >= 4 || !Array.isArray(parent.subgoals)
+            || parent.subgoals.length > 5) return;
+        const children = parent.subgoals.map((entry, index) => ({
+            ...(typeof entry === 'string' ? { goal: entry } : entry),
+            id: entry?.id || goalSlotId(npc.id, `authored_child:${parentId}`, index) }));
+        if (children.some((entry, index) => !entry.goal || ancestors.has(entry.goal)
+            || children.findIndex(other => other.goal === entry.goal) !== index
+            || state.goalPool.some(other => other.id === entry.id && other.parentId !== parentId)))
+            return;
+        for (let index = 0; index < children.length; index++) {
+            const child = children[index];
+            const dependencies = child.dependsOn || [];
+            if (!Array.isArray(dependencies) || dependencies.some(position =>
+                !Number.isInteger(position) || position < 0 || position >= index)) return;
+        }
+        if (state.goalPool.length + children.filter(child =>
+            !state.goalPool.some(entry => entry.id === child.id)).length > 20) return;
+        for (let index = 0; index < children.length; index++) {
+            const child = children[index];
+            if (!state.goalPool.some(entry => entry.id === child.id))
+                state.goalPool.push({ ...child, parentId,
+                    dependsOn: (child.dependsOn || []).map(position => children[position].id),
+                    type: parent.type === 'situational' ? 'situational' : 'personal',
+                    horizon: parent.horizon || 'long',
+                    origin: 'world_editor', priority: clamp(child.priority ?? 60),
+                    goalPlanDepth: depth + 1, createdTurn: turn });
+            visit(child, child.id, depth + 1, new Set([...ancestors, child.goal]));
+        }
+    };
+    for (const parent of parents) visit(parent, parent.id, 0,
+        new Set([parent.goal]));
 }
 function selectNpcGoal(npc, world, session, turn, context = {}) {
     const state = session.entityStates?.[npc?.id];
     if (!state || state.goalAutonomy === 'paused') return null;
+    updateSituationalGoals(npc, world, session, turn);
     if (npc.playable === true && !root.HordeNpcPersonality?.config(world, npc).playable) return null;
     const primary = String(npc.goal || npc.agenda || '').trim();
     const personality = root.HordeNpcPersonality;
     const personalityActive = personality?.eligible(world, session, npc);
     const motivations = personalityActive ? personality.evaluate(world, session, npc,
         Number(session.worldClock?.absoluteMinutes) || turn, null, context) : [];
-    const personalGoals = personalityActive ? [
-        ...(Array.isArray(npc.shortTermGoals) ? npc.shortTermGoals : []).map(goal => ({ goal, priority: 55 })),
-        ...(Array.isArray(npc.longTermGoals) ? npc.longTermGoals : []).map(goal => ({ goal, priority: 45 })),
-        ...Object.entries(state.personalityState?.developed?.goals || {})
+    // Interests can supply a modest free-time goal after stronger authored and
+    // situational goals resolve. Only places this NPC already knows are used.
+    if (personalityActive && state.goalAutonomy === 'high') {
+        const interests = personality.semantic(npc)?.categories?.interests || [];
+        state.goalPool ||= [];
+        for (const place of (world.locations || []).slice(0, 30)) {
+            if (state.goalPool.length >= 20) break;
+            const name = objectKey(place.name);
+            if (!name || !knowsNpcPlace(npc, session, context, place.id)
+                || !interests.some(entry => objectKey(entry.value) === name)) continue;
+            const id = goalSlotId(npc.id, `interest:${place.id}`, 0);
+            if (state.goalPool.some(entry => entry.id === id)) continue;
+            state.goalPool.push({ id, goal: `Visit ${place.name}`, type: 'personal',
+                horizon: 'short', origin: 'personality', priority: 20,
+                recurring: true, recurrenceAfterTurns: 288,
+                completion: { type: 'actor_location', locationId: place.id },
+                reason: `interest in ${place.name}` });
+        }
+    }
+    const personalGoals = [
+        ...(Array.isArray(npc.shortTermGoals) ? npc.shortTermGoals : []).map((goal, index) => ({ goal, priority: 55,
+            id: npc.shortTermGoalIds?.[index] || goalSlotId(npc.id, 'short_term', index) })),
+        ...(Array.isArray(npc.longTermGoals) ? npc.longTermGoals : []).map((entry, index) => ({
+            ...(typeof entry === 'string' ? { goal: entry } : entry),
+            priority: typeof entry === 'object' && entry?.priority != null
+                ? entry.priority : 45,
+            horizon: 'long', origin: 'world_editor',
+            id: typeof entry === 'object' && entry?.id
+                ? entry.id : goalSlotId(npc.id, 'long_term', index) })),
+        ...(personalityActive ? Object.entries(state.personalityState?.developed?.goals || {})
             .filter(([, strength]) => Number(strength) > 0)
-            .map(([goal, strength]) => ({ goal, priority: 40 + Math.min(20, Number(strength)) }))] : [];
+            .map(([goal, strength]) => ({ goal, priority: 40 + Math.min(20, Number(strength)),
+                origin: 'personality', id: `goal_${stableHash(`${npc.id}|developed|${goal}`)}` })) : [])];
+    materializeAuthoredSubgoals(npc, state, personalGoals, turn);
     const derivedGoals = personalityActive ? motivations.filter(entry =>
         (entry.id.startsWith('need:') || entry.id.startsWith('health:')) && entry.score >= 40)
-        .map(entry => ({ goal: entry.goal, priority: 35, motivationDerived: true })) : [];
-    const definitions = [{ goal: primary }, ...(npc.goalPool || []), ...(state.goalPool || []),
-        ...personalGoals, ...derivedGoals].map(entry => typeof entry === 'string'
-        ? { goal: entry } : entry).filter(entry => entry?.goal)
-        .filter((entry, index, all) => all.findIndex(other =>
-            String(other.goal).trim() === String(entry.goal).trim()) === index);
+        .map(entry => ({ goal: entry.goal, id: `goal_${stableHash(`${npc.id}|${entry.id}`)}`,
+            priority: 35,
+            motivationDerived: true, recurring: true })) : [];
+    const entries = (items, source) => items.map((item, index) => ({
+        ...(typeof item === 'string' ? { goal: item } : item),
+        ...(source === 'authored_pool' ? { origin: 'world_editor' } : {}),
+        id: typeof item === 'object' && item?.id
+            ? item.id : goalSlotId(npc.id, source, index) }));
+    const authoredPrimary = (npc.longTermGoals || []).some(entry =>
+        String(typeof entry === 'string' ? entry : entry?.goal || '').trim() === primary);
+    const definitions = [...(authoredPrimary ? []
+        : [{ ...goalDefinition(npc, primary, state), id: goalSlotId(npc.id, 'primary', 0) }]),
+        ...entries(npc.goalPool || [], 'authored_pool'),
+        ...entries(state.goalPool || [], 'runtime_pool'),
+        ...personalGoals, ...derivedGoals].filter(entry => entry?.goal);
+    const autonomy = state.goalAutonomy || 'medium';
+    // Low follows authored plans. Medium reacts to circumstances; high also
+    // gives newly formed plans room to compete with an established agenda.
+    const eligibleDefinitions = autonomy === 'low'
+        ? definitions.filter(entry => !entry.motivationDerived
+            && !entry.reactionRuleId && entry.origin !== 'personality'
+            && (entry.origin !== 'need_rule' || Number(entry.urgency) >= 80))
+        : definitions.filter(entry => !(entry.origin === 'personality'
+            && entry.completion?.type === 'actor_location'
+            && state.location === entry.completion.locationId));
     // Older timelines stored the first 200 characters of an authored goal.
     // Restore it only when that prefix identifies exactly one full definition.
     const oldGoal = String(state.goal || '').trim();
@@ -237,28 +551,37 @@ function selectNpcGoal(npc, world, session, turn, context = {}) {
             String(entry.goal).trim().startsWith(oldGoal));
         if (matches.length === 1 && String(matches[0].goal).trim() !== oldGoal) {
             const fullGoal = String(matches[0].goal).trim();
-            state.goalStates = Object.assign(Object.create(null), state.goalStates || {});
-            // A second saved record may contain different progress. In that
-            // case keep both instead of guessing which history is authoritative.
-            if (!Object.hasOwn(state.goalStates, fullGoal)) {
-                const saved = copy(state.goalStates[oldGoal] || snapshotGoal(state));
-                saved.goal = fullGoal;
-                if (saved.goalActionGoal === oldGoal) saved.goalActionGoal = fullGoal;
-                if (saved.goalActionProgress?.goal === oldGoal)
-                    saved.goalActionProgress.goal = fullGoal;
-                state.goalStates[fullGoal] = saved;
-                delete state.goalStates[oldGoal];
-                state.goal = fullGoal;
-                if (state.goalActionGoal === oldGoal) state.goalActionGoal = fullGoal;
-                if (state.goalActionProgress?.goal === oldGoal)
-                    state.goalActionProgress.goal = fullGoal;
-            }
+            state.goal = fullGoal;
+            if (state.goalActionGoal === oldGoal) state.goalActionGoal = fullGoal;
+            if (state.goalActionProgress?.goal === oldGoal)
+                state.goalActionProgress.goal = fullGoal;
+            if (state.goalStates?.[oldGoal] && !state.goalStates[fullGoal])
+                state.goalStates[fullGoal] = { ...state.goalStates[oldGoal], goal: fullGoal };
+            if (state.goalStates?.[oldGoal]) delete state.goalStates[oldGoal];
         }
     }
     if (state.goal && !definitions.some(entry => String(entry.goal).trim() === state.goal))
-        definitions.unshift({ goal: state.goal });
+        definitions.unshift({ goal: state.goal,
+            id: state.goalId || goalSlotId(npc.id, 'timeline', 0) });
+    state.goalStates = Object.assign(Object.create(null), state.goalStates || {});
+    // Migrate old text-keyed snapshots into the same timeline map. When a
+    // legacy description occurs twice, its single old snapshot belongs to the
+    // first matching definition; the second starts with independent state.
+    for (const definition of definitions) {
+        const text = String(definition.goal).trim();
+        if (state.goalStates[text] && !state.goalStates[definition.id]) {
+            state.goalStates[definition.id] = { ...state.goalStates[text],
+                goal: text, goalId: definition.id };
+            delete state.goalStates[text];
+        }
+    }
+    if (state.goal) {
+        const current = definitions.find(entry => entry.id === state.goalId)
+            || (!state.goalId ? definitions.find(entry =>
+                String(entry.goal).trim() === state.goal) : null);
+        if (current) state.goalId = current.id;
+    }
     rememberNpcGoal(state);
-    state.goalStates ||= Object.create(null);
     const options = npcGoalOptions(npc, world, session, context);
     const knownEvents = new Map((session.turnEvents || []).filter(event =>
         event?.id && event.committed === true).map(event => [event.id, event]));
@@ -273,17 +596,59 @@ function selectNpcGoal(npc, world, session, turn, context = {}) {
     const traits = (profile?.categories?.traits || []).map(entry => entry.value.toLocaleLowerCase());
     const riskDisposition = traits.some(value => /cautious|risk.averse|vorsichtig/.test(value)) ? 1.5
         : traits.some(value => /bold|adventurous|mutig|abenteuerlustig/.test(value)) ? 0.7 : 1;
-    const ranks = definitions.slice(0, 20).map((raw, order) => {
+    const ranks = eligibleDefinitions.slice(0, 100).map((raw, order) => {
         // Keep the full authored identity for scoring and diagnostics. Truncating
         // here made distinct goals with a shared prefix appear as duplicates.
         const goal = String(raw.goal).trim();
-        const definition = { ...goalDefinition(npc, goal, state), ...raw };
-        const saved = state.goalStates[goal] || {};
+        const id = raw.id;
+        const definition = { ...(id === goalSlotId(npc.id, 'primary', 0)
+            ? goalDefinition(npc, goal, state) : {}), ...raw };
+        const saved = state.goalStates[id] || {};
+        saved.goalId = id;
+        saved.goal = goal;
+        saved.goalType ||= definition.type || (definition.motivationDerived ? 'situational' : 'personal');
+        saved.goalHorizon ||= definition.horizon || (goal === primary ? 'long' : 'unspecified');
+        saved.goalOrigin ||= definition.origin || (goal === primary || (npc.longTermGoals || []).some(entry =>
+            (typeof entry === 'string' ? entry : entry?.goal) === goal)
+            || (npc.shortTermGoals || []).includes(goal) ? 'world_editor' : 'goal_pool');
+        saved.goalParentId ||= definition.parentId || '';
+        saved.goalDependencies ||= Array.isArray(definition.dependsOn) ? definition.dependsOn.slice(0, 12) : [];
+        saved.goalCreatedTurn ??= Number(definition.createdTurn) || turn;
+        saved.goalUpdatedTurn ??= turn;
+        saved.goalChangeReason ||= 'initialized';
+        saved.goalConfirmedEvents ||= [];
+        saved.goalPlanDepth ??= Number(definition.goalPlanDepth) || 0;
+        state.goalStates[id] = saved;
+        if (saved.goalStatus === 'completed' && definition.recurring === true
+            && turn > Number(saved.goalResolvedTurn || 0)
+            && (definition.motivationDerived === true
+                || Number(definition.recurrenceAfterTurns) > 0
+                    && turn - Number(saved.goalResolvedTurn || 0)
+                        >= Number(definition.recurrenceAfterTurns))) {
+            saved.goalStatus = 'pending';
+            saved.goalProgress = 0;
+            saved.goalActionIndex = 0;
+            saved.goalStepIndex = 0;
+            saved.goalStepReported = -1;
+            saved.goalBeatProofs = {};
+            saved.goalCompletionProof = null;
+            saved.goalConfirmedEvents = [];
+            saved.goalActionProgress = null;
+            saved.goalBlockedReason = '';
+            saved.goalRecurrenceCount = (Number(saved.goalRecurrenceCount) || 0) + 1;
+            saved.goalChangeReason = 'recurring need or interval';
+            saved.goalUpdatedTurn = turn;
+        }
         const status = saved.goalStatus || 'active';
         if (['completed', 'failed', 'abandoned'].includes(status)) return null;
         if (definition.deadlineTurn && turn > definition.deadlineTurn) {
-            state.goalStates[goal] = { ...saved, goal, goalStatus: 'failed',
-                goalResolvedTurn: turn };
+            state.goalStates[id] = { ...saved, goal, goalStatus: 'failed',
+                goalResolvedTurn: turn, goalChangeReason: 'deadline expired' };
+            if (state.goalId === id) {
+                state.goalStatus = 'failed';
+                state.goalResolvedTurn = turn;
+                state.goalChangeReason = 'deadline expired';
+            }
             return null;
         }
         const progress = clamp(saved.goalProgress);
@@ -309,11 +674,12 @@ function selectNpcGoal(npc, world, session, turn, context = {}) {
                     [npc.id]: { ...state, ...saved } } }) === saved.goalActionProgress.key);
         const motivation = motivations.find(entry => entry.goal.toLowerCase() === goal.toLowerCase());
         const motivationBoost = motivation ? motivation.score * 0.5 : 0;
+        const scheduleBoost = autonomy === 'low' && motivation?.factors?.schedule ? 15 : 0;
         const fear = clamp(state.personalityState?.emotions?.fear?.intensity);
-        const riskWeight = personalityActive ? personality.config(world, npc).weights.risk : 0;
+        const riskWeight = personalityActive ? personality.config(world, npc).weights.risk : 1;
         const injury = Math.max(0, ...Object.values(state.healthState?.conditions || {})
             .map(condition => clamp(condition?.severity)));
-        const difficulty = clamp(definition.difficulty ?? (goal === primary ? npc.goalDifficulty : null) ?? 0);
+        const difficulty = clamp(definition.difficulty ?? (goal === primary ? npc.goalDifficulty : null) ?? 50);
         const namedOptions = options.filter(option => {
             const target = world.locations?.find(item => item.id === option.targetId)
                 || world.entities?.find(item => item.id === option.targetId);
@@ -338,47 +704,135 @@ function selectNpcGoal(npc, world, session, turn, context = {}) {
             70 * Math.max(0, Math.min(1, Number(entry.confidence ?? 1)))), 0);
         const riskPenalty = Math.max(fear, injury, knownRisk) * difficulty / 100
             * riskWeight * riskDisposition;
-        const score = priority + urgency * 0.6 + deadlineBoost + rules.score + motivationBoost
-            + progress * 0.04 + (goal === state.goal ? 8 : 0)
-            - riskPenalty - (blocked ? 120 : 0) - (!executable ? 12 : 0);
-        return { goal, definition, saved, status, score, order, blocked,
+        const missingSkills = missingGoalSkills(npc, state, definition);
+        const dependencies = saved.goalDependencies.map(id => Object.values(state.goalStates)
+            .find(item => item?.goalId === id)).filter(item => item?.goalStatus !== 'completed');
+        const dependencyBlocked = dependencies.length > 0;
+        const planContinuationBoost = saved.goalParentId
+            && saved.goalParentId === state.goalId && !dependencyBlocked ? 25 : 0;
+        const significanceBoost = clamp(definition.significance ?? 0) * 0.3;
+        const planned = String(state.plannedActivity || '').trim().toLocaleLowerCase();
+        const scheduleAffinity = planned && goal.toLocaleLowerCase() === planned ? 15 : 0;
+        const autonomyBoost = autonomy === 'high' && (definition.motivationDerived
+            || definition.reactionRuleId || definition.origin === 'need_rule'
+            || definition.origin === 'personality') ? 12 : 0;
+        const score = priority + urgency * 0.6 + deadlineBoost + rules.score + motivationBoost + scheduleBoost + autonomyBoost
+            + significanceBoost + scheduleAffinity
+            + progress * 0.04 + (id === state.goalId ? 8 : 0) + planContinuationBoost
+            - riskPenalty - missingSkills.length * 100 - (blocked ? 120 : 0)
+            - (dependencyBlocked ? 200 : 0) - (!executable ? 12 : 0);
+        saved.goalPriority = score;
+        return { goal, id, definition, saved, status, score, order, blocked,
             factors: { priority, urgency, deadlineBoost, progress,
                 ruleScore: rules.score, matchedRules: rules.matched,
                 unsupportedRules: rules.unsupported,
-                currentBonus: goal === state.goal ? 8 : 0, executable, blocked,
-                motivationBoost, motivation: motivation || null,
+                currentBonus: id === state.goalId ? 8 : 0,
+                planContinuationBoost, executable, blocked,
+                dependencyBlocked, dependencies: saved.goalDependencies,
+                motivationBoost, scheduleBoost, scheduleAffinity,
+                motivation: motivation || null, significanceBoost,
                 riskPenalty, fear, injury, knownRisk,
                 riskMemoryIds: riskMemories.map(entry => entry.eventId || entry.id),
-                difficulty, riskWeight, riskDisposition } };
+                difficulty, riskWeight, riskDisposition, autonomyBoost, missingSkills } };
     }).filter(Boolean).sort((a, b) => b.score - a.score || a.order - b.order);
     const winner = ranks[0];
+    const refreshAuthoredGoal = selected => {
+        if (!selected || selected.definition.origin !== 'world_editor') return;
+        const definition = selected.definition;
+        const signature = JSON.stringify(definition.actionSteps || []);
+        if (state.goalAuthoredActionSignature != null
+            && state.goalAuthoredActionSignature !== signature) {
+            state.goalActionIndex = 0;
+            delete state.goalActionProgress;
+            state.goalStatus = 'active';
+            state.goalChangeReason = 'editor action plan changed';
+            state.goalUpdatedTurn = turn;
+        }
+        state.goalAuthoredActionSignature = signature;
+        state.goalDifficulty = clamp(definition.difficulty ?? 50);
+        if (definition.deadlineTurn != null) state.goalDeadlineTurn = definition.deadlineTurn;
+        else if (state.goalAuthoredDeadlineTurn != null) delete state.goalDeadlineTurn;
+        state.goalAuthoredDeadlineTurn = definition.deadlineTurn ?? null;
+        if (definition.completion) state.goalCompletion = copy(definition.completion);
+        else delete state.goalCompletion;
+    };
     state.goalSelection = { turn, selectedGoal: winner?.goal || '',
+        selectedGoalId: winner?.id || '',
+        waitReason: winner ? '' : 'no eligible goal; waiting for a need, schedule, or known opportunity',
         candidates: ranks.slice(0, 5).map(entry => ({ goal: entry.goal,
+            goalId: entry.id,
             score: entry.score, factors: entry.factors })) };
-    if (!winner || winner.goal === state.goal) return winner || null;
-    const current = ranks.find(entry => entry.goal === state.goal);
+    if (!winner || winner.id === state.goalId) {
+        if (winner) {
+            if (winner.saved.goalStatus === 'pending') {
+                state.goalStatus = 'active';
+                state.goalProgress = 0;
+                state.goalActionIndex = 0;
+                state.goalStepIndex = 0;
+                state.goalStepReported = -1;
+                state.goalBeatProofs = {};
+                state.goalCompletionProof = null;
+                state.goalConfirmedEvents = [];
+                state.goalActionProgress = null;
+                state.goalBlockedReason = '';
+                state.goalRecurrenceCount = winner.saved.goalRecurrenceCount;
+                state.goalChangeReason = winner.saved.goalChangeReason;
+                state.goalUpdatedTurn = turn;
+            }
+            if (Number.isFinite(state.goalPriority)
+                && Math.abs(state.goalPriority - winner.score) >= 1) {
+                state.goalChangeReason = `priority ${Math.round(state.goalPriority)} → ${Math.round(winner.score)}`;
+                state.goalUpdatedTurn = turn;
+            }
+            state.goalPriority = winner.score;
+            state.goalId = winner.saved.goalId;
+            state.goalType = winner.saved.goalType;
+            state.goalHorizon = winner.saved.goalHorizon;
+            state.goalOrigin = winner.saved.goalOrigin;
+            state.goalParentId = winner.saved.goalParentId;
+            state.goalDependencies = winner.saved.goalDependencies;
+            state.goalCreatedTurn ??= winner.saved.goalCreatedTurn;
+            state.goalPlanDepth ??= winner.saved.goalPlanDepth;
+            state.goalCompletion ||= copy(winner.definition.completion);
+            state.goalStatus ||= 'active';
+            refreshAuthoredGoal(winner);
+        }
+        return winner || null;
+    }
+    const current = ranks.find(entry => entry.id === state.goalId);
     const personalitySettings = personalityActive ? personality.config(world, npc) : null;
     const commitmentUntil = Number(state.personalityState?.goalCommitmentUntil) || 0;
-    if (current && (winner.score < current.score + (personalitySettings?.switchMargin ?? 4)
+    const advancingPlan = winner.saved.goalParentId === current?.saved.goalId;
+    const autonomyMargin = autonomy === 'low' ? Math.max(20, personalitySettings?.switchMargin ?? 0)
+        : autonomy === 'high' ? 0 : (personalitySettings?.switchMargin ?? 4);
+    if (current && !advancingPlan && (winner.score < current.score + autonomyMargin
         || Number(session.worldClock?.absoluteMinutes) < commitmentUntil)) {
         state.goalSelection.selectedGoal = current.goal;
+        state.goalSelection.selectedGoalId = current.id;
         return current;
     }
     if (personalityActive) state.personalityState.goalCommitmentUntil =
         (Number(session.worldClock?.absoluteMinutes) || 0) + personalitySettings.commitmentMinutes;
-    if (state.goal && state.goalStates[state.goal]?.goalStatus === 'active') {
-        state.goalStates[state.goal].goalStatus = 'interrupted';
-        const progressState = state.goalStates[state.goal].goalActionProgress;
+    if (state.goal && state.goalStates[state.goalId]?.goalStatus === 'active') {
+        state.goalStates[state.goalId].goalStatus = 'suspended';
+        state.goalStatus = 'suspended';
+        const progressState = state.goalStates[state.goalId].goalActionProgress;
         if (progressState && progressState.status !== 'interrupted') {
             progressState.resumeStatus = progressState.status;
             progressState.status = 'interrupted';
         }
+        syncNpcActivities(npc, session,
+            Number(session.worldClock?.absoluteMinutes) || turn,
+            Number(session.turnCount) || turn);
     }
+    const actionAutonomy = state.goalAutonomy;
     for (const field of GOAL_FIELDS) delete state[field];
     Object.assign(state, copy(winner.saved));
     state.goal = winner.goal;
+    state.goalUpdatedTurn = turn;
+    state.goalChangeReason = `selected: ${Math.round(winner.score)}`;
     state.goalDerivedFromMotivation = winner.definition.motivationDerived === true;
-    state.goalStatus = ['interrupted', 'blocked'].includes(state.goalStatus)
+    state.goalStatus = ['interrupted', 'suspended', 'blocked', 'pending'].includes(state.goalStatus)
         ? 'active' : (state.goalStatus || 'active');
     if (state.goalActionProgress?.status === 'interrupted') {
         state.goalActionProgress.status = state.goalActionProgress.resumeStatus || 'proposed';
@@ -386,7 +840,8 @@ function selectNpcGoal(npc, world, session, turn, context = {}) {
     }
     state.goalProgress ??= 0;
     state.goalDifficulty ??= clamp(winner.definition.difficulty ?? 50);
-    state.goalAutonomy ||= winner.definition.autonomy || 'medium';
+    state.goalAutonomy = ['paused', 'low', 'medium', 'high'].includes(actionAutonomy)
+        ? actionAutonomy : 'medium';
     state.goalMotivation ||= winner.definition.motivation || '';
     state.goalSteps ||= (winner.definition.steps || []).slice(0, 20);
     state.goalStepIndex ??= 0;
@@ -394,6 +849,7 @@ function selectNpcGoal(npc, world, session, turn, context = {}) {
     state.goalActionIndex ??= 0;
     state.goalCompletion ||= copy(winner.definition.completion);
     state.goalDeadlineTurn ??= winner.definition.deadlineTurn;
+    refreshAuthoredGoal(winner);
     return winner;
 }
 
@@ -412,7 +868,7 @@ function npcGoalOptions(npc, world, session, context = {}) {
     for (const exit of current?.exits || []) {
         const target = world.locations?.find(item => item.id ===
             (typeof exit === 'string' ? exit : exit.targetLocationId || exit.to));
-        if (!target || context.knowsPlace?.(actor, target.id) === false) continue;
+        if (!target || !knowsNpcPlace(npc, session, context, target.id)) continue;
         // A closed, configured door needs its own confirmed transition before
         // a named destination can become an immediately executable move.
         const closedDoor = typeof exit === 'object' && exit.doorId
@@ -516,12 +972,200 @@ function npcGoalOptions(npc, world, session, context = {}) {
     return options;
 }
 
+// Find a route only through places the actor knows. Every returned step is an
+// ordinary registered option and still passes the linked reducer's checks.
+function npcGoalRouteStep(npc, world, session, context, options, overrideTargetId = '') {
+    const state = session.entityStates?.[npc?.id];
+    const definition = goalDefinition(npc, state?.goal, state) || {};
+    if (!overrideTargetId && !definition.targetId
+        && definition.completion?.type !== 'actor_location'
+        && definition.completion?.type !== 'inventory_contains'
+        && !/^(go|move|travel|visit|reach|gehe|besuche)\b/iu.test(state?.goal || ''))
+        return null;
+    const named = (world.locations || []).filter(place =>
+        String(place.name || '').length >= 3
+        && String(state?.goal || '').toLocaleLowerCase()
+            .includes(place.name.toLocaleLowerCase()));
+    let targetId = overrideTargetId || definition.targetId || definition.completion?.type === 'actor_location'
+        && definition.completion.locationId || (named.length === 1 ? named[0].id : '');
+    if (!targetId && definition.completion?.type === 'inventory_contains')
+        targetId = definition.completion.itemId;
+    if (targetId && !(world.locations || []).some(place => place.id === targetId)) {
+        const target = world.entities?.find(item => item.id === targetId);
+        const observed = (state.observations || []).slice().reverse().find(item =>
+            item && (item.entityId === targetId || item.targetId === targetId
+                || target?.name && String(item.text || '').toLocaleLowerCase()
+                    .includes(target.name.toLocaleLowerCase()))
+            && (item.locationId || item.sourceLocationId)
+            && (item.sourceType === 'witnessed'
+                || item.sourceType === 'told' || item.sourceType === 'reported_news'));
+        targetId = observed?.locationId || observed?.sourceLocationId || '';
+    }
+    if (!targetId || targetId === state.location
+        || !knowsNpcPlace(npc, session, context, targetId)) return null;
+    const locations = new Map((world.locations || []).map(place => [place.id, place]));
+    if (!locations.has(targetId)) return null;
+    const queue = [{ id: state.location, first: null, cost: 0 }];
+    const best = new Map([[state.location, 0]]);
+    let localObstacle = null;
+    while (queue.length) {
+        queue.sort((a, b) => a.cost - b.cost);
+        const node = queue.shift();
+        if (node.cost !== best.get(node.id)) continue;
+        if (node.id === targetId) {
+            state.goalRoute = { targetId, status: 'available' };
+            return node.first;
+        }
+        const place = locations.get(node.id);
+        for (const exit of place?.exits || []) {
+            const toId = typeof exit === 'string' ? exit : exit.targetLocationId || exit.to;
+            if (!locations.has(toId) || !knowsNpcPlace(npc, session, context, toId)) continue;
+            const doorId = typeof exit === 'object' && exit.doorId;
+            const closed = doorId && (exit.requiredItem || exit.allowCheckUnlock
+                || exit.lockState === 'locked') && session.unlockedExits?.[doorId] !== true;
+            let first = node.first;
+            let cost = node.cost + 1;
+            if (closed) {
+                const required = exit.requiredItem;
+                const owns = !required || (state.inventory || []).some(item =>
+                    (typeof item === 'string' ? item : item?.id || item?.name) === required);
+                if (!owns && node.id === state.location) {
+                    const key = options.find(option => option.effect.type === 'item_transfer'
+                        && option.effect.payload.to_id === npc.id
+                        && option.effect.payload.item_id === required);
+                    if (!key) {
+                        localObstacle ||= { targetId, status: 'blocked',
+                            blockedReason: 'missing_access_item',
+                            requiredItem: required || '', doorId: String(doorId) };
+                        continue;
+                    }
+                    first ||= { ...key, reason: 'route prerequisite' };
+                    cost += 2;
+                } else if (!owns) continue;
+                if (node.id === state.location && !first) {
+                    const open = options.find(option => option.effect.type === 'interactable_transition'
+                        && option.effect.payload.target_id === doorId
+                        && option.effect.payload.to_state === 'open');
+                    if (!open) {
+                        localObstacle ||= { targetId, status: 'blocked',
+                            blockedReason: 'closed_connection', doorId: String(doorId) };
+                        continue;
+                    }
+                    first = { ...open, reason: 'route obstacle' };
+                }
+                cost++;
+            }
+            if (node.id === state.location && !first) {
+                const move = options.find(option => option.effect.type === 'actor_move'
+                    && option.effect.payload.to_location_id === toId);
+                if (!move) continue;
+                first = { ...move, reason: 'known route' };
+            }
+            if (cost < (best.get(toId) ?? Infinity)) {
+                best.set(toId, cost);
+                queue.push({ id: toId, first, cost });
+            }
+        }
+    }
+    if (localObstacle) state.goalRoute = localObstacle;
+    return null;
+}
+function npcGoalSearchStep(npc, world, session, context, options) {
+    const state = session.entityStates?.[npc?.id];
+    const definition = goalDefinition(npc, state?.goal, state) || {};
+    if (!['inventory_contains', 'confirmed_event'].includes(definition.completion?.type)
+        && !/^(take|pick up|collect|gather|obtain|acquire|holen|nehmen|sammeln|besorgen)\b/iu
+            .test(state?.goal || '')) return null;
+    const named = (world.entities || []).filter(item => item.type === 'item'
+        && String(item.name || '').length >= 3
+        && String(state?.goal || '').toLocaleLowerCase()
+            .includes(item.name.toLocaleLowerCase()));
+    const targetId = definition.completion?.type === 'inventory_contains'
+        ? definition.completion.itemId : definition.completion?.type === 'confirmed_event'
+            ? definition.completion.targetId : named.length === 1 ? named[0].id : '';
+    if (!targetId) return null;
+    const search = state.goalSearch && state.goalSearch.goalId === state.goalId
+        ? state.goalSearch : { goalId: state.goalId, visited: [] };
+    if (!search.visited.includes(state.location)) search.visited.push(state.location);
+    state.goalSearch = search;
+    for (const place of world.locations || []) {
+        if (search.visited.includes(place.id)
+            || !knowsNpcPlace(npc, session, context, place.id)) continue;
+        const step = npcGoalRouteStep(npc, world, session, context, options, place.id);
+        if (step) return { ...step, reason: 'search known places for target' };
+    }
+    return null;
+}
+
 function decideNpcGoalStep(npc, world, session, context = {}) {
     const state = session.entityStates?.[npc?.id];
-    if (!state?.goal || state.goalStatus !== 'active') return null;
-    const options = npcGoalOptions(npc, world, session, context);
+    if (!state?.goal || !['active', 'blocked'].includes(state.goalStatus)) return null;
+    const previous = state.goalActionProgress;
+    const candidates = npcGoalOptions(npc, world, session, context);
+    const options = previous?.status === 'blocked' && previous.goalId === state.goalId
+        ? candidates.filter(option =>
+        !(previous.goalId === state.goalId
+            && previous.key === goalStepKey(npc, option, world, session)
+            && JSON.stringify(previous.effect) === JSON.stringify(option.effect)))
+        : candidates;
+    const definition = goalDefinition(npc, state.goal, state) || {};
+    if (missingGoalSkills(npc, state, definition).length) return null;
+    if (definition.completion?.type === 'confirmed_event' && definition.completion.targetId) {
+        const targetStep = options.find(option =>
+            option.targetId === definition.completion.targetId
+            && option.effect.type === definition.completion.eventType);
+        if (targetStep) return { ...targetStep, reason: 'authored completion target' };
+    }
+    if (definition.resource?.need) {
+        const suitable = itemId => ((world.entities || []).find(item => item.id === itemId)
+            || (world.entities || []).find(item => item.type === 'item'
+                && itemId?.startsWith(`${item.id}_`)))
+            ?.properties?.needEffects?.some(change => change.need === definition.resource.need
+                && (!definition.resource.cause || change.cause === definition.resource.cause)
+                && Number(change.delta) < 0);
+        const consume = options.find(option => option.effect.type === 'item_consume'
+            && suitable(option.effect.payload.item_id));
+        if (consume) return { ...consume, reason: 'satisfies situational need' };
+        const interact = options.find(option => option.effect.type === 'interactable_transition'
+            && suitable(option.effect.payload.target_id));
+        if (interact) return { ...interact, reason: 'use local resource' };
+        const take = options.find(option => option.effect.type === 'item_transfer'
+            && option.effect.payload.to_id === npc.id
+            && suitable(option.effect.payload.item_id));
+        if (take) return { ...take, reason: 'acquire usable resource' };
+        const known = (state.observations || []).slice().reverse().map(observation => {
+            if (!['witnessed', 'told', 'reported_news'].includes(observation?.sourceType)
+                || !(observation.locationId || observation.sourceLocationId)) return null;
+            const resource = (world.entities || []).find(item => suitable(item.id)
+                && (observation.entityId === item.id || observation.targetId === item.id
+                    || String(item.name || '').length >= 3
+                        && String(observation.text || '').toLocaleLowerCase()
+                            .includes(item.name.toLocaleLowerCase())));
+            return resource ? { observation, resource } : null;
+        }).find(Boolean);
+        if (known) return npcGoalRouteStep(npc, world, session, context,
+            options, known.resource.id);
+        // Search reachable, known places without consulting unseen item positions.
+        const search = state.goalSearch?.goalId === state.goalId
+            ? state.goalSearch : { goalId: state.goalId,
+                originId: state.location, visited: [] };
+        if (!search.visited.includes(state.location)) search.visited.push(state.location);
+        state.goalSearch = search;
+        for (const place of world.locations || []) {
+            if (search.visited.includes(place.id)
+                || !knowsNpcPlace(npc, session, context, place.id)) continue;
+            const route = npcGoalRouteStep(npc, world, session, context, options, place.id);
+            if (route) return { ...route, reason: 'search known places for resource' };
+        }
+        if (search.originId && state.location !== search.originId) {
+            const home = npcGoalRouteStep(npc, world, session, context,
+                options, search.originId);
+            if (home) return { ...home, reason: 'return after exhausted resource search' };
+        }
+    }
     const pending = state.goalActionProposal;
-    if (pending?.goal === state.goal) {
+    if (pending?.goal === state.goal
+        && (!pending.goalId || pending.goalId === state.goalId)) {
         if (pending.contextualAuthorization || pending.discoveryRequest)
             return { label: pending.label, effect: pending.effect,
                 targetId: pending.effect.payload.item_id
@@ -534,10 +1178,6 @@ function decideNpcGoalStep(npc, world, session, context = {}) {
         if (selected) return { ...selected,
             source: pending.source || 'world_agent', reason: pending.reason || '' };
     }
-    if (state.goalLastAction?.goal === state.goal
-        && state.goalLastAction.effect?.type === 'item_transfer'
-        && npcGoalStepSatisfied(npc, { effect: state.goalLastAction.effect },
-            world, session)) return null;
     // Exact named targets offer a deterministic choice without interpreting
     // arbitrary language as a promise of success. Ambiguity waits for the agent.
     const goal = state.goal.normalize('NFKC').toLocaleLowerCase();
@@ -550,16 +1190,122 @@ function decideNpcGoalStep(npc, world, session, context = {}) {
     if (matches.length === 1) return { ...matches[0], source: 'exact_named_target' };
     // The noun identifies the object; the verb identifies the operation on it.
     // Never choose a different operation merely because it names the same item.
-    const verb = goal.match(/^(consume|eat|drink|take|pick up|drop|put down|give|move|go to)\b/u)?.[1];
-    const action = verb === 'eat' || verb === 'drink' ? 'consume' : verb === 'drop' ? 'put down' : verb;
+    const verb = goal.match(/^(consume|eat|drink|take|pick up|collect|gather|drop|put down|give|move|go to)\b/u)?.[1];
+    const action = verb === 'eat' || verb === 'drink' ? 'consume'
+        : ['collect', 'gather', 'pick up'].includes(verb) ? 'take'
+        : verb === 'drop' ? 'put down' : verb;
     const intended = action && matches.filter(option => option.label.toLocaleLowerCase().startsWith(`${action} `));
-    return intended?.length === 1 ? { ...intended[0], source: 'exact_named_target' } : null;
+    if (intended?.length === 1) return { ...intended[0], source: 'exact_named_target' };
+    return npcGoalRouteStep(npc, world, session, context, options)
+        || npcGoalSearchStep(npc, world, session, context, options);
 }
 
 function acceptNpcGoalProposal(npc, proposal, world, session, context = {}) {
     const state = session.entityStates?.[npc?.id];
-    if (!state?.goal || !['active', 'waiting'].includes(state.goalStatus)
-        || proposal?.goal !== state.goal || proposal?.npc_id !== npc.id) return false;
+    const planRequest = Array.isArray(proposal?.plan) && !proposal.effect;
+    const revisingParent = planRequest && proposal.revise === true
+        && proposal.goal_id === state?.goalParentId
+        && state?.goalStates?.[proposal.goal_id]?.goal === proposal.goal
+        && state.goalStatus === 'blocked';
+    if (!state?.goal || !['active', 'waiting', 'blocked'].includes(state.goalStatus)
+        || proposal?.npc_id !== npc.id
+        || !revisingParent && (proposal?.goal !== state.goal
+            || proposal.goal_id && proposal.goal_id !== state.goalId)) return false;
+    // The World Agent may decompose the selected goal using only its supplied
+    // local view. Children enter the same runtime pool and selector as every
+    // other goal; this is a plan proposal, never a world-state effect.
+    if (planRequest) {
+        const plan = proposal.plan;
+        const parent = revisingParent ? state.goalStates[proposal.goal_id]
+            : state.goalStates?.[state.goalId] || state;
+        const parentId = parent.goalId || proposal.goal_id || state.goalId
+            || goalSlotId(npc.id, 'timeline', 0);
+        const existing = (state.goalPool || []).filter(entry => entry?.parentId === parentId);
+        const revising = existing.length > 0 && proposal.revise === true
+            && existing.some(entry => ['blocked', 'failed'].includes(
+                state.goalStates?.[entry.id]?.goalStatus));
+        const retained = revising ? existing.filter(entry =>
+            state.goalStates?.[entry.id]?.goalStatus === 'completed'
+                && state.goalStates[entry.id].goalCompletionProof?.eventId) : [];
+        if (!plan.length || plan.length > 5 || (state.goalPool || []).length
+            - (revising ? existing.length - retained.length : 0) + plan.length > 20)
+            return false;
+        if (existing.length && !revising || Number(parent.goalPlanDepth || 0) >= 4) return false;
+        const goals = plan.map(entry => String(entry?.goal || '').trim().slice(0, 200));
+        if (goals.some(goal => goal.length < 4)) return false;
+        const namedParentTargets = [...(world.entities || []), ...(world.locations || [])]
+            .filter(record => String(record?.name || '').length >= 3
+                && parent.goal.toLocaleLowerCase().includes(
+                    record.name.toLocaleLowerCase()));
+        if (namedParentTargets.some(record => ![...retained.map(entry => entry.goal),
+            ...goals].some(goal => goal.toLocaleLowerCase()
+                .includes(record.name.toLocaleLowerCase()))))
+            return false;
+        const availableTargets = new Set(npcGoalOptions(npc, world, session, context)
+            .map(option => option.targetId));
+        const remembered = [parent.goal, ...(state.observations || []).slice(-40)
+            .map(item => item?.text || ''), ...(session.worldNews || [])
+            .filter(item => item?.knownBy?.includes(npc.id)).slice(-40)
+            .map(item => item.text || '')].join(' ').toLocaleLowerCase();
+        for (const goal of goals) for (const record of [...(world.entities || []),
+            ...(world.locations || [])]) {
+            const name = String(record?.name || '').trim();
+            if (name.length < 3 || !goal.toLocaleLowerCase().includes(name.toLocaleLowerCase()))
+                continue;
+            if (!availableTargets.has(record.id)
+                && !remembered.includes(name.toLocaleLowerCase())) return false;
+        }
+        const revision = (Number(parent.goalPlanRevision) || 0) + 1;
+        const ids = goals.map((_, index) => goalSlotId(npc.id,
+            `child:${parentId}:${revision}`, index));
+        if (ids.some(id => Object.values(state.goalStates || {}).some(saved => saved?.goalId === id)))
+            return false;
+        for (let index = 0; index < plan.length; index++) {
+            const deps = plan[index]?.depends_on || [];
+            if (!Array.isArray(deps) || deps.some(value => !Number.isInteger(value)
+                || value < 0 || value >= index)) return false;
+        }
+        state.goalPool ||= [];
+        if (revising) {
+            for (const entry of existing.filter(item => !retained.includes(item))) {
+                const saved = state.goalStates?.[entry.id];
+                if (saved) {
+                    saved.goalStatus = 'abandoned';
+                    saved.goalChangeReason = 'plan revised after blocked action';
+                    saved.goalUpdatedTurn = session.turnCount || 0;
+                }
+            }
+            state.goalPool = state.goalPool.filter(entry =>
+                entry?.parentId !== parentId || retained.includes(entry));
+            if (revisingParent && existing.some(entry => entry.id === state.goalId)) {
+                state.goalStatus = 'abandoned';
+                state.goalChangeReason = 'plan revised after blocked action';
+                state.goalUpdatedTurn = session.turnCount || 0;
+            }
+        }
+        for (let index = 0; index < plan.length; index++) {
+            const entry = plan[index];
+            state.goalPool.push({ id: ids[index], goal: goals[index], parentId,
+                dependsOn: (entry.depends_on || []).map(position => ids[position]),
+                priority: clamp(entry.priority ?? 60),
+                type: parent.goalType || parent.type || 'personal',
+                horizon: ['short', 'long', 'situational'].includes(entry.horizon)
+                    ? entry.horizon : 'short', origin: 'npc_plan',
+                createdTurn: session.turnCount || 0,
+                goalPlanDepth: Number(parent.goalPlanDepth || 0) + 1,
+                reason: String(entry.reason || '').slice(0, 200) });
+        }
+        parent.goalPlanDepth = Number(parent.goalPlanDepth || 0);
+        parent.goalPlanRevision = revision;
+        parent.goalChangeReason = `${revising ? 'plan revised' : 'plan created'}: ${goals.length} subgoals`;
+        parent.goalUpdatedTurn = session.turnCount || 0;
+        if (!revisingParent) {
+            state.goalPlanRevision = revision;
+            state.goalChangeReason = parent.goalChangeReason;
+            state.goalUpdatedTurn = parent.goalUpdatedTurn;
+        }
+        return true;
+    }
     let selected = npcGoalOptions(npc, world, session, context).find(option =>
         option.effect.type === proposal.effect?.type
         && JSON.stringify(option.effect.payload) === JSON.stringify(proposal.effect?.payload));
@@ -627,13 +1373,15 @@ function acceptNpcGoalProposal(npc, proposal, world, session, context = {}) {
     if (old?.status === 'blocked'
         && old.key === goalStepKey(npc, selected, world, session)
         && JSON.stringify(old.effect) === JSON.stringify(selected.effect)) return false;
-    state.goalActionProposal = { goal: state.goal, effect: selected.effect,
+    state.goalActionProposal = { goal: state.goal, goalId: state.goalId,
+        effect: selected.effect,
         label: selected.label,
         source: 'world_agent', reason: String(proposal.reason || '').slice(0, 200),
         ...(selected.contextualAuthorization
             ? { contextualAuthorization: selected.contextualAuthorization } : {}),
         ...(selected.discoveryRequest ? { discoveryRequest: selected.discoveryRequest } : {}) };
     state.goalActionProgress = { npcId: npc.id, goal: state.goal,
+        goalId: state.goalId,
         effect: selected.effect, actorId: npc.id, targetId: selected.targetId,
         status: 'proposed', key: goalStepKey(npc, selected, world, session) };
     state.goalBlockedReason = '';
@@ -653,7 +1401,8 @@ function goalStepKey(npc, step, world, session) {
         || payload.container_id] || {};
     const exit = (place?.exits || []).find(item => typeof item === 'object'
         && (item.doorId === payload.target_id || item.targetLocationId === payload.to_location_id));
-    return JSON.stringify({ goal: state.goal, effect, location: state.location,
+    return JSON.stringify({ goalId: state.goalId, goal: state.goal,
+        effect, location: state.location,
         inventory: state.inventory, target, exit,
         unlocked: exit?.doorId ? session.unlockedExits?.[exit.doorId] === true : null });
 }
@@ -696,11 +1445,16 @@ function npcGoalStepSatisfied(npc, step, world, session) {
 function inspectNpcGoalStep(npc, step, world, session, turn, context = {}) {
     const state = session.entityStates?.[npc?.id];
     if (!state?.goal || !step) return { ok: false, reason: 'missing_goal_step' };
+    const missingSkills = missingGoalSkills(npc, state,
+        goalDefinition(npc, state.goal, state));
+    if (missingSkills.length) return { ok: false, reason: 'missing_skills', missingSkills };
     const previous = state.goalActionProgress;
-    if (previous?.goal === state.goal && previous.lastCheckedTurn === turn)
+    if (previous?.goal === state.goal && previous.goalId === state.goalId
+        && previous.lastCheckedTurn === turn)
         return { ok: false, reason: 'already_checked_this_turn' };
     const key = goalStepKey(npc, step, world, session);
-    if (previous?.goal === state.goal && previous.status === 'blocked'
+    if (previous?.goal === state.goal && previous.goalId === state.goalId
+        && previous.status === 'blocked'
         && previous.key === key && JSON.stringify(previous.effect) === JSON.stringify(step.effect))
         return { ok: false, reason: 'unchanged_blockage', key };
     if (step.source && !step.contextualAuthorization && !step.discoveryRequest
@@ -715,12 +1469,14 @@ function recordNpcGoalStep(npc, step, session, turn, inspection, result) {
     const state = session.entityStates?.[npc.id];
     if (!state) return;
     state.goalActionProgress = { npcId: npc.id, goal: state.goal,
+        goalId: state.goalId,
         index: state.goalActionIndex || 0, effect: step.effect,
         actorId: npc.id, targetId: step.targetId || step.effect?.payload?.target_id
             || step.effect?.payload?.item_id || step.effect?.payload?.to_location_id || '',
         status: result.ok ? 'executed' : 'blocked',
         lastResult: result.ok ? 'confirmed' : result.reason,
         blockedReason: result.ok ? '' : result.reason,
+        blockedDetail: result.ok ? '' : result.detail || '',
         lastCheckedTurn: turn, key: inspection.key,
         eventId: result.ok ? result.event?.id || '' : '' };
 }
@@ -758,6 +1514,10 @@ function goalCompletionProof(npc, step, world, session, event) {
     const rule = state?.goalCompletion || (state?.goal === String(npc.goal || npc.agenda || '').trim()
         ? npc.goalCompletion : null);
     if (!state?.goal || !event?.id || event.actor_id !== npc.id) return null;
+    const children = (state.goalPool || []).filter(entry => entry?.parentId === state.goalId);
+    if (children.length && !children.every(entry =>
+        state.goalStates?.[entry.id]?.goalStatus === 'completed'
+        && state.goalStates[entry.id].goalCompletionProof?.eventId)) return null;
     // Rules describe verified state or a witnessed event. They cannot apply an
     // effect; callers evaluate them only after the linked executor commits.
     const matches = condition => {
@@ -779,25 +1539,174 @@ function goalCompletionProof(npc, step, world, session, event) {
             });
         if (condition.type === 'exit_open')
             return session.unlockedExits?.[condition.doorId] === true;
+        if (condition.type === 'need_at_most')
+            return Number.isFinite(Number(condition.cause
+                ? state.needState?.causes?.[condition.need]?.[condition.cause]
+                : state.needs?.[condition.need]))
+                && Number(condition.cause
+                    ? state.needState.causes[condition.need][condition.cause]
+                    : state.needs[condition.need]) <= Number(condition.value);
         if (condition.type === 'confirmed_event')
-            return event.type === condition.eventType
+            return (event.type === condition.eventType
+                || step.effect?.type === condition.eventType)
                 && (!condition.targetId || event.target_id === condition.targetId
-                    || event.item === condition.targetId);
+                    || event.item === condition.targetId
+                    || step.effect?.payload?.target_id === condition.targetId
+                    || step.effect?.payload?.item_id === condition.targetId);
         return false;
     };
     if (rule && matches(rule)) return { eventId: event.id, condition: rule };
     if (rule) return null;
+    if (Array.isArray(state.goalSteps) && state.goalSteps.length > 1
+        && state.goalSteps.every((_, index) => state.goalBeatProofs?.[index]?.eventId)) {
+        const namedTargets = [...(world.entities || []), ...(world.locations || [])]
+            .filter(record => String(record?.name || '').length >= 3
+                && state.goal.toLocaleLowerCase().includes(record.name.toLocaleLowerCase()));
+        if (namedTargets.every(record => state.goalSteps.some(beat =>
+            String(beat).toLocaleLowerCase().includes(record.name.toLocaleLowerCase()))))
+            return { eventId: event.id,
+                childEventIds: state.goalSteps.map((_, index) =>
+                    state.goalBeatProofs[index].eventId),
+                condition: { type: 'all_confirmed_beats' } };
+    }
     // Legacy authored sequences retain their final confirmed action as proof.
     const authoredSteps = goalDefinition(npc, state.goal, state)?.actionSteps;
     if (authoredSteps?.length
         && state.goalActionIndex === authoredSteps.length)
         return { eventId: event.id, condition: { type: 'authored_final_step' } };
+    const item = world.entities?.find(entry => entry.id === step.effect?.payload?.item_id);
+    const simpleItemGoal = item?.name && new RegExp(
+        `^(?:take|pick up|collect|gather|obtain|acquire|holen|nehmen|sammeln|besorgen)\\s+(?:the |a |den |die |das )?${item.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'iu');
+    if (simpleItemGoal?.test(state.goal.trim())
+        && step.effect?.type === 'item_transfer'
+        && step.effect.payload.to_id === npc.id
+        && npcGoalStepSatisfied(npc, step, world, session))
+        return { eventId: event.id, condition: { type: 'inventory_contains', itemId: item.id } };
     const target = world.locations?.find(place => place.id === state.location);
     if (step.effect?.type === 'actor_move' && target?.name?.length >= 3
-        && state.goal.toLocaleLowerCase().includes(target.name.toLocaleLowerCase()))
+        && new RegExp(`^(?:go to|move to|travel to|visit|reach|gehe zu|besuche)\\s+${target.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'iu')
+            .test(state.goal.trim()))
         return { eventId: event.id, condition:
             { type: 'actor_location', locationId: state.location } };
     return null;
+}
+
+// Certify an authored beat only when its named target and action agree with a
+// committed registry effect and the resulting state. Ambiguous prose stays open.
+function confirmNpcGoalBeat(npc, step, world, session, event, targetGoal = null) {
+    const state = session.entityStates?.[npc?.id];
+    if (!state || !event?.id || event.actor_id !== npc.id
+        || !npcGoalStepSatisfied(npc, step, world, session)) return null;
+    const goalState = targetGoal || state;
+    const effect = step.effect || {}, payload = effect.payload || {};
+    const target = effect.type === 'actor_move'
+        ? world.locations?.find(item => item.id === payload.to_location_id)
+        : world.entities?.find(item => item.id === (payload.item_id || payload.target_id));
+    const name = String(target?.name || '').normalize('NFKC').toLocaleLowerCase();
+    if (name.length < 3) return null;
+    const verbs = effect.type === 'actor_move' ? /\b(go|went|move|moved|travel|traveled|arrive|arrived|ging|gehen|reiste|erreichte)\b/iu
+        : effect.type === 'item_transfer' && payload.to_id === npc.id
+            ? /\b(take|took|pick|picked|collect|collected|obtain|obtained|bought|buy|nahm|nehmen|kaufte)\b/iu
+            : effect.type === 'interactable_transition'
+                ? /\b(open|opened|close|closed|unlock|unlocked|öffnete|schloss)\b/iu : null;
+    if (!verbs) return null;
+    const proofs = goalState.goalBeatProofs || {};
+    const matches = (goalState.goalSteps || []).map((beat, index) => ({ beat, index }))
+        .filter(({ beat, index }) => !proofs[index]
+            && typeof beat === 'string' && beat.normalize('NFKC').toLocaleLowerCase().includes(name)
+            && verbs.test(beat));
+    if (matches.length !== 1) return null;
+    const { index } = matches[0];
+    const proof = { eventId: event.id, effectType: effect.type,
+        targetId: target.id, beat: matches[0].beat };
+    goalState.goalBeatProofs = { ...proofs, [index]: proof };
+    while (goalState.goalBeatProofs[goalState.goalStepIndex || 0])
+        goalState.goalStepIndex = (goalState.goalStepIndex || 0) + 1;
+    goalState.goalStepReported = index;
+    return { index, ...proof };
+}
+
+function confirmNpcGoalBeats(npc, step, world, session, event) {
+    const state = session.entityStates?.[npc?.id];
+    if (!state) return [];
+    const confirmed = [];
+    const own = confirmNpcGoalBeat(npc, step, world, session, event);
+    if (own) confirmed.push({ goalId: state.goalId, ...own });
+    let parentId = state.goalParentId;
+    const visited = new Set();
+    while (parentId && !visited.has(parentId)) {
+        visited.add(parentId);
+        const parent = Object.values(state.goalStates || {}).find(item =>
+            item?.goalId === parentId);
+        if (!parent) break;
+        const proof = confirmNpcGoalBeat(npc, step, world, session, event, parent);
+        if (proof) {
+            parent.goalConfirmedEvents = [...new Set([...(parent.goalConfirmedEvents || []),
+                event.id])].slice(-30);
+            confirmed.push({ goalId: parentId, ...proof });
+        }
+        parentId = parent.goalParentId;
+    }
+    return confirmed;
+}
+
+function completeParentFromConfirmedChildren(state, turn, eventId) {
+    if (!state?.goalParentId || !eventId) return false;
+    let parentId = state.goalParentId;
+    const visited = new Set();
+    let completed = false;
+    while (parentId && !visited.has(parentId)) {
+        visited.add(parentId);
+        const parent = state.goalStates?.[parentId];
+        const children = (state.goalPool || []).filter(entry => entry?.parentId === parentId);
+        if (!parent || !children.length || !children.every(entry =>
+            state.goalStates?.[entry.id]?.goalStatus === 'completed'
+            && state.goalStates[entry.id].goalCompletionProof?.eventId)) break;
+        parent.goalStatus = 'completed';
+        parent.goalProgress = 100;
+        parent.goalResolvedTurn = turn;
+        parent.goalUpdatedTurn = turn;
+        parent.goalChangeReason = 'all planned subgoals confirmed';
+        parent.goalCompletionProof = { eventId,
+            childEventIds: children.map(entry =>
+                state.goalStates[entry.id].goalCompletionProof.eventId),
+            condition: { type: 'confirmed_subgoals' } };
+        completed = true;
+        parentId = parent.goalParentId;
+    }
+    return completed;
+}
+function confirmConcurrentNpcGoals(npc, step, world, session, event, turn) {
+    const state = session.entityStates?.[npc?.id];
+    if (!state || !event?.id) return [];
+    const confirmed = [];
+    for (const saved of Object.values(state.goalStates || {})) {
+        if (!saved?.goal || saved.goalId === state.goalId
+            || ['completed', 'failed', 'abandoned'].includes(saved.goalStatus)) continue;
+        const view = { ...state, ...saved,
+            goalCompletion: saved.goalCompletion,
+            goalSteps: saved.goalSteps,
+            goalActionIndex: saved.goalActionIndex,
+            goalBeatProofs: saved.goalBeatProofs,
+            goalParentId: saved.goalParentId,
+            goalPool: state.goalPool, goalStates: state.goalStates };
+        const candidate = { ...session, entityStates: { ...session.entityStates,
+            [npc.id]: view } };
+        const proof = goalCompletionProof(npc, step, world, candidate, event);
+        if (!proof) continue;
+        saved.goalStatus = 'completed';
+        saved.goalProgress = 100;
+        saved.goalResolvedTurn = turn;
+        saved.goalUpdatedTurn = turn;
+        saved.goalCompletionProof = proof;
+        saved.goalConfirmedEvents = [...new Set([...(saved.goalConfirmedEvents || []),
+            event.id])].slice(-30);
+        saved.goalChangeReason = `completed by concurrent confirmed action ${event.id}`;
+        confirmed.push(saved.goalId);
+        if (saved.goalParentId) completeParentFromConfirmedChildren({ ...state,
+            goalParentId: saved.goalParentId }, turn, event.id);
+    }
+    return confirmed;
 }
 
 // Authored NPC plans contain only ordinary, state-changing linked operations.
@@ -825,8 +1734,11 @@ function executeNpcGoalStep(npc, step, world, session, context = {}) {
     if (effect.type === 'interactable_transition'
         && (!payload.target_id || !payload.to_state))
         return { ok: false, reason: 'invalid_goal_transition' };
-    const actionId = `npc_goal_${actor}_${context.simulationMinute ?? session.turnCount ?? 1}_${
-        session.entityStates?.[actor]?.goalActionIndex || 0}`;
+    const actionBase = `npc_goal_${actor}_${context.simulationMinute ?? session.turnCount ?? 1}_${
+        session.entityStates?.[actor]?.goalActionIndex || 0}_${stableHash(JSON.stringify(effect))}`;
+    let actionId = actionBase;
+    for (let suffix = 1; (session.turnEvents || []).some(event =>
+        event.action_id === actionId); suffix++) actionId = `${actionBase}_${suffix}`;
     const passageId = `${actionId}_passage`;
     const event = { id: `${actionId}_event`, action_id: actionId,
         passage_id: passageId, actor_id: actor, status: 'completed' };
@@ -893,10 +1805,13 @@ function executeNpcGoalStep(npc, step, world, session, context = {}) {
         events: result.verifiedEvents };
 }
 const api = { executeNpcGoalStep, npcGoalOptions, decideNpcGoalStep,
-    selectNpcGoal, rememberNpcGoal, goalDefinition, evaluateObservationReactions,
+    selectNpcGoal, rememberNpcGoal, syncNpcActivities, goalDefinition, evaluateObservationReactions,
+    runtimeGoalId: goalSlotId,
     acceptNpcGoalProposal, goalStepKey, inspectNpcGoalStep, recordNpcGoalStep,
     relevantNpcMemories, npcObjectEvidence, goalCompletionProof,
-    npcGoalStepSatisfied };
+    completeParentFromConfirmedChildren,
+    confirmConcurrentNpcGoals,
+    npcGoalStepSatisfied, confirmNpcGoalBeat, confirmNpcGoalBeats };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 root.HordeNpcGoalActions = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

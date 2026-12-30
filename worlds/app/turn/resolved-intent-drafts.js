@@ -172,6 +172,108 @@ function buildWorldDeterministicMoveDraft(world, sess, preflight, request, bound
             passage_id: speechPassageId }] : [], commitments: [] };
 }
 
+function worldObservationResult(world, session, locationId, step) {
+    const view = (0, __hordeExtractPorts__.worldForSession)(world, session);
+    const language = (0, __hordeExtractPorts__.worldOutputLanguage)(world);
+    const labels = {
+        de: { room: name => `Du siehst dich in ${name || 'diesem Raum'} um.`,
+            unknown: 'Das beschriebene Ziel ist von hier aus nicht eindeutig zu erkennen.',
+            distant: name => `${name} ist von hier aus nicht zu sehen.`,
+            hidden: name => `${name} ist von hier aus nicht sichtbar.`,
+            door: name => `Durch ${name} kannst du nicht sehen; die Tür ist geschlossen.`,
+            clothing: 'Kleidung', activity: 'Gerade', state: 'Zustand',
+            visible: name => `${name} ist hier zu sehen.`,
+            states: { open: 'offen', closed: 'geschlossen', locked: 'verschlossen',
+                on: 'eingeschaltet', off: 'ausgeschaltet' } },
+        en: { room: name => `You look around ${name || 'this place'}.`,
+            unknown: 'The described target cannot be identified from here.',
+            distant: name => `${name} is not visible from here.`,
+            hidden: name => `${name} is not visible from here.`,
+            door: name => `You cannot see through ${name}; the door is closed.`,
+            clothing: 'Clothing', activity: 'Currently', state: 'State',
+            visible: name => `${name} is visible here.`, states: {} },
+        fr: { room: name => `Vous regardez autour de vous dans ${name || 'cet endroit'}.`,
+            unknown: 'La cible décrite ne peut pas être identifiée d’ici.',
+            distant: name => `${name} n’est pas visible d’ici.`,
+            hidden: name => `${name} n’est pas visible d’ici.`,
+            door: name => `Vous ne pouvez pas voir à travers ${name} ; la porte est fermée.`,
+            clothing: 'Vêtements', activity: 'En ce moment', state: 'État',
+            visible: name => `${name} est visible ici.`,
+            states: { open: 'ouvert', closed: 'fermé', locked: 'verrouillé',
+                on: 'allumé', off: 'éteint' } },
+        es: { room: name => `Miras a tu alrededor en ${name || 'este lugar'}.`,
+            unknown: 'No puedes identificar el objetivo descrito desde aquí.',
+            distant: name => `${name} no se ve desde aquí.`,
+            hidden: name => `${name} no es visible desde aquí.`,
+            door: name => `No puedes ver a través de ${name}; la puerta está cerrada.`,
+            clothing: 'Ropa', activity: 'Ahora', state: 'Estado',
+            visible: name => `${name} es visible aquí.`,
+            states: { open: 'abierto', closed: 'cerrado', locked: 'cerrado con llave',
+                on: 'encendido', off: 'apagado' } }
+    };
+    const label = labels[language] || labels.en;
+    const location = (view.locations || []).find(item => item.id === locationId);
+    const source = String(step?.source_quote || '');
+    const ids = [...new Set([...(step?.target_ids || []), step?.target_id].filter(Boolean))];
+    const clean = value => String(value || '').trim().replace(/\s+/gu, ' ').slice(0, 500);
+    const placeOf = entity => session.entityStates?.[entity.id]?.location
+        ?? entity.locationId ?? entity.location ?? entity.startLocation;
+    const heldByPlayer = entity => (session.inventory || []).some(item =>
+        [entity.id, entity.name].includes(typeof item === 'string' ? item : item?.id || item?.name));
+    const descriptions = [], failures = [];
+    if (!ids.length) descriptions.push(clean(location?.description) || label.room(location?.name));
+    for (const id of ids) {
+        const entity = (view.entities || []).find(item => item.id === id);
+        const observedPlace = (view.locations || []).find(item => item.id === id);
+        const door = (view.locations || []).flatMap(place => (place.exits || [])
+            .filter(exit => typeof exit === 'object' && exit.doorId === id)
+            .map(exit => ({ place, exit })))[0];
+        if (!entity && !door && !observedPlace) {
+            failures.push(label.unknown);
+            continue;
+        }
+        const state = session.entityStates?.[id] || {};
+        const name = clean(entity?.name || observedPlace?.name || door?.exit?.label || id);
+        const where = entity ? placeOf(entity) : observedPlace?.id || door.place.id;
+        if (where !== locationId && !heldByPlayer(entity || { id, name })) {
+            failures.push(label.distant(name));
+            continue;
+        }
+        if (entity?.visible === false || state.visible === false || state.hidden === true
+            || state.status === 'gone') {
+            failures.push(label.hidden(name));
+            continue;
+        }
+        const currentState = clean(state.interactableState || entity?.interactable?.initialState
+            || (door ? session.unlockedExits?.[id] === true ? 'open'
+                : session.unlockedExits?.[id] || door.exit.lockState || 'closed' : ''));
+        if (/\b(?:durch|through|à\s+travers|a\s+través)\b/iu.test(source)
+            && door && currentState !== 'open') {
+            failures.push(label.door(name));
+            continue;
+        }
+        const details = [];
+        const description = clean(entity?.description || observedPlace?.description);
+        if (description) details.push(description);
+        if (entity?.type === 'npc') {
+            if (state.outfit && !description.toLocaleLowerCase()
+                .includes(clean(state.outfit).toLocaleLowerCase()))
+                details.push(`${label.clothing}: ${clean(state.outfit)}.`);
+            const activity = state.activityPrivate === true || state.activityVisible === false
+                ? '' : clean(state.currentActivity ?? state.activity);
+            if (activity && !description.toLocaleLowerCase().includes(activity.toLocaleLowerCase()))
+                details.push(`${label.activity}: ${activity}.`);
+        }
+        if (currentState && currentState !== 'unknown') {
+            details.push(`${label.state}: ${label.states[currentState] || currentState}.`);
+        }
+        descriptions.push(details.length ? `${name}: ${details.join(' ')}` : label.visible(name));
+    }
+    return { status: descriptions.length ? 'resolved' : 'attempted',
+        reason: failures.length ? 'observation_visibility' : '',
+        text: [...descriptions, ...failures].join(' ').trim() };
+}
+
 function buildWorldResolvedIntentDraft(world, session, input, rawIntent, bound = false,
     contextualIntroductions = new Map()) {
     const view = (0, __hordeExtractPorts__.worldForSession)(world, session);
@@ -218,8 +320,10 @@ function buildWorldResolvedIntentDraft(world, session, input, rawIntent, bound =
         if (step.kind === 'travel') return language === 'de'
             ? `Du setzt deinen Weg nach ${targetName} fort.` : `You make your way toward ${targetName}.`;
         if (step.kind === 'transfer') return language === 'de'
-            ? `Du versuchst, ${step.item_id || 'den Gegenstand'} zu ${step.operation === 'take' ? 'nehmen' : 'bewegen'}.`
-            : `You try to ${step.operation || 'handle'} ${step.item_id || 'the item'}.`;
+            ? `Du versuchst, ${targetName || step.item_id || 'den Gegenstand'} zu ${step.operation === 'take' ? 'nehmen' : 'bewegen'}.`
+            : `You try to ${step.operation || 'handle'} ${targetName || step.item_id || 'the item'}.`;
+        if (step.kind === 'interaction' && step.operation === 'approach') return language === 'de'
+            ? `Du erreichst „${targetName}“.` : `You approach ${targetName}.`;
         if (step.kind === 'speech' || step.kind === 'question') return language === 'de'
             ? `Du sagst: „${step.utterance || ''}“` : `You say, “${step.utterance || step.source_quote}”`;
         if (step.kind === 'wait') return step.minutes
@@ -272,6 +376,7 @@ function buildWorldResolvedIntentDraft(world, session, input, rawIntent, bound =
                         : 'physical';
         const effect = {};
         const localEvents = [];
+        let actionStatus = 'resolved';
         const contextualValue = contextualIntroductions.get(index);
         const contextualEntries = Array.isArray(contextualValue) ? contextualValue
             : contextualValue ? [contextualValue] : [];
@@ -298,7 +403,7 @@ function buildWorldResolvedIntentDraft(world, session, input, rawIntent, bound =
             ? [...(step.target_ids || []), step.recipient_id, step.target_id]
             : []).filter(id => view.entities?.some(entity =>
                 entity.id === id && entity.type === 'npc'));
-        const stateConditions = [...new Set(contactIds)].map(id => ({
+        const stateConditions = step.kind === 'observation' ? [] : [...new Set(contactIds)].map(id => ({
             fact: 'actor_at', subject_id: id, operator: 'equals', value: currentLocation
         }));
         let targetName = '';
@@ -376,7 +481,7 @@ function buildWorldResolvedIntentDraft(world, session, input, rawIntent, bound =
                 entry.field === 'item_id')?.decision.name || itemId;
             localEvents.push({ type: 'inventory', actor_id: 'player', status: 'completed',
                 action: step.operation, item: itemName });
-            step.item_id = itemName;
+            targetName = itemName;
             if (step.operation === 'take') {
                 projected.inventory ||= [];
                 projected.inventory.push({ id: itemId, name: itemName, quantity });
@@ -385,12 +490,36 @@ function buildWorldResolvedIntentDraft(world, session, input, rawIntent, bound =
                     (typeof entry === 'string' ? entry : entry?.id || entry?.name) !== itemId);
             }
         } else if (step.kind === 'interaction') {
+            if (step.operation === 'approach') {
+                const target = view.entities?.find(entity => entity.id === step.target_id);
+                const state = session.entityStates?.[target?.id] || {};
+                const place = Object.hasOwn(state, 'location') ? state.location
+                    : target?.locationId || target?.location || target?.startLocation;
+                if (!target || place !== currentLocation || state.reachable === false
+                    || target.properties?.reachable === false) return null;
+                targetName = target.name || target.id;
+                localEvents.push({ type: 'interaction', actor_id: 'player',
+                    status: 'completed', target_id: target.id,
+                    action: step.source_quote.slice(0, 160) });
+            } else
             if (['open', 'close', 'lock', 'unlock'].includes(step.operation)) {
-                const objectId = step.target_id;
+                // A model may bind the generic word "door" to a different exit.
+                // The destination named by the player identifies the local edge.
+                const localExits = ((0, __hordeExtractPorts__.getLocationRef)(view,
+                    currentLocation)?.exits || []).filter(exit => typeof exit === 'object'
+                    && exit.doorId).map(exit => ({ exit,
+                        target: (0, __hordeExtractPorts__.resolveWorldExitTarget)(view, exit) }));
+                const requestName = String(step.source_quote || '').normalize('NFKC').toLocaleLowerCase();
+                const namedExits = localExits.filter(({ target }) => target?.name
+                    && requestName.includes(String(target.name).normalize('NFKC').toLocaleLowerCase()));
+                const namedDoorIds = [...new Set(namedExits.map(({ exit }) => exit.doorId))];
+                if (namedDoorIds.length > 1) return null;
+                const authoredObject = view.entities?.find(entity => entity.id === step.target_id
+                    && entity.interactable);
+                const objectId = authoredObject ? step.target_id
+                    : namedDoorIds[0] || step.target_id;
                 if (!objectId) return null;
-                const mappedDoor = (view.locations || []).some(location =>
-                    (location.exits || []).some(exit => typeof exit === 'object'
-                        && !!exit.doorId && exit.doorId === objectId));
+                if (namedDoorIds.length && objectId !== step.target_id) step.target_id = objectId;
                 const toState = step.to_state || (step.operation === 'open' || step.operation === 'unlock'
                     ? 'open' : step.operation === 'close' ? 'closed' : 'locked');
                 effect.interactable_transition = [{ target_id: objectId,
@@ -427,8 +556,10 @@ function buildWorldResolvedIntentDraft(world, session, input, rawIntent, bound =
                     projected.entityStates[target.id] ||= {};
                     projected.entityStates[target.id].interactableState = toState;
                 } else {
-                    localEvents.push({ type: 'interaction', actor_id: 'player',
-                        status: 'completed', action: step.source_quote.slice(0, 160) });
+                    // A reachable person or prop is only a prerequisite for
+                    // contact. Without an authored transition or a Scene Draft
+                    // outcome, the requested manipulation remains an attempt.
+                    actionStatus = 'attempted';
                 }
             } else return null;
         } else if (step.kind === 'wait') {
@@ -455,7 +586,13 @@ function buildWorldResolvedIntentDraft(world, session, input, rawIntent, bound =
                 status: 'completed', action: step.source_quote.slice(0, 160),
                 cause: 'resolved_intent_attempt_witness' });
         } else if (!['speech', 'question', 'observation', 'other'].includes(step.kind)) return null;
-        const text = passageText(step, targetName);
+        const observation = step.kind === 'observation'
+            ? worldObservationResult(world, projected, currentLocation, step) : null;
+        const text = observation?.text || (actionStatus === 'attempted'
+            ? (0, __hordeExtractPorts__.worldOutputLanguage)(world) === 'de'
+                ? 'Du setzt zu der Handlung an; ihr Ausgang ist noch nicht bestätigt.'
+                : 'You begin the action; its outcome is not yet confirmed.'
+            : passageText(step, targetName));
         if (kind === 'speech' || kind === 'question') speech.push({ speaker: 'player',
             listeners: step.target_ids?.length ? [...step.target_ids] : ['player'],
             quote: step.utterance || step.source_quote,
@@ -466,7 +603,7 @@ function buildWorldResolvedIntentDraft(world, session, input, rawIntent, bound =
             id: `ri_e${index}_${events.length}`, action_id: actionId, passage_id: passageId });
         actions.push({ action_id: actionId, request: step.source_quote,
             _intent_step_index: index, kind,
-            status: 'resolved', response_id: passageId, action_effects: effect,
+            status: observation?.status || actionStatus, response_id: passageId, action_effects: effect,
             ...(stateConditions.length ? { state_conditions: stateConditions } : {}),
             ...(step.depends_on?.length ? { depends_on: step.depends_on.map(dependency => ({
                 action_index: actionIndexByIntentStep.get(dependency.step_index),
@@ -630,7 +767,7 @@ function worldComposeNpcTravelDraft(modelDraft, intent, compiledDraft, world, se
         const refused = refusal.test(words)
             || npcIds.length === 1 && !candidateQuotes.length
                 && /\b(?:schüttelt\s+.*kopf|shakes?\s+.*head|refuses?)\b/iu.test(answer.text);
-        const agreed = !refused && affirmative.test(words);
+        const agreed = !refused && !/[?？]/u.test(words) && affirmative.test(words);
         const quote = explicit?.quote || (refused
             ? candidateQuotes.find(item => refusal.test(item))
             : candidateQuotes.find(item => affirmative.test(item))) || candidateQuotes[0] || '';
@@ -685,6 +822,23 @@ function worldComposeNpcTravelDraft(modelDraft, intent, compiledDraft, world, se
         }
     }
     const agreedIds = decisions.filter(item => item.agreed).map(item => item.npcId);
+    const speechEffects = localDraft ? draft.actions[speechIndex].action_effects
+        : (draft.reactions[0].effects ||= {});
+    const speechResponse = localDraft
+        ? draft.narrative.find(item => item.id === draft.actions[speechIndex].response_id)
+        : draft.reactions[0];
+    for (const item of decisions.filter(item => item.quote
+        && (item.agreed || session.entityStates?.[item.npcId]?.followingPlayer === true))) {
+        (speechEffects.npc_follow ||= []).push({ actor_id: item.npcId,
+            following: item.agreed });
+        const event = { type: 'escort', actor_id: item.npcId,
+            target_id: 'player', action: item.agreed ? 'join' : 'leave',
+            status: 'completed' };
+        if (localDraft) draft.events.push({ ...event,
+            action_id: draft.actions[speechIndex].action_id,
+            passage_id: speechResponse?.id });
+        else if (speechResponse) (speechResponse.events ||= []).push(event);
+    }
     if (agreedIds.length) {
         let from = session.playerLocation;
         for (const action of draft.actions) {
@@ -800,52 +954,45 @@ function worldComposeForcedTravelDraft(modelDraft, input, compiledDraft, world, 
 
 function worldNpcDialogueEvidence(draft, intent, presentNpcs) {
     if (!Array.isArray(draft?.actions) || !Array.isArray(intent?.steps)) return [];
-    const addressed = new Set(intent.steps.filter(step =>
-        ['speech', 'question'].includes(step.kind))
-        .flatMap(step => [...(step.target_ids || []), step.recipient_id].filter(Boolean)));
-    const active = (presentNpcs || []).filter(npc => addressed.has(npc.id));
-    if (!active.length) return [];
-    const paragraphs = Array.isArray(draft.narrative)
-        ? draft.narrative.map(passage => ({ text: passage.text,
-            speech: (draft.speech || []).filter(item => item.passage_id === passage.id
-                && item.action_id === passage.action_id) }))
-        : [...draft.actions.filter(action => ['speech', 'question'].includes(action?.kind))
-            .flatMap(action => Array.isArray(action.response) ? action.response : []),
-            ...(Array.isArray(draft.reactions) ? draft.reactions : [])];
-    const playerWords = intent.steps.filter(step => ['speech', 'question'].includes(step.kind))
-        .map(step => String(step.utterance || '').trim()).filter(Boolean);
-    const normalize = value => String(value || '').normalize('NFKC').toLocaleLowerCase();
-    return active.flatMap(npc => {
-        const witnessed = paragraphs.some(paragraph =>
-            (paragraph?.speech || []).some(item => item?.speaker === npc.id
+    const active = new Map((presentNpcs || []).map(npc => [npc.id, npc]));
+    const requested = intent.steps.filter(step => step.kind !== 'context');
+    const dialogueSteps = requested.filter(step => ['speech', 'question'].includes(step.kind));
+    const errors = [];
+    for (const step of requested) {
+        if (!['speech', 'question'].includes(step.kind)) continue;
+        const index = draft.actions.findIndex(action => ['speech', 'question'].includes(action.kind)
+            && String(action.request || '').includes(String(step.source_quote || '').trim()));
+        if (index < 0) continue;
+        const action = draft.actions[index];
+        const targets = [...new Set([...(step.target_ids || []), step.recipient_id]
+            .filter(id => active.has(id)))];
+        if (!targets.length) continue;
+        const paragraphs = Array.isArray(draft.narrative)
+            ? draft.narrative.filter(passage => passage.action_id === action.action_id)
+                .map(passage => ({ text: passage.text,
+                    speech: (draft.speech || []).filter(item => item.action_id === action.action_id
+                        && item.passage_id === passage.id) }))
+            : [...(action.response || []), ...(draft.reactions || []).filter(reaction =>
+                reaction.after_action_index === index || reaction.after_action_index === undefined
+                    && dialogueSteps.length === 1)];
+        const attributed = id => paragraphs.some(paragraph =>
+            (paragraph.speech || []).some(item => item.speaker === id
                 && typeof item.quote === 'string' && item.quote.trim()
                 && String(paragraph.text || '').includes(item.quote)));
-        if (witnessed) return [];
-        const name = normalize(npc.name).split(/\s+/u)[0]
-            .replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const visibleResponse = paragraphs.some(paragraph => {
-            let prose = normalize(paragraph?.text);
-            for (const words of playerWords) prose = prose.replaceAll(normalize(words), '');
-            return name && new RegExp(`(?:^|[^\\p{L}])${name}(?=$|[^\\p{L}])`, 'u').test(prose)
-                // Looking up is a valid nonverbal reaction; claiming an audible
-                // answer without its words is not. Keep silence/refusal valid.
-                && !/(?:antwortet(?!\s+nicht)|antwortete|erwidert|erwiderte|replied|replies|answers|answered|says|said)\b/iu.test(prose)
-                && /\b(?:schweigt|antwortet\s+nicht|wendet\s+sich|blickt|schüttelt|zögert|weicht|reagiert\s+nicht|silent|does\s+not\s+answer|doesn't\s+answer|looks|turns|shakes|hesitates|ignores)\b/iu.test(prose)
-                && prose.match(/[\p{L}\p{N}]+/gu)?.length >= 6;
-        });
-        const unattributedQuotedReply = paragraphs.some(paragraph => {
-            let prose = normalize(paragraph?.text);
-            for (const words of playerWords) prose = prose.replaceAll(normalize(words), '');
-            return /[„“"«»][^„“"«»]{2,}[„“"«»]/u.test(prose);
-        });
-        if (visibleResponse && !unattributedQuotedReply
-            && (!draft.actions.some(action => action.kind === 'question'
-            && action.status === 'answered') || paragraphs.some(paragraph =>
-                (paragraph.speech || []).some(item => active.some(person =>
-                    person.id === item.speaker))))) return [];
-        return [{ reason: 'missing_npc_reaction', detail: npc.id,
-            request: 'Show the present NPC speaking with a matching speech entry, or describe a specific visible reason for no reply. Do not mark an unanswered question answered.' }];
-    });
+        const answerClaim = paragraphs.some(paragraph =>
+            /\b(?:antwortet|antwortete|erwidert|erwiderte|sagt|sagte|answers?|answered|replies?|replied|says|said|répond|responde)\b/iu
+                .test(String(paragraph.text || ''))
+            && !/\b(?:antwortet\s+nicht|antwortete\s+nicht|does\s+not\s+answer|doesn't\s+answer|no\s+responde|ne\s+répond\s+pas)\b/iu
+                .test(String(paragraph.text || '')));
+        // A greeting or unanswered question does not compel an NPC decision.
+        // An asserted answer still needs an exact, actor-scoped speech witness.
+        if (action.status !== 'answered' && !answerClaim) continue;
+        for (const id of targets) if (!attributed(id)) errors.push({
+            reason: 'missing_npc_reaction', detail: id,
+            action_index: index,
+            request: 'An asserted NPC answer needs the NPC\'s exact quote and speaker in the same action response or its linked reaction.' });
+    }
+    return errors;
 }
 
 function worldNarrativeClaimsEmptyAnswer(narrative, intent) {
@@ -925,7 +1072,7 @@ function buildWorldResolvedIntentFailureDraft(input, world, bound = false, failu
         intent: { protocol: 'resolved_intent_v1', steps: sourceSteps.map(step => ({
             source_quote: step.source_quote, kind: step.kind || 'other' })) }, safeFallback: true };
 }
-return { worldConfirmedMovementNarrativeConflicts, buildWorldDeterministicMoveDraft, buildWorldResolvedIntentDraft, worldResolvedIntentPeople, worldArrivalSceneFrame, worldNarrationWithArrivalPeople, worldComposeNpcTravelDraft, worldComposeForcedTravelDraft, worldNpcDialogueEvidence, worldNarrativeClaimsEmptyAnswer, worldFallbackSourceSteps, buildWorldResolvedIntentFailureDraft };
+return { worldConfirmedMovementNarrativeConflicts, buildWorldDeterministicMoveDraft, buildWorldResolvedIntentDraft, worldObservationResult, worldResolvedIntentPeople, worldArrivalSceneFrame, worldNarrationWithArrivalPeople, worldComposeNpcTravelDraft, worldComposeForcedTravelDraft, worldNpcDialogueEvidence, worldNarrativeClaimsEmptyAnswer, worldFallbackSourceSteps, buildWorldResolvedIntentFailureDraft };
 }
 __hordeExtractRoot__.HordeWorldResolvedIntentDrafts = { create };
 })(globalThis);

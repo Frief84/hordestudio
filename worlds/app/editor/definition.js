@@ -565,12 +565,115 @@ function validateWorldData(value, label = 'World', { clone = true } = {}) {
             || rule.expiresAfterTurns < 1 || rule.expiresAfterTurns > 10000))
             throw new Error(`${name} expiry is invalid`);
     });
+    (0, ports.requireArray)(value.npcActivityRules, `${label} NPC activity rules`,
+        { optional: true, max: 20 });
+    const activityRuleIds = new Set();
+    (value.npcActivityRules || []).forEach((rule, index) => {
+        const name = `${label} NPC activity rule ${index + 1}`;
+        (0, ports.requirePlainObject)(rule, name);
+        (0, ports.requireSafeId)(rule.id, `${name} ID`);
+        if (activityRuleIds.has(rule.id)) throw new Error(`${name} ID is duplicated`);
+        activityRuleIds.add(rule.id);
+        (0, ports.requireString)(rule.goal, `${name} goal`, { max: 200 });
+        (0, ports.requirePlainObject)(rule.trigger, `${name} trigger`);
+        (0, ports.requireString)(rule.trigger.need, `${name} trigger need`, { max: 100 });
+        (0, ports.requireString)(rule.trigger.cause, `${name} trigger cause`,
+            { optional: true, max: 100 });
+        if (!Number.isFinite(rule.trigger.atLeast) || rule.trigger.atLeast < 0
+            || rule.trigger.atLeast > 100) throw new Error(`${name} trigger threshold is invalid`);
+        if (rule.priority !== undefined && (!Number.isFinite(rule.priority)
+            || rule.priority < 0 || rule.priority > 100))
+            throw new Error(`${name} priority is invalid`);
+        (0, ports.requirePlainObject)(rule.resource, `${name} resource`);
+        (0, ports.requireString)(rule.resource.need, `${name} resource need`, { max: 100 });
+        (0, ports.requirePlainObject)(rule.completion, `${name} completion`);
+        if (rule.completion.type !== 'need_at_most'
+            || rule.completion.need !== rule.trigger.need
+            || (rule.completion.cause || '') !== (rule.trigger.cause || '')
+            || !Number.isFinite(rule.completion.value)
+            || rule.completion.value >= rule.trigger.atLeast)
+            throw new Error(`${name} completion threshold is invalid`);
+    });
     (value.entities || []).forEach((entity, index) => {
         (0, ports.requirePlainObject)(entity, `${label} entity ${index + 1}`);
         (0, ports.requireString)(entity.name, `${label} entity ${index + 1} name`, { max: 300 });
         (0, ports.requireSafeId)(entity.id, `${label} entity ${index + 1} id`, { optional: true });
         ['description', 'persona', 'type', 'startLocation', 'homeLocation', 'goal', 'agenda', 'goalAutonomy'].forEach(key =>
             (0, ports.requireString)(entity[key], `${label} entity ${index + 1} ${key}`, { optional: true }));
+        for (const field of ['longTermGoals', 'shortTermGoals']) {
+            (0, ports.requireArray)(entity[field], `${label} entity ${index + 1} ${field}`, { optional: true, max: 20 });
+            const ids = new Set();
+            (entity[field] || []).forEach((goal, goalIndex) => {
+                const name = `${label} entity ${index + 1} ${field} ${goalIndex + 1}`;
+                if (field === 'shortTermGoals' || typeof goal === 'string')
+                    return (0, ports.requireString)(goal, name, { max: 200 });
+                (0, ports.requirePlainObject)(goal, name);
+                (0, ports.requireString)(goal.goal, `${name} goal`, { max: 200 });
+                if (goal.id !== undefined) {
+                    (0, ports.requireSafeId)(goal.id, `${name} ID`);
+                    if (ids.has(goal.id)) throw new Error(`${name} ID is duplicated`);
+                    ids.add(goal.id);
+                }
+                if (goal.priority !== undefined && (!Number.isFinite(goal.priority)
+                    || goal.priority < 0 || goal.priority > 100))
+                    throw new Error(`${name} priority is invalid`);
+                if (goal.significance !== undefined && (!Number.isFinite(goal.significance)
+                    || goal.significance < 0 || goal.significance > 100))
+                    throw new Error(`${name} significance is invalid`);
+                if (goal.completion !== undefined)
+                    (0, ports.requirePlainObject)(goal.completion, `${name} completion`);
+                if (goal.targetId !== undefined)
+                    (0, ports.requireSafeId)(goal.targetId, `${name} target`);
+                (0, ports.requireArray)(goal.requiredSkills, `${name} required skills`,
+                    { optional: true, max: 12 });
+                (goal.requiredSkills || []).forEach(skill =>
+                    (0, ports.requireString)(skill, `${name} required skill`, { max: 100 }));
+                const validateChildren = (parent, depth, ancestors) => {
+                    (0, ports.requireArray)(parent.subgoals, `${name} subgoals`,
+                        { optional: true, max: 5 });
+                    if (depth >= 4 && parent.subgoals?.length)
+                        throw new Error(`${name} subgoal hierarchy is too deep`);
+                    const siblingNames = new Set();
+                    (parent.subgoals || []).forEach((child, childIndex) => {
+                        const childName = `${name} subgoal ${childIndex + 1}`;
+                        if (typeof child === 'string') {
+                            (0, ports.requireString)(child, childName, { max: 200 });
+                            child = { goal: child };
+                        } else {
+                            (0, ports.requirePlainObject)(child, childName);
+                            (0, ports.requireString)(child.goal, `${childName} goal`, { max: 200 });
+                        }
+                        if (ancestors.has(child.goal) || siblingNames.has(child.goal))
+                            throw new Error(`${childName} is cyclic or redundant`);
+                        siblingNames.add(child.goal);
+                        if (child.id !== undefined) (0, ports.requireSafeId)(child.id, `${childName} ID`);
+                        if (child.completion !== undefined)
+                            (0, ports.requirePlainObject)(child.completion, `${childName} completion`);
+                        (0, ports.requireArray)(child.requiredSkills,
+                            `${childName} required skills`, { optional: true, max: 12 });
+                        (child.requiredSkills || []).forEach(skill =>
+                            (0, ports.requireString)(skill,
+                                `${childName} required skill`, { max: 100 }));
+                        (0, ports.requireArray)(child.dependsOn, `${childName} dependencies`,
+                            { optional: true, max: 5 });
+                        if (child.dependsOn?.some(position => !Number.isInteger(position)
+                            || position < 0 || position >= childIndex))
+                            throw new Error(`${childName} has an invalid dependency`);
+                        validateChildren(child, depth + 1, new Set([...ancestors, child.goal]));
+                    });
+                };
+                validateChildren(goal, 0, new Set([goal.goal]));
+            });
+        }
+        (0, ports.requireArray)(entity.shortTermGoalIds,
+            `${label} entity ${index + 1} short-term goal IDs`, { optional: true, max: 20 });
+        if (entity.shortTermGoalIds) {
+            if (entity.shortTermGoalIds.length !== (entity.shortTermGoals || []).length
+                || new Set(entity.shortTermGoalIds).size !== entity.shortTermGoalIds.length)
+                throw new Error(`${label} entity ${index + 1} short-term goal IDs are inconsistent`);
+            entity.shortTermGoalIds.forEach(id => (0, ports.requireSafeId)(id,
+                `${label} entity ${index + 1} short-term goal ID`));
+        }
         if (entity.visuals !== undefined) {
             (0, ports.requirePlainObject)(entity.visuals, `${label} entity ${index + 1} visuals`);
             ['portraitAssetId', 'portraitPosition', 'dialogueColor'].forEach(key =>
@@ -593,24 +696,64 @@ function validateWorldData(value, label = 'World', { clone = true } = {}) {
                 (0, ports.requirePlainObject)(step.effect.payload, `${stepLabel} payload`);
             });
         };
+        (entity.longTermGoals || []).forEach((goal, goalIndex) => {
+            if (typeof goal !== 'object' || !goal) return;
+            const name = `${label} entity ${index + 1} long-term goal ${goalIndex + 1}`;
+            validateGoalActions(goal.actionSteps, `${name} actions`);
+            for (const field of ['urgency', 'difficulty'])
+                if (goal[field] !== undefined && (!Number.isFinite(goal[field])
+                    || goal[field] < 0 || goal[field] > 100))
+                    throw new Error(`${name} ${field} is invalid`);
+            if (goal.deadlineTurn !== undefined && (!Number.isInteger(goal.deadlineTurn)
+                || goal.deadlineTurn < 1)) throw new Error(`${name} deadline is invalid`);
+        });
         validateGoalActions(entity.goalActionSteps, `${label} entity ${index + 1} goal actions`);
-        for (const field of ['goalPriority', 'goalUrgency'])
+        for (const field of ['goalPriority', 'goalUrgency', 'goalSignificance', 'goalDifficulty'])
             if (entity[field] !== undefined && (!Number.isFinite(entity[field])
                 || entity[field] < 0 || entity[field] > 100))
                 throw new Error(`${label} entity ${index + 1} ${field} is invalid`);
         if (entity.goalCompletion !== undefined)
             (0, ports.requirePlainObject)(entity.goalCompletion, `${label} entity ${index + 1} goal completion`);
+        if (entity.goalTargetId !== undefined)
+            (0, ports.requireSafeId)(entity.goalTargetId, `${label} entity ${index + 1} goal target`);
+        if (entity.goalDeadlineTurn !== undefined && (!Number.isInteger(entity.goalDeadlineTurn)
+            || entity.goalDeadlineTurn < 1))
+            throw new Error(`${label} entity ${index + 1} goal deadline is invalid`);
+        (0, ports.requireArray)(entity.goalRequiredSkills,
+            `${label} entity ${index + 1} goal required skills`, { optional: true, max: 12 });
+        (entity.goalRequiredSkills || []).forEach(skill =>
+            (0, ports.requireString)(skill, `${label} entity ${index + 1} goal required skill`, { max: 100 }));
         (0, ports.requireArray)(entity.goalPool, `${label} entity ${index + 1} goal pool`, { optional: true, max: 20 });
+        const goalPoolIds = new Set();
         (entity.goalPool || []).forEach((entry, poolIndex) => {
             const poolLabel = `${label} entity ${index + 1} goal pool ${poolIndex + 1}`;
             if (typeof entry === 'string') return (0, ports.requireString)(entry, poolLabel, { max: 200 });
             (0, ports.requirePlainObject)(entry, poolLabel);
             (0, ports.requireString)(entry.goal, `${poolLabel} goal`, { max: 200 });
-            for (const field of ['priority', 'urgency', 'difficulty'])
+            if (entry.id !== undefined) {
+                (0, ports.requireString)(entry.id, `${poolLabel} ID`, { max: 120 });
+                if (goalPoolIds.has(entry.id)) throw new Error(`${poolLabel} ID is duplicated`);
+                goalPoolIds.add(entry.id);
+            }
+            if (entry.recurring !== undefined && typeof entry.recurring !== 'boolean')
+                throw new Error(`${poolLabel} recurring is invalid`);
+            if (entry.recurrenceAfterTurns !== undefined
+                && (!Number.isInteger(entry.recurrenceAfterTurns)
+                    || entry.recurrenceAfterTurns < 0 || entry.recurrenceAfterTurns > 10000))
+                throw new Error(`${poolLabel} recurrence interval is invalid`);
+            for (const field of ['priority', 'urgency', 'difficulty', 'significance'])
                 if (entry[field] !== undefined && (!Number.isFinite(entry[field])
                     || entry[field] < 0 || entry[field] > 100))
                     throw new Error(`${poolLabel} ${field} is invalid`);
+            if (entry.deadlineTurn !== undefined && (!Number.isInteger(entry.deadlineTurn)
+                || entry.deadlineTurn < 1)) throw new Error(`${poolLabel} deadline is invalid`);
             validateGoalActions(entry.actionSteps, `${poolLabel} actions`);
+            (0, ports.requireArray)(entry.requiredSkills, `${poolLabel} required skills`,
+                { optional: true, max: 12 });
+            (entry.requiredSkills || []).forEach(skill =>
+                (0, ports.requireString)(skill, `${poolLabel} required skill`, { max: 100 }));
+            if (entry.targetId !== undefined)
+                (0, ports.requireSafeId)(entry.targetId, `${poolLabel} target`);
             if (entry.completion !== undefined)
                 (0, ports.requirePlainObject)(entry.completion, `${poolLabel} completion`);
             (0, ports.requireArray)(entry.priorityRules, `${poolLabel} priority rules`, { optional: true, max: 12 });

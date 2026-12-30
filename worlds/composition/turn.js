@@ -400,6 +400,7 @@ function getHordeWorldTurnControllerInstance() {
         get worldNarrativeCompletesExplicitWait() { return worldNarrativeCompletesExplicitWait; },
         get worldNarrativeRequestsCheck() { return worldNarrativeRequestsCheck; },
         get worldNpcDialogueEvidence() { return worldNpcDialogueEvidence; },
+        get worldObservationResult() { return worldObservationResult; },
         get worldNpcHasWhereaboutsEvidence() { return worldNpcHasWhereaboutsEvidence; },
         get worldNpcJourneyEdge() { return worldNpcJourneyEdge; },
         get worldNpcMovementNarration() { return worldNpcMovementNarration; },
@@ -985,6 +986,8 @@ function worldComposeNpcTravelDraft(arg0, arg1, arg2, arg3, arg4) { return getHo
 function worldComposeForcedTravelDraft(arg0, arg1, arg2, arg3, arg4) { return getHordeWorldResolvedIntentDraftsInstance().worldComposeForcedTravelDraft.apply(this, arguments); }
 
 function worldNpcDialogueEvidence(arg0, arg1, arg2) { return getHordeWorldResolvedIntentDraftsInstance().worldNpcDialogueEvidence.apply(this, arguments); }
+
+function worldObservationResult(arg0, arg1, arg2, arg3) { return getHordeWorldResolvedIntentDraftsInstance().worldObservationResult.apply(this, arguments); }
 
 function worldNarrativeClaimsEmptyAnswer(arg0, arg1) { return getHordeWorldResolvedIntentDraftsInstance().worldNarrativeClaimsEmptyAnswer.apply(this, arguments); }
 

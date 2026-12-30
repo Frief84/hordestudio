@@ -592,15 +592,7 @@ function setupWorldPlayLogic() {
                 (0, __hordeExtractPorts.prepareCurrentWorldSession)();
                 (0, __hordeExtractPorts.resetWorldInsightFilters)();
                 await (0, __hordeExtractPorts.saveWorldsState)();
-                if (await (0, __hordeExtractPorts.livingWorldFileServiceAvailable)()) {
-                    try {
-                        await (0, __hordeExtractPorts.livingWorldFileRequest)('delete', { method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ worldId: world?.id, timelineId: removedSession.id }) });
-                    } catch (error) {
-                        (0, __hordeExtractPorts.showToast)(`Timeline removed in browser, but its .liv_world file remains: ${error.message}`, 'error');
-                    }
-                }
+                if (world) await (0, __hordeExtractPorts.deleteLivingWorldBridgeTimeline)(world, removedSession);
                 const backupKey = `worldSnapshotBackup:${(0, __hordeExtractPorts.state).activeWorldId}:${removedSession.id}`;
                 (0, __hordeExtractPorts.pendingWorldSnapshotBackups).delete(backupKey);
                 try { await (0, __hordeExtractPorts.HordeDB).delete(backupKey); }

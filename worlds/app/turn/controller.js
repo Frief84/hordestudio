@@ -376,10 +376,12 @@ async function executeWorldTurn(commandOrReroll = null) {
             response_format: { type: 'json_schema', json_schema: {
                 name: 'resolved_intent_v1', schema: HordeResolvedIntent.schema() } },
             messages: [
-                { role: 'system', content: `Interpret the player's complete message as ordered resolved_intent_v1 steps. Understand German, English, and mixed-language actions, questions, direct and indirect speech equally. Schema keys and enum values remain canonical English identifiers regardless of input language. Preserve names, source text, dialogue meaning, and intentional language switching; never translate source_quote or utterance. Map references by meaning to supplied canonical IDs, never invent translated IDs. Return only schema-matching JSON. Emit one step for each requested action, including attempted, blocked, redundant, and conditional actions. Use exact, non-overlapping source_quote spans in input order; preserve all meaningful text, assigning non-action clauses to context steps. Never split a single source span into duplicate or overlapping actions. For an explicit condition, set depends_on to the earlier action step_index with outcome succeeded; never predict whether it succeeds. Otherwise omit depends_on or use an empty array []. Step zero never has depends_on; no step may depend on itself. Resolve known IDs only from WORLD REFERENCES. If a physical object is named in the message or visible current-location description but has no supplied ID, keep its exact noun phrase in item_id, anchor_id, from_anchor_id, container_id or target_id as appropriate. Never invent an ID. A missing object ID does not change a transfer or interaction into other; the engine resolves identity and existence afterward. Current committed object positions override older description prose. WORLD REFERENCES.npcs lists known NPCs and their current locations; present is true only at the player's current location. Use the exact npc.id for recipient_id and NPC targets, including when the NPC is elsewhere. Do not infer presence from a name alone. Use travel with destination_id for player movement by any route; doors are travel unless the player explicitly opens, closes, locks, unlocks, uses, or operates them, which is interaction with operation and target_id. Use transfer with REQUIRED fields operation (take, drop, give, consume, or move) and item_id, using a canonical ID when available and a noun phrase otherwise. Do not place an operation in activity or to_state. Give additionally requires recipient_id. Use observation for looking or reading, speech for spoken words, question for a question addressed to someone, wait with minutes only when the player explicitly specifies a duration. For waiting for a reply or event, omit minutes or set minutes:null; never guess a default duration, gesture for a momentary gesture, appearance for a requested clothing change with the exact outfit phrase, and activity for a requested lasting activity or posture. For speech or questions, include only words explicitly supplied as spoken content; never invent or elaborate a quotation. If the player asks someone about a topic without specifying exact words, use the exact request phrase as utterance. Preserve only canonical listeners. Use other only for an action that has no supported type. Include only fields relevant to each step; do not add empty or unrelated fields. The World Engine chooses routes and decides all access, resource, item, door, movement, and action outcomes. Never narrate or claim results.` },
+                { role: 'system', content: `Interpret the player's complete message as ordered resolved_intent_v1 steps. Understand German, English, and mixed-language actions, questions, direct and indirect speech equally. Schema keys and enum values remain canonical English identifiers regardless of input language. Preserve names, source text, dialogue meaning, and intentional language switching; never translate source_quote or utterance. Map references by meaning to supplied canonical IDs, never invent translated IDs. Return only schema-matching JSON. Emit one step for each requested action, including attempted, blocked, redundant, and conditional actions. Use exact, non-overlapping source_quote spans in input order; preserve all meaningful text, assigning non-action clauses to context steps. Never split a single source span into duplicate or overlapping actions. For an explicit condition, set depends_on to the earlier action step_index with outcome succeeded; never predict whether it succeeds. Otherwise omit depends_on or use an empty array []. Step zero never has depends_on; no step may depend on itself. Resolve known IDs only from WORLD REFERENCES. If a physical object is named in the message or visible current-location description but has no supplied ID, keep its exact noun phrase in item_id, anchor_id, from_anchor_id, container_id or target_id as appropriate. Never invent an ID. A missing object ID does not change a transfer or interaction into other; the engine resolves identity and existence afterward. Current committed object positions override older description prose. WORLD REFERENCES.npcs lists known NPCs and their current locations; present is true only at the player's current location. Use the exact npc.id for recipient_id and NPC targets, including when the NPC is elsewhere. Use travel with destination_id only for mapped location changes; approaching an object within the current location is interaction with operation approach and target_id. Doors are travel unless the player explicitly opens, closes, locks, unlocks, uses, or operates them, which is interaction with operation and target_id. Use transfer with REQUIRED fields operation (take, drop, give, consume, or move) and item_id, using a canonical ID when available and a noun phrase otherwise. Do not place an operation in activity or to_state. Give additionally requires recipient_id. Use observation for looking or reading, speech for spoken words, question for a question addressed to someone, wait with minutes only when the player explicitly specifies a duration. For waiting for a reply or event, omit minutes or set minutes:null; never guess a default duration, gesture for a momentary gesture, appearance for a requested clothing change with the exact outfit phrase, and activity for a requested lasting activity or posture. For speech or questions, include only words explicitly supplied as spoken content; never invent or elaborate a quotation. If the player asks someone about a topic without specifying exact words, use the exact request phrase as utterance. Preserve only canonical listeners. Use other only for an action that has no supported type. Include only fields relevant to each step; do not add empty or unrelated fields. The World Engine chooses routes and decides all access, resource, item, door, movement, and action outcomes. Never narrate or claim results.` },
                 { role: 'system', content: 'When the player puts a held item inside a registered open container, use transfer operation drop with item_id and container_id. The container_id is the exact registered interactable ID. Do not use give or recipient_id for a container. Ordinary drop without a container omits container_id. The engine checks whether the container is open and reachable. For a quantity request such as three pairs, set transfer.quantity to the requested number. For all or alle, use the currently available quantity of the canonical item in WORLD REFERENCES.items. For a registered interactable with an authored transition, use interaction with target_id and to_state for the requested resulting state; the engine checks the transition and any required item. If several transitions are possible and no result is specified, do not invent one. For speech or question to an NPC, set social_purpose:action_request only if the player asks that NPC to perform a concrete action in the world. Use social_purpose:conversation for information exchange, greetings, or feelings. This classifies the player request only; it never asserts NPC agreement or success.' },
                 { role: 'system', content: 'Spatial item placement is a fifth transfer operation: move. Use move with anchor_id and relation for directly moving a loose item to a local surface. Use drop with anchor_id and relation when the player already holds it. Use take, then drop for an explicit pickup followed by placement. For take, from_anchor_id is an expected current position. If WORLD REFERENCES.items shows a confirmed anchor for the item and the player names a source surface, put the player-named source in from_anchor_id even when it differs from the stored anchor; the engine must check the contradiction. If the item has no confirmed anchor, omit from_anchor_id even when the player names a source surface; descriptive prose is not a committed position. Omit anchor_id on take. Resolve destination anchors from registered local entities when possible; otherwise preserve the noun phrase for later evidence checks. Keep the same item reference across both steps. Relation always describes the item relative to anchor_id: if an item is placed on a surface near another object, use the surface as anchor_id and on as relation; the nearby object is context, not a second anchor. The engine validates all positions.' },
                 { role: 'system', content: 'A single greeting or question to two named NPCs is one speech or question step with both canonical IDs in target_ids. Keep the full address and quoted words in its one source_quote. If the player first observes, gestures, or addresses another NPC, preserve those earlier actions as separate ordered steps. WORLD REFERENCES.activeAddresseeIds contains only the last confirmed player-speech addressee who is still physically present; it is a dialogue cue, not evidence that the NPC accepted or performed anything. An imperative or short continuation addressed to that NPC is player speech with social_purpose:action_request, never the player performing that action. A statement that an NPC acts does not itself authorize a completed NPC event. For stateful player appearance and activity set actor_id:player only when the player is clearly the actor; leave genuine ambiguity unresolved.' },
+                { role: 'system', content: 'Looking at an NPC, watching what the NPC does, and asking the narrator to describe the NPC\'s appearance, clothing, activity, or surroundings are observation steps. A connected description request remains in that observation, even if it uses a pronoun, third-person player prose, informal spelling, or a typo. In player input the observing actor is the player; the NPC is the observed target, never a required respondent. Keep a second observation step when the player names a different observed target. Use context only for factual background without an information request. Preserve a separate speech step only for words actually addressed or spoken by the player. An observation does not require the NPC to react.' },
+                { role: 'system', content: 'For a direct physical manipulation of a person or object, use interaction with operation interact and the canonical target_id. Approach means only moving nearer, never grabbing, pushing, striking, pulling, tearing, restraining or any other contact. If a separate object is used as a surface or instrument, keep its canonical ID in target_ids as an additional involved entity when available. Resolve pronouns from earlier unambiguous targets. Split each independently attempted verb in an ordered chain into its own source_quote; a connective alone does not imply a succeeded dependency. These are intended actions, never confirmed outcomes. The Scene Draft and engine decide feasibility, resistance, checks, effects and NPC reactions.' },
                 { role: 'user', content: `WORLD REFERENCES (IDs are canonical; facts do not grant permission):\n${JSON.stringify(references)}\n\nPLAYER MESSAGE:\n${String(input || '').slice(0, 5000)}` }
             ] };
         const intentPromptCharacters = JSON.stringify({ messages: body.messages,
@@ -403,7 +405,15 @@ async function executeWorldTurn(commandOrReroll = null) {
             error.code = stage === 'schema' ? 'WORLD_INTENT_SCHEMA_ERROR' : 'WORLD_INTENT_SEMANTIC_ERROR';
             error.stage = stage;
             error.reason = reason;
+            turnCallAudit.resolvedIntentValidation = { accepted: false,
+                reason, stage, message: error.message };
             throw error;
+        };
+        const recordIntentRepair = entry => {
+            const history = turnCallAudit.resolvedIntentRepairHistory ||= [];
+            history.push(entry);
+            turnCallAudit.resolvedIntentRepair = { ...entry,
+                attempts: history.length, history: [...history] };
         };
         let intentStage = 'transport';
         let rawIntentProposal = null;
@@ -429,6 +439,12 @@ async function executeWorldTurn(commandOrReroll = null) {
             intentStage = 'parsing';
             let parsed = HordeWorldModelClient.structuredCompletion(data);
             rawIntentProposal = parsed;
+            turnCallAudit.resolvedIntentRaw = Array.isArray(parsed?.steps)
+                ? parsed.steps.map(step => ({ kind: step?.kind || '',
+                    operation: step?.operation || '', target: step?.item_id
+                        || step?.destination_id || step?.target_id || '',
+                    target_ids: step?.target_ids || [], actor_id: step?.actor_id || '',
+                    source_quote: step?.source_quote || '' })) : null;
             intentStage = 'schema';
             const known = [ ...(view.locations || []).map(location => ({
                 ...location, type: 'location' })), ...(view.entities || []),
@@ -445,13 +461,15 @@ async function executeWorldTurn(commandOrReroll = null) {
                 turnCallAudit.resolvedIntentRecovery = 'complete_dialogue_from_original_input';
                 parsed = recovered;
             }
-            let normalizedProposal = HordeResolvedIntent.normalizeProposal(parsed, {
+            const normalizeIntent = proposal => HordeResolvedIntent.splitCoordinatedTransfers(
+                HordeResolvedIntent.normalizeProposal(proposal, {
                 input,
                 people: references.currentLocation.people,
                 activeAddresseeIds,
                 references: [...known, ...(references.items || [])
                     .map(item => ({ ...item, type: 'item' }))]
-            });
+            }), (references.items || []).map(item => ({ ...item, type: 'item' })), input);
+            let normalizedProposal = normalizeIntent(parsed);
             turnCallAudit.resolvedIntentInitial = normalizedProposal.steps.map(step => ({
                 kind: step?.kind || '', operation: step?.operation || '' }));
             if (normalizedProposal.steps.some(step => !step || typeof step !== 'object'
@@ -463,6 +481,7 @@ async function executeWorldTurn(commandOrReroll = null) {
             let coverage = HordeWorldSceneDraft.playerRequestCoverage(input,
                 normalizedProposal.steps.map(step => ({ request: step?.source_quote })));
             if (!coverage.ok) {
+                const omittedExcerpt = coverage.excerpt;
                 // Ask the same structured interpreter to repair its missing
                 // source span once. The original input and the validator still
                 // decide whether the revised proposal can execute.
@@ -475,15 +494,12 @@ async function executeWorldTurn(commandOrReroll = null) {
                     ? HordeWorldModelClient.structuredCompletion(repaired.data) : null;
                 if (repairProposal?.protocol === 'resolved_intent_v1'
                     && Array.isArray(repairProposal.steps)) {
-                    normalizedProposal = HordeResolvedIntent.normalizeProposal(repairProposal, {
-                        input, people: references.currentLocation.people,
-                        activeAddresseeIds,
-                        references: [...known, ...(references.items || [])
-                            .map(item => ({ ...item, type: 'item' }))]
-                    });
+                    normalizedProposal = normalizeIntent(repairProposal);
                     coverage = HordeWorldSceneDraft.playerRequestCoverage(input,
                         normalizedProposal.steps.map(step => ({ request: step?.source_quote })));
                 }
+                recordIntentRepair({ reason: 'source_coverage', accepted: coverage.ok,
+                    excerpt: String(omittedExcerpt || '').slice(0, 120) });
                 if (!coverage.ok) {
                     const recovered = recoverDialogue();
                     if (!recovered) return failClosed('intent_source_coverage_failed');
@@ -511,15 +527,16 @@ async function executeWorldTurn(commandOrReroll = null) {
             }
             const initialOtherCount = normalizedProposal.steps.filter(step =>
                 step?.kind === 'other').length;
-            const untyped = HordeResolvedIntent.validate(normalizedProposal,
+            const semanticIssues = HordeResolvedIntent.validate(normalizedProposal,
                 { input, references: known,
-                    currentLocationId: canonicalSess.playerLocation }).errors.some(error =>
-                        error.reason === 'untyped_physical_interaction');
-            if (initialOtherCount || untyped) {
+                    currentLocationId: canonicalSess.playerLocation }).errors.filter(error =>
+                        ['untyped_physical_interaction', 'invalid_interaction_intent',
+                            'approach_cannot_resolve_contact'].includes(error.reason));
+            if (initialOtherCount || semanticIssues.length) {
                 let previous = parsed;
                 for (let attempt = 1; attempt <= 2; attempt++) {
                     const feedback = attempt === 1
-                        ? `It contains ${initialOtherCount} unsupported other step(s)${untyped ? ' and an untyped physical action' : ''}. Check every requested action against the canonical kinds and operations, including ordered transfers, placement, interaction and actions without state changes.`
+                        ? `It contains ${initialOtherCount} unsupported other step(s) and these semantic errors: ${JSON.stringify(semanticIssues)}. A physical manipulation is interaction/interact, not approach. Approach only means moving closer. Preserve every actor and target, including secondary objects, without assuming success.`
                         : 'The revision found supported actions but repeated part of a source_quote as a separate other step or otherwise failed ordered source coverage. Each source character belongs to only one step. Keep a spatial or descriptive modifier with its action; do not repeat it as another action.';
                     const repairBody = { ...body, messages: [...body.messages,
                         { role: 'assistant', content: JSON.stringify(previous) },
@@ -531,29 +548,25 @@ async function executeWorldTurn(commandOrReroll = null) {
                     const repairProposal = HordeWorldModelClient.structuredCompletion(repaired.data);
                     const candidate = repairProposal?.protocol === 'resolved_intent_v1'
                         && Array.isArray(repairProposal.steps)
-                        ? HordeResolvedIntent.normalizeProposal(repairProposal, {
-                            input, people: references.currentLocation.people,
-                            activeAddresseeIds,
-                            references: [...known, ...(references.items || [])
-                                .map(item => ({ ...item, type: 'item' }))]
-                        }) : null;
+                        ? normalizeIntent(repairProposal) : null;
                     const candidateOtherCount = candidate?.steps?.filter(step =>
                         step?.kind === 'other').length;
                     const candidateCoverage = candidate?.steps && HordeWorldSceneDraft
                         .playerRequestCoverage(input, candidate.steps.map(step => ({
                             request: step?.source_quote }))).ok;
-                    const candidateUntyped = candidateCoverage && HordeResolvedIntent
+                    const candidateIssues = candidateCoverage && HordeResolvedIntent
                         .validate(candidate, { input, references: known,
                             currentLocationId: canonicalSess.playerLocation }).errors.some(error =>
-                                error.reason === 'untyped_physical_interaction');
-                    const improved = candidateCoverage && !candidateUntyped
+                                ['untyped_physical_interaction', 'invalid_interaction_intent',
+                                    'approach_cannot_resolve_contact'].includes(error.reason));
+                    const improved = candidateCoverage && !candidateIssues
                         && (candidateOtherCount < initialOtherCount
-                            || untyped && candidateOtherCount === 0);
-                    turnCallAudit.resolvedIntentRepair = { reason: 'semantic_classification',
-                        attempts: attempt, accepted: !!improved,
+                            || semanticIssues.length && candidateOtherCount === 0);
+                    recordIntentRepair({ reason: 'semantic_classification',
+                        accepted: !!improved,
                         originalOtherCount: initialOtherCount,
                         repairedOtherCount: Number.isInteger(candidateOtherCount)
-                            ? candidateOtherCount : null };
+                            ? candidateOtherCount : null });
                     if (improved) { normalizedProposal = candidate; break; }
                     if (attempt === 2 || !candidate?.steps?.some(step =>
                         !['other', 'context'].includes(step?.kind))) break;
@@ -606,6 +619,25 @@ async function executeWorldTurn(commandOrReroll = null) {
             }
             if (previousCoveredStep && coverageCursor < input.length)
                 previousCoveredStep.source_quote += input.slice(coverageCursor);
+            normalizedProposal = HordeResolvedIntent.bindLocalApproaches(normalizedProposal,
+                [...(view.locations || []).map(location => ({ ...location, type: 'location' })),
+                    ...(view.entities || []).map(entity => ({ ...entity,
+                        locationId: canonicalSess.entityStates?.[entity.id]?.location
+                            ?? entity.locationId ?? entity.location ?? entity.startLocation }))],
+                canonicalSess.playerLocation);
+            turnCallAudit.resolvedIntentNormalization = normalizedProposal.steps.map((step, index) => ({
+                stepIndex: index, kind: step.kind, operation: step.operation || '',
+                target: step.item_id || step.destination_id || step.target_id || '',
+                target_ids: step.target_ids || [], actor_id: step.actor_id || '',
+                source_quote: step.source_quote || '',
+                from: turnCallAudit.resolvedIntentRaw?.[index] || null
+            })).filter((step, index) => {
+                const raw = turnCallAudit.resolvedIntentRaw?.[index];
+                return !raw || raw.kind !== step.kind || raw.operation !== step.operation
+                    || raw.target !== step.target || raw.actor_id !== step.actor_id
+                    || raw.source_quote !== step.source_quote
+                    || JSON.stringify(raw.target_ids) !== JSON.stringify(step.target_ids);
+            });
             let checked = HordeResolvedIntent.validate(normalizedProposal,
                 { input, references: known,
                     currentLocationId: canonicalSess.playerLocation });
@@ -643,24 +675,40 @@ async function executeWorldTurn(commandOrReroll = null) {
                         ? [['target_id', 'unknown_intent_target']] : [];
                 const physical = unresolvedFields.filter(([field, reason]) =>
                     typeof step[field] === 'string' && step[field].trim()
+                    && !(field === 'target_id' && known.some(ref => [ref.id,
+                        ref.name, ...(ref.aliases || [])].some(label =>
+                        typeof label === 'string' && label.normalize('NFKC').toLocaleLowerCase().trim()
+                            === step[field].normalize('NFKC').toLocaleLowerCase().trim())))
                     && checked.errors?.some(error => error.step_index === index
                         && error.reason === reason));
-                const freeObservation = step.kind === 'observation' && checked.ok
+                const freeObservation = step.kind === 'observation' && !!step.target_id && checked.ok
                     && !checked.intent.steps[index]?.target_id;
+                const secondary = step.kind === 'interaction'
+                    && checked.errors?.some(error => error.step_index === index
+                        && error.reason === 'unknown_intent_target')
+                    ? (step.target_ids || []).flatMap((value, listIndex) => {
+                        const key = String(value || '').normalize('NFKC').toLocaleLowerCase().trim();
+                        const knownMatch = known.some(ref => [ref.id, ref.name, ...(ref.aliases || [])]
+                            .some(label => typeof label === 'string'
+                                && label.normalize('NFKC').toLocaleLowerCase().trim() === key));
+                        return !key || knownMatch ? [] : [{ step, field: 'target_ids',
+                            listIndex, target: value, reason: 'unknown_intent_target' }];
+                    }) : [];
                 return [...physical.map(([field, reason]) => ({ step, field, reason })),
+                    ...secondary,
                     ...(freeObservation ? [{ step, field: 'target_id',
                         reason: 'unknown_intent_target' }] : [])];
             });
             if (unknownSteps.length) {
               for (const { step: unresolved, field: unresolvedField,
-                  reason: unresolvedReason } of unknownSteps) {
+                  reason: unresolvedReason, listIndex, target: secondaryTarget } of unknownSteps) {
                 if (virtualReferences.length && !HordeResolvedIntent.validate(
                     normalizedProposal, { input, references: [...known, ...virtualReferences],
                         currentLocationId: canonicalSess.playerLocation }).errors.some(error =>
                             error.step_index === normalizedProposal.steps.indexOf(unresolved)
                             && error.reason === unresolvedReason))
                     continue;
-                const target = unresolved[unresolvedField] || unresolved.source_quote;
+                const target = secondaryTarget || unresolved[unresolvedField] || unresolved.source_quote;
                 const resolvedStepIndex = normalizedProposal.steps.indexOf(unresolved);
                 const precedingTravel = normalizedProposal.steps.slice(0, resolvedStepIndex)
                     .filter(step => step.kind === 'travel' && step.destination_id).at(-1);
@@ -672,25 +720,41 @@ async function executeWorldTurn(commandOrReroll = null) {
                     const sourceSteps = (0, __hordeExtractPorts_____.worldFallbackSourceSteps)(input, normalizedProposal.steps);
                     if (sourceSteps.length !== normalizedProposal.steps.length) return null;
                     const german = (0, __hordeExtractPorts_____.worldOutputLanguage)(canonicalWorld) === 'de';
-                    return { protocol: 'scene_draft_v3', actions: sourceSteps.map((step, index) => ({
-                        request: step.source_quote,
-                        ...(index === resolvedStepIndex ? selected : step.kind === 'observation'
-                            ? { kind: 'observation', status: 'resolved', effects: [],
-                                response: [{ text: german
-                                    ? 'Du schaust dir die Umgebung aufmerksam an.'
-                                    : 'You look carefully at your surroundings.' }] }
-                            : { kind: 'other', status: 'needs_clarification', effects: [],
-                                response: [{ text: german
-                                    ? 'Der beschriebene Zusammenhang bleibt offen.'
-                                    : 'The described context remains unresolved.' }] }),
-                        ...(step.depends_on?.length ? { depends_on: step.depends_on.map(item => ({
-                            action_index: item.step_index, outcome: item.outcome })) } : {})
-                    })) };
+                    const active = sourceSteps.map((step, index) => ({ step, index,
+                        request: step.source_quote })).filter(entry => entry.step.kind !== 'context');
+                    if (!active.length) return null;
+                    for (const [index, step] of sourceSteps.entries()) {
+                        if (step.kind !== 'context') continue;
+                        const owner = [...active].reverse().find(entry => entry.index < index)
+                            || active.find(entry => entry.index > index);
+                        if (owner) owner.request = owner.index < index
+                            ? `${owner.request} ${step.source_quote}`.trim()
+                            : `${step.source_quote} ${owner.request}`.trim();
+                    }
+                    const actionIndex = new Map(active.map((entry, index) => [entry.index, index]));
+                    return { protocol: 'scene_draft_v3', actions: active.map(({ step, index, request }) => {
+                        const observation = step.kind === 'observation'
+                            ? (0, __hordeExtractPorts_____.worldObservationResult)(canonicalWorld,
+                                canonicalSess, current.id, step) : null;
+                        return { request,
+                            ...(index === resolvedStepIndex ? selected : observation
+                                ? { kind: 'observation', status: observation.status,
+                                    effects: [], response: [{ text: observation.text }] }
+                                : { kind: 'other', status: 'needs_clarification', effects: [],
+                                    response: [{ text: german
+                                        ? 'Die Handlung kann hier nicht zugeordnet werden.'
+                                        : 'The action cannot be identified here.' }] }),
+                            ...(step.depends_on?.length ? { depends_on: step.depends_on.map(item => ({
+                                action_index: actionIndex.get(item.step_index), outcome: item.outcome })) } : {})
+                        };
+                    }) };
                 };
                 const objective = HordeContextualObjectResolution.evidence(view,
                     canonicalSess, current.id);
                 const objectReferenceRole = unresolved.kind === 'transfer'
                     ? `Assess only the ${unresolvedField} reference for an already interpreted transfer. Return operation ${unresolvedField === 'item_id' ? 'take' : 'search'}, desired_state:"", and kind ${unresolvedField === 'item_id' ? 'item' : 'interactable'}. Placement and item movement belong to the separate transfer steps, not this existence assessment.`
+                    : unresolvedField === 'target_ids'
+                        ? 'Assess only this secondary surface or instrument reference. Prefer an existing registered entity ID. This assessment must not introduce an object, assert contact, or decide the physical action outcome.'
                     : `Assess only the ${unresolvedField} reference for the interpreted ${unresolved.kind} step. Do not combine other steps into its operation or desired_state.`;
                 const semanticBody = { model: canonicalWorld.model || (0, __hordeExtractPorts_____.state).globalSettings.defaultModel,
                     stream: false, max_tokens: 1400, temperature: 0.1,
@@ -768,10 +832,22 @@ async function executeWorldTurn(commandOrReroll = null) {
                         turnCallAudit.objectResolution = objectResolution;
                         (turnCallAudit.objectResolutions ||= []).push(objectResolution);
                         if (decision.status === 'existing') {
-                            unresolved[unresolvedField] = decision.objectId;
+                            if (unresolvedField === 'target_ids')
+                                unresolved.target_ids = [...new Set(unresolved.target_ids.map(
+                                    (value, index) => index === listIndex ? decision.objectId : value))];
+                            else unresolved[unresolvedField] = decision.objectId;
                             checked = HordeResolvedIntent.validate(normalizedProposal,
                                 { input, references: [...known, ...virtualReferences],
                                     currentLocationId: canonicalSess.playerLocation });
+                        } else if (unresolvedField === 'target_ids') {
+                            unresolved.target_ids.splice(listIndex, 1);
+                            (turnCallAudit.unresolvedSecondaryTargets ||= []).push({
+                                stepIndex: resolvedStepIndex, reference: target,
+                                reason: decision.reason || decision.status });
+                            checked = HordeResolvedIntent.validate(normalizedProposal,
+                                { input, references: [...known, ...virtualReferences],
+                                    currentLocationId: canonicalSess.playerLocation });
+                            continue;
                         } else if (['established', 'plausible'].includes(decision.status)) {
                             if (activeSteps.length > 1 || unknownSteps.length > 1
                                 || !['target_id', 'item_id'].includes(unresolvedField)) {
@@ -1031,6 +1107,10 @@ async function executeWorldTurn(commandOrReroll = null) {
             return { ...compiled, travelTargets: quoteTargets, intent: checked.intent };
         } catch (error) {
             if (controller.signal.aborted) throw error;
+            turnCallAudit.resolvedIntentValidation ||= { accepted: false,
+                reason: error?.reason || error?.code || error?.name || 'intent_model_error',
+                stage: error?.stage || intentStage,
+                message: error?.message || String(error) };
             if (['WORLD_MODEL_TIMEOUT', 'WORLD_MODEL_NETWORK_ERROR',
                 'WORLD_MODEL_SERVER_UNREACHABLE', 'WORLD_MODEL_UNAVAILABLE',
                 'WORLD_MODEL_PROVIDER_ERROR', 'WORLD_MODEL_INVALID_JSON',
@@ -1212,6 +1292,71 @@ async function executeWorldTurn(commandOrReroll = null) {
         // authorize a pickup. In these cases keep the receipt's neutral account
         // instead of asking a prose model to infer a physical handoff.
         const actionSteps = intent.steps.filter(step => step.kind !== 'context');
+        if (actionSteps.length && actionSteps.every(step => step.kind === 'observation')) {
+            turnCallAudit.resolvedIntentNarration = { accepted: true,
+                source: 'confirmed_observation_receipt' };
+            return withMovement(linked.narrative);
+        }
+        if (actionSteps.length && actionSteps.every(step => step.kind === 'transfer'
+            || step.kind === 'interaction' && step.operation === 'approach')) {
+            const german = (0, __hordeExtractPorts_____.worldOutputLanguage)(canonicalWorld) === 'de';
+            const reasonText = {
+                item_out_of_reach: german ? 'liegt nicht in Reichweite' : 'is out of reach',
+                item_not_held_or_present: german ? 'ist hier nicht verfügbar' : 'is not available here',
+                container_closed: german ? 'liegt in einem geschlossenen Behälter' : 'is in a closed container',
+                item_obstructed: german ? 'ist versperrt' : 'is obstructed',
+                item_source_relation_mismatch: german ? 'liegt nicht an der angegebenen Stelle' : 'is not at the stated position'
+            };
+            const lines = actionSteps.map((step, index) => {
+                const action = compiled.linkedPlan.actions[index];
+                const outcome = linked.outcomes.get(action?.action_id);
+                const effect = (linked.confirmedEffects || []).find(item =>
+                    item.action_id === action?.action_id
+                    && ['item_transfer', 'item_consume'].includes(item.type)
+                    && item.result === 'changed');
+                const targetId = effect?.resolved_item_id || effect?.payload?.item_id
+                    || step.item_id || step.target_id;
+                const entity = sceneView.entities?.find(item => item.id === targetId)
+                    || sceneView.entities?.find(item => item.id === step.item_id);
+                const quote = String(step.source_quote || '').normalize('NFKC').toLocaleLowerCase();
+                const namedAlias = [entity?.name, ...(entity?.aliases || [])]
+                    .filter(label => typeof label === 'string' && label.trim())
+                    .sort((a, b) => b.length - a.length).find(label => {
+                        const needle = label.normalize('NFKC').toLocaleLowerCase();
+                        const at = quote.indexOf(needle);
+                        return at >= 0 && !/[\p{L}\p{N}]/u.test(quote[at - 1] || '')
+                            && !/[\p{L}\p{N}]/u.test(quote[at + needle.length] || '');
+                    });
+                const name = namedAlias || entity?.name || targetId
+                    || (german ? 'Gegenstand' : 'item');
+                (turnCallAudit.resolvedIntentNarrationItems ||= []).push({
+                    id: targetId, source: String(step.source_quote || '').slice(0, 160),
+                    aliases: entity?.aliases || [], name });
+                const label = german ? `„${name}“` : `“${name}”`;
+                if (step.operation === 'approach' && outcome === 'succeeded')
+                    return german ? `Du erreichst ${label}.` : `You approach ${label}.`;
+                if (effect && outcome === 'succeeded') {
+                    if (step.operation === 'take') return german
+                        ? `Du nimmst ${label} an dich.` : `You take ${label}.`;
+                    if (step.operation === 'drop') return german
+                        ? `Du legst ${label} ab.` : `You put down ${label}.`;
+                    if (step.operation === 'give') return german
+                        ? `Du gibst ${label} weiter.` : `You give ${label}.`;
+                    if (step.operation === 'consume') return german
+                        ? `Du verbrauchst ${label}.` : `You consume ${label}.`;
+                    return german ? `Du bewegst ${label}.` : `You move ${label}.`;
+                }
+                const reason = linked.blockedReasons?.get(action?.action_id)
+                    || linked.actionFailures?.find(item => item.action_id === action?.action_id)?.reason;
+                const explanation = reasonText[reason] || String(reason || outcome || 'unresolved')
+                    .replaceAll('_', ' ');
+                return german ? `${label} ${explanation}; die Handlung bleibt unbestätigt.`
+                    : `${label} ${explanation}; the action was not confirmed.`;
+            });
+            turnCallAudit.resolvedIntentNarration = { accepted: true,
+                source: 'confirmed_effects' };
+            return withMovement(lines.join('\n\n'));
+        }
         const ownershipRisks = actionSteps.map((step, index) => {
             if (['speech', 'question'].includes(step.kind)
                 && /\b(?:zurück(?:zu)?geb\w*|zurückreich\w*|übergeb\w*|geb\w*|reichen|return\w*|give|hand\s+back)\b/iu
@@ -1647,6 +1792,12 @@ async function executeWorldTurn(commandOrReroll = null) {
                     const forcedMovement = (0, __hordeExtractPorts_____.worldPhysicalTransportCandidates)(
                         canonicalWorld, canonicalSess, userInput).length > 0
                         && interpreted.intent.steps.some(step => step.kind === 'travel');
+                    const physicalScene = !interpreted.safeFallback
+                        && interpreted.intent.steps.some(step => step.kind === 'interaction'
+                            && ['interact', 'use'].includes(step.operation)
+                            && (step.operation === 'interact' || !(((0, __hordeExtractPorts_____.worldForSession)(canonicalWorld,
+                                canonicalSess).entities || []).find(entity => entity.id === step.target_id)
+                                ?.interactable?.transitions || []).length));
                     const npcDialogue = !interpreted.safeFallback
                         && (forcedMovement || (addressedNpcIds.size > 0
                         && ((0, __hordeExtractPorts_____.normalizeWorldKernelConfig)(canonicalWorld).serverBindings
@@ -1656,7 +1807,7 @@ async function executeWorldTurn(commandOrReroll = null) {
                                 ['travel', 'transfer', 'interaction'].includes(step.kind)))));
                     // A failed intent interpretation has no authority to hand
                     // a physical request back to a free-form Scene Draft.
-                    resolvedIntentDraft = npcDialogue ? null : interpreted.draft;
+                    resolvedIntentDraft = npcDialogue || physicalScene ? null : interpreted.draft;
                     npcDialogueCompiledDraft = npcDialogue && !forcedMovement
                         ? interpreted.draft : null;
                     forcedTravelCompiledDraft = forcedMovement ? interpreted.draft : null;
@@ -1664,10 +1815,12 @@ async function executeWorldTurn(commandOrReroll = null) {
                     resolvedIntentSafeFallback = interpreted.safeFallback === true;
                     if (interpreted.failure) turnCallAudit.resolvedIntentFallback = interpreted.failure;
                     turnPreflight = { path: forcedMovement ? 'forced_movement_scene_draft'
-                        : npcDialogue ? 'npc_dialogue_scene_draft' : 'resolved_intent',
+                        : npcDialogue ? 'npc_dialogue_scene_draft'
+                            : physicalScene ? 'physical_interaction_scene_draft' : 'resolved_intent',
                         intent: interpreted.intent,
                         reason: forcedMovement ? 'physical_transport_requires_resistance_and_feasibility_outcome'
                             : npcDialogue ? 'npc_response_requires_linked_reaction'
+                            : physicalScene ? 'physical_interaction_requires_scene_outcome'
                             : interpreted.safeFallback ? 'intent_interpretation_failed_closed'
                                 : 'compact_interpretation_compiled_to_typed_engine_actions' };
                     preflight = turnPreflight;
@@ -3340,6 +3493,7 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
             'If an optional dice check is explicitly needed, propose one pending_check action with its checks effect and stop before its outcome. World-authored universal checks are evaluated automatically and require no checks effect.');
         if (serverBoundTurns) draftInstruction += '\nClassify direct player manipulation of an object or person as physical, mapped room-to-room movement as travel, and words addressed to someone as speech or question. Dancing, holding, restraining, binding and releasing are physical player actions, not gestures or speech; a lasting hold or restraint needs a matching condition_change and completed condition event, while release removes that condition. A completed dance can use a completed player activity event without inventing an item or location change. Keep a spoken invitation and the player’s subsequent dance as separate actions, even if the NPC refuses to join. Trying to lead, carry, pull, push or take a person to another place is a physical attempt even when that person refuses; do not recast it as the player asking permission unless the player actually spoke a request. An NPC reply to a physical action does not change the player action kind. state_conditions are optional extra guards, not a way to restate ordinary stock, reachability or access checks already enforced by an effect. Omit a condition unless it is an independent known fact that must be true before this action.';
         if (serverBoundTurns) draftInstruction += '\nPRESENCE: An NPC listed as absent from the current scene cannot speak, answer, react or be witnessed here merely because their location is adjacent or the player calls to them. A known actor is not necessarily a present actor. Without a validated arrival, describe the call and the lack of a confirmed reply; never write remote dialogue or an uncommitted appearance.';
+        if (serverBoundTurns) draftInstruction += '\nOBSERVATION: Looking at or watching an NPC, or requesting a narrator description of an NPC, is an observation. Resolve it from visible scene and entity facts with effects:[] when no state changes. The NPC may react autonomously but no NPC reaction is required. Do not mark an observation needs_clarification merely because no NPC spoke or no state changed. A request to see through a closed opaque door must describe the visibility obstruction rather than invent what lies beyond.';
         if (serverBoundTurns && latestActionText) {
             const clauses = HordeWorldTurnContext.requestClauses(latestActionText);
             if (clauses.length > 1) draftInstruction += '\nORDERED PLAYER INTENT HINTS (verbatim slices, not outcomes or required action count): '
@@ -3366,6 +3520,9 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                     needsResolution: !!event.sourceReceiptId && event.status === 'triggered' && !event.sceneResolution
                         && (!event.locationId || event.locationId === sess.playerLocation)
                 })))}\n${resolutionGuidance}` });
+        if (turnPreflight?.path === 'physical_interaction_scene_draft')
+            messages.push({ role: 'system', content:
+                `VERIFIED PLAYER INTENT (classification and references only, not success): ${JSON.stringify(turnPreflight.intent.steps)}\nEach non-context step needs its own ordered action. An interaction with operation interact is a physical attempt at the stated manipulation, not approach or proof of contact. Such an interaction step is exactly one action with kind "physical" acting on the named object and carrying its state change as a supported effect (for a door: an interactable_transition effect on that door). It changes the object's state, not the player's location: it is never kind "travel", never a movement, and the player location stays exactly where it was. The named and pronominal targets are participants; a nearby object is a prerequisite or surface, not an automatically changed entity. Use the existing checks and effect registry for any supported outcome. If feasibility, resistance, or a required effect is unproved, mark that step attempted or pending_check as appropriate. Never turn reachability or the player's wording into a completed interaction event.` });
         if (linkedWorldTurn) messages.push({ role: 'system', content:
             `Reachable scene context for this turn (read-only; locations may be blocked): ${JSON.stringify(
                 (0, __hordeExtractPorts_____.buildLinkedSceneContext)(world, sess, submittedInput || userInput)).slice(0, 20000)}` });
@@ -3868,6 +4025,25 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
         const commitReceiptCandidateUnchecked = async (args, source, allowSummarySalvage = true) => {
             const modelProposal = args;
             if ((0, __hordeExtractPorts_____.worldDebugEnabled)()) debugLastProposal = modelProposal;
+            if (turnPreflight?.path === 'physical_interaction_scene_draft') {
+                const requested = (turnPreflight.intent?.steps || [])
+                    .filter(step => step.kind !== 'context');
+                const proposed = args?.actions || [];
+                const missing = requested.find((step, index) => {
+                    const action = proposed[index];
+                    return !action || step.kind === 'interaction'
+                        && !['physical', 'interaction'].includes(action.kind)
+                        || requested.length > 1 && !String(action.request || '')
+                            .includes(String(step.source_quote || '').trim());
+                });
+                if (missing || proposed.length !== requested.length) {
+                    receiptValidationFeedback = [{ reason: 'missing_physical_action',
+                        detail: `Keep every interpreted physical step as its own ordered action with its exact request span. Missing step: ${JSON.stringify({ operation: missing?.operation, kind: missing?.kind, target: missing?.target?.id || missing?.target?.name || missing?.target_id || null, source_quote: missing?.source_quote || null }).slice(0, 400)}. An interaction step must be exactly one action with kind "physical" acting on the named object with a state-change effect; it is never kind "travel", and the player location does not change.` }];
+                    rejectedReceiptProposal = modelProposal;
+                    return { accepted: false,
+                        committed: { audit: { rejected: receiptValidationFeedback } }, actionResult: {} };
+                }
+            }
             if (npcDialogueCompiledDraft) (turnCallAudit.npcTravelComposeAttempts ||= []).push({
                 source, path: turnPreflight?.path,
                 actionCount: npcDialogueCompiledDraft.actions?.length || 0,
@@ -3967,13 +4143,13 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                     ? HordeWorldTurnBinding.repairLosses(protectedEffectTrace, args,
                         canonicalSceneSchema, firstRejectedActionProposal,
                         latestActionText || '', bindingReferences, sess.playerLocation) : [];
-                const bound = losses.length ? { ok: false, errors: losses }
-                    : await (0, __hordeExtractPorts_____.mcpBridgeRequest)('/worlds/bind-turn', { method: 'POST',
-                        signal: controller.signal, timeoutMs: 20000,
-                        body: { draft: args, canonical: canonicalSceneSchema, context: {
+                const bindingContext = {
                             worldId: world.id, sessionId: sess.id, version: sceneDraftBaseVersion,
                             nonce: turnBindingNonce, input: latestActionText || '',
-                            singleRequest: HordeWorldSceneDraft.simpleRequest(latestActionText || ''),
+                            singleRequest: HordeWorldSceneDraft.simpleRequest(latestActionText || '')
+                                || (resolvedIntentDraft
+                                    && turnPreflight?.intent?.steps?.filter(step => step.kind !== 'context').length === 1
+                                    && turnPreflight.intent.steps.some(step => step.kind === 'observation')),
                             questIds: (sess.quests || []).map(quest => quest.id),
                             commitmentIds: (sess.scheduledEvents || []).map(event => event.id),
                             references: bindingReferences, playerLocation: sess.playerLocation,
@@ -3992,7 +4168,19 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                                 ? gameRules.universalChecks.rules || [] : [],
                             allowCommitments: ruleModules.livingWorld,
                             now: (0, __hordeExtractPorts_____.getWorldTimeData)(world, sess).currentTotalMinutes
-                        } } });
+                        };
+                // The resolved-intent draft is already local and deterministic.
+                // Use the same registered binder before the candidate commit.
+                const bound = losses.length ? { ok: false, errors: losses }
+                    : resolvedIntentDraft
+                        ? HordeWorldTurnBinding.bind(args, { ...bindingContext,
+                            turnId: `turn_${turnBindingNonce.replace(/[^a-zA-Z0-9]/g, '').slice(0, 24)}` },
+                            canonicalSceneSchema)
+                        : await (0, __hordeExtractPorts_____.mcpBridgeRequest)('/worlds/bind-turn', {
+                            method: 'POST', signal: controller.signal, timeoutMs: 20000,
+                            body: { draft: args, canonical: canonicalSceneSchema,
+                                context: bindingContext } });
+                if (resolvedIntentDraft && !losses.length) turnCallAudit.bindingTransport = 'local';
                 if (!bound.ok) {
                     if (!losses.length) rejectedReceiptProposal = modelProposal;
                     receiptValidationFeedback = bound.errors;
@@ -4007,8 +4195,19 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                     && npc.visible !== false && sess.entityStates[npc.id]?.hidden !== true
                     && sess.entityStates[npc.id]?.visible !== false
                     && sess.entityStates[npc.id]?.reachable !== false);
-                const dialogueErrors = (0, __hordeExtractPorts_____.worldNpcDialogueEvidence)(args,
-                    turnPreflight.intent, present);
+                const observationErrors = (turnPreflight.intent?.steps || [])
+                    .filter(step => step.kind === 'observation').flatMap(step =>
+                        (args?.actions || []).some(action => action.kind === 'observation'
+                            && String(action.request || '').includes(String(step.source_quote || '').trim())
+                            && ((action.response || []).some(response =>
+                                String(response.text || '').trim())
+                                || (args.narrative || []).some(passage =>
+                                    passage.action_id === action.action_id
+                                    && String(passage.text || '').trim()))) ? [] : [{
+                            reason: 'missing_observation_result',
+                            detail: String(step.source_quote || '').slice(0, 160) }]);
+                const dialogueErrors = [...observationErrors, ...(0, __hordeExtractPorts_____.worldNpcDialogueEvidence)(args,
+                    turnPreflight.intent, present)];
                 if (dialogueErrors.length) {
                     rejectedReceiptProposal = modelProposal;
                     receiptValidationFeedback = dialogueErrors;
@@ -4234,6 +4433,9 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                             turnId: serverBinding?.turnId || compiled.receipt.turn_id,
                             turnStartUnlockedExits: { ...(canonicalSess.unlockedExits || {}) },
                             playerInput: submittedInput || userInput,
+                            forcedTravelNpcId: turnCallAudit.forcedTravelCompose?.decision
+                                === 'physical_transport_confirmed'
+                                ? turnCallAudit.forcedTravelCompose.actorId : null,
                             doorPassagePreferenceFor: (0, __hordeExtractPorts_____.worldDoorPassagePreference),
                             worldActionIds: serverBinding?.worldActionIds || [],
                             allowPartialRecovery: !!serverBinding,
@@ -4404,6 +4606,15 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                         confirmedNarrative = marker < 0 ? `${confirmedNarrative}\n\n${note}`
                             : `${confirmedNarrative.slice(0, marker)}\n\n${note}${confirmedNarrative.slice(marker)}`;
                     }
+                    if (turnPreflight?.path === 'physical_interaction_scene_draft') {
+                        const passages = String(confirmedNarrative || '').split(/\n\s*\n/u).filter(Boolean);
+                        const distinct = passages.filter((passage, index) => index === 0
+                            || passage.trim() !== passages[index - 1].trim());
+                        if (distinct.length !== passages.length) {
+                            turnCallAudit.narrationDeduped = passages.length - distinct.length;
+                            confirmedNarrative = distinct.join('\n\n');
+                        }
+                    }
                     if ((0, __hordeExtractPorts_____.worldNarrativeClaimsEmptyAnswer)(confirmedNarrative, turnPreflight?.intent)) {
                         receiptValidationFeedback = [{ type: 'narrative',
                             reason: 'empty_claimed_npc_answer',
@@ -4505,23 +4716,38 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                                         ? 'unresolved' : 'failed_or_blocked',
                             outcomes: Object.fromEntries(linked.outcomes),
                             intentValidation: turnCallAudit.resolvedIntentValidation || null,
-                            intentRepair: turnCallAudit.resolvedIntentRepair || null
+                            intentRepair: turnCallAudit.resolvedIntentRepair || null,
+                            intentNormalization: turnCallAudit.resolvedIntentNormalization || []
                         },
-                        informational: 0, rejected: linked.actionFailures || [],
+                        informational: compiled.linkedPlan.actions.filter(action =>
+                            action.kind === 'observation'
+                            && linked.outcomes.get(action.action_id) === 'succeeded').length,
+                        rejected: linked.actionFailures || [],
                         world_state_version: nextVersion,
                         cast_checksum_match: true, dirtyKeys: [...working.dirtySet],
                         compilerRepairs: compiled.repairs, repairCount: compiled.repairCount,
                         turnResolution: {
                             status: source === 'recovery_scene_draft' ? 'recovered'
+                                : [...linked.outcomes.values()].some(outcome => outcome !== 'succeeded')
+                                    ? [...linked.outcomes.values()].some(outcome => outcome === 'succeeded')
+                                        ? 'partial' : 'unresolved'
                                 : linkedTurnFailures.length || serverBinding?.repairs?.length
-                                    || compiled.repairs?.length ? 'repaired' : 'clean',
+                                    || compiled.repairs?.length
+                                    || turnCallAudit.resolvedIntentRepair?.accepted
+                                    || turnCallAudit.resolvedIntentNormalization?.length
+                                    ? 'repaired' : 'clean',
                             turnId: serverBinding?.turnId || `${sess.id}_${nextVersion}`,
                             diagnosticId: `${serverBinding?.turnId || sess.id}_${nextVersion}_diag`,
                             model: String(turnCallDetails[0]?.model || turnCallAudit?.model || '').slice(0, 150),
                             originalFailure: linkedTurnFailures[0] || (serverBinding?.repairs?.length
                                 ? { source: 'binding_normalization', reasons: serverBinding.repairs.map(item => ({
                                     reason: item.type, detail: item.detail })).slice(0, 8) }
-                                : null),
+                                : turnCallAudit.resolvedIntentRepair?.accepted
+                                    ? { source: 'intent_repair',
+                                        reasons: [turnCallAudit.resolvedIntentRepair] }
+                                : turnCallAudit.resolvedIntentNormalization?.length
+                                    ? { source: 'intent_normalization',
+                                        reasons: turnCallAudit.resolvedIntentNormalization } : null),
                             failures: linkedTurnFailures.slice(0, 4),
                             repairResults: linkedRepairResults.slice(0, 4),
                             discarded: linkedRecoveryDiscard,
@@ -5299,6 +5525,9 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                     repairBody.messages[0].content += `\nNPC DIALOGUE CORRECTION: ${JSON.stringify(receiptValidationFeedback.filter(item => item.reason === 'missing_npc_reaction').map(item => item.detail))} is present and addressed. The previous draft only recorded the player's turn or an unsupported answer status. In the linked response, include that NPC's actual quoted reply with speaker, present listeners and a verbatim quote in the same paragraph; or describe a specific visible nonverbal reason for no answer and do not mark the question answered. Do not invent a physical effect or force a positive reply.`;
                 }
                 if (repairingScene && receiptValidationFeedback.some(item =>
+                    item.reason === 'missing_observation_result'))
+                    repairBody.messages[0].content += '\nOBSERVATION CORRECTION: Preserve each independent look or description request as an observation action with its own response. Describe only currently visible scene and entity facts. It needs no state effect and no NPC reply.';
+                if (repairingScene && receiptValidationFeedback.some(item =>
                     item.reason === 'missing_npc_travel_decision')) {
                     repairBody.messages[0].content += '\nNPC TRAVEL DECISION: The addressed NPC must visibly agree or refuse in their own quoted response. An invitation alone cannot move them. Keep independently valid player actions; do not invent agreement.';
                 }
@@ -5720,19 +5949,13 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                 }
             }
             const language = (0, __hordeExtractPorts_____.worldOutputLanguage)(world);
-            const paragraphs = addressed.map(npc => {
+            const paragraphs = addressed.flatMap(npc => {
                 const quote = String(replies.find(item => item.npc_id === npc.id)?.quote || '').trim();
                 const speechVerb = { de: 'sagt', en: 'says', fr: 'dit', es: 'dice' }[language] || 'says';
                 const markedQuote = language === 'de' ? `„${quote}“` : `“${quote}”`;
-                return quote ? { text: `${npc.name} ${speechVerb}: ${markedQuote}`,
-                    speech: [{ speaker: npc.id, listeners: ['player'], quote }] }
-                    : { text: language === 'de'
-                        ? `${npc.name} blickt dich einen Moment lang an und antwortet nicht.`
-                        : `${npc.name} looks at you for a moment and does not answer yet.` };
+                return quote ? [{ text: `${npc.name} ${speechVerb}: ${markedQuote}`,
+                    speech: [{ speaker: npc.id, listeners: ['player'], quote }] }] : [];
             });
-            if (!paragraphs.length) paragraphs.push({ text: language === 'de'
-                ? 'Du setzt die Handlung an, doch es ergibt sich kein überprüfbares Ergebnis. Die Umgebung bleibt unverändert.'
-                : 'You attempt the action, but see no reliable result. The surroundings remain unchanged.' });
             const intentSteps = turnPreflight?.intent?.steps?.length > 1
                 ? turnPreflight.intent.steps : firstRejectedActionProposal?.actions?.length > 1
                     ? firstRejectedActionProposal.actions : turnPreflight?.intent?.steps;
@@ -5744,19 +5967,33 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                     .includes(step.kind) ? step.kind : 'physical';
                 const targetName = (receiptView.entities || []).find(entity =>
                     entity.id === step.target_id)?.name || '';
+                const observation = kind === 'observation'
+                    ? (0, __hordeExtractPorts_____.worldObservationResult)(canonicalWorld, sess,
+                        sess.playerLocation, step) : null;
                 const unresolvedText = kind === 'travel'
                     ? language === 'de' ? 'Du bleibst an deinem bisherigen Ort.'
                         : 'You remain where you are.'
                     : targetName ? language === 'de' ? `${targetName} bleibt unverändert.`
                         : `${targetName} remains unchanged.`
-                        : language === 'de' ? 'Daraus ergibt sich hier keine sichtbare Veränderung.'
-                            : 'Nothing visibly changes here.';
+                        : language === 'de'
+                            ? `Bei „${String(step.source_quote || '').trim().slice(0, 100)}“ bleibt das Ergebnis unklar.`
+                            : `The result of “${String(step.source_quote || '').trim().slice(0, 100)}” remains unclear.`;
+                const playerQuote = ['speech', 'question'].includes(kind)
+                    && typeof step.utterance === 'string'
+                    && latestActionText.includes(step.utterance) ? step.utterance : '';
+                const playerSpeech = playerQuote ? [{ text: language === 'de'
+                    ? `Du sagst: „${playerQuote}“` : `You say, “${playerQuote}”`,
+                    speech: [{ speaker: 'player', listeners: step.target_ids?.length
+                        ? step.target_ids : ['player'], quote: playerQuote }] }] : [];
                 const response = addressed.length && index === replyStep
-                    ? paragraphs : [{ text: unresolvedText }];
+                    ? [...playerSpeech, ...(paragraphs.length ? paragraphs
+                        : kind === 'question' || !playerSpeech.length ? [{ text: language === 'de'
+                            ? 'Eine Antwort ist nicht zu hören.' : 'No answer can be heard.' }] : [])]
+                    : playerSpeech.length ? playerSpeech : [{ text: observation?.text || unresolvedText }];
                 return { request: step.source_quote, kind,
                     status: index === replyStep && addressed.length
                         ? replies.length ? 'answered' : 'resolved'
-                        : 'needs_clarification',
+                        : observation?.status || (playerSpeech.length ? 'resolved' : 'needs_clarification'),
                     response, effects: [] };
             }) };
             const candidate = await commitReceiptCandidate(safeDraft, 'safe_world_fallback');
@@ -6444,6 +6681,8 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
             cleanText = cleanText.replace(/\[Loc:.*?\]\s*/gi, '').replace(/\[DISTANT EVENT.*?\]:\s*/gi, '').trim();
             // Scrub tool/engine artifacts models emit as plain text (JSON payloads, tool-call wrappers)
             cleanText = (0, __hordeExtractPorts_____.scrubNarrativeArtifacts)(cleanText);
+            // Audit the model text before presentation filters can change NPC names or claims.
+            const auditText = cleanText;
             // The failure notice is app-owned safety copy, not model prose.
             if (!frozenReceiptApplied && !narrativeConflict) {
                 if ((0, __hordeExtractPorts_____.state).globalSettings.slopStripper) cleanText = (0, __hordeExtractPorts_____.stripSlop)(cleanText);
@@ -6464,13 +6703,13 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
             const startOutfit = turnSnapshot?.session?.outfit;
             const outfitChangedThisTurn = startOutfit !== undefined && sess.outfit !== startOutfit;
             const narratedLocationCandidate = (0, __hordeExtractPorts_____.shouldAuditNarratedWorldLocation)(command, turnSnapshot, movedThisTurn)
-                ? (0, __hordeExtractPorts_____.detectNarratedLocation)(world, sess, cleanText) : null;
+                ? (0, __hordeExtractPorts_____.detectNarratedLocation)(world, sess, auditText) : null;
             const narratedPresenceCandidates = command !== 'init'
-                ? (0, __hordeExtractPorts_____.detectNarratedPresence)(world, sess, cleanText) : [];
+                ? (0, __hordeExtractPorts_____.detectNarratedPresence)(world, sess, auditText) : [];
             const narratedDepartureCandidates = command !== 'init'
-                ? (0, __hordeExtractPorts_____.detectNarratedDepartures)(world, sess, cleanText) : [];
+                ? (0, __hordeExtractPorts_____.detectNarratedDepartures)(world, sess, auditText) : [];
             const narratedOutfitCandidate = (command !== 'init' && !outfitChangedThisTurn)
-                ? (0, __hordeExtractPorts_____.detectNarratedOutfit)(cleanText) : null;
+                ? (0, __hordeExtractPorts_____.detectNarratedOutfit)(auditText) : null;
             const audit = sess.lastTurnAudit;
             if (audit) {
                 if (narratedLocationCandidate && narratedLocationCandidate.id !== sess.playerLocation) {

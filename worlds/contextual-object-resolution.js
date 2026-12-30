@@ -175,6 +175,25 @@ function resolve(proposal, { input, world, session, locationId, target, allowedE
     if (exact.length === 1) return { status: 'existing', objectId: exact[0].id,
         name: exact[0].name, kind: exact[0].type };
     if (proposal.existing_id) return denied('unverified_existing_id');
+    // Resolve doors by exit information in the current location
+    const exits = (world?.locations?.find(l => l.id === locationId)?.exits || []);
+    const matchedExit = exits.find(e => {
+        if (e.doorId === target) return true;
+        if (key(e.label) === key(target)) return true;
+        const targetLocName = world?.locations?.find(loc => loc.id === e.targetLocationId)?.name;
+        if (targetLocName && key(targetLocName) === key(target)) return true;
+        return false;
+    });
+    if (matchedExit) {
+        return {
+            status: 'existing',
+            objectId: matchedExit.doorId,
+            name: matchedExit.label || matchedExit.doorId,
+            kind: 'door',
+            operation: proposal.operation,
+            desiredState: matchedExit.lockState || ''
+        };
+    }
     const sameConcept = entities.filter(entry => entry.contextualOrigin?.concept
         === key(proposal.concept_key));
     if (sameConcept.length > 1) return denied('ambiguous_existing_object', 'ambiguous');

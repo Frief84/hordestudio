@@ -98,12 +98,18 @@ const technicalEffects = new Map(Object.entries({
 // validates ownership and commits the effect against the current working state.
 technicalEffects.get('item_consume').npcAction = {
     options: ({ npc, world, session }) => (session.entityStates?.[npc.id]?.inventory || [])
-        .map(entry => world.entities?.find(item => item.type === 'item'
-            && (item.id === (typeof entry === 'string' ? entry : entry.id)
-                || item.name === (typeof entry === 'string' ? entry : entry.name))))
-        .filter(item => item?.properties?.npcConsumable === true)
-        .map(item => ({ label: `consume ${item.name || item.id}`,
-            targetId: item.id, payload: { actor_id: npc.id, item_id: item.id,
+        .map(entry => {
+            const id = typeof entry === 'string' ? entry : entry.id;
+            const item = world.entities?.find(candidate => candidate.type === 'item'
+                && candidate.id === id)
+                || world.entities?.find(candidate => candidate.type === 'item'
+                    && (candidate.name === (typeof entry === 'string' ? entry : entry.name)
+                        || id?.startsWith(`${candidate.id}_`)));
+            return item && { item, id: typeof entry === 'string' ? item.id : id };
+        })
+        .filter(entry => entry?.item?.properties?.npcConsumable === true)
+        .map(({ item, id }) => ({ label: `consume ${item.name || item.id}`,
+            targetId: id, payload: { actor_id: npc.id, item_id: id,
                 quantity: 1 }, prerequisites: ['owned', 'npc_consumable'] })),
     event: ({ step }) => ({ type: 'inventory', action: 'consume',
         item: step.effect.payload.item_id })

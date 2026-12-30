@@ -961,7 +961,11 @@ function validateWorldTurnReceipt(world, sess, rawReceipt, context = {}) {
             return;
         }
         if (type === 'outfit') {
-            const outfit = String(event.outfit || event.current_outfit || event.value || '').trim().slice(0, 240);
+            const suppliedOutfit = String(event.outfit || event.current_outfit || event.value || '').trim();
+            // An empty model echo can repeat a player outfit already committed by deterministic intent.
+            const outfit = (suppliedOutfit || (actorId === 'player'
+                && context.precommittedOutfit === sess.outfit ? context.precommittedOutfit : '') || '')
+                .slice(0, 240);
             if (!outfit) {
                 reject(index, event, 'missing_outfit');
                 return;

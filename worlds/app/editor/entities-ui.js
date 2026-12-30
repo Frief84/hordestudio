@@ -33,6 +33,285 @@ function addWorldItem() {
     addWorldEntity('item');
 }
 
+function renderNpcGoalsEditor(entity, inspector) {
+    const escape = ports.escapeHTML;
+    const section = document.createElement('section');
+    section.className = 'world-inspector-section npc-goals-editor';
+    section.dataset.inspectorSection = 'simulation';
+    const newId = () => `goal_${globalThis.crypto?.randomUUID?.().replaceAll('-', '_')
+        || `${Date.now()}_${Math.random().toString(36).slice(2)}`}`;
+    entity.shortTermGoalIds = (entity.shortTermGoals || []).map((_, index) =>
+        entity.shortTermGoalIds?.[index] || newId());
+    const primaryFields = { goal: 'goal', priority: 'goalPriority', significance: 'goalSignificance',
+        urgency: 'goalUrgency', difficulty: 'goalDifficulty', deadlineTurn: 'goalDeadlineTurn',
+        targetId: 'goalTargetId', requiredSkills: 'goalRequiredSkills',
+        completion: 'goalCompletion', actionSteps: 'goalActionSteps', priorityRules: 'goalPriorityRules' };
+    const primaryEntry = Object.fromEntries(Object.entries(primaryFields)
+        .filter(([, field]) => entity[field] !== undefined)
+        .map(([field, source]) => [field, entity[source]]));
+    primaryEntry.goal ||= entity.goal || entity.agenda || '';
+    const syncPrimary = () => {
+        for (const [field, target] of Object.entries(primaryFields)) {
+            if (primaryEntry[field] === undefined) delete entity[target];
+            else entity[target] = primaryEntry[field];
+        }
+    };
+    const ensureObject = (list, index) => {
+        const old = list[index];
+        if (typeof old === 'string') list[index] = { id: newId(), goal: old };
+        else if (!old.id) old.id = newId();
+        return list[index];
+    };
+    const actionTypes = () => [...new Set(['item_transfer', 'interactable_transition', 'actor_move',
+        ...[...(globalThis.HordeEffectRegistry?.technicalEffects?.entries?.() || [])]
+            .filter(([, effect]) => effect?.npcAction).map(([type]) => type)])];
+    const actionFields = {
+        actor_move: [['actor_id', 'NPC ID'], ['to_location_id', 'Destination location ID']],
+        interactable_transition: [['actor_id', 'NPC ID'], ['target_id', 'Door or object ID'], ['to_state', 'New state']],
+        item_transfer: [['actor_id', 'NPC ID'], ['item_id', 'Item ID'],
+            ['from_id', 'From actor or location ID'], ['to_id', 'To actor or location ID']]
+    };
+    const numberField = (entry, field, label, max = 100) => `<label class="form-label">${label}
+        <input class="form-input goal-field" data-field="${field}" type="number" min="${field === 'deadlineTurn' ? 1 : 0}" max="${max}" step="1"
+        value="${entry[field] ?? ''}" placeholder="none"></label>`;
+    const completionControls = (rule, path = '', depth = 0) => {
+        const kinds = ['actor_location', 'inventory_contains', 'exit_open', 'need_at_most', 'confirmed_event'];
+        const fields = {
+            actor_location: [['locationId', 'Location ID']],
+            inventory_contains: [['itemId', 'Item ID']],
+            exit_open: [['doorId', 'Door ID']],
+            need_at_most: [['need', 'Need'], ['value', 'Maximum value'], ['cause', 'Cause (optional)']],
+            confirmed_event: [['eventType', 'Event type'], ['targetId', 'Target ID (optional)']]
+        };
+        const type = Array.isArray(rule.all) ? 'all' : Array.isArray(rule.any) ? 'any' : rule.type || '';
+        return `<div class="goal-completion" data-path="${path}" style="padding:5px;border-left:2px solid var(--border)">
+            <select class="form-select goal-completion-type">
+                <option value="" ${!type ? 'selected' : ''}>${Object.keys(rule).length ? 'Existing rule (preserved)' : 'No rule'}</option>
+                ${[...kinds, 'all', 'any'].map(kind => `<option value="${kind}" ${type === kind ? 'selected' : ''}>${kind.replaceAll('_', ' ')}</option>`).join('')}
+            </select>
+            ${(fields[type] || []).map(([field, label]) => `<label class="form-label">${label}<input class="form-input goal-completion-field" data-field="${field}" value="${escape(String(rule[field] ?? ''))}"></label>`).join('')}
+            ${depth < 3 && ['all', 'any'].includes(type) ? `<div>${rule[type].map((child, index) => `<div style="display:flex;gap:6px;align-items:start">${completionControls(child, path ? `${path}.${index}` : String(index), depth + 1)}<button class="btn btn-ghost goal-completion-remove" type="button" data-child="${index}">✕</button></div>`).join('')}</div>
+                <button class="btn btn-ghost goal-completion-add" type="button">Add condition</button>` : ''}
+        </div>`;
+    };
+    const card = (entry, index, listName, depth = 0, siblings = []) => {
+        const goal = typeof entry === 'string' ? { goal: entry } : entry;
+        const completion = goal.completion || {};
+        return `<div class="goal-card" data-list="${listName}" data-index="${index}" style="padding:10px;margin:8px 0;border:1px solid var(--border);border-radius:8px">
+            <div style="display:flex;gap:6px;align-items:center"><input class="form-input goal-field" data-field="goal" maxlength="200" value="${escape(goal.goal || '')}" placeholder="Describe this goal">
+            ${listName === 'primary' ? '' : '<button type="button" class="btn btn-ghost goal-remove" aria-label="Remove goal">✕</button>'}</div>
+            <div class="form-hint">${listName === 'primary' ? 'Starting goal · stable identity follows this NPC' : goal.id ? `ID: ${escape(goal.id)}` : 'ID assigned when edited'}</div>
+            <details><summary>Priority, completion and action settings</summary>
+                <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+                ${numberField(goal, 'priority', 'Priority (0–100)')}
+                ${numberField(goal, 'significance', 'Personal significance (0–100)')}
+                ${numberField(goal, 'urgency', 'Urgency (0–100)')}
+                ${numberField(goal, 'difficulty', 'Risk difficulty (0–100)')}
+                ${numberField(goal, 'deadlineTurn', 'Deadline turn', 1000000000)}
+                <label class="form-label">Target ID<input class="form-input goal-field" data-field="targetId" value="${escape(goal.targetId || '')}" placeholder="none"></label>
+                </div>
+                <label class="form-label">Required skills (comma separated)<input class="form-input goal-skills" value="${escape((goal.requiredSkills || []).join(', '))}"></label>
+                <label class="form-label">Priority rules</label>
+                ${(goal.priorityRules || []).map((rule, ruleIndex) => `<div class="goal-priority-rule" data-rule="${ruleIndex}" style="display:grid;grid-template-columns:1fr 1fr 80px auto;gap:6px">
+                    <select class="form-select goal-rule-field" data-field="source">${['need', 'personality', 'relationship', 'obligation', 'motivation', 'known_news', 'time_window', ...(rule.source === 'local_danger' ? ['local_danger'] : [])].map(source => `<option value="${source}" ${rule.source === source ? 'selected' : ''}>${source === 'local_danger' ? 'Local danger (unsupported)' : source.replaceAll('_', ' ')}</option>`).join('')}</select>
+                    <input class="form-input goal-rule-field" data-field="key" value="${escape(rule.key || '')}" placeholder="Key">
+                    <input class="form-input goal-rule-field" data-field="weight" type="number" min="-50" max="50" value="${rule.weight ?? 0}" aria-label="Weight">
+                    <button class="btn btn-ghost goal-rule-remove" type="button">✕</button>
+                    ${['atLeast', 'fromMinute', 'toMinute'].map(field => `<label class="form-label">${field}<input class="form-input goal-rule-field" data-field="${field}" type="number" value="${rule[field] ?? ''}"></label>`).join('')}
+                </div>`).join('')}
+                <button class="btn btn-ghost goal-rule-add" type="button">Add priority rule</button>
+                <label class="form-label">Completion rule</label>${completionControls(completion)}
+                <label class="form-label">Action steps</label><div class="goal-actions">${(goal.actionSteps || []).map((step, stepIndex) => `<div data-step="${stepIndex}" style="display:grid;grid-template-columns:1fr 1fr auto;gap:6px">
+                    <input class="form-input goal-action-label" value="${escape(step.label || '')}" placeholder="Step label">
+                    <select class="form-select goal-action-effect">${actionTypes().map(type => `<option value="${type}" ${step.effect?.type === type ? 'selected' : ''}>${type.replaceAll('_', ' ')}</option>`).join('')}</select>
+                    <button class="btn btn-ghost goal-action-remove" type="button">✕</button>
+                    <div style="grid-column:1/-1">${[...(actionFields[step.effect?.type] || []),
+                        ...Object.keys(step.effect?.payload || {}).filter(key =>
+                            !(actionFields[step.effect?.type] || []).some(([known]) => known === key))
+                            .map(key => [key, key])].map(([key, label]) => `<label class="form-label">${escape(label)}<input class="form-input goal-action-payload" data-key="${escape(key)}" value="${escape(String(step.effect?.payload?.[key] ?? ''))}"></label>`).join('')}
+                    <input class="form-input goal-action-new-key" placeholder="Payload field name"><button class="btn btn-ghost goal-action-add-key" type="button">Add field</button></div></div>`).join('')}</div>
+                <button class="btn btn-ghost goal-action-add" type="button">Add action step</button>
+                ${listName === 'goalPool' ? `<label class="form-label"><input class="goal-recurring" type="checkbox" ${goal.recurring ? 'checked' : ''}> Repeat after completion</label>
+                    ${numberField(goal, 'recurrenceAfterTurns', 'Repeat after turns', 10000)}` : ''}
+            </details>
+            ${depth < 3 && listName !== 'goalPool' && listName !== 'primary' ? `<details><summary>Subgoals (${(goal.subgoals || []).length})</summary>
+                <div class="goal-subgoals">${(goal.subgoals || []).map((child, childIndex) => card(child, childIndex, 'subgoals', depth + 1, goal.subgoals)).join('')}</div>
+                <button class="btn btn-ghost goal-add-subgoal" type="button">Add subgoal</button></details>` : ''}
+            ${listName === 'subgoals' && index > 0 ? `<details><summary>Prerequisites</summary>${siblings.slice(0, index).map((prior, position) => `<label class="form-label"><input class="goal-dependency" type="checkbox" data-position="${position}" ${(goal.dependsOn || []).includes(position) ? 'checked' : ''}> ${escape(typeof prior === 'string' ? prior : prior.goal)}</label>`).join('')}</details>` : ''}
+            ${listName === 'goalPool' && goal.subgoals?.length ? '<p class="form-hint">Existing pool subgoals are preserved, but the activity engine does not execute them.</p>' : ''}
+        </div>`;
+    };
+    const render = () => {
+        syncPrimary();
+        section.innerHTML = `<h3>NPC Goals</h3>
+            <h4>Starting goal</h4>${card(primaryEntry, 0, 'primary')}
+            ${entity.goal && (entity.longTermGoals || []).some(entry => (typeof entry === 'string' ? entry : entry.goal) === entity.goal)
+                ? '<p class="form-hint">A matching long-term definition supplies this starting goal’s settings.</p>' : ''}
+            <h4>Long-term goals</h4><div class="goal-long-list">${(entity.longTermGoals || []).map((goal, i) => card(goal, i, 'longTermGoals', 0, entity.longTermGoals)).join('')}</div>
+            <button type="button" class="btn btn-ghost goal-add" data-list="longTermGoals">Add long-term goal</button>
+            <h4>Short-term goals</h4><div class="goal-short-list">${(entity.shortTermGoals || []).map((goal, i) => `<div data-index="${i}" style="display:flex;gap:6px"><input class="form-input goal-short" maxlength="200" value="${escape(goal)}"><button type="button" class="btn btn-ghost goal-short-remove">✕</button></div>`).join('')}</div>
+            <button type="button" class="btn btn-ghost goal-short-add">Add short-term goal</button>
+            <h4>Goal pool</h4><div class="goal-pool-list">${(entity.goalPool || []).map((goal, i) => card(goal, i, 'goalPool', 0, entity.goalPool)).join('')}</div>
+            <button type="button" class="btn btn-ghost goal-add" data-list="goalPool">Add possible later goal</button>
+            <p class="form-hint goal-error" role="status"></p>`;
+    };
+    const listFor = cardElement => cardElement.dataset.list === 'subgoals'
+        ? (ensureObject(listFor(cardElement.parentElement.closest('.goal-card')),
+            Number(cardElement.parentElement.closest('.goal-card').dataset.index)).subgoals ||= [])
+        : cardElement.dataset.list === 'primary' ? [primaryEntry]
+        : (entity[cardElement.dataset.list] ||= []);
+    const entryFor = element => {
+        const node = element.closest('.goal-card');
+        return node.dataset.list === 'primary' ? primaryEntry
+            : ensureObject(listFor(node), Number(node.dataset.index));
+    };
+    const completionFor = element => {
+        const entry = entryFor(element);
+        let rule = entry.completion;
+        const path = element.closest('.goal-completion').dataset.path;
+        for (const index of path ? path.split('.').map(Number) : [])
+            rule = (rule.all || rule.any)[index];
+        return { entry, rule };
+    };
+    section.oninput = event => {
+        const target = event.target;
+        if (target.classList.contains('goal-short')) entity.shortTermGoals[Number(target.parentElement.dataset.index)] = target.value.trim();
+        else if (target.closest('.goal-card')) {
+            const entry = entryFor(target);
+            if (target.classList.contains('goal-field')) {
+                const field = target.dataset.field;
+                if (target.type === 'number') {
+                    if (target.value === '') delete entry[field];
+                    else if (target.validity.valid) entry[field] = Number(target.value);
+                    else { section.querySelector('.goal-error').textContent = `${field} is outside its allowed range.`; return; }
+                } else if (target.value.trim()) entry[field] = target.value.trim();
+                else delete entry[field];
+            } else if (target.classList.contains('goal-skills'))
+                entry.requiredSkills = target.value.split(',').map(value => value.trim()).filter(Boolean).slice(0, 12);
+            else if (target.classList.contains('goal-completion-field')) {
+                const { rule } = completionFor(target);
+                rule[target.dataset.field] = target.dataset.field === 'value' ? Number(target.value) : target.value.trim();
+            } else if (target.classList.contains('goal-action-label'))
+                entry.actionSteps[Number(target.parentElement.dataset.step)].label = target.value.trim();
+            else if (target.classList.contains('goal-rule-field')) {
+                const rule = entry.priorityRules[Number(target.closest('[data-rule]').dataset.rule)];
+                if (target.type === 'number') {
+                    if (target.value === '') delete rule[target.dataset.field];
+                    else if (target.validity.valid) rule[target.dataset.field] = Number(target.value);
+                    else { section.querySelector('.goal-error').textContent = 'Priority rule number is invalid.'; return; }
+                } else rule[target.dataset.field] = target.value.trim();
+            }
+            else if (target.classList.contains('goal-action-payload')) {
+                const step = entry.actionSteps[Number(target.closest('[data-step]').dataset.step)];
+                step.effect.payload[target.dataset.key] = target.value;
+            }
+            section.querySelector('.goal-error').textContent = '';
+        }
+        syncPrimary();
+        updateWorldTokenCount();
+    };
+    section.onchange = event => {
+        const target = event.target;
+        if (!target.closest('.goal-card')) return;
+        const entry = entryFor(target);
+        if (target.classList.contains('goal-completion-type')) {
+            const path = target.closest('.goal-completion').dataset.path;
+            const replacement = ['all', 'any'].includes(target.value) ? { [target.value]: [] }
+                : target.value ? { type: target.value } : null;
+            if (path) {
+                const parentPath = path.split('.');
+                const childIndex = Number(parentPath.pop());
+                let parent = entry.completion;
+                for (const index of parentPath.map(Number)) parent = (parent.all || parent.any)[index];
+                (parent.all || parent.any)[childIndex] = replacement || {};
+            } else if (replacement) entry.completion = replacement;
+            else delete entry.completion;
+            render();
+        } else if (target.classList.contains('goal-dependency')) {
+            const position = Number(target.dataset.position);
+            entry.dependsOn = [...new Set([...(entry.dependsOn || []).filter(value => value !== position),
+                ...(target.checked ? [position] : [])])].sort((a, b) => a - b);
+        } else if (target.classList.contains('goal-recurring')) entry.recurring = target.checked;
+        else if (target.classList.contains('goal-action-effect'))
+            {
+                const effect = entry.actionSteps[Number(target.parentElement.dataset.step)].effect;
+                effect.type = target.value;
+                effect.payload ||= {};
+                if (!effect.payload.actor_id) effect.payload.actor_id = entity.id;
+                render();
+            }
+    };
+    section.onclick = event => {
+        const target = event.target;
+        if (target.classList.contains('goal-short-add')) {
+            (entity.shortTermGoals ||= []).push(''); render();
+            entity.shortTermGoalIds.push(newId());
+        } else if (target.classList.contains('goal-short-remove')) {
+            const index = Number(target.parentElement.dataset.index);
+            entity.shortTermGoals.splice(index, 1);
+            entity.shortTermGoalIds.splice(index, 1);
+            render();
+        } else if (target.classList.contains('goal-add')) {
+            const list = entity[target.dataset.list] ||= [];
+            if (list.length >= 20) return section.querySelector('.goal-error').textContent = 'Maximum 20 goals.';
+            list.push({ id: newId(), goal: '' }); render();
+        } else if (target.classList.contains('goal-add-subgoal')) {
+            const parent = entryFor(target);
+            parent.subgoals ||= [];
+            if (parent.subgoals.length >= 5) return section.querySelector('.goal-error').textContent = 'Maximum 5 subgoals.';
+            parent.subgoals.push({ id: newId(), goal: '' }); render();
+        } else if (target.classList.contains('goal-remove')) {
+            const node = target.closest('.goal-card');
+            listFor(node).splice(Number(node.dataset.index), 1); render();
+        } else if (target.classList.contains('goal-action-add')) {
+            const entry = entryFor(target);
+            entry.actionSteps ||= [];
+            if (entry.actionSteps.length >= 20) return;
+            entry.actionSteps.push({ label: '', effect: { type: 'actor_move',
+                payload: { actor_id: entity.id, to_location_id: '' } } }); render();
+        } else if (target.classList.contains('goal-action-remove')) {
+            entryFor(target).actionSteps.splice(Number(target.parentElement.dataset.step), 1); render();
+        } else if (target.classList.contains('goal-rule-add')) {
+            const entry = entryFor(target);
+            entry.priorityRules ||= [];
+            if (entry.priorityRules.length >= 12) return;
+            entry.priorityRules.push({ source: 'need', key: '', weight: 0 }); render();
+        } else if (target.classList.contains('goal-rule-remove')) {
+            entryFor(target).priorityRules.splice(Number(target.closest('[data-rule]').dataset.rule), 1); render();
+        } else if (target.classList.contains('goal-action-add-key')) {
+            const key = target.parentElement.querySelector('.goal-action-new-key').value.trim();
+            if (!/^[a-z][a-z0-9_]{0,80}$/i.test(key)) return;
+            const entry = entryFor(target);
+            entry.actionSteps[Number(target.closest('[data-step]').dataset.step)].effect.payload[key] = '';
+            render();
+        } else if (target.classList.contains('goal-completion-add')) {
+            const { rule } = completionFor(target);
+            const children = rule.all || rule.any;
+            if (children.length >= 5) return;
+            children.push({ type: 'actor_location', locationId: '' });
+            render();
+        } else if (target.classList.contains('goal-completion-remove')) {
+            const { rule } = completionFor(target.parentElement.querySelector('.goal-completion'));
+            const path = target.parentElement.querySelector('.goal-completion').dataset.path.split('.');
+            const child = Number(path.pop());
+            const entry = entryFor(target);
+            let parent = entry.completion;
+            for (const index of path.map(Number)) parent = (parent.all || parent.any)[index];
+            (parent.all || parent.any).splice(child, 1);
+            render();
+        }
+        updateWorldTokenCount();
+    };
+    render();
+    inspector.querySelector('.npc-goals-editor')?.remove();
+    inspector.querySelector('.ent-long-term-definitions')?.closest('.world-inspector-section')?.after(section);
+    if (inspector.querySelector('.ent-goal')) inspector.querySelector('.ent-goal').closest('div').style.display = 'none';
+    if (inspector.querySelector('.ent-long-term-definitions')) inspector.querySelector('.ent-long-term-definitions').closest('.world-inspector-section').style.display = 'none';
+    if (inspector.querySelector('.ent-goal-pool')) inspector.querySelector('.ent-goal-pool').closest('div').style.display = 'none';
+    if (inspector.querySelector('.ent-goal-difficulty')) inspector.querySelector('.ent-goal-difficulty').closest('div[style*="display:flex"]').style.display = 'none';
+    if (inspector.querySelector('[data-personality-list="shortTermGoals"]')) inspector.querySelector('[data-personality-list="shortTermGoals"]').closest('label').style.display = 'none';
+}
+
 function renderNpcNeedsEditor(entity, inspector) {
     const api = globalThis.HordeNpcNeeds;
     if (!api) return;
@@ -180,7 +459,6 @@ function renderNpcPersonalityEditor(entity, inspector) {
         <label class="form-label">Background<textarea class="form-textarea" data-personality-field="background" rows="3">${escape(entity.background || '')}</textarea></label>
         <label class="form-label">Occupation<input class="form-input" data-personality-field="occupation" value="${escape(entity.occupation || '')}"></label>
         <label class="form-label">Short-term goals, one per line<textarea class="form-textarea" data-personality-list="shortTermGoals" rows="2">${escape(list(entity.shortTermGoals))}</textarea></label>
-        <label class="form-label">Long-term goals, one per line<textarea class="form-textarea" data-personality-list="longTermGoals" rows="2">${escape(list(entity.longTermGoals))}</textarea></label>
         <p class="form-hint">Semantic status: <strong class="personality-status">${escape(profile.status)}</strong>. Analysis runs only on request.</p>
         <button class="btn btn-ghost personality-regenerate" type="button">Regenerate semantic profile</button>
         <div class="personality-derived">${api.categories.map(key => `<details><summary>${escape(key)} (${profile.categories[key].length})</summary>
@@ -701,8 +979,8 @@ function renderWorldEntities(mode = 'people') {
                 ${ent.type === 'npc' ? `
                     <div class="world-inspector-section" data-inspector-section="simulation" style="display:grid; grid-template-columns:minmax(0, 1fr) 150px; gap:12px;">
                         <div>
-                            <label class="form-label" style="font-size:0.75rem; color:var(--accent);">Starting Living World Agenda</label>
-                            <textarea class="form-textarea ent-goal" rows="2" placeholder="A persistent goal this character pursues off-screen...">${(0, ports.escapeHTML)(ent.goal || ent.agenda || '')}</textarea>
+                            <label class="form-label" style="font-size:0.75rem; color:var(--accent);">Primary goals, one per line</label>
+                            <textarea class="form-textarea ent-goal" rows="4" placeholder="Long-term personal goals, one per line...">${(0, ports.escapeHTML)([ent.goal || ent.agenda || '', ...(ent.longTermGoals || []).map(entry => typeof entry === 'string' ? entry : entry?.goal)].filter(Boolean).join('\n'))}</textarea>
                         </div>
                         <div>
                             <label class="form-label" style="font-size:0.75rem;">Autonomy</label>
@@ -712,29 +990,36 @@ function renderWorldEntities(mode = 'people') {
                                 <option value="medium" ${!ent.goalAutonomy || ent.goalAutonomy === 'medium' ? 'selected' : ''}>Medium</option>
                                 <option value="high" ${ent.goalAutonomy === 'high' ? 'selected' : ''}>High</option>
                             </select>
+                            <div class="form-hint">Low follows plans; Medium reacts to circumstances; High favors new situational plans. Paused stops autonomous choices.</div>
                         </div>
+                    </div>
+
+                    <div class="world-inspector-section" data-inspector-section="simulation" style="margin-top:10px;">
+                        <label class="form-label" style="font-size:0.72rem;">Long-term goal definitions (JSON)</label>
+                        <textarea class="form-textarea ent-long-term-definitions" rows="4" spellcheck="false" placeholder='[{"id":"goal_example","goal":"Reach the workshop","priority":60,"completion":{"type":"actor_location","locationId":"workshop"}}]'>${(0, ports.escapeHTML)(JSON.stringify((ent.longTermGoals || []).map((entry, index) => typeof entry === 'string' ? { goal: entry } : entry), null, 2))}</textarea>
+                        <div class="ent-long-term-status form-hint">Optional stable IDs, priority and significance (0–100), requiredSkills, completion rules, action steps and nested subgoals use the existing goal format.</div>
                     </div>
 
                     <!-- Agenda depth: the fields the living world actually
                          simulates. Written by calibration, but never invisible. -->
                     <div class="world-inspector-section" data-inspector-section="simulation" style="margin-top:10px; padding:10px 12px; background:var(--surface2); border-radius:8px;">
                         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                            <label class="form-label" style="font-size:0.72rem; margin:0;">Beats — the concrete things they do, one per line</label>
+                            <label class="form-label" style="font-size:0.72rem; margin:0;">Beats — intended concrete milestones, one per line</label>
                             <button class="btn btn-ghost ent-generate-beats" data-idx="${idx}" style="font-size:0.65rem; padding:3px 8px; white-space:nowrap;">✨ Generate</button>
                         </div>
                         <textarea class="form-textarea ent-goal-steps" rows="4" placeholder="asked the mason about the old seal&#10;copied the seal onto wax&#10;bought a crowbar and told no one">${(0, ports.escapeHTML)((ent.goalSteps || []).join('\n'))}</textarea>
-                        <div class="form-hint" style="margin-top:4px;">Each beat is reported once, in order, as something the player can later discover. Without these the world can only say "made progress".</div>
+                        <div class="form-hint" style="margin-top:4px;">Optional intended milestones. A beat is reported only when a matching action is confirmed in the world state.</div>
 
                         <label class="form-label" style="font-size:0.72rem; margin-top:10px;">What they turn to next, one per line</label>
-                        <textarea class="form-textarea ent-goal-pool" rows="2" placeholder="Stand watch over the village&#10;Find out who paid the rider">${(0, ports.escapeHTML)((ent.goalPool || []).map(entry => typeof entry === 'string' ? entry : (entry?.goal || '')).filter(Boolean).join('\n'))}</textarea>
-                        <div class="form-hint" style="margin-top:4px;">When this agenda resolves they take the next one up, instead of going inert for the rest of the campaign.</div>
+                        <textarea class="form-textarea ent-goal-pool" rows="2" placeholder="Stand watch over the village | every 3 turns&#10;Find out who paid the rider">${(0, ports.escapeHTML)((ent.goalPool || []).map(entry => typeof entry === 'string' ? entry : `${entry?.goal || ''}${Number(entry?.recurrenceAfterTurns) > 0 ? ` | every ${entry.recurrenceAfterTurns} turns` : ''}`).filter(Boolean).join('\n'))}</textarea>
+                        <div class="form-hint" style="margin-top:4px;">Possible later goals. Add “| every N turns” to repeat a goal after completion.</div>
 
                         <div style="display:flex; gap:12px; margin-top:10px;">
                             <div style="flex:1;">
                                 <label class="form-label" style="font-size:0.72rem;">Difficulty (0–100)</label>
                                 <input type="number" class="form-input ent-goal-difficulty" min="0" max="100" step="5"
                                        value="${ent.goalDifficulty == null ? 50 : (0, ports.escapeHTML)(String(ent.goalDifficulty))}">
-                                <div class="form-hint">Higher is slower going.</div>
+                                <div class="form-hint">Higher difficulty increases the penalty for known risks and injuries when choosing a goal.</div>
                             </div>
                             <div style="flex:1;">
                                 <label class="form-label" style="font-size:0.72rem;">Deadline turn <span class="form-hint">(optional)</span></label>
@@ -867,6 +1152,7 @@ function renderWorldEntities(mode = 'people') {
             renderNpcNeedsEditor(ent, div);
             renderNpcHealthEditor(ent, div);
             renderNpcPersonalityEditor(ent, div);
+            renderNpcGoalsEditor(ent, div);
             ent.visuals = isPlainObject(ent.visuals) ? ent.visuals : {};
             div.querySelector('.ent-dialogue-color').oninput = event => {
                 ent.visuals.dialogueColor = /^#[0-9a-f]{6}$/i.test(event.target.value)
@@ -1253,10 +1539,33 @@ function renderWorldEntities(mode = 'people') {
                 };
             }
             div.querySelector('.ent-goal').oninput = (e) => {
-                ent.goal = e.target.value;
+                const goals = String(e.target.value || '').split('\n').map(line => line.trim()).filter(Boolean).slice(0, 20);
+                ent.goal = goals.shift() || '';
+                const previous = new Map((ent.longTermGoals || []).filter(entry => entry && typeof entry === 'object')
+                    .map(entry => [entry.goal, entry]));
+                ent.longTermGoals = goals.map(goal => previous.get(goal) || goal);
+                const definitions = div.querySelector('.ent-long-term-definitions');
+                if (definitions) definitions.value = JSON.stringify(ent.longTermGoals.map(entry =>
+                    typeof entry === 'string' ? { goal: entry } : entry), null, 2);
                 const status = div.querySelector('.personality-status');
                 if (status) status.textContent = globalThis.HordeNpcPersonality?.semantic(ent).status || 'unavailable';
                 updateWorldTokenCount();
+            };
+            div.querySelector('.ent-long-term-definitions').onchange = (e) => {
+                const status = div.querySelector('.ent-long-term-status');
+                try {
+                    const parsed = JSON.parse(e.target.value);
+                    if (!Array.isArray(parsed) || parsed.length > 19 || parsed.some(entry =>
+                        !entry || typeof entry !== 'object' || Array.isArray(entry)
+                        || typeof entry.goal !== 'string' || !entry.goal.trim()
+                        || entry.id != null && typeof entry.id !== 'string'))
+                        throw new Error('Expected up to 19 goal objects with goal text and optional string IDs.');
+                    ent.longTermGoals = parsed;
+                    div.querySelector('.ent-goal').value = [ent.goal || '',
+                        ...parsed.map(entry => entry.goal)].filter(Boolean).join('\n');
+                    status.textContent = 'Goal definitions saved in the world.';
+                    updateWorldTokenCount();
+                } catch (error) { status.textContent = `Invalid goal definitions: ${error.message}`; }
             };
             div.querySelector('.ent-goal-autonomy').onchange = (e) => { ent.goalAutonomy = e.target.value; };
 
@@ -1268,7 +1577,19 @@ function renderWorldEntities(mode = 'people') {
                 updateWorldTokenCount();
             };
             div.querySelector('.ent-goal-pool').oninput = (e) => {
-                ent.goalPool = linesToArray(e.target.value);
+                const previous = new Map((ent.goalPool || []).map(entry =>
+                    [typeof entry === 'string' ? entry : entry?.goal, entry]));
+                ent.goalPool = linesToArray(e.target.value).map(line => {
+                    const match = line.match(/^(.*?)\s*\|\s*every\s+(\d+)\s+turns?$/i);
+                    const goal = match ? match[1].trim() : line;
+                    const existing = previous.get(goal);
+                    const interval = match ? Number(match[2]) : 0;
+                    if (!interval) return typeof existing === 'object'
+                        ? { ...existing, goal, recurring: false, recurrenceAfterTurns: 0 }
+                        : goal;
+                    return { ...(typeof existing === 'object' ? existing : {}), goal,
+                        recurring: true, recurrenceAfterTurns: Math.min(interval, 10000) };
+                });
                 updateWorldTokenCount();
             };
             div.querySelector('.ent-goal-difficulty').onchange = (e) => {

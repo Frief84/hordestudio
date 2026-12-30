@@ -1,0 +1,1080 @@
+{
+  "scenarioVersion": 1,
+  "metricsVersion": 1,
+  "scenario": "standard",
+  "hours": 1,
+  "tickMinutes": 5,
+  "ticks": 12,
+  "runtimeMs": 137.54059999999998,
+  "averageTickMs": 11.461716666666666,
+  "maxTickMs": 60.937,
+  "modelRequests": 0,
+  "engineViolations": 0,
+  "npcs": {
+    "ada": {
+      "started": 2,
+      "completedActivities": 3,
+      "blockedActivities": 0,
+      "completedGoals": 2,
+      "completedLongTermGoals": 2,
+      "completedSituationalGoals": 0,
+      "confirmedEvents": 3,
+      "moves": 2,
+      "itemInteractions": 1,
+      "idleTicks": 9,
+      "repeatedFailures": 0,
+      "locationHistory": [
+        "hall",
+        "yard",
+        "study"
+      ],
+      "decisions": [
+        {
+          "tick": 1,
+          "goalId": "goal_wnlaql",
+          "effect": "item_transfer",
+          "eventId": "npc_goal_ada_5_0_1ucb7s0_event",
+          "completed": true
+        },
+        {
+          "tick": 2,
+          "goalId": "goal_1hpm1s2",
+          "effect": "actor_move",
+          "eventId": "npc_goal_ada_10_0_1sikk24_event",
+          "completed": false
+        },
+        {
+          "tick": 3,
+          "goalId": "goal_1hpm1s2",
+          "effect": "actor_move",
+          "eventId": "npc_goal_ada_15_0_131lbzj_event",
+          "completed": true
+        }
+      ]
+    },
+    "ben": {
+      "started": 2,
+      "completedActivities": 2,
+      "blockedActivities": 0,
+      "completedGoals": 2,
+      "completedLongTermGoals": 2,
+      "completedSituationalGoals": 0,
+      "confirmedEvents": 2,
+      "moves": 1,
+      "itemInteractions": 1,
+      "idleTicks": 10,
+      "repeatedFailures": 0,
+      "locationHistory": [
+        "kitchen",
+        "yard"
+      ],
+      "decisions": [
+        {
+          "tick": 1,
+          "goalId": "goal_1kb1htk",
+          "effect": "item_transfer",
+          "eventId": "npc_goal_ben_5_0_1o9joeo_event",
+          "completed": true
+        },
+        {
+          "tick": 2,
+          "goalId": "goal_1g59t1j",
+          "effect": "actor_move",
+          "eventId": "npc_goal_ben_10_0_usq1b3_event",
+          "completed": true
+        }
+      ]
+    },
+    "cyra": {
+      "started": 2,
+      "completedActivities": 3,
+      "blockedActivities": 0,
+      "completedGoals": 2,
+      "completedLongTermGoals": 2,
+      "completedSituationalGoals": 0,
+      "confirmedEvents": 3,
+      "moves": 1,
+      "itemInteractions": 1,
+      "idleTicks": 9,
+      "repeatedFailures": 0,
+      "locationHistory": [
+        "hall",
+        "hall",
+        "study"
+      ],
+      "decisions": [
+        {
+          "tick": 1,
+          "goalId": "goal_mw2nc6",
+          "effect": "item_transfer",
+          "eventId": "npc_goal_cyra_5_0_1gesjvp_event",
+          "completed": true
+        },
+        {
+          "tick": 2,
+          "goalId": "goal_ii29u9",
+          "effect": "interactable_transition",
+          "eventId": "npc_goal_cyra_10_0_16c639f_event",
+          "completed": false
+        },
+        {
+          "tick": 3,
+          "goalId": "goal_ii29u9",
+          "effect": "actor_move",
+          "eventId": "npc_goal_cyra_15_0_15xp4uk_event",
+          "completed": true
+        }
+      ]
+    },
+    "daro": {
+      "started": 2,
+      "completedActivities": 3,
+      "blockedActivities": 0,
+      "completedGoals": 2,
+      "completedLongTermGoals": 2,
+      "completedSituationalGoals": 0,
+      "confirmedEvents": 3,
+      "moves": 2,
+      "itemInteractions": 1,
+      "idleTicks": 9,
+      "repeatedFailures": 0,
+      "locationHistory": [
+        "hall",
+        "kitchen",
+        "kitchen"
+      ],
+      "decisions": [
+        {
+          "tick": 1,
+          "goalId": "goal_sgeki3",
+          "effect": "actor_move",
+          "eventId": "npc_goal_daro_5_0_47q9cj_event",
+          "completed": true
+        },
+        {
+          "tick": 2,
+          "goalId": "goal_jyzxs4",
+          "effect": "actor_move",
+          "eventId": "npc_goal_daro_10_0_j0cs8i_event",
+          "completed": false
+        },
+        {
+          "tick": 3,
+          "goalId": "goal_jyzxs4",
+          "effect": "item_transfer",
+          "eventId": "npc_goal_daro_15_0_1mg3dy7_event",
+          "completed": true
+        }
+      ]
+    }
+  },
+  "finalState": {
+    "entityStates": {
+      "ada": {
+        "location": "study",
+        "inventory": [
+          {
+            "id": "apple",
+            "name": "Apple",
+            "quantity": 1
+          }
+        ],
+        "needs": {
+          "hunger": 80
+        },
+        "goalPool": [],
+        "goalStates": {
+          "goal_wnlaql": {
+            "goal": "Take Apple",
+            "goalStatus": "completed",
+            "goalProgress": 100,
+            "goalAutonomy": "high",
+            "goalActionProgress": {
+              "npcId": "ada",
+              "goal": "Take Apple",
+              "goalId": "goal_wnlaql",
+              "index": 0,
+              "effect": {
+                "type": "item_transfer",
+                "payload": {
+                  "actor_id": "ada",
+                  "item_id": "apple",
+                  "from_id": "hall",
+                  "to_id": "ada"
+                }
+              },
+              "actorId": "ada",
+              "targetId": "apple",
+              "status": "executed",
+              "lastResult": "confirmed",
+              "blockedReason": "",
+              "lastCheckedTurn": 1,
+              "key": "{\"goalId\":\"goal_wnlaql\",\"goal\":\"Take Apple\",\"effect\":{\"type\":\"item_transfer\",\"payload\":{\"actor_id\":\"ada\",\"item_id\":\"apple\",\"from_id\":\"hall\",\"to_id\":\"ada\"}},\"location\":\"hall\",\"inventory\":[],\"target\":{\"location\":\"hall\"},\"exit\":{\"targetLocationId\":\"kitchen\",\"text\":\"to Kitchen\"},\"unlocked\":null}",
+              "eventId": "npc_goal_ada_5_0_1ucb7s0_event"
+            },
+            "goalCompletionProof": {
+              "eventId": "npc_goal_ada_5_0_1ucb7s0_event",
+              "condition": {
+                "type": "inventory_contains",
+                "itemId": "apple"
+              }
+            },
+            "goalId": "goal_wnlaql",
+            "goalType": "personal",
+            "goalHorizon": "long",
+            "goalOrigin": "world_editor",
+            "goalParentId": "",
+            "goalDependencies": [],
+            "goalPriority": 58,
+            "goalCreatedTurn": 1,
+            "goalConfirmedEvents": [
+              "npc_goal_ada_5_0_1ucb7s0_event"
+            ],
+            "goalPlanDepth": 0,
+            "goalUpdatedTurn": 2,
+            "goalChangeReason": "initialized"
+          },
+          "goal_1hpm1s2": {
+            "goal": "Go to Study",
+            "goalStatus": "completed",
+            "goalProgress": 100,
+            "goalDifficulty": 50,
+            "goalAutonomy": "medium",
+            "goalMotivation": "",
+            "goalSteps": [],
+            "goalStepIndex": 0,
+            "goalStepReported": -1,
+            "goalActionIndex": 0,
+            "goalActionProgress": {
+              "npcId": "ada",
+              "goal": "Go to Study",
+              "goalId": "goal_1hpm1s2",
+              "index": 0,
+              "effect": {
+                "type": "actor_move",
+                "payload": {
+                  "actor_id": "ada",
+                  "to_location_id": "study"
+                }
+              },
+              "actorId": "ada",
+              "targetId": "study",
+              "status": "executed",
+              "lastResult": "confirmed",
+              "blockedReason": "",
+              "lastCheckedTurn": 3,
+              "key": "{\"goalId\":\"goal_1hpm1s2\",\"goal\":\"Go to Study\",\"effect\":{\"type\":\"actor_move\",\"payload\":{\"actor_id\":\"ada\",\"to_location_id\":\"study\"}},\"location\":\"yard\",\"inventory\":[{\"id\":\"apple\",\"name\":\"Apple\",\"quantity\":1}],\"target\":{},\"exit\":{\"targetLocationId\":\"hall\",\"text\":\"to Hall\"},\"unlocked\":null}",
+              "eventId": "npc_goal_ada_15_0_131lbzj_event"
+            },
+            "goalCompletionProof": {
+              "eventId": "npc_goal_ada_15_0_131lbzj_event",
+              "condition": {
+                "type": "actor_location",
+                "locationId": "study"
+              }
+            },
+            "goalId": "goal_1hpm1s2",
+            "goalType": "personal",
+            "goalHorizon": "long",
+            "goalOrigin": "world_editor",
+            "goalParentId": "",
+            "goalDependencies": [],
+            "goalPriority": 53,
+            "goalCreatedTurn": 1,
+            "goalUpdatedTurn": 3,
+            "goalChangeReason": "priority 33 → 53",
+            "goalConfirmedEvents": [
+              "npc_goal_ada_10_0_1sikk24_event",
+              "npc_goal_ada_15_0_131lbzj_event"
+            ],
+            "goalPlanDepth": 0
+          }
+        },
+        "goalSelection": {
+          "turn": 12,
+          "selectedGoal": "",
+          "selectedGoalId": "",
+          "candidates": []
+        },
+        "goalId": "goal_1hpm1s2",
+        "goal": "Go to Study",
+        "goalType": "personal",
+        "goalHorizon": "long",
+        "goalOrigin": "world_editor",
+        "goalParentId": "",
+        "goalDependencies": [],
+        "goalCreatedTurn": 1,
+        "goalUpdatedTurn": 3,
+        "goalChangeReason": "priority 33 → 53",
+        "goalConfirmedEvents": [
+          "npc_goal_ada_10_0_1sikk24_event",
+          "npc_goal_ada_15_0_131lbzj_event"
+        ],
+        "goalPlanDepth": 0,
+        "goalPriority": 53,
+        "goalDerivedFromMotivation": false,
+        "goalStatus": "completed",
+        "goalProgress": 100,
+        "goalDifficulty": 50,
+        "goalAutonomy": "medium",
+        "goalMotivation": "",
+        "goalSteps": [],
+        "goalStepIndex": 0,
+        "goalStepReported": -1,
+        "goalActionIndex": 0,
+        "goalActionProgress": {
+          "npcId": "ada",
+          "goal": "Go to Study",
+          "goalId": "goal_1hpm1s2",
+          "index": 0,
+          "effect": {
+            "type": "actor_move",
+            "payload": {
+              "actor_id": "ada",
+              "to_location_id": "study"
+            }
+          },
+          "actorId": "ada",
+          "targetId": "study",
+          "status": "executed",
+          "lastResult": "confirmed",
+          "blockedReason": "",
+          "lastCheckedTurn": 3,
+          "key": "{\"goalId\":\"goal_1hpm1s2\",\"goal\":\"Go to Study\",\"effect\":{\"type\":\"actor_move\",\"payload\":{\"actor_id\":\"ada\",\"to_location_id\":\"study\"}},\"location\":\"yard\",\"inventory\":[{\"id\":\"apple\",\"name\":\"Apple\",\"quantity\":1}],\"target\":{},\"exit\":{\"targetLocationId\":\"hall\",\"text\":\"to Hall\"},\"unlocked\":null}",
+          "eventId": "npc_goal_ada_15_0_131lbzj_event"
+        },
+        "goalCompletionProof": {
+          "eventId": "npc_goal_ada_15_0_131lbzj_event",
+          "condition": {
+            "type": "actor_location",
+            "locationId": "study"
+          }
+        }
+      },
+      "ben": {
+        "location": "yard",
+        "inventory": [
+          {
+            "id": "water",
+            "name": "Water flask",
+            "quantity": 1
+          }
+        ],
+        "needs": {
+          "thirst": 80
+        },
+        "goalPool": [],
+        "goalStates": {
+          "goal_1kb1htk": {
+            "goal": "Take Water flask",
+            "goalStatus": "completed",
+            "goalProgress": 100,
+            "goalAutonomy": "high",
+            "goalActionProgress": {
+              "npcId": "ben",
+              "goal": "Take Water flask",
+              "goalId": "goal_1kb1htk",
+              "index": 0,
+              "effect": {
+                "type": "item_transfer",
+                "payload": {
+                  "actor_id": "ben",
+                  "item_id": "water",
+                  "from_id": "kitchen",
+                  "to_id": "ben"
+                }
+              },
+              "actorId": "ben",
+              "targetId": "water",
+              "status": "executed",
+              "lastResult": "confirmed",
+              "blockedReason": "",
+              "lastCheckedTurn": 1,
+              "key": "{\"goalId\":\"goal_1kb1htk\",\"goal\":\"Take Water flask\",\"effect\":{\"type\":\"item_transfer\",\"payload\":{\"actor_id\":\"ben\",\"item_id\":\"water\",\"from_id\":\"kitchen\",\"to_id\":\"ben\"}},\"location\":\"kitchen\",\"inventory\":[],\"target\":{\"location\":\"kitchen\"},\"exit\":{\"targetLocationId\":\"hall\",\"text\":\"to Hall\"},\"unlocked\":null}",
+              "eventId": "npc_goal_ben_5_0_1o9joeo_event"
+            },
+            "goalCompletionProof": {
+              "eventId": "npc_goal_ben_5_0_1o9joeo_event",
+              "condition": {
+                "type": "inventory_contains",
+                "itemId": "water"
+              }
+            },
+            "goalId": "goal_1kb1htk",
+            "goalType": "personal",
+            "goalHorizon": "long",
+            "goalOrigin": "world_editor",
+            "goalParentId": "",
+            "goalDependencies": [],
+            "goalPriority": 58,
+            "goalCreatedTurn": 1,
+            "goalConfirmedEvents": [
+              "npc_goal_ben_5_0_1o9joeo_event"
+            ],
+            "goalPlanDepth": 0,
+            "goalUpdatedTurn": 2,
+            "goalChangeReason": "initialized"
+          },
+          "goal_1g59t1j": {
+            "goal": "Go to Yard",
+            "goalStatus": "completed",
+            "goalProgress": 100,
+            "goalDifficulty": 50,
+            "goalAutonomy": "medium",
+            "goalMotivation": "",
+            "goalSteps": [],
+            "goalStepIndex": 0,
+            "goalStepReported": -1,
+            "goalActionIndex": 0,
+            "goalActionProgress": {
+              "npcId": "ben",
+              "goal": "Go to Yard",
+              "goalId": "goal_1g59t1j",
+              "index": 0,
+              "effect": {
+                "type": "actor_move",
+                "payload": {
+                  "actor_id": "ben",
+                  "to_location_id": "yard"
+                }
+              },
+              "actorId": "ben",
+              "targetId": "yard",
+              "status": "executed",
+              "lastResult": "confirmed",
+              "blockedReason": "",
+              "lastCheckedTurn": 2,
+              "key": "{\"goalId\":\"goal_1g59t1j\",\"goal\":\"Go to Yard\",\"effect\":{\"type\":\"actor_move\",\"payload\":{\"actor_id\":\"ben\",\"to_location_id\":\"yard\"}},\"location\":\"kitchen\",\"inventory\":[{\"id\":\"water\",\"name\":\"Water flask\",\"quantity\":1}],\"target\":{},\"exit\":{\"targetLocationId\":\"hall\",\"text\":\"to Hall\"},\"unlocked\":null}",
+              "eventId": "npc_goal_ben_10_0_usq1b3_event"
+            },
+            "goalCompletionProof": {
+              "eventId": "npc_goal_ben_10_0_usq1b3_event",
+              "condition": {
+                "type": "actor_location",
+                "locationId": "yard"
+              }
+            },
+            "goalId": "goal_1g59t1j",
+            "goalType": "personal",
+            "goalHorizon": "long",
+            "goalOrigin": "world_editor",
+            "goalParentId": "",
+            "goalDependencies": [],
+            "goalPriority": 45,
+            "goalCreatedTurn": 1,
+            "goalUpdatedTurn": 2,
+            "goalChangeReason": "selected: 45",
+            "goalConfirmedEvents": [
+              "npc_goal_ben_10_0_usq1b3_event"
+            ],
+            "goalPlanDepth": 0
+          }
+        },
+        "goalSelection": {
+          "turn": 12,
+          "selectedGoal": "",
+          "selectedGoalId": "",
+          "candidates": []
+        },
+        "goalId": "goal_1g59t1j",
+        "goal": "Go to Yard",
+        "goalType": "personal",
+        "goalHorizon": "long",
+        "goalOrigin": "world_editor",
+        "goalParentId": "",
+        "goalDependencies": [],
+        "goalCreatedTurn": 1,
+        "goalUpdatedTurn": 2,
+        "goalChangeReason": "selected: 45",
+        "goalConfirmedEvents": [
+          "npc_goal_ben_10_0_usq1b3_event"
+        ],
+        "goalPlanDepth": 0,
+        "goalPriority": 45,
+        "goalDerivedFromMotivation": false,
+        "goalStatus": "completed",
+        "goalProgress": 100,
+        "goalDifficulty": 50,
+        "goalAutonomy": "medium",
+        "goalMotivation": "",
+        "goalSteps": [],
+        "goalStepIndex": 0,
+        "goalStepReported": -1,
+        "goalActionIndex": 0,
+        "goalActionProgress": {
+          "npcId": "ben",
+          "goal": "Go to Yard",
+          "goalId": "goal_1g59t1j",
+          "index": 0,
+          "effect": {
+            "type": "actor_move",
+            "payload": {
+              "actor_id": "ben",
+              "to_location_id": "yard"
+            }
+          },
+          "actorId": "ben",
+          "targetId": "yard",
+          "status": "executed",
+          "lastResult": "confirmed",
+          "blockedReason": "",
+          "lastCheckedTurn": 2,
+          "key": "{\"goalId\":\"goal_1g59t1j\",\"goal\":\"Go to Yard\",\"effect\":{\"type\":\"actor_move\",\"payload\":{\"actor_id\":\"ben\",\"to_location_id\":\"yard\"}},\"location\":\"kitchen\",\"inventory\":[{\"id\":\"water\",\"name\":\"Water flask\",\"quantity\":1}],\"target\":{},\"exit\":{\"targetLocationId\":\"hall\",\"text\":\"to Hall\"},\"unlocked\":null}",
+          "eventId": "npc_goal_ben_10_0_usq1b3_event"
+        },
+        "goalCompletionProof": {
+          "eventId": "npc_goal_ben_10_0_usq1b3_event",
+          "condition": {
+            "type": "actor_location",
+            "locationId": "yard"
+          }
+        }
+      },
+      "cyra": {
+        "location": "study",
+        "inventory": [
+          {
+            "id": "study_key",
+            "name": "Study key",
+            "quantity": 1
+          }
+        ],
+        "needs": {},
+        "goalPool": [],
+        "goalStates": {
+          "goal_mw2nc6": {
+            "goal": "Take Study key",
+            "goalStatus": "completed",
+            "goalProgress": 100,
+            "goalAutonomy": "high",
+            "goalActionProgress": {
+              "npcId": "cyra",
+              "goal": "Take Study key",
+              "goalId": "goal_mw2nc6",
+              "index": 0,
+              "effect": {
+                "type": "item_transfer",
+                "payload": {
+                  "actor_id": "cyra",
+                  "item_id": "study_key",
+                  "from_id": "hall",
+                  "to_id": "cyra"
+                }
+              },
+              "actorId": "cyra",
+              "targetId": "study_key",
+              "status": "executed",
+              "lastResult": "confirmed",
+              "blockedReason": "",
+              "lastCheckedTurn": 1,
+              "key": "{\"goalId\":\"goal_mw2nc6\",\"goal\":\"Take Study key\",\"effect\":{\"type\":\"item_transfer\",\"payload\":{\"actor_id\":\"cyra\",\"item_id\":\"study_key\",\"from_id\":\"hall\",\"to_id\":\"cyra\"}},\"location\":\"hall\",\"inventory\":[],\"target\":{\"location\":\"hall\"},\"exit\":{\"targetLocationId\":\"kitchen\",\"text\":\"to Kitchen\"},\"unlocked\":null}",
+              "eventId": "npc_goal_cyra_5_0_1gesjvp_event"
+            },
+            "goalCompletionProof": {
+              "eventId": "npc_goal_cyra_5_0_1gesjvp_event",
+              "condition": {
+                "type": "inventory_contains",
+                "itemId": "study_key"
+              }
+            },
+            "goalId": "goal_mw2nc6",
+            "goalType": "personal",
+            "goalHorizon": "long",
+            "goalOrigin": "world_editor",
+            "goalParentId": "",
+            "goalDependencies": [],
+            "goalPriority": 58,
+            "goalCreatedTurn": 1,
+            "goalConfirmedEvents": [
+              "npc_goal_cyra_5_0_1gesjvp_event"
+            ],
+            "goalPlanDepth": 0,
+            "goalUpdatedTurn": 2,
+            "goalChangeReason": "initialized"
+          },
+          "goal_ii29u9": {
+            "goal": "Go to Study",
+            "goalStatus": "completed",
+            "goalProgress": 100,
+            "goalDifficulty": 50,
+            "goalAutonomy": "medium",
+            "goalMotivation": "",
+            "goalSteps": [],
+            "goalStepIndex": 0,
+            "goalStepReported": -1,
+            "goalActionIndex": 0,
+            "goalActionProgress": {
+              "npcId": "cyra",
+              "goal": "Go to Study",
+              "goalId": "goal_ii29u9",
+              "index": 0,
+              "effect": {
+                "type": "actor_move",
+                "payload": {
+                  "actor_id": "cyra",
+                  "to_location_id": "study"
+                }
+              },
+              "actorId": "cyra",
+              "targetId": "study",
+              "status": "executed",
+              "lastResult": "confirmed",
+              "blockedReason": "",
+              "lastCheckedTurn": 3,
+              "key": "{\"goalId\":\"goal_ii29u9\",\"goal\":\"Go to Study\",\"effect\":{\"type\":\"actor_move\",\"payload\":{\"actor_id\":\"cyra\",\"to_location_id\":\"study\"}},\"location\":\"hall\",\"inventory\":[{\"id\":\"study_key\",\"name\":\"Study key\",\"quantity\":1}],\"target\":{},\"exit\":{\"targetLocationId\":\"kitchen\",\"text\":\"to Kitchen\"},\"unlocked\":null}",
+              "eventId": "npc_goal_cyra_15_0_15xp4uk_event"
+            },
+            "goalCompletionProof": {
+              "eventId": "npc_goal_cyra_15_0_15xp4uk_event",
+              "condition": {
+                "type": "actor_location",
+                "locationId": "study"
+              }
+            },
+            "goalId": "goal_ii29u9",
+            "goalType": "personal",
+            "goalHorizon": "long",
+            "goalOrigin": "world_editor",
+            "goalParentId": "",
+            "goalDependencies": [],
+            "goalPriority": 53,
+            "goalCreatedTurn": 1,
+            "goalUpdatedTurn": 3,
+            "goalChangeReason": "priority 33 → 53",
+            "goalConfirmedEvents": [
+              "npc_goal_cyra_10_0_16c639f_event",
+              "npc_goal_cyra_15_0_15xp4uk_event"
+            ],
+            "goalPlanDepth": 0
+          }
+        },
+        "goalSelection": {
+          "turn": 12,
+          "selectedGoal": "",
+          "selectedGoalId": "",
+          "candidates": []
+        },
+        "goalId": "goal_ii29u9",
+        "goal": "Go to Study",
+        "goalType": "personal",
+        "goalHorizon": "long",
+        "goalOrigin": "world_editor",
+        "goalParentId": "",
+        "goalDependencies": [],
+        "goalCreatedTurn": 1,
+        "goalUpdatedTurn": 3,
+        "goalChangeReason": "priority 33 → 53",
+        "goalConfirmedEvents": [
+          "npc_goal_cyra_10_0_16c639f_event",
+          "npc_goal_cyra_15_0_15xp4uk_event"
+        ],
+        "goalPlanDepth": 0,
+        "goalPriority": 53,
+        "goalDerivedFromMotivation": false,
+        "goalStatus": "completed",
+        "goalProgress": 100,
+        "goalDifficulty": 50,
+        "goalAutonomy": "medium",
+        "goalMotivation": "",
+        "goalSteps": [],
+        "goalStepIndex": 0,
+        "goalStepReported": -1,
+        "goalActionIndex": 0,
+        "goalActionProgress": {
+          "npcId": "cyra",
+          "goal": "Go to Study",
+          "goalId": "goal_ii29u9",
+          "index": 0,
+          "effect": {
+            "type": "actor_move",
+            "payload": {
+              "actor_id": "cyra",
+              "to_location_id": "study"
+            }
+          },
+          "actorId": "cyra",
+          "targetId": "study",
+          "status": "executed",
+          "lastResult": "confirmed",
+          "blockedReason": "",
+          "lastCheckedTurn": 3,
+          "key": "{\"goalId\":\"goal_ii29u9\",\"goal\":\"Go to Study\",\"effect\":{\"type\":\"actor_move\",\"payload\":{\"actor_id\":\"cyra\",\"to_location_id\":\"study\"}},\"location\":\"hall\",\"inventory\":[{\"id\":\"study_key\",\"name\":\"Study key\",\"quantity\":1}],\"target\":{},\"exit\":{\"targetLocationId\":\"kitchen\",\"text\":\"to Kitchen\"},\"unlocked\":null}",
+          "eventId": "npc_goal_cyra_15_0_15xp4uk_event"
+        },
+        "goalCompletionProof": {
+          "eventId": "npc_goal_cyra_15_0_15xp4uk_event",
+          "condition": {
+            "type": "actor_location",
+            "locationId": "study"
+          }
+        }
+      },
+      "daro": {
+        "location": "kitchen",
+        "inventory": [
+          {
+            "id": "bread",
+            "name": "Bread",
+            "quantity": 1
+          }
+        ],
+        "needs": {
+          "fatigue": 70
+        },
+        "goalPool": [],
+        "goalStates": {
+          "goal_sgeki3": {
+            "goal": "Go to Hall",
+            "goalStatus": "completed",
+            "goalProgress": 100,
+            "goalAutonomy": "high",
+            "goalActionProgress": {
+              "npcId": "daro",
+              "goal": "Go to Hall",
+              "goalId": "goal_sgeki3",
+              "index": 0,
+              "effect": {
+                "type": "actor_move",
+                "payload": {
+                  "actor_id": "daro",
+                  "to_location_id": "hall"
+                }
+              },
+              "actorId": "daro",
+              "targetId": "hall",
+              "status": "executed",
+              "lastResult": "confirmed",
+              "blockedReason": "",
+              "lastCheckedTurn": 1,
+              "key": "{\"goalId\":\"goal_sgeki3\",\"goal\":\"Go to Hall\",\"effect\":{\"type\":\"actor_move\",\"payload\":{\"actor_id\":\"daro\",\"to_location_id\":\"hall\"}},\"location\":\"yard\",\"inventory\":[],\"target\":{},\"exit\":{\"targetLocationId\":\"hall\",\"text\":\"to Hall\"},\"unlocked\":null}",
+              "eventId": "npc_goal_daro_5_0_47q9cj_event"
+            },
+            "goalCompletionProof": {
+              "eventId": "npc_goal_daro_5_0_47q9cj_event",
+              "condition": {
+                "type": "actor_location",
+                "locationId": "hall"
+              }
+            },
+            "goalId": "goal_sgeki3",
+            "goalType": "personal",
+            "goalHorizon": "long",
+            "goalOrigin": "world_editor",
+            "goalParentId": "",
+            "goalDependencies": [],
+            "goalPriority": 58,
+            "goalCreatedTurn": 1,
+            "goalConfirmedEvents": [
+              "npc_goal_daro_5_0_47q9cj_event"
+            ],
+            "goalPlanDepth": 0,
+            "goalUpdatedTurn": 2,
+            "goalChangeReason": "initialized"
+          },
+          "goal_jyzxs4": {
+            "goal": "Take Bread",
+            "goalStatus": "completed",
+            "goalProgress": 100,
+            "goalDifficulty": 50,
+            "goalAutonomy": "medium",
+            "goalMotivation": "",
+            "goalSteps": [],
+            "goalStepIndex": 0,
+            "goalStepReported": -1,
+            "goalActionIndex": 0,
+            "goalActionProgress": {
+              "npcId": "daro",
+              "goal": "Take Bread",
+              "goalId": "goal_jyzxs4",
+              "index": 0,
+              "effect": {
+                "type": "item_transfer",
+                "payload": {
+                  "actor_id": "daro",
+                  "item_id": "bread",
+                  "from_id": "kitchen",
+                  "to_id": "daro"
+                }
+              },
+              "actorId": "daro",
+              "targetId": "bread",
+              "status": "executed",
+              "lastResult": "confirmed",
+              "blockedReason": "",
+              "lastCheckedTurn": 3,
+              "key": "{\"goalId\":\"goal_jyzxs4\",\"goal\":\"Take Bread\",\"effect\":{\"type\":\"item_transfer\",\"payload\":{\"actor_id\":\"daro\",\"item_id\":\"bread\",\"from_id\":\"kitchen\",\"to_id\":\"daro\"}},\"location\":\"kitchen\",\"inventory\":[],\"target\":{\"location\":\"kitchen\"},\"exit\":{\"targetLocationId\":\"hall\",\"text\":\"to Hall\"},\"unlocked\":null}",
+              "eventId": "npc_goal_daro_15_0_1mg3dy7_event"
+            },
+            "goalCompletionProof": {
+              "eventId": "npc_goal_daro_15_0_1mg3dy7_event",
+              "condition": {
+                "type": "inventory_contains",
+                "itemId": "bread"
+              }
+            },
+            "goalId": "goal_jyzxs4",
+            "goalType": "personal",
+            "goalHorizon": "long",
+            "goalOrigin": "world_editor",
+            "goalParentId": "",
+            "goalDependencies": [],
+            "goalPriority": 53,
+            "goalCreatedTurn": 1,
+            "goalUpdatedTurn": 3,
+            "goalChangeReason": "priority 33 → 53",
+            "goalConfirmedEvents": [
+              "npc_goal_daro_10_0_j0cs8i_event",
+              "npc_goal_daro_15_0_1mg3dy7_event"
+            ],
+            "goalPlanDepth": 0,
+            "goalSearch": {
+              "goalId": "goal_jyzxs4",
+              "visited": [
+                "hall"
+              ]
+            }
+          }
+        },
+        "goalSelection": {
+          "turn": 12,
+          "selectedGoal": "",
+          "selectedGoalId": "",
+          "candidates": []
+        },
+        "goalId": "goal_jyzxs4",
+        "goal": "Take Bread",
+        "goalType": "personal",
+        "goalHorizon": "long",
+        "goalOrigin": "world_editor",
+        "goalParentId": "",
+        "goalDependencies": [],
+        "goalCreatedTurn": 1,
+        "goalUpdatedTurn": 3,
+        "goalChangeReason": "priority 33 → 53",
+        "goalConfirmedEvents": [
+          "npc_goal_daro_10_0_j0cs8i_event",
+          "npc_goal_daro_15_0_1mg3dy7_event"
+        ],
+        "goalPlanDepth": 0,
+        "goalPriority": 53,
+        "goalDerivedFromMotivation": false,
+        "goalStatus": "completed",
+        "goalProgress": 100,
+        "goalDifficulty": 50,
+        "goalAutonomy": "medium",
+        "goalMotivation": "",
+        "goalSteps": [],
+        "goalStepIndex": 0,
+        "goalStepReported": -1,
+        "goalActionIndex": 0,
+        "goalSearch": {
+          "goalId": "goal_jyzxs4",
+          "visited": [
+            "hall"
+          ]
+        },
+        "goalActionProgress": {
+          "npcId": "daro",
+          "goal": "Take Bread",
+          "goalId": "goal_jyzxs4",
+          "index": 0,
+          "effect": {
+            "type": "item_transfer",
+            "payload": {
+              "actor_id": "daro",
+              "item_id": "bread",
+              "from_id": "kitchen",
+              "to_id": "daro"
+            }
+          },
+          "actorId": "daro",
+          "targetId": "bread",
+          "status": "executed",
+          "lastResult": "confirmed",
+          "blockedReason": "",
+          "lastCheckedTurn": 3,
+          "key": "{\"goalId\":\"goal_jyzxs4\",\"goal\":\"Take Bread\",\"effect\":{\"type\":\"item_transfer\",\"payload\":{\"actor_id\":\"daro\",\"item_id\":\"bread\",\"from_id\":\"kitchen\",\"to_id\":\"daro\"}},\"location\":\"kitchen\",\"inventory\":[],\"target\":{\"location\":\"kitchen\"},\"exit\":{\"targetLocationId\":\"hall\",\"text\":\"to Hall\"},\"unlocked\":null}",
+          "eventId": "npc_goal_daro_15_0_1mg3dy7_event"
+        },
+        "goalCompletionProof": {
+          "eventId": "npc_goal_daro_15_0_1mg3dy7_event",
+          "condition": {
+            "type": "inventory_contains",
+            "itemId": "bread"
+          }
+        }
+      },
+      "apple": {
+        "location": "",
+        "quantity": 0,
+        "containerId": "",
+        "anchorId": "",
+        "spatialRelation": ""
+      },
+      "bread": {
+        "location": "",
+        "quantity": 0,
+        "containerId": "",
+        "anchorId": "",
+        "spatialRelation": ""
+      },
+      "water": {
+        "location": "",
+        "quantity": 0,
+        "containerId": "",
+        "anchorId": "",
+        "spatialRelation": ""
+      },
+      "well": {
+        "location": "yard"
+      },
+      "bed": {
+        "location": "study"
+      },
+      "study_key": {
+        "location": "",
+        "quantity": 0,
+        "containerId": "",
+        "anchorId": "",
+        "spatialRelation": ""
+      }
+    },
+    "unlockedExits": {
+      "study_door": true
+    },
+    "committedEvents": [
+      {
+        "id": "npc_goal_ada_5_0_1ucb7s0_event",
+        "action_id": "npc_goal_ada_5_0_1ucb7s0",
+        "passage_id": "npc_goal_ada_5_0_1ucb7s0_passage",
+        "actor_id": "ada",
+        "status": "completed",
+        "type": "inventory",
+        "action": "pickup",
+        "item": "apple",
+        "committed": true,
+        "turn": 1
+      },
+      {
+        "id": "npc_goal_ben_5_0_1o9joeo_event",
+        "action_id": "npc_goal_ben_5_0_1o9joeo",
+        "passage_id": "npc_goal_ben_5_0_1o9joeo_passage",
+        "actor_id": "ben",
+        "status": "completed",
+        "type": "inventory",
+        "action": "pickup",
+        "item": "water",
+        "committed": true,
+        "turn": 1
+      },
+      {
+        "id": "npc_goal_cyra_5_0_1gesjvp_event",
+        "action_id": "npc_goal_cyra_5_0_1gesjvp",
+        "passage_id": "npc_goal_cyra_5_0_1gesjvp_passage",
+        "actor_id": "cyra",
+        "status": "completed",
+        "type": "inventory",
+        "action": "pickup",
+        "item": "study_key",
+        "committed": true,
+        "turn": 1
+      },
+      {
+        "id": "npc_goal_daro_5_0_47q9cj_event",
+        "action_id": "npc_goal_daro_5_0_47q9cj",
+        "passage_id": "npc_goal_daro_5_0_47q9cj_passage",
+        "actor_id": "daro",
+        "status": "completed",
+        "type": "movement",
+        "from_location_id": "yard",
+        "to_location_id": "hall",
+        "committed": true,
+        "turn": 1
+      },
+      {
+        "id": "npc_goal_ada_10_0_1sikk24_event",
+        "action_id": "npc_goal_ada_10_0_1sikk24",
+        "passage_id": "npc_goal_ada_10_0_1sikk24_passage",
+        "actor_id": "ada",
+        "status": "completed",
+        "type": "movement",
+        "from_location_id": "hall",
+        "to_location_id": "yard",
+        "committed": true,
+        "turn": 2
+      },
+      {
+        "id": "npc_goal_ben_10_0_usq1b3_event",
+        "action_id": "npc_goal_ben_10_0_usq1b3",
+        "passage_id": "npc_goal_ben_10_0_usq1b3_passage",
+        "actor_id": "ben",
+        "status": "completed",
+        "type": "movement",
+        "from_location_id": "kitchen",
+        "to_location_id": "yard",
+        "committed": true,
+        "turn": 2
+      },
+      {
+        "id": "npc_goal_cyra_10_0_16c639f_event",
+        "action_id": "npc_goal_cyra_10_0_16c639f",
+        "passage_id": "npc_goal_cyra_10_0_16c639f_passage",
+        "actor_id": "cyra",
+        "status": "completed",
+        "type": "environment",
+        "target_id": "study_door",
+        "action": "open",
+        "committed": true,
+        "turn": 2
+      },
+      {
+        "id": "npc_goal_daro_10_0_j0cs8i_event",
+        "action_id": "npc_goal_daro_10_0_j0cs8i",
+        "passage_id": "npc_goal_daro_10_0_j0cs8i_passage",
+        "actor_id": "daro",
+        "status": "completed",
+        "type": "movement",
+        "from_location_id": "hall",
+        "to_location_id": "kitchen",
+        "committed": true,
+        "turn": 2
+      },
+      {
+        "id": "npc_goal_ada_15_0_131lbzj_event",
+        "action_id": "npc_goal_ada_15_0_131lbzj",
+        "passage_id": "npc_goal_ada_15_0_131lbzj_passage",
+        "actor_id": "ada",
+        "status": "completed",
+        "type": "movement",
+        "from_location_id": "yard",
+        "to_location_id": "study",
+        "committed": true,
+        "turn": 3
+      },
+      {
+        "id": "npc_goal_cyra_15_0_15xp4uk_event",
+        "action_id": "npc_goal_cyra_15_0_15xp4uk",
+        "passage_id": "npc_goal_cyra_15_0_15xp4uk_passage",
+        "actor_id": "cyra",
+        "status": "completed",
+        "type": "movement",
+        "from_location_id": "hall",
+        "to_location_id": "study",
+        "committed": true,
+        "turn": 3
+      },
+      {
+        "id": "npc_goal_daro_15_0_1mg3dy7_event",
+        "action_id": "npc_goal_daro_15_0_1mg3dy7",
+        "passage_id": "npc_goal_daro_15_0_1mg3dy7_passage",
+        "actor_id": "daro",
+        "status": "completed",
+        "type": "inventory",
+        "action": "pickup",
+        "item": "bread",
+        "committed": true,
+        "turn": 3
+      }
+    ]
+  }
+}

@@ -532,9 +532,13 @@ function simpleRequest(input) {
     // Deliberately conservative: uncertain or multilingual compound requests
     // keep explicit coverage rather than silently assigning their first step.
     const value = String(input || '').trim();
+    // A comma after "try/versuche" introduces the attempted infinitive, not
+    // another player action. Keep every other comma under explicit coverage.
+    const clauseText = /^Ich\s+versuche\s*,[^,]*\bzu\s+\p{L}+/iu.test(value)
+        ? value.replace(/^(Ich\s+versuche)\s*,/i, '$1 ') : value;
     const subjects = value.match(/\b(?:I|ich|wir|we)\b/gi) || [];
     return !!value && subjects.length <= 1
-        && !/[\n;,&]|[.!?]\s+\S|\b(?:and|then|after|before|while|also|und|dann|danach|bevor|nachdem|sowie)\b/i.test(value);
+        && !/[\n;,&]|[.!?]\s+\S|\b(?:and|then|after|before|while|also|und|dann|danach|bevor|nachdem|sowie)\b/i.test(clauseText);
 }
 
 function localInteraction(request, context) {

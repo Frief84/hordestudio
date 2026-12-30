@@ -1,0 +1,87 @@
+{
+  "id": "npc-activity-alternative-world",
+  "name": "Alternative activity test world",
+  "description": "NPC blocked from door; chooses alternative path",
+  "startLocationId": "hall",
+  "hudConfig": {
+    "timeStep": 5
+  },
+  "locations": [
+    {
+      "id": "hall",
+      "name": "Hall",
+      "exits": [
+        {
+          "targetLocationId": "study",
+          "text": "to Study",
+          "doorId": "study_door",
+          "requiredItem": "study_key",
+          "lockState": "locked"
+        },
+        {
+          "targetLocationId": "yard",
+          "text": "to Yard"
+        }
+      ]
+    },
+    {
+      "id": "yard",
+      "name": "Yard",
+      "exits": [
+        {
+          "targetLocationId": "hall",
+          "text": "to Hall"
+        },
+        {
+          "targetLocationId": "study",
+          "text": "to Study"
+        }
+      ]
+    },
+    {
+      "id": "study",
+      "name": "Study",
+      "exits": [
+        {
+          "targetLocationId": "yard",
+          "text": "to Yard"
+        },
+        {
+          "targetLocationId": "hall",
+          "text": "to Hall",
+          "doorId": "study_door",
+          "requiredItem": "study_key",
+          "lockState": "locked"
+        }
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "npc5",
+      "type": "npc",
+      "name": "Eli",
+      "startLocation": "hall",
+      "goal": "Go to Study",
+      "longTermGoals": [
+        {
+          "goal": "Go to Study",
+          "id": "goal5",
+          "completion": {
+            "type": "actor_location",
+            "locationId": "study"
+          }
+        }
+      ],
+      "personalityTraits": {
+        "curiosity": 80
+      }
+    },
+    {
+      "id": "study_key",
+      "type": "item",
+      "name": "Study key",
+      "locationId": "yard"
+    }
+  ]
+}

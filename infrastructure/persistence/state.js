@@ -386,8 +386,11 @@ async function loadState() {
         (0, __hordeExtractPorts_________.state).systemPresets = await (0, __hordeExtractPorts_________.HordeDB).get('systemPresets') || [];
         (0, __hordeExtractPorts_________.state).regexScripts = await (0, __hordeExtractPorts_________.HordeDB).get('regexScripts') || [];
         (0, __hordeExtractPorts_________.state).worlds = await (0, __hordeExtractPorts_________.HordeDB).get('worlds') || [];
+        (0, __hordeExtractPorts_________.state).worldBridgePreexistingWorldIds =
+            (0, __hordeExtractPorts_________.state).worlds.map(world => world?.id).filter(Boolean);
         __hordeExtractPorts_________.lastPersistedWorldManifests = (0, __hordeExtractPorts_________.safeJsonClone)((0, __hordeExtractPorts_________.state).worlds);
         (0, __hordeExtractPorts_________.state).worldRecoverySnapshots = await (0, __hordeExtractPorts_________.HordeDB).get('worldRecoverySnapshots') || {};
+        (0, __hordeExtractPorts_________.state).worldBridgeConflicts = await (0, __hordeExtractPorts_________.HordeDB).get('worldBridgeConflicts') || {};
         if (!isPlainObject((0, __hordeExtractPorts_________.state).worldRecoverySnapshots)) (0, __hordeExtractPorts_________.state).worldRecoverySnapshots = {};
         const storedWorldMedia = await (0, __hordeExtractPorts_________.HordeDB).get('worldMediaAssets') || {};
         (0, __hordeExtractPorts_________.state).worlds.forEach(world => {

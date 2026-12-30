@@ -780,6 +780,11 @@ async function saveWorld() {
     // and an export taken before then carries the damage to whoever opens it.
     (0, ports.normalizeAuthoredWorld)(w);
     (0, ports.ensureWorldDoorIds)(w);
+    try { (0, ports.validateWorldData)(w, 'World Editor', { clone: true }); }
+    catch (error) {
+        (0, ports.showToast)(`World goal configuration is invalid: ${error.message}`, 'error');
+        return false;
+    }
     try {
         if (ports.pendingWorldStructureSyncWorld === w) await ports.pendingWorldStructureSync;
         await (0, ports.ensureWorldLoreModules)();
@@ -827,8 +832,14 @@ async function saveWorld() {
     }
     let filesCurrent = true;
     if (await (0, ports.livingWorldFileServiceAvailable)()) {
-        for (const timeline of ports.state.worldInstances?.[w.id]?.sessions || [])
-            if (!await (0, ports.writeLivingWorldFile)(savedCandidate, timeline)) filesCurrent = false;
+        try {
+            await (0, ports.saveLivingWorldDefinition)(savedCandidate, { required: true });
+            for (const timeline of ports.state.worldInstances?.[w.id]?.sessions || [])
+                if (!await (0, ports.writeLivingWorldFile)(savedCandidate, timeline)) filesCurrent = false;
+        } catch (error) {
+            filesCurrent = false;
+            (0, ports.showToast)(`Bridge save conflict: ${error.message}. Your browser copy remains available.`, 'error');
+        }
     }
     (0, ports.showToast)(filesCurrent ? 'World Saved!' : 'World saved in browser; a .liv_world file needs retry.',
         filesCurrent ? 'success' : 'error');
@@ -841,9 +852,16 @@ async function deleteWorld() {
     if (!confirm(`Are you sure you want to delete "${ports.state.editingWorld.name}" and its generated speech WAV files? This cannot be undone.`)) return;
 
     const deletedWorldId = ports.state.editingWorld.id;
+    const deletedWorld = ports.state.editingWorld;
     const deletedWorldName = ports.state.editingWorld.name;
     const deletedTimelineIds = (ports.state.worldInstances?.[deletedWorldId]?.sessions || [])
         .map(session => session.id).filter(Boolean);
+    const previousWorlds = ports.state.worlds;
+    const previousInstance = ports.state.worldInstances[deletedWorldId];
+    const previousRecovery = ports.state.worldRecoverySnapshots?.[deletedWorldId];
+    const previousActiveId = ports.state.activeWorldId;
+    const previousManifests = ports.lastPersistedWorldManifests;
+    const previousMediaDirty = ports.worldMediaDirty;
     if (ports.worldSpeechRun?.worldId === deletedWorldId) (0, ports.stopWorldSpeech)();
     ports.state.worlds = ports.state.worlds.filter(w => w.id !== deletedWorldId);
     // Recovery snapshots are for interrupted/corrupt saves, not an undo layer
@@ -862,17 +880,21 @@ async function deleteWorld() {
     if (ports.state.activeWorldId === deletedWorldId) ports.state.activeWorldId = null;
     ports.state.editingWorld = null;
     
-    await (0, ports.saveState)();
-    if (await (0, ports.livingWorldFileServiceAvailable)()) {
-        for (const sessionId of deletedTimelineIds) {
-            try {
-                await (0, ports.livingWorldFileRequest)('delete', { method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ worldId: deletedWorldId, timelineId: sessionId }) });
-            } catch (error) {
-                (0, ports.showToast)(`World removed in browser, but a .liv_world file remains: ${error.message}`, 'error');
-            }
-        }
+    try { await (0, ports.saveState)(); }
+    catch (error) {
+        ports.state.worlds = previousWorlds;
+        if (previousInstance) ports.state.worldInstances[deletedWorldId] = previousInstance;
+        if (previousRecovery) ports.state.worldRecoverySnapshots[deletedWorldId] = previousRecovery;
+        ports.state.activeWorldId = previousActiveId;
+        ports.state.editingWorld = deletedWorld;
+        ports.lastPersistedWorldManifests = previousManifests;
+        ports.worldMediaDirty = previousMediaDirty;
+        (0, ports.showToast)(`World deletion was not saved: ${error.message}`, 'error');
+        return false;
+    }
+    try { await (0, ports.deleteLivingWorldBridgeWorld)(deletedWorld); }
+    catch (error) {
+        (0, ports.showToast)(`World deleted in browser, but Bridge deletion could not be queued: ${error.message}`, 'error');
     }
     for (const sessionId of deletedTimelineIds) {
         const backupKey = `worldSnapshotBackup:${deletedWorldId}:${sessionId}`;
@@ -1371,6 +1393,8 @@ function setupWorldImport() {
                     if (ports.state.worldRecoverySnapshots?.[world.id]) delete ports.state.worldRecoverySnapshots[world.id];
                     ports.worldMediaDirty = true;
                     await (0, ports.saveState)();
+                    if (await (0, ports.livingWorldFileServiceAvailable)())
+                        await (0, ports.saveLivingWorldDefinition)(world, { required: true });
                     renderWorlds();
                     const recovered = world.id === originalId && hasOrphanedRuntime;
                     (0, ports.showToast)(`${recovered ? 'Recovered' : 'Imported'} "${world.name}"${recovered ? ' and reconnected its existing sessions' : ''} with ${importedMedia.count} media asset${importedMedia.count === 1 ? '' : 's'}.`, 'success');
@@ -1490,7 +1514,33 @@ function renderWorlds() {
         grid.appendChild(card);
     });
 
-    if (list.length === 0 && recoverable.length === 0) {
+    const bridgeConflicts = Object.values(ports.state.worldBridgeConflicts || {})
+        .filter(entry => isPlainObject(entry?.world)
+            && String(entry.world.name || '').toLowerCase().includes(searchVal));
+    bridgeConflicts.forEach(entry => {
+        const card = document.createElement('div');
+        card.className = 'char-card world-recovery-card';
+        card.innerHTML = `<div class="char-card-banner world-recovery-banner">↶</div>
+            <div class="char-card-body"><div class="char-card-name">${(0, ports.escapeHTML)(entry.world.name || 'Local World copy')}</div>
+            <div class="char-card-desc">A different browser version or deletion was found. This local copy and its timelines are held for review.</div>
+            <button type="button" class="btn btn-primary btn-full restore-bridge-copy">Restore as separate World</button></div>`;
+        card.querySelector('.restore-bridge-copy').onclick = async () => {
+            const copy = (0, ports.safeJsonClone)(entry.world);
+            copy.id = `world_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+            copy.name = `${copy.name} (recovered)`;
+            ports.state.worlds.push(copy);
+            if (entry.instance) ports.state.worldInstances[copy.id] = (0, ports.safeJsonClone)(entry.instance);
+            delete ports.state.worldBridgeConflicts[entry.world.id];
+            await ports.HordeDB.set('worldBridgeConflicts', ports.state.worldBridgeConflicts);
+            ports.worldMediaDirty = true;
+            await (0, ports.saveState)({ allWorldInstances: true });
+            renderWorlds();
+            (0, ports.showToast)(`Restored ${copy.name} as a separate World.`, 'success');
+        };
+        grid.appendChild(card);
+    });
+
+    if (list.length === 0 && recoverable.length === 0 && bridgeConflicts.length === 0) {
         const hasFilter = !!searchVal.trim();
         grid.innerHTML = `<div class="empty-state"><h3>${hasFilter ? 'No Worlds Match This Search' : 'No Worlds Found'}</h3><p>${hasFilter ? 'Clear the search to show every saved world.' : 'Import a world or click "+ Create New World" to begin.'}</p>${hasFilter ? '<button class="btn btn-ghost clear-world-search-btn">Clear Search</button>' : ''}</div>`;
         const clear = grid.querySelector('.clear-world-search-btn');

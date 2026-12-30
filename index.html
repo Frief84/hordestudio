@@ -1574,6 +1574,13 @@
                                 <div class="form-hint">Each entry needs an id and name; locationId can restrict it to one place.</div>
                             </div>
 
+                            <div class="world-kernel-card">
+                                <div class="world-kernel-card-head"><div><span class="vh-eyebrow">LIVING WORLDS</span><h3>NPC situational goals</h3></div></div>
+                                <p class="form-hint">Need thresholds create goals in the existing NPC goal pool. Resource effects and completion must be confirmed by the engine.</p>
+                                <label class="form-label" for="w-npc-activity-rules">Activity rules (JSON array)</label>
+                                <textarea id="w-npc-activity-rules" class="form-input" rows="6" spellcheck="false" placeholder='[{"id":"rest","goal":"Find rest","trigger":{"need":"rest","atLeast":65},"resource":{"need":"rest","cause":"fatigue"},"completion":{"type":"need_at_most","need":"rest","value":40}}]'></textarea>
+                            </div>
+
                             <div class="form-section" data-rule-detail="checks">
                                 <div class="world-kernel-card-head">
                                     <div>
@@ -5525,7 +5532,6 @@
     <script src="worlds/world-time.js?v=20261020-world-time"></script>
     <script src="worlds/npc-needs.js"></script>
     <script src="worlds/npc-health.js"></script>
-    <script src="worlds/npc-personality.js"></script>
     <script src="worlds/npc-personality.js"></script>
     <script src="worlds/npc-needs-environment.js"></script>
     <script src="worlds/background-sim.js?v=20261020-world-time"></script>

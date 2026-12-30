@@ -181,6 +181,24 @@ function createBellwether2005World() {
         entities.push({ id:`bw_worker_${i+1}`, name, type:'npc', startLocation:workplace, description:`${name} works at ${byId.get(workplace)?.name || 'a Bellwether workplace'} and is known for ${['trading shifts','remembering regular customers','having a second job','knowing the unofficial rules','bringing elaborate lunches','being first to hear staffing rumors'][i%6]}.`, persona:`${['Outgoing but overscheduled','Quiet, capable and observant','Friendly with a competitive streak','Sarcastic, dependable and tired','Optimistic until management enters the room','Private but unexpectedly generous'][i%6]}.`, goal:['get enough hours without losing every weekend','move into a better apartment','turn a hobby into paid work','repair a friendship damaged by workplace gossip','earn trust for a promotion','save for a reliable used car'][i%6], goalAutonomy:'medium', goalSteps:['changed one shift or expense to make progress','confided in a coworker','encountered a workplace complication'], schedule:[{time:'09:00',locationId:workplace,activity:'working the day shift',days:['Monday','Tuesday','Wednesday']},{time:'14:00',locationId:workplace,activity:'working the later shift',days:['Thursday','Friday']},{time:'12:00',locationId:i%2?'bw_mall':'bw_park',activity:'off work and out in town',days:['weekend']}] });
     }
 
+    // Specialists need an overnight place too; a final cafe/council/park
+    //appointment must not keep them there until the following morning.
+    const residentialStreets=locations.filter(place=>place.mapType==='route' && /Maple|Oak|Cedar|Lakeview|Westgate/.test(place.region));
+    entities.filter(person=>!person.homeLocation).forEach((person,index)=>{
+        const street=residentialStreets[index%residentialStreets.length];
+        const homeId=`bw_residence_${person.id}`,homeName=`${person.name}'s Home`;
+        add(homeId,homeName,street.region,'building',`A private home off ${street.name}. Shoes by the door, a landline and a crowded paper calendar mark the part of ${person.name}'s life that continues after work.`,{parentLocationId:street.id});
+        connect(street.id,homeId,2);
+        person.homeLocation=homeId;person.startLocation=homeId;
+        const rest=[{time:'00:00',locationId:homeId,activity:'at home overnight'},
+            ...(person.id.startsWith('bw_worker_')?[
+                {time:'18:00',locationId:homeId,activity:'home after the day shift',days:['Monday','Tuesday','Wednesday']},
+                {time:'22:00',locationId:homeId,activity:'home after the late shift',days:['Thursday','Friday']}
+            ]:[{time:'21:00',locationId:homeId,activity:'home after the day’s obligations',days:['weekday']}]),
+            {time:'20:00',locationId:homeId,activity:'at home for the evening',days:['weekend']}];
+        person.schedule=[...rest,...person.schedule];
+    });
+
     const factions = [
         { id:'bw_town', name:'Town Government', description:'Mayor, council, departments and employees balancing services, taxes, development and public patience.', influence:72,reputation:14,resources:68,goal:'Approve a sustainable 2006 budget without closing services',territory:['bw_crossroads','bw_townhall','bw_council','bw_library','bw_park','bw_pool'],relations:[{factionId:'bw_business',score:18},{factionId:'bw_media',score:-12},{factionId:'bw_safety',score:28}],goalPool:['Decide the Route 17 development proposal','Modernize town records and public access'] },
         { id:'bw_schools', name:'Bellwether School District', description:'Schools, board, teachers, coaches, students and families fighting over what education should protect.', influence:67,reputation:31,resources:55,goal:'Close a budget gap without cutting essential programs',territory:['bw_school_high','bw_school_middle','bw_school_elementary'],relations:[{factionId:'bw_town',score:22},{factionId:'bw_teens',score:8}],goalPool:['Renegotiate bus and athletics contracts','Pass the spring operating levy'] },

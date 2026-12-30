@@ -1,0 +1,114 @@
+{
+  "id": "npc-activity-multistep",
+  "name": "Multi-step activity test world",
+  "description": "NPC performs sequential actions: gather wood -> build table",
+  "startLocationId": "hall",
+  "hudConfig": {
+    "timeStep": 5
+  },
+  "locations": [
+    {
+      "id": "hall",
+      "name": "Hall",
+      "exits": [
+        {
+          "targetLocationId": "yard",
+          "text": "to Yard"
+        },
+        {
+          "targetLocationId": "workshop",
+          "text": "to Workshop"
+        }
+      ]
+    },
+    {
+      "id": "yard",
+      "name": "Yard",
+      "exits": [
+        {
+          "targetLocationId": "hall",
+          "text": "to Hall"
+        },
+        {
+          "targetLocationId": "workshop",
+          "text": "to Workshop"
+        }
+      ]
+    },
+    {
+      "id": "workshop",
+      "name": "Workshop",
+      "exits": [
+        {
+          "targetLocationId": "hall",
+          "text": "to Hall"
+        },
+        {
+          "targetLocationId": "yard",
+          "text": "to Yard"
+        }
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "npc1",
+      "type": "npc",
+      "name": "Ada",
+      "startLocation": "hall",
+      "goal": "Build a table",
+      "longTermGoals": [
+        {
+          "goal": "Build a table",
+          "id": "goal1",
+          "subgoals": [
+            {
+              "goal": "Gather wood",
+              "id": "gather-wood",
+              "completion": {
+                "type": "inventory_contains",
+                "itemId": "wood"
+              }
+            },
+            {
+              "goal": "Build table",
+              "id": "build-table",
+              "dependsOn": [
+                0
+              ],
+              "completion": {
+                "type": "confirmed_event",
+                "eventType": "interactable_transition",
+                "targetId": "workbench"
+              }
+            }
+          ]
+        }
+      ],
+      "personalityTraits": {
+        "curiosity": 80
+      }
+    },
+    {
+      "id": "wood",
+      "type": "item",
+      "name": "Wood",
+      "locationId": "yard"
+    },
+    {
+      "id": "workbench",
+      "type": "interactable",
+      "name": "Workbench",
+      "locationId": "workshop",
+      "interactable": {
+        "initialState": "ready",
+        "transitions": [
+          {
+            "from": "ready",
+            "to": "used"
+          }
+        ]
+      }
+    }
+  ]
+}

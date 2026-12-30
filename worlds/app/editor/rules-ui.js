@@ -259,6 +259,8 @@ function openWorldItemEditor(world, value = null) {
 
 function loadWorldGameRuleControls(world) {
     if (!world) return;
+    const activityRules = document.getElementById('w-npc-activity-rules');
+    if (activityRules) activityRules.value = JSON.stringify(world.npcActivityRules || [], null, 2);
     const rules = (0, ports.normalizeWorldGameRules)(world);
     const profile = document.getElementById('w-rules-profile');
     if (profile) profile.value = rules.profileId;
@@ -325,6 +327,18 @@ function loadWorldGameRuleControls(world) {
 
 function saveWorldGameRuleControls(world, statIdRenames = new Map()) {
     if (!world) return;
+    const activityRules = document.getElementById('w-npc-activity-rules');
+    if (activityRules) {
+        try {
+            const parsed = JSON.parse(activityRules.value || '[]');
+            if (!Array.isArray(parsed) || parsed.length > 20)
+                throw new Error('Expected an array of up to 20 rules.');
+            world.npcActivityRules = parsed;
+        } catch (error) {
+            (0, ports.showToast)(`NPC activity rules were not saved: ${error.message}`, 'error');
+            return false;
+        }
+    }
     const vitalControl = document.getElementById('w-rules-vital-stat');
     const currencyControl = document.getElementById('w-rules-currency-stat');
     const requestedVital = statIdRenames.get(vitalControl?.value || '') || vitalControl?.value || '';

@@ -523,9 +523,10 @@ function resolveWorldMovementTarget(world, fromLocationId, targetPhrase, allowPr
             .map(exit => (0, __hordeExtractPorts.resolveWorldExitTarget)(world, exit)).filter(Boolean));
         if (authoredDirectTarget) return authoredDirectTarget;
         const authoredGlobalTarget = (0, __hordeExtractPorts.findFuzzyLocation)(targetPhrase, world.locations);
-        if (authoredGlobalTarget && authoredGlobalTarget.id !== from.id
-            && (0, __hordeExtractPorts.findWorldTravelPath)(world, from.id, authoredGlobalTarget.id, { session })) {
-            return authoredGlobalTarget;
+        if (authoredGlobalTarget && authoredGlobalTarget.id !== from.id) {
+            // A named but unreachable destination must not fall through to a different generic room.
+            return (0, __hordeExtractPorts.findWorldTravelPath)(world, from.id, authoredGlobalTarget.id, { session })
+                ? authoredGlobalTarget : null;
         }
     }
 
@@ -895,7 +896,9 @@ function movePlayerAlongWorldPath(world, sess, targetLocation, options = {}) {
             const npcState = sess.entityStates?.[npc.id];
             return (npcState?.followingPlayer === true || explicitCompanions.includes(npc.id))
                 && npcState.location === previousLocation
-                && !npcState.journey && (0, __hordeExtractPorts.isNpcActive)(npcState);
+                && !npcState.journey && (0, __hordeExtractPorts.isNpcActive)(npcState)
+                && path.slice(1).every(placeId =>
+                    globalThis.HordeWorldLore?.access(travelWorld, npc.id, placeId).ok !== false);
         }).map(npc => npc.id);
     const transactions = [...fareTotals].map(([resourceId, amount]) => [resourceId, amount,
         JSON.stringify([world.id, sess.id, sess.turnCount || 1, previousLocation,

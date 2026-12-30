@@ -1,0 +1,247 @@
+{
+  "scenario": "needs_v1",
+  "npcId": "ada",
+  "hours": 1,
+  "ticks": 12,
+  "modelRequests": 0,
+  "metrics": {
+    "createdGoals": 1,
+    "completedGoals": 1,
+    "confirmedActions": 2,
+    "duplicateGoals": 0,
+    "idleTicks": 10,
+    "needBefore": 80,
+    "needAfter": 35,
+    "events": [
+      {
+        "id": "npc_goal_ada_5_0_1ucb7s0_event",
+        "type": "item_transfer",
+        "goalId": "goal_w50z2b",
+        "completed": false
+      },
+      {
+        "id": "npc_goal_ada_10_0_1gua6f3_event",
+        "type": "item_consume",
+        "goalId": "goal_w50z2b",
+        "completed": true
+      }
+    ]
+  },
+  "finalState": {
+    "location": "hall",
+    "inventory": [],
+    "needs": {
+      "sustenance": 35,
+      "rest": 23.6375,
+      "comfort": 16.616666666666667,
+      "safety": 10,
+      "social": 32.26333333333333,
+      "engagement": 38.233333333333334
+    },
+    "observations": [],
+    "needState": {
+      "causes": {
+        "sustenance": {
+          "hunger": 35,
+          "thirst": 80
+        },
+        "rest": {
+          "fatigue": 23.6375,
+          "physicalExhaustion": 23.6375,
+          "mentalExhaustion": 23.6375
+        },
+        "comfort": {
+          "cold": 16.616666666666667,
+          "heat": 16.616666666666667,
+          "hygiene": 16.616666666666667,
+          "bodilyNeeds": 16.616666666666667,
+          "pain": 16.616666666666667
+        },
+        "safety": {
+          "environmentalDanger": 10,
+          "threats": 10,
+          "insecurity": 10
+        },
+        "social": {
+          "loneliness": 31.77833333333333,
+          "lackOfAffection": 32.425,
+          "lackOfBelonging": 32.425,
+          "lackOfPrivacy": 32.425
+        },
+        "engagement": {
+          "boredom": 38.233333333333334,
+          "lackOfStimulation": 38.233333333333334,
+          "unfulfilledInterests": 38.233333333333334
+        }
+      },
+      "lastMinute": 485,
+      "lastDelta": {
+        "sustenance": -45,
+        "rest": 0,
+        "comfort": 0,
+        "safety": 0,
+        "social": 0,
+        "engagement": 0
+      },
+      "lastCause": "npc_goal_ada_10_0_1gua6f3_event",
+      "influences": [
+        "presence"
+      ],
+      "appliedProofIds": [
+        "npc_goal_ada_10_0_1gua6f3_event"
+      ]
+    },
+    "goalPool": [
+      {
+        "id": "goal_w50z2b",
+        "goal": "Restore sustenance",
+        "type": "situational",
+        "horizon": "situational",
+        "origin": "need_rule",
+        "priority": 70,
+        "urgency": 20,
+        "completion": {
+          "type": "need_at_most",
+          "need": "sustenance",
+          "value": 45
+        },
+        "resource": {
+          "need": "sustenance",
+          "cause": "hunger"
+        },
+        "trigger": {
+          "need": "sustenance",
+          "atLeast": 60
+        },
+        "triggerArmed": false,
+        "createdTurn": 1,
+        "reason": "need sustenance >= 60"
+      }
+    ],
+    "goalStates": {
+      "goal_w50z2b": {
+        "goal": "Restore sustenance",
+        "goalStatus": "completed",
+        "goalProgress": 100,
+        "goalDifficulty": 50,
+        "goalAutonomy": "medium",
+        "goalMotivation": "",
+        "goalSteps": [],
+        "goalStepIndex": 0,
+        "goalStepReported": -1,
+        "goalActionIndex": 0,
+        "goalActionProgress": {
+          "npcId": "ada",
+          "goal": "Restore sustenance",
+          "goalId": "goal_w50z2b",
+          "index": 0,
+          "effect": {
+            "type": "item_consume",
+            "payload": {
+              "actor_id": "ada",
+              "item_id": "apple",
+              "quantity": 1
+            }
+          },
+          "actorId": "ada",
+          "targetId": "apple",
+          "status": "executed",
+          "lastResult": "confirmed",
+          "blockedReason": "",
+          "lastCheckedTurn": 2,
+          "key": "{\"goalId\":\"goal_w50z2b\",\"goal\":\"Restore sustenance\",\"effect\":{\"type\":\"item_consume\",\"payload\":{\"actor_id\":\"ada\",\"item_id\":\"apple\",\"quantity\":1}},\"location\":\"hall\",\"inventory\":[{\"id\":\"apple\",\"name\":\"Apple\",\"quantity\":1}],\"target\":{\"location\":\"\",\"quantity\":0,\"containerId\":\"\",\"anchorId\":\"\",\"spatialRelation\":\"\"},\"exit\":{\"targetLocationId\":\"kitchen\",\"text\":\"to Kitchen\"},\"unlocked\":null}",
+          "eventId": "npc_goal_ada_10_0_1gua6f3_event"
+        },
+        "goalCompletion": {
+          "type": "need_at_most",
+          "need": "sustenance",
+          "value": 45
+        },
+        "goalCompletionProof": {
+          "eventId": "npc_goal_ada_10_0_1gua6f3_event",
+          "condition": {
+            "type": "need_at_most",
+            "need": "sustenance",
+            "value": 45
+          }
+        },
+        "goalId": "goal_w50z2b",
+        "goalType": "situational",
+        "goalHorizon": "situational",
+        "goalOrigin": "need_rule",
+        "goalParentId": "",
+        "goalDependencies": [],
+        "goalPriority": 78,
+        "goalCreatedTurn": 1,
+        "goalUpdatedTurn": 2,
+        "goalChangeReason": "priority 70 → 78",
+        "goalConfirmedEvents": [],
+        "goalPlanDepth": 0
+      }
+    },
+    "goalSelection": {
+      "turn": 12,
+      "selectedGoal": "",
+      "selectedGoalId": "",
+      "candidates": []
+    },
+    "goalId": "goal_w50z2b",
+    "goal": "Restore sustenance",
+    "goalType": "situational",
+    "goalHorizon": "situational",
+    "goalOrigin": "need_rule",
+    "goalParentId": "",
+    "goalDependencies": [],
+    "goalCreatedTurn": 1,
+    "goalUpdatedTurn": 2,
+    "goalChangeReason": "priority 70 → 78",
+    "goalConfirmedEvents": [],
+    "goalPlanDepth": 0,
+    "goalPriority": 78,
+    "goalDerivedFromMotivation": false,
+    "goalStatus": "completed",
+    "goalProgress": 100,
+    "goalDifficulty": 50,
+    "goalAutonomy": "medium",
+    "goalMotivation": "",
+    "goalSteps": [],
+    "goalStepIndex": 0,
+    "goalStepReported": -1,
+    "goalActionIndex": 0,
+    "goalCompletion": {
+      "type": "need_at_most",
+      "need": "sustenance",
+      "value": 45
+    },
+    "goalActionProgress": {
+      "npcId": "ada",
+      "goal": "Restore sustenance",
+      "goalId": "goal_w50z2b",
+      "index": 0,
+      "effect": {
+        "type": "item_consume",
+        "payload": {
+          "actor_id": "ada",
+          "item_id": "apple",
+          "quantity": 1
+        }
+      },
+      "actorId": "ada",
+      "targetId": "apple",
+      "status": "executed",
+      "lastResult": "confirmed",
+      "blockedReason": "",
+      "lastCheckedTurn": 2,
+      "key": "{\"goalId\":\"goal_w50z2b\",\"goal\":\"Restore sustenance\",\"effect\":{\"type\":\"item_consume\",\"payload\":{\"actor_id\":\"ada\",\"item_id\":\"apple\",\"quantity\":1}},\"location\":\"hall\",\"inventory\":[{\"id\":\"apple\",\"name\":\"Apple\",\"quantity\":1}],\"target\":{\"location\":\"\",\"quantity\":0,\"containerId\":\"\",\"anchorId\":\"\",\"spatialRelation\":\"\"},\"exit\":{\"targetLocationId\":\"kitchen\",\"text\":\"to Kitchen\"},\"unlocked\":null}",
+      "eventId": "npc_goal_ada_10_0_1gua6f3_event"
+    },
+    "goalCompletionProof": {
+      "eventId": "npc_goal_ada_10_0_1gua6f3_event",
+      "condition": {
+        "type": "need_at_most",
+        "need": "sustenance",
+        "value": 45
+      }
+    }
+  }
+}

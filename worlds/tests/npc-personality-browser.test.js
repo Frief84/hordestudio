@@ -37,8 +37,8 @@ fs.mkdirSync(artifacts, { recursive: true });
         assert.equal(await page.locator('.npc-personality-editor').count(), 1);
         await page.locator('.npc-personality-editor [data-personality-field="background"]').fill('A village gardener.');
         await page.locator('.npc-personality-editor [data-personality-field="background"]').dispatchEvent('change');
-        await page.locator('.npc-personality-editor [data-personality-list="shortTermGoals"]').fill('Grow a garden');
-        await page.locator('.npc-personality-editor [data-personality-list="shortTermGoals"]').dispatchEvent('change');
+        await page.locator('.npc-goals-editor .goal-short-add').click();
+        await page.locator('.npc-goals-editor .goal-short').fill('Grow a garden');
         assert.equal(await page.locator('.npc-personality-editor .personality-status').textContent(), 'not_analyzed');
         let semanticRequests = 0;
         await page.route('https://npc-personality.test/v1/chat/completions', route => {
