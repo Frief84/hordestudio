@@ -156,7 +156,7 @@ function ProcessExit(code){ const e = new Error(`process.exit(${code})`); e.__ex
 
 // ---------- runner ----------
 async function main(){
-    const sourceFiles = ['app.js','index.html','style.css','presets.js'];
+    const sourceFiles = ['app.js','index.html','assets/style.css','chat/presets/presets.js'];
     for (const f of sourceFiles){
         FILES[f] = await (await fetch('../' + f + '?t=' + Date.now(), {cache: 'no-store'})).text();
     }

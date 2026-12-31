@@ -4,8 +4,8 @@ const sharp = require('sharp');
 
 const root = process.cwd();
 const assetDir = path.join(root, 'assets/worlds/policy-panic');
-const outputFile = path.join(root, 'Policy Panic at Bramble and Pike.horde_world');
-const bundledFile = path.join(root, 'policy-panic-world.js');
+const outputFile = path.join(root, 'worlds/bundled/Policy Panic at Bramble and Pike.horde_world');
+const bundledFile = path.join(root, 'worlds/bundled/policy-panic-world.js');
 
 const sourceAssets = {
     cover: ['cover.png', 'map_skin', 'Bramble & Pike ensemble cover', 1600, 900],

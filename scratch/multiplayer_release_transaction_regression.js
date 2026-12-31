@@ -22,12 +22,12 @@ function runtime() {
         } }, showToast() {} };
     context.window = context;
     vm.createContext(context);
-    for (const file of ['rpg-mechanics.js', 'multiplayer-engine.js'])
+    for (const file of ['worlds/rpg-mechanics.js', 'infrastructure/multiplayer/multiplayer-engine.js'])
         vm.runInContext(fs.readFileSync(file, 'utf8'), context, { filename: file });
     // Expose closure internals only in the isolated fixture; production API is unchanged.
-    const source = fs.readFileSync('multiplayer.js', 'utf8').replace('window.HordeMultiplayer = {',
+    const source = fs.readFileSync('infrastructure/multiplayer/multiplayer.js', 'utf8').replace('window.HordeMultiplayer = {',
         'window.HordeMultiplayer = { __audit: { party, commit, applyDecision, renderSession, socketCommand, connectSocket, hostCharacter, remapHostedCharacter, completePartyStructured, setHooks: value => { hooks = value; } },');
-    vm.runInContext(source, context, { filename: 'multiplayer.js' });
+    vm.runInContext(source, context, { filename: 'infrastructure/multiplayer/multiplayer.js' });
     const Engine = context.HordeMultiplayerEngine;
     const rules = Engine.pack('d20');
     const gameState = Engine.createState(rules, { location: 'Keep' });

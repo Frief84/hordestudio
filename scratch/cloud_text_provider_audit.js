@@ -3,8 +3,8 @@ const assert = require('assert');
 
 const app = fs.readFileSync('app.js', 'utf8');
 const html = fs.readFileSync('index.html', 'utf8');
-const guide = fs.readFileSync('labs-guide.js', 'utf8');
-const help = fs.readFileSync('help-system.js', 'utf8');
+const guide = fs.readFileSync('infrastructure/labs/labs-guide.js', 'utf8');
+const help = fs.readFileSync('ui/help/help-system.js', 'utf8');
 
 assert.match(html, /option value="nvidia"[^>]*>[^<]*NVIDIA NIM/);
 assert.match(html, /option value="bedrock"[^>]*>[^<]*AWS Bedrock/);

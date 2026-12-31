@@ -10,9 +10,9 @@ const { app, buildContext, functionSource: sharedFunctionSource } = require('./a
 
 const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8').replace(/\r\n/g, '\n');
+const css = fs.readFileSync(path.join(root, 'assets/style.css'), 'utf8').replace(/\r\n/g, '\n');
 const accessibility = fs.readFileSync(path.join(root, 'ui/accessibility.js'), 'utf8');
-const presetsSource = fs.readFileSync(path.join(root, 'presets.js'), 'utf8');
+const presetsSource = fs.readFileSync(path.join(root, 'chat/presets/presets.js'), 'utf8');
 const moduleSource = file => fs.readFileSync(path.join(root, file), 'utf8');
 
 /**

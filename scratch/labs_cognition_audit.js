@@ -21,8 +21,8 @@ const context = {
 };
 context.window = context;
 vm.createContext(context);
-vm.runInContext(fs.readFileSync('labs-core.js', 'utf8'), context, { filename: 'labs-core.js' });
-vm.runInContext(fs.readFileSync('labs-tasks.js', 'utf8'), context, { filename: 'labs-tasks.js' });
+vm.runInContext(fs.readFileSync('infrastructure/labs/labs-core.js', 'utf8'), context, { filename: 'infrastructure/labs/labs-core.js' });
+vm.runInContext(fs.readFileSync('infrastructure/labs/labs-tasks.js', 'utf8'), context, { filename: 'infrastructure/labs/labs-tasks.js' });
 context.HordeLabsNeedle = {
     async completeStructured(options) {
         needleOptions = options;
@@ -40,15 +40,15 @@ context.HordeLabsNeedle = {
 async function run() {
     const appSource = fs.readFileSync('app.js', 'utf8');
     const htmlSource = fs.readFileSync('index.html', 'utf8');
-    const cssSource = fs.readFileSync('style.css', 'utf8');
-    assert.ok(htmlSource.indexOf('labs-core.js') < htmlSource.indexOf('app.js?v='), 'Labs runtime loads before the application');
+    const cssSource = fs.readFileSync('assets/style.css', 'utf8');
+    assert.ok(htmlSource.indexOf('infrastructure/labs/labs-core.js') < htmlSource.indexOf('app.js?v='), 'Labs runtime loads before the application');
     assert.match(appSource, /setupHordeLabs\(\)/, 'Labs is mounted during application startup');
     assert.match(appSource, /labsProposal\('social_signal'[\s\S]+?'chat'/, 'Chat has an opt-in social-signal hook');
     assert.match(appSource, /labsProposal\('social_signal'[\s\S]+?'humans'/, 'Virtual Humans have an opt-in social-signal hook');
     assert.match(appSource, /requestWorldMicroFrame[\s\S]+?world_micro_frame/, 'Worlds has a Micro-capable semantic preflight');
     assert.match(appSource, /explicitly named place[\s\S]+?addLocation\(resolveWorldContainmentParent/,
         'the World Sensor prioritizes an explicitly named destination before dense child expansion');
-    const taskSource = fs.readFileSync('labs-tasks.js', 'utf8');
+    const taskSource = fs.readFileSync('infrastructure/labs/labs-tasks.js', 'utf8');
     assert.match(taskSource, /world_micro_frame[\s\S]+?needleInput\(envelope\)[\s\S]+?rawText\.slice\(-380\)/,
         'TinyBrain 2 receives a bounded complete capsule that preserves the player\'s final action');
     assert.match(appSource, /updateChatHudFromTurn/, 'Traditional and Labs chat HUD controllers are wired into completed turns');
@@ -231,7 +231,7 @@ async function run() {
     };
     embeddedContext.window = embeddedContext;
     vm.createContext(embeddedContext);
-    vm.runInContext(fs.readFileSync('labs-embedded.js', 'utf8'), embeddedContext, { filename: 'labs-embedded.js' });
+    vm.runInContext(fs.readFileSync('infrastructure/labs/labs-embedded.js', 'utf8'), embeddedContext, { filename: 'infrastructure/labs/labs-embedded.js' });
     const waitingStatus = embeddedContext.HordeLabsEmbedded.status({}).catch(error => error);
     const abortController = new AbortController();
     const waitingGeneration = embeddedContext.HordeLabsEmbedded.completeStructured({}, abortController.signal).catch(error => error);
@@ -247,13 +247,13 @@ async function run() {
     };
     fileContext.window = fileContext;
     vm.createContext(fileContext);
-    vm.runInContext(fs.readFileSync('labs-embedded.js', 'utf8'), fileContext, { filename: 'labs-embedded.js' });
+    vm.runInContext(fs.readFileSync('infrastructure/labs/labs-embedded.js', 'utf8'), fileContext, { filename: 'infrastructure/labs/labs-embedded.js' });
     const fileError = await fileContext.HordeLabsEmbedded.status({}).catch(error => error);
     assert.equal(fileError.code, 'HORDE_FILE_WORKER_BLOCKED', 'direct-file mode reports the worker-origin restriction');
     assert.match(fileError.message, /Start Horde Studio/, 'direct-file recovery points to the launcher');
 
-    const embeddedUiSource = fs.readFileSync('labs-ui.js', 'utf8');
-    const embeddedWorkerSource = fs.readFileSync('labs-embedded-worker.js', 'utf8');
+    const embeddedUiSource = fs.readFileSync('infrastructure/labs/labs-ui.js', 'utf8');
+    const embeddedWorkerSource = fs.readFileSync('infrastructure/labs/labs-embedded-worker.js', 'utf8');
     assert.match(embeddedUiSource, /EMBEDDED_MARKER_KEY[\s\S]+?setEmbeddedMarker\(true\)/,
         'a completed embedded install leaves a persistent same-origin marker');
     assert.match(embeddedUiSource, /result\.cached === true \|\| embeddedMarker\(\)/,

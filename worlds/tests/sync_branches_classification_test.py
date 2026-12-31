@@ -70,7 +70,15 @@ def verify_local_only():
                  "docs-pre-consolidation-20261026-172149/world-p1b.md",
                  "worlds/tests/artifacts/needs-editor.png",
                  "docs/vh2/master-ux-20260910/life-desktop.png",
-                 "audit-inventory.txt", "horde-audit-step1.txt",
+                 "scratch/repository-audit/audit-inventory.txt",
+                 "scratch/repository-audit/horde-audit-step1.txt",
+                 "scratch/editor_ui_4_5b_extracted.txt",
+                 "scratch/editor_ui_4_5b_slice.txt",
+                  "scratch/world-inventory-20261231.csv",
+                  "scratch/vh2_http_probe_20261231.js",
+                  "scratch/world_diff_probe.js",
+                  "scratch/world_storage_cleanup_20261231.py",
+                  "Horde-Studio-v18.3.6-portable.zip",
                  "scratch/tts-test-config/always-on-queue.json"):
         assert sync.is_local_only(path), f"{path} should be local-only"
     for path in ("scratch/phase32-run1/out.json", "worlds/tests/phase34_x.test.js",
@@ -85,6 +93,9 @@ def verify_generated_unchanged():
     assert sync.is_generated("scratch/run.log", PATS)          # extension
     assert sync.is_generated("node_modules/x/index.js", PATS)  # generated dir
     assert sync.is_generated(".env", PATS)                     # ignored by both
+    assert sync.is_generated("scratch/vh2-acceptance-20261231-1/profile/Default/Account Web Data", PATS)
+    assert sync.is_generated("scratch/aris-gemma-repro/aris-repro.png", PATS)
+    assert sync.is_generated("scratch/root-consolidation-verify/chrome-library.png", PATS)
     # Main-only ignore alone is NOT generated (territory/local-only rules
     # decide instead); this is the old all() bug seen from the other side.
     assert not sync.is_generated("scratch/out.json", PATS)
@@ -121,6 +132,7 @@ def verify_classify():
                 "changed.js": "new-hash",        # modified main
                 "worlds/abc.liv_definition": "h1",   # local-only, stale assignment
                 "worlds/media/images/abc.bin": "h2",  # local-only
+                "scratch/editor_ui_4_5b_slice.txt": "h2b",  # local input
                 "scratch/run.log": "h3",         # generated
                 "worlds/tests/assigned_new.js": "h4",  # assigned -> test new
                 "new_main.js": "h5",             # assigned -> main new
@@ -132,8 +144,8 @@ def verify_classify():
         assert cls["main"]["modified"] == ["changed.js"]
         assert cls["main"]["new"] == ["new_main.js"]
         assert cls["test"]["new"] == ["worlds/tests/assigned_new.js"]
-        assert cls["local_only"] == ["worlds/abc.liv_definition",
-                                     "worlds/media/images/abc.bin"]
+        assert cls["local_only"] == ["scratch/editor_ui_4_5b_slice.txt",
+                                     "worlds/abc.liv_definition", "worlds/media/images/abc.bin"]
         assert cls["generated"] == ["scratch/run.log"]
         assert cls["unassigned"] == ["plain_new.txt", "scratch/unassigned.json"]
         assert cls["main"]["deleted"] == []
@@ -240,11 +252,10 @@ def verify_scratch_generated():
         assert sync.is_generated_scratch(path), f"{path} should be generated scratch"
         assert sync.is_generated(path, PATS), f"{path} should be generated"
         assert not sync.is_local_only(path), f"{path} must stay generated, not local-only"
-    # Code-coupled files keep test territory: both are read as inputs by
-    # tracked scratch scripts (one is also written by one of them).
+    # Code-coupled inputs remain on disk but no longer block publication.
     for path in sync.SCRATCH_TERRITORY_EXCEPTIONS:
         assert not sync.is_generated_scratch(path), f"{path} must keep territory"
-        assert sync.territory_only_branch(path, PATS) == "test"
+        assert sync.is_local_only(path)
     # Conservative negatives: fixtures, code, unknown dirs and marker-less
     # flat JSON stay assignable.
     for path in ("scratch/fixtures/new-fixture.json",
@@ -266,9 +277,11 @@ def verify_scratch_generated():
         )
         cls, _state = st.classify()
         assert cls["generated"] == ["scratch/phase32-benchmark/x.json"]
-        assert cls["test"]["new"] == ["scratch/editor_ui_4_5b_slice.txt"]
-        assert cls["unassigned"] == ["scratch/editor_ui_4_5b_extracted.txt"]
-        # cmd_assign(): generated scratch refused, exceptions assignable.
+        assert cls["test"]["new"] == []
+        assert cls["unassigned"] == []
+        assert cls["local_only"] == ["scratch/editor_ui_4_5b_extracted.txt",
+                                     "scratch/editor_ui_4_5b_slice.txt"]
+        # cmd_assign(): generated and local-only scratch are refused.
         for path in ("scratch/phase32-benchmark/x.json",):
             fp = root / path
             fp.parent.mkdir(parents=True, exist_ok=True)
@@ -278,7 +291,7 @@ def verify_scratch_generated():
             fp = root / path
             fp.parent.mkdir(parents=True, exist_ok=True)
             fp.write_text("x", encoding="utf-8")
-            assert sync.cmd_assign(st, path, "test") == 0
+            expect_die(sync.cmd_assign, st, path, "test")
             expect_die(sync.cmd_assign, st, path, "main")
 
 
@@ -317,6 +330,16 @@ def verify_cmd_commit_guards():
             st.classify = lambda: (_fabricated_cls(
                 "test", ["worlds/tests/ok.js"]), {})
             sync.confirm = lambda prompt, yes: False
+            assert sync.cmd_commit(st, "test", "msg", True) == 1
+            # A broad run-output pattern must not block edits to an existing
+            # tracked test source or removal of a historical archive.
+            old_source = "scratch/living_worlds_gameplay_audit_20261112/build_report.py"
+            old_zip = "scratch/old-run/raw.zip"
+            st.trees["test"] = {old_source: "old", old_zip: "old"}
+            planned = _fabricated_cls("test", [])
+            planned["test"]["modified"] = [old_source]
+            planned["test"]["deleted"] = [old_zip]
+            st.classify = lambda: (planned, {})
             assert sync.cmd_commit(st, "test", "msg", True) == 1
     finally:
         (sync.checked_out_branches, sync._head_branch,

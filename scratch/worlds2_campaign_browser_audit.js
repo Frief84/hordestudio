@@ -6,8 +6,8 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { chromium, launchOptions } = require('./browser_runtime').browserRuntime();
 const root = path.resolve(process.env.HORDE_APP_ROOT || path.resolve(__dirname, '..'));
-globalThis.HordeHumanPackage = require('../human-package.js');
-const Archive = require('../large-archive.js');
+globalThis.HordeHumanPackage = require('../virtual_humans/human-package.js');
+const Archive = require('../infrastructure/transfer/large-archive.js');
 function assertRetains(actual, expected, path = 'legacy World state') {
     if (Array.isArray(expected)) {
         assert(Array.isArray(actual) && actual.length === expected.length, `${path}: array changed`);

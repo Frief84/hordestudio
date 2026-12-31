@@ -10,9 +10,9 @@ class MultiplayerIsolationUiAudit(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.html = (ROOT / "index.html").read_text(encoding="utf-8")
         cls.app = (ROOT / "app.js").read_text(encoding="utf-8")
-        cls.multiplayer = (ROOT / "multiplayer.js").read_text(encoding="utf-8")
-        cls.engine = (ROOT / "multiplayer-engine.js").read_text(encoding="utf-8")
-        cls.css = (ROOT / "style.css").read_text(encoding="utf-8")
+        cls.multiplayer = (ROOT / "infrastructure/multiplayer/multiplayer.js").read_text(encoding="utf-8")
+        cls.engine = (ROOT / "infrastructure/multiplayer/multiplayer-engine.js").read_text(encoding="utf-8")
+        cls.css = (ROOT / "assets/style.css").read_text(encoding="utf-8")
 
     def test_multiplayer_owns_a_dedicated_gameplay_surface(self) -> None:
         self.assertIn('id="multiplayer-session-view"', self.html)

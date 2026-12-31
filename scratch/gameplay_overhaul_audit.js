@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 const { app, functionSource, buildContext } = require('./app_source');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-const css = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
+const css = fs.readFileSync(path.join(__dirname, '..', 'assets/style.css'), 'utf8');
 
 let passed = 0;
 function test(name, fn) {

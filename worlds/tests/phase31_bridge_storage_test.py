@@ -6,7 +6,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from living_world_storage import LivingWorldStore, RevisionConflict
+from worlds.living_world_storage import LivingWorldStore, RevisionConflict
 
 
 def verify(root: Path) -> None:

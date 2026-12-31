@@ -44,7 +44,7 @@ buildContext(vm, [
 ], Object.assign(context, { findWorldTravelPath: findPhysicalPath }));
 
 // Match the real app's preset dependency rather than silently stubbing it.
-vm.runInContext(require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'presets.js'), 'utf8'), context);
+vm.runInContext(require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'chat/presets/presets.js'), 'utf8'), context);
 
 const tests = [];
 function test(name, fn) { tests.push({ name, fn }); }

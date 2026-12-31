@@ -110,7 +110,7 @@ test('proper authored names beat generic map categories', () => {
 });
 
 test('compound office travel never mistakes the person left behind for a destination', () => {
-    const world = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'Policy Panic at Bramble and Pike.horde_world'), 'utf8'));
+    const world = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'worlds/bundled/Policy Panic at Bramble and Pike.horde_world'), 'utf8'));
     const reception = world.locations.find(location => /Reception Lobby/i.test(location.name));
     const input = 'I leave Gloria at reception, cross the bullpen, and enter Denton Pike’s office. I tell Denton the state examiner is waiting for him.';
     const result = resolveMovement(world, input, reception.id);

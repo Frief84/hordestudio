@@ -8,7 +8,7 @@ const root = path.resolve(__dirname, '..');
 
 (async () => {
     const world = JSON.parse(fs.readFileSync(path.join(root,
-        'Policy Panic at Bramble and Pike.horde_world'), 'utf8'));
+        'worlds/bundled/Policy Panic at Bramble and Pike.horde_world'), 'utf8'));
     const browser = await chromium.launch(launchOptions);
     try {
         const context = await browser.newContext();

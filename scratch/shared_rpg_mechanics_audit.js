@@ -1,7 +1,7 @@
 const assert = require('assert');
 
 global.window = global;
-require('../rpg-mechanics.js');
+require('../worlds/rpg-mechanics.js');
 
 const RPG = global.HordeRpgMechanics;
 assert(RPG, 'shared RPG mechanics did not load');

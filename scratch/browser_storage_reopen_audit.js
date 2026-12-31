@@ -8,8 +8,8 @@ const path = require('node:path');
 const { app } = require('./app_source.js');
 const { chromium, launchOptions } = require('./browser_runtime').browserRuntime();
 
-const packageSource = fs.readFileSync(path.join(__dirname, '../human-package.js'), 'utf8');
-const archiveSource = fs.readFileSync(path.join(__dirname, '../large-archive.js'), 'utf8');
+const packageSource = fs.readFileSync(path.join(__dirname, '../virtual_humans/human-package.js'), 'utf8');
+const archiveSource = fs.readFileSync(path.join(__dirname, '../infrastructure/transfer/large-archive.js'), 'utf8');
 const vhIntegration = fs.readFileSync(path.join(__dirname, '../virtual_humans/frontend/vh2-horde-integration.js'), 'utf8');
 const storageStart = app.indexOf('const HordeDB = {');
 assert(storageStart !== -1, 'HordeDB source was not found');

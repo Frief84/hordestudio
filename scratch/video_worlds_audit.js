@@ -3,14 +3,14 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 
 const { app } = require('./app_source.js');
-const video = fs.readFileSync('video-worlds.js', 'utf8');
+const video = fs.readFileSync('worlds/video-worlds.js', 'utf8');
 const html = fs.readFileSync('index.html', 'utf8');
-const css = fs.readFileSync('style.css', 'utf8');
+const css = fs.readFileSync('assets/style.css', 'utf8');
 const bridge = fs.readFileSync('horde_mcp_bridge.py', 'utf8');
 const portable = fs.readFileSync('scripts/build-portable.sh', 'utf8');
 
 const runtime = { window: {}, console, Date, Math, Set, Object, Array, String, Number, RegExp };
-vm.runInNewContext(video, runtime, { filename: 'video-worlds.js' });
+vm.runInNewContext(video, runtime, { filename: 'worlds/video-worlds.js' });
 const videoRuntime = runtime.window.HordeVideoWorlds;
 
 let passed = 0;
@@ -235,7 +235,7 @@ test('continuity, budget and local media are explicit contracts', () => {
 test('portable builds ship the separate Video Adventures runtime', () => {
     assert.match(portable, /video-worlds\.js/);
     assert.match(html, /video-worlds\.js\?v=/);
-    assert.match(bridge, /"\/video-worlds\.js": \("video-worlds\.js"/);
+    assert.match(bridge, /"\/worlds\/video-worlds\.js": \("worlds\/video-worlds\.js"/);
 });
 
 console.log(`\n${passed} Video Adventures checks passed.`);

@@ -10,7 +10,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import horde_mcp_bridge as bridge
-from living_world_storage import LivingWorldStore
+from worlds.living_world_storage import LivingWorldStore
 
 
 class LivingWorldHttpTests(unittest.TestCase):

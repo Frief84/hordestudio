@@ -7,7 +7,7 @@ const root=path.resolve(__dirname,'..');
  const fixture=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/worlds/hosted-conversational-wait.json'),'utf8'));
  const turn={action:fixture.action};
  const proposal=fixture.proposal;
- const world=JSON.parse(fs.readFileSync(path.join(root,'Policy Panic at Bramble and Pike.horde_world'),'utf8'));
+ const world=JSON.parse(fs.readFileSync(path.join(root,'worlds/bundled/Policy Panic at Bramble and Pike.horde_world'),'utf8'));
  const browser=await chromium.launch(launchOptions);
  try {
   const context=await browser.newContext();

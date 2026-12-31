@@ -4,7 +4,7 @@ const path = require('path');
 const root = path.resolve(__dirname, '..');
 const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const help = fs.readFileSync(path.join(root, 'help-system.js'), 'utf8');
+const help = fs.readFileSync(path.join(root, 'ui/help/help-system.js'), 'utf8');
 
 const checks = [
     ['NanoGPT is selectable as the global text provider', /option value="nanogpt"[^>]*>[^<]*NanoGPT/.test(html)],

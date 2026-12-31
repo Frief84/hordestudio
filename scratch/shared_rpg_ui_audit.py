@@ -9,12 +9,12 @@ class SharedRpgUiAudit(unittest.TestCase):
     def setUpClass(cls):
         cls.html = (ROOT / "index.html").read_text(encoding="utf-8")
         cls.app = (ROOT / "app.js").read_text(encoding="utf-8")
-        cls.multiplayer = (ROOT / "multiplayer.js").read_text(encoding="utf-8")
+        cls.multiplayer = (ROOT / "infrastructure/multiplayer/multiplayer.js").read_text(encoding="utf-8")
         cls.build = (ROOT / "scripts" / "build-portable.sh").read_text(encoding="utf-8")
 
     def test_shared_module_loads_before_consumers(self):
-        self.assertLess(self.html.index('src="rpg-mechanics.js'), self.html.index('src="multiplayer-engine.js'))
-        self.assertLess(self.html.index('src="multiplayer-engine.js'), self.html.index('src="multiplayer.js'))
+        self.assertLess(self.html.index('src="worlds/rpg-mechanics.js'), self.html.index('src="infrastructure/multiplayer/multiplayer-engine.js'))
+        self.assertLess(self.html.index('src="infrastructure/multiplayer/multiplayer-engine.js'), self.html.index('src="infrastructure/multiplayer/multiplayer.js'))
 
     def test_worlds_expose_optional_equipment(self):
         self.assertIn('data-rule-module="equipment"', self.html)
@@ -33,9 +33,9 @@ class SharedRpgUiAudit(unittest.TestCase):
         self.assertIn('items are never deleted', self.multiplayer)
 
     def test_portable_contains_all_runtime_engines(self):
-        self.assertIn('rpg-mechanics.js', self.build)
-        self.assertIn('multiplayer-engine.js', self.build)
-        self.assertIn('multiplayer.js', self.build)
+        self.assertIn('worlds/rpg-mechanics.js', self.build)
+        self.assertIn('infrastructure/multiplayer/multiplayer-engine.js', self.build)
+        self.assertIn('infrastructure/multiplayer/multiplayer.js', self.build)
 
 
 if __name__ == '__main__':

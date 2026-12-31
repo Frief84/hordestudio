@@ -62,5 +62,5 @@ const phase3Files=[
     for(const r of results){
         mdLines.push(`| ${r.label} | ${r.file} | ${r.ok?'PASS':'FAIL'} | ${r.error||''} |`);
     }
-    fs.writeFileSync(path.join(__dirname,'NPC_ACTIVITY_PHASE3_VERIFICATION.md'),mdLines.join('\n'));
+    fs.writeFileSync(path.join(__dirname,'docs/audits/NPC_ACTIVITY_PHASE3_VERIFICATION.md'),mdLines.join('\n'));
 })();

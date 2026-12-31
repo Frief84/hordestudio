@@ -13,7 +13,7 @@ const { markResponseHeaders, markResponseComplete, summarizeTurnTiming } = requi
 
 const root = path.resolve(__dirname, '..');
 const option = name => process.argv.find(x => x.startsWith(`--${name}=`))?.split('=').slice(1).join('') || '';
-const worldPath = option('world-path') || path.join(root, 'Policy Panic at Bramble and Pike.horde_world');
+const worldPath = option('world-path') || path.join(root, 'worlds/bundled/Policy Panic at Bramble and Pike.horde_world');
 const worldName = option('world-name') || 'Policy Panic at Bramble & Pike';
 const originName = option('origin-name') || 'The New Hire';
 const freshBudget = process.argv.includes('--fresh-budget');

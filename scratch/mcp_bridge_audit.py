@@ -465,13 +465,13 @@ class McpBridgeAudit(unittest.TestCase):
 
     def test_launcher_serves_every_labs_runtime_asset(self):
         expected = {
-            "/labs-embedded.js",
-            "/labs-embedded-worker.js",
-            "/labs-needle.js",
-            "/labs-needle-worker.js",
-            "/labs-core.js",
-            "/labs-tasks.js",
-            "/labs-ui.js",
+            "/infrastructure/labs/labs-embedded.js",
+            "/infrastructure/labs/labs-embedded-worker.js",
+            "/infrastructure/labs/labs-needle.js",
+            "/infrastructure/labs/labs-needle-worker.js",
+            "/infrastructure/labs/labs-core.js",
+            "/infrastructure/labs/labs-tasks.js",
+            "/infrastructure/labs/labs-ui.js",
         }
         self.assertTrue(expected.issubset(bridge.STATIC_FILES))
         for path in expected:

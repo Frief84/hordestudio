@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const { app } = require('./app_source.js');
-const packageSource = require('node:fs').readFileSync(require('node:path').join(__dirname, '../human-package.js'), 'utf8');
+const packageSource = require('node:fs').readFileSync(require('node:path').join(__dirname, '../virtual_humans/human-package.js'), 'utf8');
 const storageStart = app.indexOf('const HordeDB = {');
 const storageSource = app.slice(storageStart, app.indexOf('\n};', storageStart) + 3);
 const { chromium, launchOptions } = require('./browser_runtime').browserRuntime();

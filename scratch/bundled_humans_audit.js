@@ -4,7 +4,7 @@ const entry={id:'aslyn-jonas-v18',characterId:'aslyn_jonas_v18',sourceCompanionI
 function fixture({companions=[],timelines={},threads={},installed=[]}={}){
  const saved=new Map();let installs=0,writes=0;
  const context=vm.createContext({state:{companions,companionTimelines:timelines,companionThreads:threads,globalSettings:{installedHumanBundles:installed},editingCompanionId:'editing'},fetch:async url=>({ok:true,json:async()=>url.endsWith('humans.json')?{version:1,humans:[entry]}:{_kind:'character-template',companion:{name:'Aslyn Jonas'}}}),safeJsonClone:v=>JSON.parse(JSON.stringify(v)),HordeDB:{set:async(k,v)=>saved.set(k,v)},saveState:async()=>{writes++},deleteCompanion:id=>{context.state.companions=context.state.companions.filter(c=>c.id!==id);delete context.state.companionTimelines[id];delete context.state.companionThreads[id]},validateCompanionArchiveData:a=>a,restoreCompanionArchive:(a,at,id)=>{installs++;context.state.editingCompanionId=id;const c={...a.companion,id};context.state.companions.push(c);return c},renderCompanionsGrid:()=>{}});
- vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'../bundled-humans.js'),'utf8'),context);
+ vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'../virtual_humans/bundled-humans.js'),'utf8'),context);
  return {context,saved,run:()=>vm.runInContext('installBundledHumans()',context),installs:()=>installs,writes:()=>writes};
 }
 (async()=>{

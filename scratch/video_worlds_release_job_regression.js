@@ -20,9 +20,9 @@ function runtime(bridge, clock = Date) {
         } } };
     context.window = context;
     vm.createContext(context);
-    const source = fs.readFileSync('video-worlds.js', 'utf8').replace('window.HordeVideoWorlds = {',
+    const source = fs.readFileSync('worlds/video-worlds.js', 'utf8').replace('window.HordeVideoWorlds = {',
         'window.HordeVideoWorlds = { __audit: { requestRoutedVideoRender, requestVideoRender, finishVideoJob, resumeVideoJob, ensureState, cancelGeneration },');
-    vm.runInContext(source, context, { filename: 'video-worlds.js' });
+    vm.runInContext(source, context, { filename: 'worlds/video-worlds.js' });
     const video = context.HordeVideoWorlds;
     const world = video.normalizeWorld({ id: 'world', contentRoute: 'standard_then_spicy' });
     const session = video.normalizeSession({ id: 'take' });

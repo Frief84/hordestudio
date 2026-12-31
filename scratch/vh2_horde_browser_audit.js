@@ -2,8 +2,8 @@ async function revealSummary(locator){const title=await locator.textContent();aw
 'use strict';
 const {spawn}=require('node:child_process'),assert=require('node:assert/strict');
 const { chromium, launchOptions } = require('./browser_runtime').browserRuntime();
-globalThis.HordeHumanPackage=require('../human-package.js');
-const Archive=require('../large-archive.js');
+globalThis.HordeHumanPackage=require('../virtual_humans/human-package.js');
+const Archive=require('../infrastructure/transfer/large-archive.js');
 globalThis.FileReader=class{readAsDataURL(blob){blob.arrayBuffer().then(bytes=>{this.result=`data:${blob.type};base64,${Buffer.from(bytes).toString('base64')}`;this.onload?.();},error=>{this.error=error;this.onerror?.();});}};
 (async()=>{
  const server=spawn('python3',['scratch/vh2_browser_server.py'],{stdio:['ignore','pipe','pipe']});let browser,browserServer,recoveryServer;

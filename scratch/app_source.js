@@ -339,13 +339,13 @@ function buildContext(vm, seeds, context = {}, options = {}) {
     context.HordeValueShapes ||= require('../infrastructure/utilities/value-shapes.js');
     context.HordeWorldTurnContext ||= require('../worlds/turn-context.js');
     context.HordeWorldTime ||= require('../worlds/world-time.js');
-    context.HordeHumanPackage ||= require('../human-package.js');
+    context.HordeHumanPackage ||= require('../virtual_humans/human-package.js');
     context.Blob ||= Blob;
     context.crypto ||= require('node:crypto').webcrypto;
     context.VHWorldEngine ||= require('../virtual_humans/engine/vh-world-engine.js');
     context.VHActivityEngine ||= require('../virtual_humans/engine/vh-activity-engine.js');
     context.VHConversationEngine ||= require('../virtual_humans/engine/vh-conversation-engine.js');
-    context.HordeHumanPackage ||= require('../human-package.js');
+    context.HordeHumanPackage ||= require('../virtual_humans/human-package.js');
     const resolved = resolveDependencies(seeds, {
         provided: Object.keys(context),
         exclude: options.exclude || []

@@ -12,7 +12,7 @@ from unittest.mock import patch
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import living_world_storage as storage
+from worlds import living_world_storage as storage
 
 
 class LivingWorldStorageTests(unittest.TestCase):

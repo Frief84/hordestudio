@@ -14,7 +14,7 @@ const context = vm.createContext({
         modules: { health: false }, vitalStatId: '', zeroHpMode: 'fail_forward' })
 });
 context.window = context;
-vm.runInContext(fs.readFileSync(path.join(root, 'rpg-mechanics.js'), 'utf8'), context);
+vm.runInContext(fs.readFileSync(path.join(root, 'worlds/rpg-mechanics.js'), 'utf8'), context);
 vm.runInContext(source, context);
 const world = JSON.parse(fs.readFileSync(path.join(__dirname,
     'Haus_am_Apfelbaum_Gameplay_Object_Test.horde_world'), 'utf8'));

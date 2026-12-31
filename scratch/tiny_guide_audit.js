@@ -5,7 +5,7 @@ const assert = require('assert');
 const context = { window: {} };
 context.window = context;
 vm.createContext(context);
-vm.runInContext(fs.readFileSync('labs-guide.js', 'utf8'), context, { filename: 'labs-guide.js' });
+vm.runInContext(fs.readFileSync('infrastructure/labs/labs-guide.js', 'utf8'), context, { filename: 'infrastructure/labs/labs-guide.js' });
 
 const provider = context.HordeLabsGuide.retrieve('Can OpenRouter do text while GPTProto makes images?', 2);
 assert(provider.some(note => /independent/.test(note.text)), 'provider separation note is retrieved');
@@ -21,13 +21,13 @@ assert.match(context.HordeLabsGuide.answer('Why did going to the bathroom move m
 assert.match(context.HordeLabsGuide.answer('How do I install the embedded tiny brain?'), /127\.0\.0\.1|Embedded Tiny Brain/);
 
 const html = fs.readFileSync('index.html', 'utf8');
-const ui = fs.readFileSync('labs-ui.js', 'utf8');
+const ui = fs.readFileSync('infrastructure/labs/labs-ui.js', 'utf8');
 const app = fs.readFileSync('app.js', 'utf8');
 assert(html.includes('id="labs-guide-messages"'));
 assert(html.includes('id="pip-sidebar-btn"'), 'Pip is permanently visible in the primary sidebar');
 assert(html.includes('id="pip-view"'), 'Pip has a dedicated primary workspace');
 assert(!html.includes('<h3>3. Chat with Tiny Guide</h3>'), 'Pip is not embedded inside Labs settings');
-assert(html.includes('labs-guide.js?v=20260822-v161'));
+assert(html.includes('infrastructure/labs/labs-guide.js?v=20260822-v161'));
 assert(html.includes('id="pip-clear-chat-btn"'), 'Pip has a visible clear-chat action');
 assert(ui.includes('window.HordeLabs.completeText'));
 assert(app.includes("pip: document.getElementById('pip-view')"), 'primary navigation owns the Pip workspace');
@@ -44,7 +44,7 @@ assert(ui.includes('conversation mode'), 'Pip supports ordinary conversation out
 assert(ui.includes("Number(row.version) >= 2 && !row.skipped"), 'legacy and expected tier skips do not clutter the trust dashboard');
 assert(app.includes("task.id === 'continuity_sentinel'"), 'World audit checks capability before requesting the sentinel');
 const bridge = fs.readFileSync('horde_mcp_bridge.py', 'utf8');
-assert(bridge.includes('"/labs-guide.js": ("labs-guide.js", "text/javascript")'), 'launcher serves Pip handbook');
-assert(bridge.includes('"/help-system.js": ("help-system.js", "text/javascript")'), 'launcher serves contextual help');
+assert(bridge.includes('"/infrastructure/labs/labs-guide.js": ("infrastructure/labs/labs-guide.js", "text/javascript")'), 'launcher serves Pip handbook');
+assert(bridge.includes('"/ui/help/help-system.js": ("ui/help/help-system.js", "text/javascript")'), 'launcher serves contextual help');
 
 console.log(`PASS Tiny Guide audit (${context.HordeLabsGuide.entryCount} grounded product notes)`);

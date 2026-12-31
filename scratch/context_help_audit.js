@@ -3,9 +3,9 @@ const assert = require('assert');
 
 const html = fs.readFileSync('index.html', 'utf8');
 const app = fs.readFileSync('app.js', 'utf8');
-const js = fs.readFileSync('help-system.js', 'utf8');
-const labs = fs.readFileSync('labs-ui.js', 'utf8');
-const css = fs.readFileSync('style.css', 'utf8');
+const js = fs.readFileSync('ui/help/help-system.js', 'utf8');
+const labs = fs.readFileSync('infrastructure/labs/labs-ui.js', 'utf8');
+const css = fs.readFileSync('assets/style.css', 'utf8');
 
 const registry = [...js.matchAll(/^\s*'([^']+)':\s*'/gm)].map(match => match[1]);
 const missing = registry.filter(id => !html.includes(`id="${id}"`) && !app.includes(`id="${id}"`));

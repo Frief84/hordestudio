@@ -1,8 +1,8 @@
 /** Optional high-memory gate: a real >512 MB ZIP package remains importable. */
 'use strict';
 const assert = require('node:assert/strict');
-globalThis.HordeHumanPackage = require('../human-package.js');
-const Archive = require('../large-archive.js');
+globalThis.HordeHumanPackage = require('../virtual_humans/human-package.js');
+const Archive = require('../infrastructure/transfer/large-archive.js');
 
 (async () => {
     const mebibyte = new Uint8Array(1024 * 1024);

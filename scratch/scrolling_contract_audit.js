@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
-const css = fs.readFileSync('style.css', 'utf8');
+const css = fs.readFileSync('assets/style.css', 'utf8');
 
 assert.match(css, /#app\s*\{[\s\S]*?height:\s*100dvh;/, 'app shell should follow the dynamic viewport');
 assert.match(css, /\.main\s*\{[\s\S]*?min-height:\s*0;/, 'main flex child must be allowed to shrink');

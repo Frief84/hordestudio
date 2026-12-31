@@ -333,7 +333,7 @@ test('a name inside dialogue cannot relocate the player', () => {
 // Preset hygiene --------------------------------------------------------------
 
 test('preset prompts that emit raw markup are disabled by default', () => {
-    const presets = fs.readFileSync(path.join(__dirname, '..', 'presets.js'), 'utf8');
+    const presets = fs.readFileSync(path.join(__dirname, '..', 'chat/presets/presets.js'), 'utf8');
     [['🌈 Colored Dialogue VN', 'font color tags fight the app\'s own dialogue colouring'],
      ['🎭Immersive Graphics', 'RAW_INLINE_HTML dumps div/style code into the chat'],
      ['📲Twitter X Feed', 'emits styled HTML feeds']].forEach(([name, why]) => {
@@ -345,7 +345,7 @@ test('preset prompts that emit raw markup are disabled by default', () => {
 });
 
 test('the preset keeps the prompts that make it good', () => {
-    const presets = fs.readFileSync(path.join(__dirname, '..', 'presets.js'), 'utf8');
+    const presets = fs.readFileSync(path.join(__dirname, '..', 'chat/presets/presets.js'), 'utf8');
     ['🎭 VAD Emotional System', '🧠 Realism Mode Chain of Thought', '🎭Absolute Character Adherence'].forEach(name => {
         const at = presets.indexOf(name);
         assert(at >= 0, `preset prompt "${name}" not found`);

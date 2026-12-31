@@ -2,8 +2,8 @@
 'use strict';
 
 global.window = global;
-require('../rpg-mechanics.js');
-require('../multiplayer-engine.js');
+require('../worlds/rpg-mechanics.js');
+require('../infrastructure/multiplayer/multiplayer-engine.js');
 const Engine = global.HordeMultiplayerEngine;
 const assert = require('node:assert/strict');
 

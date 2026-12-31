@@ -2,7 +2,7 @@
 import importlib.util, json, re, tempfile
 from pathlib import Path
 root=Path(__file__).resolve().parent.parent
-text=(root/'horde-handbook.js').read_text()
+text=(root/'ui/help/horde-handbook.js').read_text()
 book=json.loads(text.split('Object.freeze(',1)[1].rsplit(');',1)[0])
 pages=book['pages']
 assert len(pages)==75
@@ -20,7 +20,7 @@ assert sum(len(p['body'].split()) for p in pages)>10000
 assert any('Pip’s own provider' in p['body'] for p in pages)
 script=(root/'scripts/build-portable.sh').read_text()
 bridge=(root/'horde_mcp_bridge.py').read_text()
-for name in ['horde-handbook.js','horde-manual.js','pip-assistant.js', 'pip-knowledge.js','horde-support.css']:
+for name in ['ui/help/horde-handbook.js','ui/help/horde-manual.js','infrastructure/pip/pip-assistant.js', 'infrastructure/pip/pip-knowledge.js','assets/horde-support.css']:
     assert name in script and name in bridge and (root/name).is_file()
 spec=importlib.util.spec_from_file_location('portable_package',root/'scripts/portable-package.py')
 package=importlib.util.module_from_spec(spec);spec.loader.exec_module(package)

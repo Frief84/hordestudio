@@ -10,7 +10,7 @@ const root = path.join(__dirname, '..');
 const { app } = require('./app_source.js');
 const editor = fs.readFileSync(path.join(root, 'chat', 'characters', 'editor-ui.js'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
+const css = fs.readFileSync(path.join(root, 'assets/style.css'), 'utf8');
 
 [
     'studio-chat-image-upload', 'studio-chat-pdf-upload', 'studio-chat-audio-upload',

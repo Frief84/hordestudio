@@ -93,7 +93,7 @@ world_info={'id':source['id'],'name':source['name'],'schemaVersion':source['_ver
 def pct(a): return f'{100*a:.1f}%'
 summary=f'''# Living Worlds Gameplay Audit – Ergebnis
 
-Teststand: Commit `ef5c62242f0f41ea072ae29d4921d14bc4b0c1a9` mit bereits vorhandenen uncommitteten Änderungen in `app.js`, `style.css` und `worlds/resolved-intent.js`; diese wurden nicht verändert. Quelle: exportierter Welt-Snapshot `Haus_am_Apfelbaum.horde_world` vom 24.10.2026 (SHA-256 in `primary_40/environment.json`). Die **aktuelle live gespeicherte Benutzerwelt** wurde nicht geöffnet. Drei eigenständige Audit-Timelines liefen in getrennten flüchtigen Browser-Kontexten; keine bestehende Timeline wurde verändert. Originale Timeline-Auswahl blieb deshalb unberührt.
+Teststand: Commit `ef5c62242f0f41ea072ae29d4921d14bc4b0c1a9` mit bereits vorhandenen uncommitteten Änderungen in `app.js`, `assets/style.css` und `worlds/resolved-intent.js`; diese wurden nicht verändert. Quelle: exportierter Welt-Snapshot `Haus_am_Apfelbaum.horde_world` vom 24.10.2026 (SHA-256 in `primary_40/environment.json`). Die **aktuelle live gespeicherte Benutzerwelt** wurde nicht geöffnet. Drei eigenständige Audit-Timelines liefen in getrennten flüchtigen Browser-Kontexten; keine bestehende Timeline wurde verändert. Originale Timeline-Auswahl blieb deshalb unberührt.
 
 ## Umfang und Statistik
 

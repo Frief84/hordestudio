@@ -2,7 +2,7 @@ const fs = require('fs');
 
 const app = fs.readFileSync('app.js', 'utf8');
 const html = fs.readFileSync('index.html', 'utf8');
-const css = fs.readFileSync('style.css', 'utf8');
+const css = fs.readFileSync('assets/style.css', 'utf8');
 let passed = 0;
 
 function check(name, condition) {

@@ -5,8 +5,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium, launchOptions } = require('./browser_runtime').browserRuntime();
 const root = path.resolve(__dirname, '..');
-globalThis.HordeHumanPackage = require('../human-package.js');
-const Archive = require('../large-archive.js');
+globalThis.HordeHumanPackage = require('../virtual_humans/human-package.js');
+const Archive = require('../infrastructure/transfer/large-archive.js');
 
 function serve(context) {
     return context.route('**/*', route => {

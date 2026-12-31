@@ -2,7 +2,7 @@
 """Verify the shipped character catalog and every referenced local asset."""
 import hashlib,json,pathlib,sys
 root=pathlib.Path(sys.argv[1]);html=(root/'index.html').read_text(encoding='utf-8')
-assert 'bundled-humans.js' in html and (root/'bundled-humans.js').is_file()
+assert 'virtual_humans/bundled-humans.js' in html and (root/'virtual_humans/bundled-humans.js').is_file()
 for retired in ('ashlyn-reynolds-human.js','jane-harlow-human.js','Ashlyn Reynolds.horde_human'):
  assert retired not in html and not (root/retired).exists(),retired
 catalog=json.loads((root/'assets/bundled/humans.json').read_text(encoding='utf-8'));assert len(catalog['humans'])==1

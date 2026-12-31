@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const { buildContext } = require('./app_source.js');
 
 const app = fs.readFileSync('app.js', 'utf8');
-const css = fs.readFileSync('style.css', 'utf8');
+const css = fs.readFileSync('assets/style.css', 'utf8');
 const html = fs.readFileSync('index.html', 'utf8');
 let passed = 0;
 function test(name, fn) {

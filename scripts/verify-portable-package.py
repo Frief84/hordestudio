@@ -42,6 +42,12 @@ def main():
                                          check=True, capture_output=True).stdout
                 committed = {name.decode('utf-8').replace('\\', '/') for name in tracked.split(b'\0') if name}
                 expected_worlds = {name for name in committed if name.startswith('worlds/')}
+                # Include source relocations while they await the main commit.
+                expected_worlds.update(name for name in (
+                    'worlds/living_world_storage.py', 'worlds/rpg-mechanics.js',
+                    'worlds/video-worlds.js', 'worlds/bundled/policy-panic-world.js',
+                    'worlds/bundled/Policy Panic at Bramble and Pike.horde_world')
+                    if (args.source / name).is_file())
                 actual_worlds = {name.removeprefix('Horde Studio/app/') for name in names
                                  if name.startswith('Horde Studio/app/worlds/') and not name.endswith('/')}
                 assert actual_worlds == expected_worlds, (
@@ -62,16 +68,16 @@ def main():
         assert {p.name for p in root.iterdir()} == {
             'app', 'START HERE.txt', 'Start Horde Studio.command',
             'Start Horde Studio.bat', 'start-horde-studio.sh'}
-        for name in ('horde-handbook.js', 'horde-manual.js', 'pip-assistant.js', 'pip-knowledge.js', 'horde-support.css'):
+        for name in ('ui/help/horde-handbook.js', 'ui/help/horde-manual.js', 'infrastructure/pip/pip-assistant.js', 'infrastructure/pip/pip-knowledge.js', 'assets/horde-support.css'):
             assert (app / name).is_file(), f'Missing support resource: {name}'
-        for name in ('living_world_storage.py', 'kokoro_tts_adapter.py',
-                     'tts_kokoro_worker.py', 'tts_management.py',
+        for name in ('worlds/living_world_storage.py', 'infrastructure/tts/kokoro_tts_adapter.py',
+                     'infrastructure/tts/tts_kokoro_worker.py', 'infrastructure/tts/tts_management.py',
                      'virtual_humans/backend/kokoro_service.py',
                      'virtual_humans/backend/kokoro_text2voice.py',
                      'worlds/contextual-object-resolution.js',
                      'worlds/resolved-intent.js'):
             assert (app / name).is_file(), f'Missing release runtime: {name}'
-        handbook = (app / 'horde-handbook.js').read_text(encoding='utf-8')
+        handbook = (app / 'ui/help/horde-handbook.js').read_text(encoding='utf-8')
         topics = json.loads(handbook.split('Object.freeze(', 1)[1].rsplit(');', 1)[0])['pages']
         for topic in topics:
             if topic.get('image'):
@@ -126,7 +132,7 @@ thread.start()
 opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 try:
     for path, expected in [('/', b'<!DOCTYPE html>'), ('/app.js', b''),
-                           ('/large-archive.js', b'HordeLargeArchive'),
+                           ('/infrastructure/transfer/large-archive.js', b'HordeLargeArchive'),
                            ('/worlds/model-client.js', b'HordeWorldModelClient'),
                            ('/worlds/working-state.js', b'HordeWorkingState'),
                            ('/worlds/effect-registry.js', b'HordeEffectRegistry'),

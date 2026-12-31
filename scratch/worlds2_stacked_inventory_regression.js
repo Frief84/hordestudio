@@ -13,7 +13,7 @@ const { buildContext } = require('./app_source.js');
 
 const world = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/worlds2-rpg-live.horde_world'), 'utf8'));
 const mechanicsWindow = {};
-vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'rpg-mechanics.js'), 'utf8'),
+vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'worlds/rpg-mechanics.js'), 'utf8'),
     { window: mechanicsWindow });
 const context = buildContext(vm,
     ['executeCommerceTransactions', 'performAuthoritativeChecks', 'processStructuredActions'],

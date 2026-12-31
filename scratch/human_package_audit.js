@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
-const P=require('../human-package.js');
+const P=require('../virtual_humans/human-package.js');
 (async()=>{
 const media=new Blob([new Uint8Array(8*1024*1024).fill(37)],{type:'video/mp4'});
 const raw={_format:'horde-studio-virtual-human',_version:3,companion:{name:'Package fixture'},media:{videos:[{id:'one',data:media},{id:'two',data:media}]}};

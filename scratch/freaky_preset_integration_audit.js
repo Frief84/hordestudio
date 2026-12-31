@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 const root = path.resolve(__dirname, '..');
 const context = vm.createContext({ Math });
-vm.runInContext(fs.readFileSync(path.join(root, 'presets.js'), 'utf8'), context);
+vm.runInContext(fs.readFileSync(path.join(root, 'chat/presets/presets.js'), 'utf8'), context);
 const evaluate = (expression, variables = {}) => {
     Object.assign(context, variables);
     return vm.runInContext(expression, context);
@@ -105,5 +105,5 @@ assert(!evaluate('skipFreakyWorldMechanic(auditPreset, auditPrompt)',
     'world adaptation must retain FF writing quality');
 
 const source = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-assert(source.indexOf('presets.js') < source.indexOf('app.js'));
+assert(source.indexOf('chat/presets/presets.js') < source.indexOf('app.js'));
 console.log('PASS FF5.4 bundle, modules, macros, internal states, safe rendering, continuity, world isolation, and script order');

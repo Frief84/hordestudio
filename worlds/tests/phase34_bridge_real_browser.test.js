@@ -24,6 +24,9 @@ const { chromium, launchOptions } = require('../../scratch/browser_runtime').bro
         }, { id, timelineId });
         await pageB.goto('http://localhost:43127/', { waitUntil: 'domcontentloaded' });
         await pageB.waitForFunction(() => window.__hordeStartup?.loadStateMs != null);
+        // Reconciliation is deferred until after startup (navigation must not
+        // block on the bridge), so wait until the synced World is present.
+        await pageB.waitForFunction(id => state.worlds.some(world => world.id === id), id, { timeout: 30000 });
         const read = page => page.evaluate(id => ({
             name: state.worlds.find(world => world.id === id)?.name,
             turn: state.worldInstances[id]?.sessions?.[0]?.turnCount
