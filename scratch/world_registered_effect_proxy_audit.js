@@ -7,7 +7,8 @@ const world = { id: 'new_world', entities: [
     { id: 'keeper', type: 'npc' }, { id: 'loose_key', name: 'Silver key', type: 'item' },
     { id: 'lever', type: 'object', interactable: {
         initialState: 'idle', transitions: [{ from: 'idle', to: 'active' }] } }
-], locations: [{ id: 'hall', discoverableItems: ['Scroll'], exits: [{ targetLocationId: 'room' }] },
+], locations: [{ id: 'hall', discoverableItems: ['Scroll'],
+    environmentProfile: { waterAccess: 100 }, exits: [{ targetLocationId: 'room' }] },
     { id: 'room', exits: [{ targetLocationId: 'hall' }] }] };
 const session = { id: 's1', playerLocation: 'hall', inventory: ['Pebble'],
     entityStates: { player: { location: 'hall' }, guide: { location: 'hall', followingPlayer: true,
@@ -21,6 +22,7 @@ const cases = {
     interactable_transition: { target_id: 'lever', to_state: 'active' },
     item_transfer: { item_id: 'loose_key', from_id: 'hall', to_id: 'player' },
     item_consume: { item_id: 'Pebble', actor_id: 'player' },
+    supply_use: { actor_id: 'guide', location_id: 'hall', supply: 'water' },
     item_introduce: { id: 'new_scroll', name: 'Scroll', location_id: 'hall' },
     entity_introduce: { id: 'new_visitor', name: 'Visitor', persona: 'traveler', location_id: 'hall' },
     location_introduce: { id: 'new_cellar', name: 'Cellar', connects_to: 'hall' },

@@ -1,0 +1,228 @@
+{
+  "id": "phase33-concrete",
+  "name": "Concrete reusable facilities",
+  "startLocationId": "hall",
+  "hudConfig": {
+    "timeStep": 60,
+    "startTimeHours": 7
+  },
+  "settings": {
+    "npcNeedsEnabled": true,
+    "npcHealthEnabled": true
+  },
+  "gameRules": {
+    "profileId": "slice_of_life",
+    "modules": {
+      "livingWorld": true,
+      "schedules": false
+    }
+  },
+  "locations": [
+    {
+      "id": "hall",
+      "name": "Hall",
+      "exits": [
+        {
+          "targetLocationId": "kitchen",
+          "text": "Kitchen"
+        },
+        {
+          "targetLocationId": "bedroom",
+          "text": "Bedroom"
+        },
+        {
+          "targetLocationId": "bathroom",
+          "text": "Bathroom"
+        },
+        {
+          "targetLocationId": "clinic",
+          "text": "Clinic"
+        }
+      ]
+    },
+    {
+      "id": "kitchen",
+      "name": "Kitchen",
+      "environmentProfile": {
+        "waterAccess": 100,
+        "foodAccess": 100
+      },
+      "exits": [
+        {
+          "targetLocationId": "hall",
+          "text": "Hall"
+        }
+      ]
+    },
+    {
+      "id": "bedroom",
+      "name": "Bedroom",
+      "basicSupply": {
+        "sleep": {
+          "mode": "concrete",
+          "entityId": "bed"
+        },
+        "rest": {
+          "mode": "concrete",
+          "entityId": "chair"
+        }
+      },
+      "exits": [
+        {
+          "targetLocationId": "hall",
+          "text": "Hall"
+        }
+      ]
+    },
+    {
+      "id": "bathroom",
+      "name": "Bathroom",
+      "basicSupply": {
+        "hygiene": {
+          "mode": "concrete",
+          "entityId": "sink"
+        }
+      },
+      "exits": [
+        {
+          "targetLocationId": "hall",
+          "text": "Hall"
+        }
+      ]
+    },
+    {
+      "id": "clinic",
+      "name": "Clinic",
+      "basicSupply": {
+        "medical": {
+          "mode": "concrete",
+          "entityId": "kit"
+        }
+      },
+      "exits": [
+        {
+          "targetLocationId": "hall",
+          "text": "Hall"
+        }
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "resident",
+      "type": "npc",
+      "name": "Resident",
+      "startLocation": "hall",
+      "homeLocation": "hall",
+      "goal": "Go to Hall",
+      "needProfile": {
+        "enabled": true,
+        "needs": {
+          "sustenance": {
+            "causes": {
+              "hunger": {
+                "rate": 3
+              },
+              "thirst": {
+                "rate": 4
+              }
+            }
+          },
+          "rest": {
+            "causes": {
+              "fatigue": {
+                "rate": 3
+              },
+              "physicalExhaustion": {
+                "rate": 2,
+                "start": 90
+              },
+              "mentalExhaustion": {
+                "rate": 0
+              }
+            }
+          },
+          "comfort": {
+            "causes": {
+              "hygiene": {
+                "rate": 3
+              },
+              "cold": {
+                "rate": 0
+              },
+              "heat": {
+                "rate": 0
+              },
+              "bodilyNeeds": {
+                "rate": 0
+              },
+              "pain": {
+                "rate": 0
+              }
+            }
+          },
+          "social": {
+            "enabled": false
+          },
+          "engagement": {
+            "enabled": false
+          }
+        }
+      },
+      "healthProfile": {
+        "enabled": true,
+        "mortality": {
+          "enabled": true,
+          "threshold": 0
+        },
+        "initialConditions": [
+          {
+            "id": "sprain",
+            "kind": "injury",
+            "severity": 60
+          }
+        ]
+      }
+    },
+    {
+      "id": "bed",
+      "name": "bed",
+      "type": "interactable",
+      "locationId": "bedroom",
+      "interactable": {
+        "initialState": "ready",
+        "transitions": []
+      }
+    },
+    {
+      "id": "chair",
+      "name": "chair",
+      "type": "interactable",
+      "locationId": "bedroom",
+      "interactable": {
+        "initialState": "ready",
+        "transitions": []
+      }
+    },
+    {
+      "id": "sink",
+      "name": "sink",
+      "type": "interactable",
+      "locationId": "bathroom",
+      "interactable": {
+        "initialState": "ready",
+        "transitions": []
+      }
+    },
+    {
+      "id": "kit",
+      "name": "kit",
+      "type": "interactable",
+      "locationId": "clinic",
+      "interactable": {
+        "initialState": "ready",
+        "transitions": []
+      }
+    }
+  ]
+}

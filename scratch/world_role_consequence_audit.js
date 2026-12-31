@@ -60,10 +60,11 @@ assert.equal(health.stats.impossibleMoves, 0);
 assert(health.score > 80);
 assert(/(?:sess|s)\.personaSnapshot\s*=/.test(app), 'New Session does not freeze the selected global persona');
 assert(/(?:sess|s)\.setupSnapshot\s*=/.test(app), 'New Session does not freeze the world-specific role setup');
-assert(/Autonomy Health/.test(app) && /Simulate 7 days/.test(app), 'creator-facing autonomy preflight is missing');
+assert(/Schedule analysis/.test(app) && /Analyze schedule/.test(app)
+    && /No simulation is run/.test(app), 'creator-facing static schedule analysis is missing or misleading');
 
 console.log('✓ world-defined roles normalize and selected capabilities affect checks');
 console.log('✓ NPC facts retain provenance and upgrade duplicate confidence');
 console.log('✓ consequences advance through explicit lifecycle states');
-console.log('✓ seven-day autonomy health is deterministic and model-free');
+console.log('✓ schedule analysis is deterministic and model-free');
 console.log('✓ New Session freezes persona and role setup snapshots');

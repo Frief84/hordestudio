@@ -1,0 +1,161 @@
+{
+  "id": "phase33-missing",
+  "name": "Missing basic supply",
+  "startLocationId": "hall",
+  "hudConfig": {
+    "timeStep": 60,
+    "startTimeHours": 7
+  },
+  "settings": {
+    "npcNeedsEnabled": true,
+    "npcHealthEnabled": true
+  },
+  "gameRules": {
+    "profileId": "slice_of_life",
+    "modules": {
+      "livingWorld": true,
+      "schedules": false
+    }
+  },
+  "locations": [
+    {
+      "id": "hall",
+      "name": "Hall",
+      "exits": [
+        {
+          "targetLocationId": "kitchen",
+          "text": "Kitchen"
+        },
+        {
+          "targetLocationId": "bedroom",
+          "text": "Bedroom"
+        },
+        {
+          "targetLocationId": "bathroom",
+          "text": "Bathroom"
+        },
+        {
+          "targetLocationId": "clinic",
+          "text": "Clinic"
+        }
+      ]
+    },
+    {
+      "id": "kitchen",
+      "name": "Kitchen",
+      "exits": [
+        {
+          "targetLocationId": "hall",
+          "text": "Hall"
+        }
+      ]
+    },
+    {
+      "id": "bedroom",
+      "name": "Bedroom",
+      "exits": [
+        {
+          "targetLocationId": "hall",
+          "text": "Hall"
+        }
+      ]
+    },
+    {
+      "id": "bathroom",
+      "name": "Bathroom",
+      "exits": [
+        {
+          "targetLocationId": "hall",
+          "text": "Hall"
+        }
+      ],
+      "basicSupply": {
+        "hygiene": {
+          "mode": "abstract"
+        }
+      }
+    },
+    {
+      "id": "clinic",
+      "name": "Clinic",
+      "exits": [
+        {
+          "targetLocationId": "hall",
+          "text": "Hall"
+        }
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "resident",
+      "type": "npc",
+      "name": "Resident",
+      "startLocation": "hall",
+      "homeLocation": "hall",
+      "goal": "Go to Hall",
+      "needProfile": {
+        "enabled": true,
+        "needs": {
+          "sustenance": {
+            "causes": {
+              "hunger": {
+                "rate": 5,
+                "start": 90
+              },
+              "thirst": {
+                "rate": 5,
+                "start": 90
+              }
+            }
+          },
+          "rest": {
+            "causes": {
+              "fatigue": {
+                "rate": 3
+              },
+              "physicalExhaustion": {
+                "rate": 2
+              },
+              "mentalExhaustion": {
+                "rate": 0
+              }
+            }
+          },
+          "comfort": {
+            "causes": {
+              "hygiene": {
+                "rate": 3
+              },
+              "cold": {
+                "rate": 0
+              },
+              "heat": {
+                "rate": 0
+              },
+              "bodilyNeeds": {
+                "rate": 0
+              },
+              "pain": {
+                "rate": 0
+              }
+            }
+          },
+          "social": {
+            "enabled": false
+          },
+          "engagement": {
+            "enabled": false
+          }
+        }
+      },
+      "healthProfile": {
+        "enabled": true,
+        "mortality": {
+          "enabled": true,
+          "threshold": 0
+        }
+      }
+    }
+  ]
+}

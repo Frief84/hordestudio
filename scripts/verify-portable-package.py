@@ -17,6 +17,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('archive', type=Path)
     parser.add_argument('--node', type=Path)
+    parser.add_argument('--source', type=Path, help='main checkout used to verify bundled world provenance')
     args = parser.parse_args()
     scripts = Path(__file__).resolve().parent
     with tempfile.TemporaryDirectory(prefix='horde portable smoke ') as folder:
@@ -28,11 +29,29 @@ def main():
                 path = Path(folder) / entry.filename
                 assert path.resolve().is_relative_to(Path(folder).resolve()), entry.filename
                 assert stat.S_IFMT(entry.external_attr >> 16) != stat.S_IFLNK, entry.filename
-                assert not any(part in {'.env', '.git', '.venv', '__pycache__', '.DS_Store', '.wrangler',
+                assert not any(part in {'.env', '.git', '.venv', '.tts', 'scratch', '__pycache__', '.DS_Store', '.wrangler',
                     'node_modules', 'mcp-auth.json', 'always-on-queue.json', 'storage-state.json', 'cookies.json'}
                     or part.startswith('.env.') and part != '.env.example'
                     or part.endswith(('.pyc', '.pyo', '.sqlite', '.sqlite-wal', '.sqlite-shm', '.db', '.log'))
                     for part in Path(entry.filename).parts), entry.filename
+                assert '/worlds/tests/' not in '/' + entry.filename, entry.filename
+            if args.source:
+                tracked = subprocess.run(['git', '-C', str(args.source.resolve()), 'ls-tree', '-r', '-z',
+                                          '--name-only', 'HEAD', '--', 'worlds', 'world-packs',
+                                          'assets/bundled', 'assets/worlds', 'assets/bgm'],
+                                         check=True, capture_output=True).stdout
+                committed = {name.decode('utf-8').replace('\\', '/') for name in tracked.split(b'\0') if name}
+                expected_worlds = {name for name in committed if name.startswith('worlds/')}
+                actual_worlds = {name.removeprefix('Horde Studio/app/') for name in names
+                                 if name.startswith('Horde Studio/app/worlds/') and not name.endswith('/')}
+                assert actual_worlds == expected_worlds, (
+                    f'Bundled worlds differ: missing={sorted(expected_worlds - actual_worlds)}, '
+                    f'extra={sorted(actual_worlds - expected_worlds)}')
+                for tree in ('world-packs', 'assets/bundled', 'assets/worlds', 'assets/bgm'):
+                    expected = {name for name in committed if name.startswith(tree + '/')}
+                    actual = {name.removeprefix('Horde Studio/app/') for name in names
+                              if name.startswith(f'Horde Studio/app/{tree}/') and not name.endswith('/')}
+                    assert expected == actual, f'Incomplete bundled resources: {tree}'
             archive.extractall(folder)
             for entry in archive.infolist():
                 mode = entry.external_attr >> 16
@@ -52,7 +71,7 @@ def main():
                      'worlds/contextual-object-resolution.js',
                      'worlds/resolved-intent.js'):
             assert (app / name).is_file(), f'Missing release runtime: {name}'
-        handbook = (app / 'horde-handbook.js').read_text()
+        handbook = (app / 'horde-handbook.js').read_text(encoding='utf-8')
         topics = json.loads(handbook.split('Object.freeze(', 1)[1].rsplit(');', 1)[0])['pages']
         for topic in topics:
             if topic.get('image'):
@@ -61,7 +80,7 @@ def main():
         assert {name for name in ('Dockerfile','compose.yaml','Caddyfile','.env.example','README.md')
                 if not (self_host / name).is_file()} == set(), 'Private VH2 deployment kit is incomplete'
         for html in app.rglob('*.html'):
-            for reference in re.findall(r'(?:src|href)=["\']([^"\']+)', html.read_text()):
+            for reference in re.findall(r'(?:src|href)=["\']([^"\']+)', html.read_text(encoding='utf-8')):
                 reference = reference.split('?', 1)[0].split('#', 1)[0]
                 if reference and not reference.startswith(('http:', 'https:', 'data:', 'mailto:', '//')):
                     target = app / unquote(reference).lstrip('/') if reference.startswith('/') else html.parent / unquote(reference)
@@ -84,7 +103,7 @@ def main():
                         check=True, capture_output=True, text=True, encoding='utf-8', timeout=10)
                     assert result.stdout.splitlines() == [str(app), 'horde_mcp_bridge.py', '--open']
                 interpreter.unlink()
-        windows = (root / 'Start Horde Studio.bat').read_text()
+        windows = (root / 'Start Horde Studio.bat').read_text(encoding='utf-8')
         assert 'cd /d "%~dp0app"' in windows
         assert 'call "Start Horde Studio.bat"' in windows
         assert '"%~dp0.venv\\Scripts\\python.exe"' in windows

@@ -1,0 +1,312 @@
+{
+  "id": "phase33-school",
+  "name": "Phase 3.3 boarding school",
+  "startLocationId": "hall",
+  "hudConfig": {
+    "timeStep": 60,
+    "startTimeHours": 7
+  },
+  "settings": {
+    "npcNeedsEnabled": true,
+    "npcHealthEnabled": true
+  },
+  "gameRules": {
+    "profileId": "slice_of_life",
+    "modules": {
+      "livingWorld": true,
+      "schedules": false
+    }
+  },
+  "locations": [
+    {
+      "id": "hall",
+      "name": "Hall",
+      "exits": [
+        {
+          "targetLocationId": "kitchen",
+          "text": "Kitchen"
+        },
+        {
+          "targetLocationId": "bedroom",
+          "text": "Bedroom"
+        },
+        {
+          "targetLocationId": "bathroom",
+          "text": "Bathroom"
+        },
+        {
+          "targetLocationId": "clinic",
+          "text": "Clinic"
+        }
+      ]
+    },
+    {
+      "id": "kitchen",
+      "name": "Kitchen",
+      "environmentProfile": {
+        "waterAccess": 100,
+        "foodAccess": 100
+      },
+      "exits": [
+        {
+          "targetLocationId": "hall",
+          "text": "Hall"
+        }
+      ]
+    },
+    {
+      "id": "bedroom",
+      "name": "Bedroom",
+      "basicSupply": {
+        "sleep": {
+          "mode": "abstract"
+        },
+        "rest": {
+          "mode": "abstract"
+        }
+      },
+      "exits": [
+        {
+          "targetLocationId": "hall",
+          "text": "Hall"
+        }
+      ]
+    },
+    {
+      "id": "bathroom",
+      "name": "Bathroom",
+      "basicSupply": {
+        "hygiene": {
+          "mode": "abstract"
+        }
+      },
+      "exits": [
+        {
+          "targetLocationId": "hall",
+          "text": "Hall"
+        }
+      ]
+    },
+    {
+      "id": "clinic",
+      "name": "Clinic",
+      "basicSupply": {
+        "medical": {
+          "mode": "abstract"
+        }
+      },
+      "exits": [
+        {
+          "targetLocationId": "hall",
+          "text": "Hall"
+        }
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "ada",
+      "type": "npc",
+      "name": "ada",
+      "startLocation": "hall",
+      "homeLocation": "hall",
+      "goal": "Go to Hall",
+      "needProfile": {
+        "enabled": true,
+        "needs": {
+          "sustenance": {
+            "causes": {
+              "hunger": {
+                "rate": 3
+              },
+              "thirst": {
+                "rate": 4
+              }
+            }
+          },
+          "rest": {
+            "causes": {
+              "fatigue": {
+                "rate": 3
+              },
+              "physicalExhaustion": {
+                "rate": 2
+              },
+              "mentalExhaustion": {
+                "rate": 0
+              }
+            }
+          },
+          "comfort": {
+            "causes": {
+              "hygiene": {
+                "rate": 3
+              },
+              "cold": {
+                "rate": 0
+              },
+              "heat": {
+                "rate": 0
+              },
+              "bodilyNeeds": {
+                "rate": 0
+              },
+              "pain": {
+                "rate": 0
+              }
+            }
+          },
+          "social": {
+            "enabled": false
+          },
+          "engagement": {
+            "enabled": false
+          }
+        }
+      },
+      "healthProfile": {
+        "enabled": true,
+        "mortality": {
+          "enabled": true,
+          "threshold": 0
+        }
+      }
+    },
+    {
+      "id": "ben",
+      "type": "npc",
+      "name": "ben",
+      "startLocation": "bedroom",
+      "homeLocation": "hall",
+      "goal": "Go to Hall",
+      "needProfile": {
+        "enabled": true,
+        "needs": {
+          "sustenance": {
+            "causes": {
+              "hunger": {
+                "rate": 3
+              },
+              "thirst": {
+                "rate": 4
+              }
+            }
+          },
+          "rest": {
+            "causes": {
+              "fatigue": {
+                "rate": 3
+              },
+              "physicalExhaustion": {
+                "rate": 2
+              },
+              "mentalExhaustion": {
+                "rate": 0
+              }
+            }
+          },
+          "comfort": {
+            "causes": {
+              "hygiene": {
+                "rate": 3
+              },
+              "cold": {
+                "rate": 0
+              },
+              "heat": {
+                "rate": 0
+              },
+              "bodilyNeeds": {
+                "rate": 0
+              },
+              "pain": {
+                "rate": 0
+              }
+            }
+          },
+          "social": {
+            "enabled": false
+          },
+          "engagement": {
+            "enabled": false
+          }
+        }
+      },
+      "healthProfile": {
+        "enabled": true,
+        "mortality": {
+          "enabled": true,
+          "threshold": 0
+        }
+      }
+    },
+    {
+      "id": "cyra",
+      "type": "npc",
+      "name": "cyra",
+      "startLocation": "bedroom",
+      "homeLocation": "hall",
+      "goal": "Go to Hall",
+      "needProfile": {
+        "enabled": true,
+        "needs": {
+          "sustenance": {
+            "causes": {
+              "hunger": {
+                "rate": 3
+              },
+              "thirst": {
+                "rate": 4
+              }
+            }
+          },
+          "rest": {
+            "causes": {
+              "fatigue": {
+                "rate": 3
+              },
+              "physicalExhaustion": {
+                "rate": 2
+              },
+              "mentalExhaustion": {
+                "rate": 0
+              }
+            }
+          },
+          "comfort": {
+            "causes": {
+              "hygiene": {
+                "rate": 3
+              },
+              "cold": {
+                "rate": 0
+              },
+              "heat": {
+                "rate": 0
+              },
+              "bodilyNeeds": {
+                "rate": 0
+              },
+              "pain": {
+                "rate": 0
+              }
+            }
+          },
+          "social": {
+            "enabled": false
+          },
+          "engagement": {
+            "enabled": false
+          }
+        }
+      },
+      "healthProfile": {
+        "enabled": true,
+        "mortality": {
+          "enabled": true,
+          "threshold": 0
+        }
+      }
+    }
+  ]
+}

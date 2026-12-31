@@ -47,7 +47,7 @@ def verify(app):
         'virtual_humans/frontend/vh2-horde-integration.js',
         'virtual_humans/engine/vh2-vh1-fields.json')}
     for path in app.rglob('*.py'):
-        tree = ast.parse(path.read_text(), filename=str(path))
+        tree = ast.parse(path.read_text(encoding='utf-8'), filename=str(path))
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):
                 for alias in node.names:
@@ -63,7 +63,7 @@ def verify(app):
                 elif node.level and module.startswith('vh'):
                     required.add(path.parent / (module.replace('.', '/') + '.py'))
     for path in app.rglob('*.js'):
-        for name in re.findall(r"require\(['\"](\.[^'\"]+)['\"]\)", path.read_text()):
+        for name in re.findall(r"require\(['\"](\.[^'\"]+)['\"]\)", path.read_text(encoding='utf-8')):
             dependency = path.parent / name
             if not dependency.suffix:
                 dependency = dependency.with_suffix('.js')
