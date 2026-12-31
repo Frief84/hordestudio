@@ -1,8 +1,11 @@
-# Living Worlds: Submission Vault, LW-01 bis LW-15 (08.12.2026)
+# Living Worlds: Regression fixture world, LW-01 bis LW-15 (08.12.2026)
+
+> Anonymisiert am 2026-12-31: private Welt-/Charakter-IDs wurden durch Platzhalter (`npc_a`–`npc_d`, "Regressions-Fixture-Welt") ersetzt. Befunde, Zahlen und Engine-Referenzen sind unverändert; die private Originalwelt und ihre Timelines wurden nur lesend verwendet und werden hier nicht abgebildet.
+
 
 ## Grundlage und Abgrenzung
 
-Die Datei `C:/Users/Frieder/Downloads/The_Submission_Vault (2).horde_world` wurde lesend ausgewertet. Sie enthält unter `locations[loc_antechamber].items` den String `Wooden table with three pairs of handcuffs`; `worldStructure.nodes[].contents` wiederholt ihn als generierten Ortsindex. Ein eigenständiges Objekt für genau diese drei Paar fehlt. Das separat angelegte `item_steel_handcuffs` heißt `Heavy-Duty Steel Handcuffs` und beginnt in `loc_storage`. Ein weiteres authored Objekt `ent_1791702539759` heißt `Wooden Storrage box` und beginnt im Antechamber. Die Datei enthält keine Session, keine 17-Turn-Debugspur und keinen Receipt der ursprünglichen Testreihe.
+Die Datei `worlds/tests/fixtures/world_engine_regression_fixture.horde_world` (anonymized regression fixture; original export was read-only) wurde lesend ausgewertet. Sie enthält unter `locations[loc_antechamber].items` den String `Wooden table with three pairs of handcuffs`; `worldStructure.nodes[].contents` wiederholt ihn als generierten Ortsindex. Ein eigenständiges Objekt für genau diese drei Paar fehlt. Das separat angelegte `item_steel_handcuffs` heißt `Heavy-Duty Steel Handcuffs` und beginnt in `loc_storage`. Ein weiteres authored Objekt `ent_1791702539759` heißt `Wooden Storrage box` und beginnt im Antechamber. Die Datei enthält keine Session, keine 17-Turn-Debugspur und keinen Receipt der ursprünglichen Testreihe.
 
 Für die Regression wurde nur eine isolierte Browserwelt verwendet. Der dort ausschließlich über den Items-Tab angelegte Testgegenstand `LW15 Canonical Amber Token 1208` wurde nicht in die Nutzerwelt oder ihre Raumbeschreibung geschrieben. Die ursprüngliche Exportdatei wurde nicht verändert.
 
@@ -30,7 +33,7 @@ Die Runtime besitzt bereits `world.entities`, `session.entityStates`, `quantity`
 
 ## LW-05: Identische NPC-Zielkandidaten
 
-**Kein Duplikatfehler bestätigt.** `selectNpcGoal` dedupliziert Definitionen nach getrimmtem Zieltext, bevor es Kandidaten bewertet. Die authored Zielpools von Cassy, Alexis und Linda enthalten in der Datei keine gleichen Zielstrings. Wiederholte identische Einträge in aufeinanderfolgenden Debugturns können neue Bewertungen desselben Ziels sein. Ohne die vollständigen 17 Debugturns ist nicht feststellbar, ob innerhalb eines einzelnen `goalSelection.candidates` tatsächlich Duplikate standen. Keine Änderung am Zielranking.
+**Kein Duplikatfehler bestätigt.** `selectNpcGoal` dedupliziert Definitionen nach getrimmtem Zieltext, bevor es Kandidaten bewertet. Die authored Zielpools von the three residents enthalten in der Datei keine gleichen Zielstrings. Wiederholte identische Einträge in aufeinanderfolgenden Debugturns können neue Bewertungen desselben Ziels sein. Ohne die vollständigen 17 Debugturns ist nicht feststellbar, ob innerhalb eines einzelnen `goalSelection.candidates` tatsächlich Duplikate standen. Keine Änderung am Zielranking.
 
 ## LW-06: Nicht ausführbare NPC-Ziele
 
@@ -76,6 +79,6 @@ Die Runtime besitzt bereits `world.entities`, `session.entityStates`, `quantity`
 
 - `node --check` für geänderte JS-Dateien und `git diff --check`: bestanden.
 - `scratch/world_spatial_item_regression.js` und `scratch/world_contextual_chain_regression.js`: bestanden.
-- `scratch/world_submission_vault_regression.js` mit installiertem Chrome: bestanden. Er prüft die bereitgestellte Weltdatei lesend, ein isoliertes Items-Tab-UI, Startzustand, Transfers, Lore-Contents, Beschreibung, Rückfrage und JSON-Roundtrip.
+- `scratch/world_submission_vault_regression.js` (fixture-based; browser section opt-in via `HORDE_FIXTURE_BROWSER=1`): bestanden. Er prüft die bereitgestellte Weltdatei lesend, ein isoliertes Items-Tab-UI, Startzustand, Transfers, Lore-Contents, Beschreibung, Rückfrage und JSON-Roundtrip.
 - Die ursprüngliche Modell-/Receipt-Sequenz und 17 Spieleraktionen lagen nicht als ausführbare Spur vor. Die offenen Befunde sind deshalb ausdrücklich keine bestätigten neuen Runtimefehler.
 - Eine vorgeschlagene zusätzliche Übermittlung authored Item-Beschreibungen im Resolved-Intent-Prompt an einen Modellanbieter wurde von der automatischen Freigabeprüfung wegen möglicher sensibler Weltinhalte abgelehnt und nicht eingebaut. Die vorhandene World-Lore-Suche liefert die Beschreibung bei gezielter Item-Nachfrage im isolierten Test bereits ohne diese Änderung.

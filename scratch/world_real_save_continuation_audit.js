@@ -226,7 +226,7 @@ function serve(context) {
             assert.equal(reloaded.outfit, 'audit cloak 3', `${before.name}: new turn result lost`);
             assert.deepEqual(errors, [], `${before.name}: browser errors`);
             let pendingContinuation = null;
-            if (/Submission Vault/.test(before.name)) {
+            if (before.name === process.env.HORDE_PENDING_CHECK_WORLD_NAME) {
                 pendingContinuation = await page.evaluate(async ({ worldId, sessionId }) => {
                     state.activeWorldId = worldId;
                     const world = state.worlds.find(item => item.id === worldId);

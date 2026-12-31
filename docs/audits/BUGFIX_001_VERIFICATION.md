@@ -20,7 +20,7 @@
 
 | Check | Expected | Observed |
 | --- | --- | --- |
-| Original export, turn 50 | Player and NPC both reach `loc_hex_room` or narration reports failure | Player `loc_hex_room`, Alexis absent from scene; player-only movement effects; audit `clean` |
+| Original export, turn 50 | Player and NPC both reach `loc_hex_room` or narration reports failure | Player `loc_hex_room`, npc_b absent from scene; player-only movement effects; audit `clean` |
 | Live model resisted transport | No movement for player or NPC | Player `foyer` → `foyer`; Mara `foyer` → `foyer`; zero confirmed movement effects |
 | Live model successful German command, `Du packst Mara und zerrst sie mit ins Archiv.` | Both reach `archive`, save contains both, narration names both | Player `foyer` → `archive`; Mara `foyer` → `archive`; saved state has both at `archive`; one confirmed `actor_move` with `companion_ids: ["mara"]`; narration: `Du und Mara erreicht Archiv.` |
 | Live preflight | Canonical destination and route | `targetId: archive`, route `[foyer, archive]`, `route_found`; forced travel composition recorded `physical_transport_confirmed` |

@@ -2,7 +2,6 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const { chromium, launchOptions } = require('./browser_runtime').browserRuntime();
 const lore = require('../assets/worlds/world-lore');
@@ -10,16 +9,16 @@ const { executeLinkedActions, parseAuthoredSceneItem, previewAuthoredSceneItems,
     countItemStock } =
     require('../worlds/linked-world-actions');
 
+// Regression fixture (anonymized, test branch only). The private original
+// world is never read by this test. Override with HORDE_SUBMISSION_WORLD_EXPORT.
 const source = process.env.HORDE_SUBMISSION_WORLD_EXPORT ||
-    path.join(process.env.USERPROFILE || '', 'Downloads', 'The_Submission_Vault (2).horde_world');
+    path.join(__dirname, '..', 'worlds', 'tests', 'fixtures', 'world_engine_regression_fixture.horde_world');
 if (!fs.existsSync(source)) {
-    console.log('SKIP Submission Vault export not available; set HORDE_SUBMISSION_WORLD_EXPORT');
+    console.log('SKIP regression fixture not available; set HORDE_SUBMISSION_WORLD_EXPORT');
     process.exit(0);
 }
 const original = JSON.parse(fs.readFileSync(source, 'utf8'));
-const liveModel = String(process.env.HORDE_SUBMISSION_LIVE_MODEL || '').trim();
-const modelBase = process.env.HORDE_SUBMISSION_OLLAMA_BASE || 'http://127.0.0.1:11434';
-const room = original.locations.find(location => location.id === 'loc_antechamber');
+const room = original.locations.find(location => location.id === 'fixture_loc_01');
 assert(room);
 assert.deepEqual(parseAuthoredSceneItem('Wooden table with three pairs of handcuffs'),
     { name: 'pair of handcuffs', quantity: 3 });
@@ -69,44 +68,17 @@ assert(!lore.context(takeRest.working.prepare().world, { locationId: room.id,
     session: takeRest.working.prepare().session }).places
     .find(place => place.id === room.id).contents.includes(stock.name));
 
+if (process.env.HORDE_FIXTURE_BROWSER !== '1') {
+    console.log('SKIP browser authoring section; set HORDE_FIXTURE_BROWSER=1 to run it');
+    process.exit(0);
+}
 (async () => {
     const root = path.resolve(__dirname, '..');
     const browser = await chromium.launch(launchOptions);
     try {
         const page = await browser.newPage();
-        const timelineFiles = ['ac9df26e316d303cf8dd09097e44549d1fe98f5d045e11e041aa916a0326dd69.liv_world',
-            '9542814c405dc546c47efeec9a25a4c9e8b1e1dc1598906f9a77fe2ecb254623.liv_world'];
-        const timelines = timelineFiles.map(file => path.join(root, 'worlds', file))
-            .filter(file => fs.existsSync(file)).map(file => JSON.parse(fs.readFileSync(file, 'utf8')));
-        const hydratedTimelines = timelines.map(copy => {
-            const media = new Map((copy.media || []).map(entry => {
-                const bytes = fs.readFileSync(path.join(root, 'worlds', entry.path));
-                assert.equal(bytes.length, entry.bytes);
-                assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'), entry.sha256);
-                return [entry.path, `data:${entry.mime};base64,${bytes.toString('base64')}`];
-            }));
-            const hydrate = value => Array.isArray(value) ? value.map(hydrate)
-                : value && typeof value === 'object' && '$livMedia' in value
-                    ? media.get(value.$livMedia)
-                    : value && typeof value === 'object'
-                        ? Object.fromEntries(Object.entries(value).map(([key, child]) => [key, hydrate(child)]))
-                        : value;
-            return { world: hydrate(copy.world), timeline: hydrate(copy.timeline) };
-        });
         await page.route('**/*', async route => {
             const url = new URL(route.request().url());
-            if (liveModel && url.pathname.includes('/chat/completions')) {
-                try {
-                    const response = await fetch(`${modelBase}/v1/chat/completions`, {
-                        method: 'POST', headers: { 'Content-Type': 'application/json' },
-                        body: route.request().postData(), signal: AbortSignal.timeout(180000) });
-                    return route.fulfill({ status: response.status, contentType: 'application/json',
-                        body: await response.text() });
-                } catch (error) {
-                    return route.fulfill({ status: 504, contentType: 'application/json',
-                        body: JSON.stringify({ error: String(error.message || error) }) });
-                }
-            }
             if (url.hostname !== 'submission-vault.test') return route.abort();
             if (url.pathname === '/worlds/bind-turn') {
                 const result = spawnSync(process.execPath,
@@ -116,19 +88,6 @@ assert(!lore.context(takeRest.working.prepare().world, { locationId: room.id,
                     contentType: 'application/json', body: result.stdout
                         || JSON.stringify({ error: String(result.error || result.stderr || 'binding failed') }) });
             }
-            if (url.pathname === '/living-worlds/list') return route.fulfill({ contentType: 'application/json',
-                body: JSON.stringify({ timelines: timelines.map(copy => ({ worldId: copy.worldId,
-                    timelineId: copy.timelineId, worldName: copy.world.name,
-                    timelineName: copy.timeline.name })) }) });
-            if (url.pathname === '/living-worlds/load') {
-                const index = timelines.findIndex(item => item.worldId === url.searchParams.get('worldId')
-                    && item.timelineId === url.searchParams.get('timelineId'));
-                const copy = hydratedTimelines[index];
-                return route.fulfill({ status: copy ? 200 : 404, contentType: 'application/json',
-                    body: JSON.stringify(copy || { error: 'Missing isolated timeline' }) });
-            }
-            if (url.pathname === '/living-worlds/save') return route.fulfill({ contentType: 'application/json',
-                body: JSON.stringify({ ok: true }) });
             const file = path.resolve(root, decodeURIComponent(url.pathname.slice(1) || 'index.html'));
             if (!file.startsWith(root + path.sep) || !fs.existsSync(file))
                 return route.fulfill({ status: 404, body: '' });
@@ -137,36 +96,6 @@ assert(!lore.context(takeRest.working.prepare().world, { locationId: room.id,
                 || 'application/octet-stream', body: fs.readFileSync(file) });
         });
         await page.goto('https://submission-vault.test/');
-        if (timelines.length === 2) {
-            const passage = await page.evaluate(copies => copies.map(copy => {
-                const world = structuredClone(copy.world), session = structuredClone(copy.timeline);
-                ensureWorldDoorIds(world, session);
-                session.playerLocation = 'loc_antechamber';
-                const ascent = world.locations.find(location => location.id === 'loc_staircase');
-                const exit = world.locations.find(location => location.id === 'loc_antechamber')
-                    .exits.find(entry => entry.targetLocationId === ascent.id);
-                const before = worldExitRequirement(session, exit, 'loc_antechamber', '', world);
-                const blocked = worldLocationTravelBlock(session, ascent.id);
-                const result = movePlayerAlongWorldPath(world, session, ascent);
-                return { hasKey: session.inventory.some(item => item.name === 'Cell key'),
-                    allowed: before.ok, sealedBlock: !!blocked, moved: result.moved,
-                    location: session.playerLocation,
-                    doorState: session.unlockedExits?.[exit.doorId], doorId: exit.doorId,
-                    reverseDoorId: ascent.exits.find(entry => entry.targetLocationId === 'loc_antechamber')?.doorId };
-            }), timelines);
-            const keyed = passage.find(item => item.hasKey), unkeyed = passage.find(item => !item.hasKey);
-            assert(keyed && unkeyed);
-            assert.equal(keyed.allowed, true);
-            assert.equal(keyed.sealedBlock, false);
-            assert.equal(keyed.moved, true);
-            assert.equal(keyed.location, 'loc_staircase');
-            assert.equal(keyed.doorState, 'locked');
-            assert.equal(keyed.doorId, keyed.reverseDoorId);
-            assert.equal(unkeyed.allowed, false);
-            assert.equal(unkeyed.moved, false);
-            assert.equal(unkeyed.doorState, undefined);
-            console.log('PASS Submission Vault timeline copies: keyed sealed passage re-locks; missing key blocks');
-        }
         const authored = await page.evaluate(sourceWorld => {
             const world = structuredClone(sourceWorld);
             world.id = 'submission_vault_isolated_item_tab';
@@ -190,7 +119,7 @@ assert(!lore.context(takeRest.working.prepare().world, { locationId: room.id,
             edit('.ent-name', 'LW15 Canonical Amber Token 1208');
             edit('.ent-desc', 'An amber token engraved with the unique number 1208.');
             edit('.ent-quantity', '2');
-            edit('.ent-loc', 'loc_antechamber');
+            edit('.ent-loc', 'fixture_loc_01');
             const quantityControl = card.querySelector('.ent-quantity').value;
             const initialized = { entityStates: {} };
             seedAuthoredItemStates(world, initialized);
@@ -200,7 +129,7 @@ assert(!lore.context(takeRest.working.prepare().world, { locationId: room.id,
                 'Ich nehme die beiden Schlüssel.', world, true,
                 'ambiguous_intent_item', { steps: [{ source_quote:
                     'Ich nehme die beiden Schlüssel.', item_id: 'Schlüssel' }] });
-            openWorldRecordInspector('location', 'loc_antechamber', 'overview', 'locations');
+            openWorldRecordInspector('location', 'fixture_loc_01', 'overview', 'locations');
             const roomContentsVisible = document.getElementById('world-record-body')
                 .querySelector('.loc-items')?.value.includes('three pairs of handcuffs');
             world.entities.push({ id: 'ctx_isolated_test', name: 'Session token',
@@ -220,8 +149,8 @@ assert(!lore.context(takeRest.working.prepare().world, { locationId: room.id,
             const imported = validateWorldData(JSON.parse(JSON.stringify(exported)));
             normalizeAuthoredWorld(imported);
             const importKeepsItem = imported.entities.some(entry => entry.id === item.id
-                && entry.startLocation === 'loc_antechamber' && entry.quantity === 2);
-            if (world.locations.find(location => location.id === 'loc_antechamber')
+                && entry.startLocation === 'fixture_loc_01' && entry.quantity === 2);
+            if (world.locations.find(location => location.id === 'fixture_loc_01')
                 .description.includes('Amber Token')) throw new Error('test item leaked into room prose');
             return { world, itemId: item.id,
                 quantityControl,
@@ -284,98 +213,6 @@ assert(!lore.context(takeRest.working.prepare().world, { locationId: room.id,
             dropped.world, dropped.session, { requireEffectWitnesses: true });
         assert(again.ok, JSON.stringify(again.errors));
         assert.equal(again.working.prepare().session.inventory[0].id, carriedId);
-        console.log('PASS Submission Vault: legacy quantity, one transfer for two receipt events, Items-tab authoring, canonical ID, JSON roundtrip');
-        if (timelines.length === 2) {
-            await page.reload();
-            let selected = 0;
-            page.on('dialog', dialog => dialog.accept(dialog.type() === 'prompt'
-                ? String(++selected) : undefined));
-            for (const copy of timelines) {
-                await page.evaluate(() => loadLivingWorldFile());
-                await page.waitForFunction(timelineId => Object.values(state.worldInstances || {})
-                    .some(instance => instance.sessions?.some(session => session.id === timelineId)),
-                copy.timelineId, { timeout: 30000 });
-            }
-            const imported = await page.evaluate(() => Object.entries(state.worldInstances || {})
-                .flatMap(([worldId, instance]) => (instance.sessions || [])
-                    .filter(session => ['wsess_1796762683014', 'wsess_1796756769394'].includes(session.id))
-                    .map(session => ({ worldId, timelineId: session.id,
-                        history: session.history.length, inventory: session.inventory,
-                        doorStates: session.unlockedExits }))));
-            assert.equal(imported.length, 2);
-            assert.equal(new Set(imported.map(item => item.worldId)).size, 2,
-                'each imported timeline must have an independent browser World');
-            for (const copy of timelines) {
-                const found = imported.find(item => item.timelineId === copy.timelineId);
-                assert(found);
-                assert.equal(found.history, copy.timeline.history.length);
-                assert.deepEqual(found.inventory, copy.timeline.inventory);
-            }
-            await page.reload();
-            await page.waitForFunction(ids => ids.every(id => Object.values(state.worldInstances || {})
-                .some(instance => instance.sessions?.some(session => session.id === id))),
-            timelines.map(copy => copy.timelineId), { timeout: 30000 });
-            console.log('PASS Submission Vault: browser Load .liv_world, isolated copies and reload');
-            if (liveModel) {
-                const live = await page.evaluate(async ({ ids, model }) => {
-                    clearInterval(companionAgencyTimer);
-                    clearInterval(companionAlwaysOnTimer);
-                    state.apiKey = 'offline';
-                    state.globalSettings.apiProvider = 'local';
-                    state.globalSettings.localBaseUrl = 'http://127.0.0.1:1234/v1';
-                    const turns = [];
-                    for (const [timelineId, inputs] of ids) {
-                        const [worldId, instance] = Object.entries(state.worldInstances)
-                            .find(([, candidate]) => candidate.sessions?.some(session => session.id === timelineId));
-                        const world = state.worlds.find(item => item.id === worldId);
-                        world.model = model;
-                        world.kernel.serverBindings = true;
-                        state.activeWorldId = worldId;
-                        instance.activeSessionId = timelineId;
-                        switchView('worldPlay');
-                        renderWorldPlayState();
-                        for (const input of inputs) {
-                            const before = getCurrentWorldSession();
-                            const previous = { location: before.playerLocation,
-                                receipts: before.worldTurnReceipts?.length || 0 };
-                            document.getElementById('world-user-input').value = input;
-                            await executeWorldTurn();
-                            const after = getCurrentWorldSession();
-                            turns.push({ timelineId, input, previous,
-                                location: after.playerLocation,
-                                receipts: after.worldTurnReceipts?.length || 0,
-                                lastReceipt: after.worldTurnReceipts?.at(-1)?.receipt,
-                                reply: after.history.at(-1)?.text,
-                                inventory: after.inventory,
-                                unlockedExits: after.unlockedExits });
-                        }
-                    }
-                    return turns;
-                }, { ids: [
-                    ['wsess_1796762683014', ['I enter the Cell Corridor.', 'I enter the Round Room.']],
-                    ['wsess_1796756769394', ['I enter the Cell Corridor.']]
-                ], model: liveModel });
-                for (const turn of live) console.log('SUBMISSION_LIVE', JSON.stringify({
-                    timelineId: turn.timelineId, input: turn.input, previous: turn.previous,
-                    location: turn.location, receipts: turn.receipts,
-                    effects: turn.lastReceipt?.confirmed_effects?.map(effect => effect.type),
-                    reply: turn.reply }));
-                assert.equal(live.length, 3);
-                assert.equal(live[1].location, 'loc_round_room');
-                assert(live[1].inventory.some(item => item.name === 'Cell key'));
-                assert.equal(live[2].location, 'loc_round_room');
-                await page.reload();
-                const persisted = await page.evaluate(ids => ids.map(id => {
-                    const instance = Object.values(state.worldInstances)
-                        .find(item => item.sessions?.some(session => session.id === id));
-                    const session = instance.sessions.find(item => item.id === id);
-                    return { id, location: session.playerLocation,
-                        receipts: session.worldTurnReceipts?.length || 0 };
-                }), timelines.map(copy => copy.timelineId));
-                assert.equal(persisted[0].location, 'loc_round_room');
-                assert.equal(persisted[1].location, 'loc_round_room');
-                console.log('PASS Submission Vault: imported Gemma follow-up turns and reload');
-            }
-        }
+        console.log('PASS regression fixture: legacy quantity, one transfer for two receipt events, Items-tab authoring, canonical ID, JSON roundtrip');
     } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

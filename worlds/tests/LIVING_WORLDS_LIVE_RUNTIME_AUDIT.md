@@ -1,12 +1,15 @@
 # Living Worlds – Live Runtime Audit
 
+> Anonymisiert am 2026-12-31: private Welt-/Charakter-IDs wurden durch Platzhalter (`npc_a`–`npc_d`, "Regressions-Fixture-Welt") ersetzt. Befunde, Zahlen und Engine-Referenzen sind unverändert; die private Originalwelt und ihre Timelines wurden nur lesend verwendet und werden hier nicht abgebildet.
+
+
 - **Datum:** 2026-12-31
 - **Arbeitsstand:** `N:\Horde Studio\app`, Branch `main` (Working Tree nach der
   Root-Umstrukturierung, uncommitted – siehe Befund M-07)
-- **Geprüfter Turn:** `turn_b971940faa7037068481587e` (Vault-Timeline,
-  `worlds/686d295cabd93a84cfcfcd890d4a616c565f458ec2e761457b794387378aec39.liv_world`,
-  `turnCount` 3, `loc_antechamber`, Modell `gemma4:31b-it-q4_K_M`)
-- **Vergleichsturn:** `turn_9ba86151c2031b9897898f95` (gleiche Timeline, `turnCount` 2)
+- **Geprüfter Turn:** `[private turn]` (Vault-Timeline,
+  `worlds/[local private timeline].liv_world`,
+  `turnCount` 3, `[fixture location]`, Modell `gemma4:31b-it-q4_K_M`)
+- **Vergleichsturn:** `[private turn]` (gleiche Timeline, `turnCount` 2)
 - **Methodik:** Nur Ursachenanalyse. Auswertung vorhandener Debug-Daten
   (`callAudit`, `worldTurnReceipts`, `worldModelAttempts`) und Quellcode-Lektüre.
   Keine Änderungen an produktiven Welten/Timelines, keine Engine-Gates, keine
@@ -127,7 +130,7 @@ toter Code, Dokumentationslücke).
   `currentLocation.items` ist eine Teilmenge von `items[]`;
   `people` ist eine Teilmenge von `npcs[]`; `locations[]` enthält den
   aktuellen Ort erneut; `playerInventory`-Items werden zusätzlich zu
-  `items[]` angehängt (`controller.js:349-358`; im Vault war das Inventar
+  `items[]` angehängt (`controller.js:349-358`; in der Fixture-Welt war das Inventar
   leer, Effekt daher latent). Im Main-Prompt kommen Lore-Paket
   (`loreCharacters: 8.490`) und NPC-Perspektiven (`npcPerspectives: 4.005`)
   zusätzlich zum Intent-Register (nicht in einem Request, aber pro Turn
@@ -157,7 +160,7 @@ toter Code, Dokumentationslücke).
 
 | Welt | Orte gesendet / gesamt | NPCs gesendet / gesamt | Items gesendet / gesamt | Anmerkung |
 |---|---|---|---|---|
-| Submission Vault | 11 / 11 | 4 / 4 | 34 / 34 (Definition) | Caps nicht bindend |
+| regression fixture world | 11 / 11 | 4 / 4 | 34 / 34 (Definition) | Caps nicht bindend |
 | Aldenmere | 23 / 23 | 12 / 12 | 5 / 5 | — |
 | Policy Panic | 23 / 23 | 8 / 8 | 0 / 0 | — |
 | Vaelora | 30 / 30 | 19 / 19 | 0 / 0 | — |
@@ -349,10 +352,10 @@ toter Code, Dokumentationslücke).
 
 ## 6. Goals und Autonomie
 
-- **Befund:** `ent_cassy` und `ent_alexis` stehen nach beiden Turns auf
+- **Befund:** `npc_a` und `npc_b` stehen nach beiden Turns auf
   `goalStatus: active`, `goalBlockedReason: awaiting_goal_decision`,
   `goalWaitStatus: awaiting_decision`, `goalProgress: 0`, je 4
-  `goalSteps`. `ent_linda` und `char_andew_cloudi` haben keine
+  `goalSteps`. `npc_c` und `npc_d` haben keine
   Blockierungsfelder.
 - **Ursache:** Die `goalSteps` sind **Prosa-Zeichenketten**, keine
   ausführbaren `actionSteps`. `decideNpcGoalStep()`
@@ -365,7 +368,7 @@ toter Code, Dokumentationslücke).
   (`:747`) – es blockiert nicht. Der LLM-Entscheidungs-Pfad
   (`acceptNpcGoalProposal`, `worlds/app/world-agent.js:269, 294`) ist
   durch `worldAgent.enabled: false` (Default, Intervall 24 Turns)
-  deaktiviert – im Vault bestätigt (`worldAgent: {enabled: false}`).
+  deaktiviert – in der Fixture-Welt bestätigt (`worldAgent: {enabled: false}`).
   Also: **Weltkonfiguration** (Prosa-Goals ohne ausführbare Schritte
   + Agent aus), kein Engine-Fehler im Retry-Verhalten; die
   Inaktivität der NPCs ist die erwartete Folge.
@@ -381,13 +384,13 @@ toter Code, Dokumentationslücke).
 ## 7. Observation und Memory
 
 - **Befund (Vault):** Turn `turn_b971…`: Receipt enthält nur **ein**
-  Event (`observation`, completed, `ent_linda`) und **keine**
+  Event (`observation`, completed, `npc_c`) und **keine**
   `confirmed_effects`. `speech_attributions` enthält nur die NPC-
   Aussage; die Spieler-Speech (Action 0) fehlt dort und in
-  `sceneMemory` (2 Records: Event `ent_linda` mit
-  `witnesses: ['ent_linda']`, Testimony `ent_linda` → `player`).
+  `sceneMemory` (2 Records: Event `npc_c` mit
+  `witnesses: ['npc_c']`, Testimony `npc_c` → `player`).
   Turn 9ba8 dagegen: 3 `sceneMemory`-Records inkl. Spieler-Speech.
-  `ent_linda.observations` hat 4 Einträge (kumuliert).
+  `npc_c.observations` hat 4 Einträge (kumuliert).
 - **Ursache (Engine-Fehler, bestätigt durch Vergleich):** Die
   Main-Ausgabe enthielt eine Zitat ohne Sprecherangabe; die Engine
   reparierte über `binding_normalization` →

@@ -4,8 +4,8 @@ Stand: 27.10.2026. Dieser Bericht trennt bestätigte Sessionzustände, echte Mod
 
 ## Isolierte Testwelt und Import
 
-- Quelle: `C:\Users\Frieder\Downloads\The_Submission_Vault (2).horde_world`, Änderungszeit 27.10.2026 09:37:44. SHA-256: `3EF03F34A9C8F75940D2CBD224C120F2A4F739EBACA2643E86974AFDFFCA5175`.
-- Unveränderte Arbeitskopie: `scratch/world-model-p43b-2026-10-27/The_Submission_Vault_source.horde_world`. Die Datei wurde in einem neuen, leeren Playwright-Browserprofil über den produktiven Importdialog geladen. Der produktive Browser-Spielstand wurde nicht geöffnet oder verändert.
+- Quelle: `[local private source]`, Änderungszeit 27.10.2026 09:37:44. SHA-256: `[recorded in local backup]`.
+- Unveränderte Arbeitskopie: `[local private test copy]`. Die Datei wurde in einem neuen, leeren Playwright-Browserprofil über den produktiven Importdialog geladen. Der produktive Browser-Spielstand wurde nicht geöffnet oder verändert.
 - Der Import enthielt 11 Räume, 32 Entitäten, 4 NPCs und die Starting Life `Master`. Alle 24 gerichteten Exits haben ein existierendes Raumziel und einen passenden Rückweg; es gibt 12 Tür-IDs. 16 Exits sind `locked`, 2 `unlocked`, bei 6 fehlt ein expliziter `lockState`.
 - Der frisch initialisierte und gespeicherte Master-Timeline-Zustand beginnt in `loc_antechamber` mit `Cell key`, `a knive` und `a nice white thishue`. Der verglichene IndexedDB-Datensatz enthält denselben Ort, dasselbe Inventar und dieselben NPC-Zustände. Es gab keine Browser-Page-Errors.
 - Tatsächliche NPC-Positionen: Linda `loc_antechamber`, Cassy `loc_cell_2`, Alexis `loc_cell_1`, Andew Cloudi `loc_round_room`. Für Linda und Cassy gewinnt `startLocation` gegenüber dem abweichenden `locationId`.

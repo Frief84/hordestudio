@@ -54,7 +54,7 @@ const root = path.resolve(__dirname, '..');
             };
             createNewWorld();
             const world = state.editingWorld;
-            world.name = 'The Submission Vault (isolated BGM fixture)';
+            world.name = 'World BGM Fixture';
             document.getElementById('w-studio-name').value = world.name;
             world.locations = [
                 { id: 'loc_hall', name: 'Hall', description: 'Hall', mapType: 'area',
@@ -117,7 +117,7 @@ const root = path.resolve(__dirname, '..');
         const saved = await page.evaluate(async () => { closeWorldRecordInspector(); return saveWorld(); });
         assert.equal(saved, true);
         const persisted = await page.evaluate(async () => {
-            const world = state.worlds.find(item => item.name === 'The Submission Vault (isolated BGM fixture)');
+            const world = state.worlds.find(item => item.name === 'World BGM Fixture');
             const stored = (await HordeDB.get('worlds')).find(item => item.id === world.id);
             return { id: world.id, bgm: world.locations.find(item => item.id === 'loc_vault').bgm,
                 stored: stored.locations.find(item => item.id === 'loc_vault').bgm };
@@ -187,7 +187,7 @@ const root = path.resolve(__dirname, '..');
         await page.waitForFunction(() => document.getElementById('worldBgm')?.getAttribute('src') === 'assets/bgm/vault.ogg');
         if (process.env.HORDE_WORLD_FIXTURE) {
             const original = JSON.parse(fs.readFileSync(process.env.HORDE_WORLD_FIXTURE, 'utf8'));
-            assert.equal(original.name, 'The Submission Vault');
+            assert.equal(typeof original.name, 'string');
             assert.equal(original.locations.length, 11);
             const copyId = `bgm-audit-${Date.now()}`;
             await page.evaluate(({ world, id }) => {
@@ -219,7 +219,7 @@ const root = path.resolve(__dirname, '..');
                 (await HordeDB.get('worlds')).find(item => item.id === id), copyId);
             assert.equal(vaultStored.locations.length, original.locations.length);
             assert.equal(vaultStored.locations[0].bgm, undefined);
-            console.log('Actual Submission Vault export passed in isolated browser context');
+            console.log('Supplied World export passed in isolated browser context');
         }
         assert.deepEqual(errors, []);
         console.log('BGM browser audit passed: drop, picker, blob fallback, both delete actions, preview/stop, persistence, direct and linked travel');

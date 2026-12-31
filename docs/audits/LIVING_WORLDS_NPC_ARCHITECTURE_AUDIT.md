@@ -1,5 +1,8 @@
 # Living Worlds: technischer Audit der NPC-Architektur
 
+> Anonymized 2026-12-31: private world/character identifiers were replaced with placeholders (`npc_a`–`npc_d`, "regression fixture world"). Findings, counts and engine references are unchanged; the private original world and its timelines were read-only inputs and are not reproduced here.
+
+
 Stand: 11. Dezember 2026 · Branch `main` · Commit `717bad70605997d096ae6d1e29b431913c96d6c4`
 
 ## 1. Executive Summary
@@ -8,7 +11,7 @@ Living Worlds besitzt **eine begrenzte, aber reale persistente NPC-Simulation**.
 
 Eine allgemeine Aktivitätssimulation existiert **nicht**: `currentActivity` ist im Wesentlichen ein persistierter Beschreibungstext. Ein Zeitplanblock kann ihn setzen; der Receipt kann ihn aktualisieren; eine Journey setzt Reiseaktivität. Es fehlen eine generelle Aktivitätsdefinition, Start/Dauer/Fortschritt, Ressourcenreservierung, Unterbrechung und ortsabhängige Auswahl. Das Goal-System hat eigene `goalActionProgress`-Zustände und Unterbrechung, ist aber keine allgemeine Tätigkeitsmaschine. Belege: [`app.js:47799`](../../app.js), [`app.js:10546`](../../app.js), [`app.js:11974`](../../app.js), [`app.js:46371`](../../app.js), [`worlds/npc-goal-actions.js:640`](../../worlds/npc-goal-actions.js).
 
-**Alexis in Cell 1:** Der gemeldete Text allein beweist keinen falschen Standort. Es gibt **zwei relevante Ankunftspfade**. Bei `resolvedIntentNarration` wird nach bestätigter Bewegung `presentPeople` aus dem Zielzustand übergeben, einschließlich `activity`, aber keine Erwähnung jeder sichtbaren Person verlangt. Bei `narrateConfirmedMovement` enthält das tatsächliche Modellpaket nur Spielerintention, Ausgangsort, Zielraumtext und bestätigtes Ergebnis — **keine NPC-Liste und keine Tätigkeit**. Dessen Fallback beginnt sogar wörtlich mit „Du erreichst Cell 1.“; das ist ein starkes Indiz für diesen Pfad, beweist ihn angesichts des zusätzlichen Beschreibungstexts jedoch nicht. Ohne Save, Turn-Receipt, Aufrufdiagnostik und Protokoll des konkreten Turns bleibt die Einzelursache **NOT VERIFIED**. Ein Kontextübergabefehler im direkten Bewegungs-Narrationspfad ist dagegen codebelegt; bei leerem `currentActivity` gibt es überdies keine Engine-Tätigkeit, die genannt werden könnte. Belege: [`app.js:33359`](../../app.js), [`app.js:33974`](../../app.js), [`app.js:35390`](../../app.js), [`app.js:35412`](../../app.js), [`app.js:35602`](../../app.js).
+**npc_b in Cell 1:** Der gemeldete Text allein beweist keinen falschen Standort. Es gibt **zwei relevante Ankunftspfade**. Bei `resolvedIntentNarration` wird nach bestätigter Bewegung `presentPeople` aus dem Zielzustand übergeben, einschließlich `activity`, aber keine Erwähnung jeder sichtbaren Person verlangt. Bei `narrateConfirmedMovement` enthält das tatsächliche Modellpaket nur Spielerintention, Ausgangsort, Zielraumtext und bestätigtes Ergebnis — **keine NPC-Liste und keine Tätigkeit**. Dessen Fallback beginnt sogar wörtlich mit „Du erreichst Cell 1.“; das ist ein starkes Indiz für diesen Pfad, beweist ihn angesichts des zusätzlichen Beschreibungstexts jedoch nicht. Ohne Save, Turn-Receipt, Aufrufdiagnostik und Protokoll des konkreten Turns bleibt die Einzelursache **NOT VERIFIED**. Ein Kontextübergabefehler im direkten Bewegungs-Narrationspfad ist dagegen codebelegt; bei leerem `currentActivity` gibt es überdies keine Engine-Tätigkeit, die genannt werden könnte. Belege: [`app.js:33359`](../../app.js), [`app.js:33974`](../../app.js), [`app.js:35390`](../../app.js), [`app.js:35412`](../../app.js), [`app.js:35602`](../../app.js).
 
 **Prioritäten:** HIGH: Raumankunft kann eine anwesende Person trotz übergebenen Zielzustands unerwähnt lassen; generelle Tätigkeitssemantik fehlt. MEDIUM: Ziel- und Schedule-Aktivitäten sind getrennte, teils widersprüchliche Textquellen; lange Zeitsprünge haben lineare 10-Minuten-Simulation; alte/fehlende Orte werden beim Laden repariert. CRITICAL ist ohne Reproduktion von Datenverlust oder inkonsistentem Commit nicht belegt.
 
@@ -132,7 +135,7 @@ Vor dem Hauptaufruf werden Schedule und Tick ausgeführt, dann `allPresentNPCs` 
 
 Bei einer später im selben Turn bestätigten Spielerbewegung kann dieser Hauptprompt noch den **Ausgangsort** beschreiben. Der `resolvedIntentNarration`-Pfad setzt nach Commit einen **Zielort-Kontext** (`currentLocation`, Zielraumbeschreibung, `presentPeople` bis 10) auf. Er fordert nur allgemein, dass anwesende Leute antworten *können*; eine Pflicht, jede sichtbar anwesende Person bei bloßer Ankunft zu nennen, fehlt. Der direkte `deterministicNarration`-Pfad enthält im Paket gar keine Personen des Zielraums. Beide Fallbacks können generischen Bewegungs-/Receipt-Text liefern. Die Konfliktprüfung verwirft kanonwidrige Aussagen, erkennt eine ausgelassene Person aber nicht als Widerspruch. Belege: [`app.js:33974`](../../app.js), [`app.js:35390`](../../app.js), [`app.js:35412`](../../app.js), [`app.js:35602`](../../app.js), [`app.js:35618`](../../app.js), [`app.js:35646`](../../app.js).
 
-**Alexis-Prüfpfad:** Für `I go to Cell 1.` wären zu prüfen: `turnPreflight`-Status/Protokoll → bestätigter `actor_move` nach `loc_cell_1` → `entityStates[Alexis].location` nach Tick/Journey → `deterministicNarration` **oder** `resolvedIntentNarration` in `worldCallDiagnostics` → beim zweiten Pfad `presentPeople`/Sichtbarkeit/10er-Cap → Fallback-Grund und gespeicherte Prosa. Der Fehlerbericht enthält nur Input und Output. Die wörtliche Fallback-Formel „Du erreichst Cell 1.“ stammt aus `worldMovementFallback`, doch der weitere Text muss aus einer anderen Narrationsstufe oder dem Modell kommen. Deshalb bleibt der konkrete Pfad offen. Der direkte Narrationspfad hat eine nachweisbare NPC-Kontextlücke; der andere kann Alexis trotz Übergabe unerwähnt lassen. Wenn `currentActivity` leer ist, gibt es keine Engine-Tätigkeit zu nennen. Zentraler Codeausschnitt (gekürzt):
+**npc_b-Prüfpfad:** Für `I go to Cell 1.` wären zu prüfen: `turnPreflight`-Status/Protokoll → bestätigter `actor_move` nach `loc_cell_1` → `entityStates[npc_b].location` nach Tick/Journey → `deterministicNarration` **oder** `resolvedIntentNarration` in `worldCallDiagnostics` → beim zweiten Pfad `presentPeople`/Sichtbarkeit/10er-Cap → Fallback-Grund und gespeicherte Prosa. Der Fehlerbericht enthält nur Input und Output. Die wörtliche Fallback-Formel „Du erreichst Cell 1.“ stammt aus `worldMovementFallback`, doch der weitere Text muss aus einer anderen Narrationsstufe oder dem Modell kommen. Deshalb bleibt der konkrete Pfad offen. Der direkte Narrationspfad hat eine nachweisbare NPC-Kontextlücke; der andere kann npc_b trotz Übergabe unerwähnt lassen. Wenn `currentActivity` leer ist, gibt es keine Engine-Tätigkeit zu nennen. Zentraler Codeausschnitt (gekürzt):
 
 ```js
 // app.js:35412-35421: Im direkten Bewegungs-Narrationspaket fehlen presentPeople/activities.
@@ -212,7 +215,7 @@ Die folgenden 24 Prüfpunkte dokumentieren jeweils Aufbau, Aktion, Soll, Ist, St
 
 ### NPC-01 — Raum mit einem NPC
 
-Aufbau: isolierte Welt mit Spieler in Nachbarraum und einem NPC im Ziel; Aktion: `I go to Cell 1.`; Soll: nach bestätigtem Move steht der NPC im wahrnehmbaren Ziel-Cast. Ist: `worlds2_introduced_arrival_repair_browser_audit.js` bestätigt eine andere namentliche Ankunft samt Reload; Alexis selbst und direkter `deterministicNarration`-Output wurden nicht live ausgeführt. State/Save: Fixture-Arrival persistiert; LLM: simuliert, kein Live-Modell. Ergebnis **PASS für Reparaturfixture, Alexis NOT VERIFIED**; [`app.js:33974`](../../app.js), [`app.js:35412`](../../app.js), [`scratch/worlds2_introduced_arrival_repair_browser_audit.js`](../../scratch/worlds2_introduced_arrival_repair_browser_audit.js).
+Aufbau: isolierte Welt mit Spieler in Nachbarraum und einem NPC im Ziel; Aktion: `I go to Cell 1.`; Soll: nach bestätigtem Move steht der NPC im wahrnehmbaren Ziel-Cast. Ist: `worlds2_introduced_arrival_repair_browser_audit.js` bestätigt eine andere namentliche Ankunft samt Reload; npc_b selbst und direkter `deterministicNarration`-Output wurden nicht live ausgeführt. State/Save: Fixture-Arrival persistiert; LLM: simuliert, kein Live-Modell. Ergebnis **PASS für Reparaturfixture, npc_b NOT VERIFIED**; [`app.js:33974`](../../app.js), [`app.js:35412`](../../app.js), [`scratch/worlds2_introduced_arrival_repair_browser_audit.js`](../../scratch/worlds2_introduced_arrival_repair_browser_audit.js).
 
 ### NPC-02 — Mehrere NPCs
 
@@ -310,7 +313,7 @@ Aufbau: 10/50/100/500/1.000 NPCs in einem Raum, keine Items; Aktion: Optionsbild
 
 | Priorität | Befund | Beleg und Reichweite |
 |---|---|---|
-| HIGH | Direkter Bewegungs-Narrationspfad erhält gar keine Zielraum-NPCs; der andere Ankunftspfad kann eine übergebene Person auslassen, ohne dass der Konfliktprüfer dies als Fehler erkennt. Alexis-Output illustriert das Symptom; Einzelpfad noch offen. | [`app.js:35412`](../../app.js), [`app.js:35618`](../../app.js), [`app.js:35646`](../../app.js) |
+| HIGH | Direkter Bewegungs-Narrationspfad erhält gar keine Zielraum-NPCs; der andere Ankunftspfad kann eine übergebene Person auslassen, ohne dass der Konfliktprüfer dies als Fehler erkennt. npc_b-Output illustriert das Symptom; Einzelpfad noch offen. | [`app.js:35412`](../../app.js), [`app.js:35618`](../../app.js), [`app.js:35646`](../../app.js) |
 | MEDIUM | `currentActivity` kann Schedule-Text, Receipt-Text oder Reise-Text sein; kein gemeinsamer Zeitpunkt/Provenienz/Verfallsregel. | [`app.js:47716`](../../app.js), [`app.js:11986`](../../app.js), [`app.js:47724`](../../app.js) |
 | MEDIUM | Legacy-Goal-Beat formuliert eine Handlung als Weltnews, obwohl nur Progresszahl verändert wurde. | [`app.js:46617`](../../app.js), [`app.js:46632`](../../app.js) |
 | MEDIUM | Hauptprompt bei im selben Turn noch nicht bestätigter Reise beschreibt den Ausgangsort; Nach-Narration hat abweichende, kürzere Zielrauminformation. | [`app.js:36173`](../../app.js), [`app.js:35469`](../../app.js) |
@@ -325,12 +328,12 @@ Aufbau: 10/50/100/500/1.000 NPCs in einem Raum, keine Items; Aktion: Optionsbild
 3. **Doppelte semantische Quellen (MEDIUM):** Schedule-, Goal-, Receipt- und Journey-Texte schreiben `currentActivity`; Goal-Progress verwaltet daneben einen unabhängigen Status. Explizite Vorrang-/Provenienzregeln fehlen für Tätigkeiten.
 4. **Teilweise virtuelle Offscreen-Handlungen (MEDIUM):** Legacy-Goal-News und abstrakte Beziehungsdrift suggerieren Ereignisse ohne passenden physisch/sozial aufgelösten Vorgang. Nicht jede Nachricht ist ein bestätigter Welt-Effekt.
 5. **Skalierbarkeit (MEDIUM):** Entity-Scans pro NPC und quadratische Paarbildung bei Kopräsenz. 1.000-NPC-Mikrofixture brauchte 465 ms allein für Optionsbildung.
-6. **Testabdeckung (MEDIUM):** Die vorhandenen Node-Tests prüfen gute Komponenten, aber die 24 geforderten gesamten Spielpfade, echte Saves/Neustarts/LLM-Fehler und Alexis-Reproduktion sind nicht vollständig durchführbar/abgedeckt.
+6. **Testabdeckung (MEDIUM):** Die vorhandenen Node-Tests prüfen gute Komponenten, aber die 24 geforderten gesamten Spielpfade, echte Saves/Neustarts/LLM-Fehler und npc_b-Reproduktion sind nicht vollständig durchführbar/abgedeckt.
 7. **Optionsmehrdeutigkeit (MEDIUM):** Der freie Goal-Selector betrachtet das Zielnomen, aber nicht das Handlungsverb. Dadurch konkurrieren `item_consume`, Ablegen und weitere Aktionen für dasselbe Item; der Test `world_npc_multi_goal_browser_audit.js` zeigt eine unterlassene Verbrauchshandlung.
 
 ## 20. Empfehlungen und priorisierter Entwicklungsplan
 
-1. **Fehleranalyse und Testabdeckung — HIGH:** Eine Kopie des betroffenen Alexis-Spielstands mit Turn-Diagnostik prüfen. Isolierten Ankunftstest für `scene_draft_v3`, direkten Textmove und Exit-Button erstellen; Ziel-Frame, `presentPeople`, Sichtbarkeit und Fallback-Ausgabe vergleichen. Kein Produktionssave verändern.
+1. **Fehleranalyse und Testabdeckung — HIGH:** Eine Kopie des betroffenen npc_b-Spielstands mit Turn-Diagnostik prüfen. Isolierten Ankunftstest für `scene_draft_v3`, direkten Textmove und Exit-Button erstellen; Ziel-Frame, `presentPeople`, Sichtbarkeit und Fallback-Ausgabe vergleichen. Kein Produktionssave verändern.
 2. **Integration vorhandener Komponenten — HIGH:** Raumankunft nach Commit an einem einzigen kanonischen Ziel-Scene-Frame ausrichten. Auch den direkten Bewegungs-Narrationspfad mit wahrnehmbarem Ziel-Cast speisen. NPC-Präsenz als überprüfbare Ausgabebedingung definieren; Hidden-/Inaudible-Grenzen erhalten. Ein Fallback sollte nur wahrnehmbare Fakten verwenden.
 3. **Erweiterung vorhandener Komponenten — HIGH:** `currentActivity` mit Quelle, Startzeit, Gültigkeit und eventuell Ziel-/Effekt-Bezug ausstatten; zuerst Schedule/Goal/Journey/Receipt-Arbitration festlegen. Danach ortsbezogene Activity-Optionen an bestehende Effect-Registry und Access-/Item-Prüfer anbinden. Generische „schlafen/kochen“-Listen sind als Hauptmodell nicht erforderlich.
 4. **Architekturverbesserung — MEDIUM:** Für Aktivitätsdauer, Unterbrechung und Ressourcenreservierung ein kleines gemeinsames Zustandsprotokoll definieren. Erst wenn die vorhandenen Goal-/Linked-Actions dies nicht sauber tragen, eine neue Komponente planen. Legacy-Goal-Beats als unbestätigte Fortschrittsmeldungen kennzeichnen.
@@ -351,7 +354,7 @@ Aufbau: 10/50/100/500/1.000 NPCs in einem Raum, keine Items; Aktion: Optionsbild
 9. **Weltändernde NPC-Aktionen:** bestätigte Movement-, Item-, Interactable-, Knowledge- und strukturierte Beziehungs-/Raum-/Fraktions-Updates.
 10. **Dauerhaft:** erfolgreich gespeicherte Timeline-Felder und World-Dynamik; bloße Prosa nur als History/Ledger, nicht als physischer Zustand.
 11. **Verlust beim Laden:** kein belegter Verlust gültiger `currentActivity`-/Ortsfelder; fehlende allgemeine Tätigkeitsdetails konnten nie restauriert werden; invalides `location` kann repariert werden.
-12. **Alexis:** konkreter Pfad **NOT VERIFIED**. Ein direkter Bewegungs-Prompt enthält keine Ziel-NPCs; der zweite kann eine übergebene Person weglassen. Fehlender Aktivitätstext ist ebenfalls möglich.
+12. **npc_b:** konkreter Pfad **NOT VERIFIED**. Ein direkter Bewegungs-Prompt enthält keine Ziel-NPCs; der zweite kann eine übergebene Person weglassen. Fehlender Aktivitätstext ist ebenfalls möglich.
 13. **Unvollständig verbunden:** Schedule-/Goal-/Receipt-Tätigkeit, Ziel-Scene-Frame und Narrationspflicht, Legacy-Beats und Effektnachweis.
 14. **Fehlt:** allgemeine Activity-Laufzeit mit Dauer/Fortschritt/Ressourcen-/Unterbrechungsregeln und autonome Bedürfnis-/Emotionsdynamik.
 15. **Erweitern/neu:** zuerst vorhandene Goal-, Effect-, Scene- und Persistenzpfade erweitern; neue Activity-Komponente nur bei nachgewiesener Grenze.
@@ -523,16 +526,16 @@ Dieser Abschnitt beschreibt die Änderungen nach dem Audit vom 11. Dezember. Die
 | Legacy-Goal-News | Nicht durch Linked-Effekt belegte `goalSteps` werden nicht mehr als ausgeführte Handlungen veröffentlicht. Die Legacy-Abschlussmeldung nennt ausdrücklich, dass keine konkrete Handlung bestätigt wurde. Freie Goals ohne ausführbaren Schritt bleiben offen und erzeugen keine Handlungs-News. |
 | Route-Closure-Test | Die Fixture legt `locationStates.causeway` vor dem Setzen von `conditions` an. |
 
-### Alexis-Reproduktion anhand vorhandener Spielstandkopie
+### npc_b-Reproduktion anhand vorhandener Spielstandkopie
 
-**REPRODUCED für das gemeldete Symptom und den konkreten Pfad.** Die vorhandene `.liv_world`-Timeline `wsess_1796762683014` wurde nur gelesen. History-Eintrag 77 enthält „I go to Cell 1.“; Eintrag 78 hat `stateSource:'engine_preflight_linked'`, `actionOutcomes[0].status:'succeeded'` und `deterministicNarrationValidation.accepted:true`. Die akzeptierte Antwort beginnt „Du erreichst Cell 1.“ und erwähnt Alexis nicht. In derselben Timeline steht `ent_alexis.location:'loc_cell_1'`. `currentActivity` ist für Alexis nicht gespeichert; ihre `goalSteps` sind keine beobachtete Tätigkeit und werden deshalb nicht als solche ausgegeben. Ein erneuter Live-LLM-Turn auf dieser Timeline wurde bewusst nicht ausgeführt. Der isolierte Ankunftstest reproduziert die fehlende Erwähnung mit „You reach Cell 1.“ und prüft die deterministische Ergänzung.
+**REPRODUCED für das gemeldete Symptom und den konkreten Pfad.** Die vorhandene `.liv_world`-Timeline `wsess_<private>` wurde nur gelesen. History-Eintrag 77 enthält „I go to Cell 1.“; Eintrag 78 hat `stateSource:'engine_preflight_linked'`, `actionOutcomes[0].status:'succeeded'` und `deterministicNarrationValidation.accepted:true`. Die akzeptierte Antwort beginnt „Du erreichst Cell 1.“ und erwähnt npc_b nicht. In derselben Timeline steht `npc_b.location:'loc_cell_1'`. `currentActivity` ist für npc_b nicht gespeichert; ihre `goalSteps` sind keine beobachtete Tätigkeit und werden deshalb nicht als solche ausgegeben. Ein erneuter Live-LLM-Turn auf dieser Timeline wurde bewusst nicht ausgeführt. Der isolierte Ankunftstest reproduziert die fehlende Erwähnung mit „You reach Cell 1.“ und prüft die deterministische Ergänzung.
 
 ### Frisch ausgeführte Regressionen
 
 | Test | Ergebnis |
 |---|---|
 | `node --check app.js`, `node --check worlds/npc-goal-actions.js`, `git diff --check` | PASS |
-| `node scratch/world_npc_arrival_regression.js` | PASS: Alexis-Kopie, Zielraum-Cast, gespeicherte Tätigkeit, verborgener NPC/private Tätigkeit, JSON-Roundtrip, neuer VM-Kontext, zweite Timeline |
+| `node scratch/world_npc_arrival_regression.js` | PASS: npc_b-Kopie, Zielraum-Cast, gespeicherte Tätigkeit, verborgener NPC/private Tätigkeit, JSON-Roundtrip, neuer VM-Kontext, zweite Timeline |
 | `node scratch/world_npc_goal_decision_audit.js`, `world_npc_goal_actions_audit.js`, `world_npc_goal_progress_audit.js` | PASS |
 | `node scratch/worlds2_look_arrival_audit.js` | PASS: präcommittierte Exit-Ankunft verwechselt Ausgangsort-Prosa nicht mit einer Rückbewegung |
 | `node scratch/world_npc_multi_goal_browser_audit.js` | PASS: „Consume ration“, konkurrierende NPCs, Unterbrechung, Reload und Idempotenz |
@@ -546,7 +549,7 @@ Die Browser-Tests verwendeten das installierte Chrome über `HORDE_BROWSER_EXECU
 
 ### Offen / nicht verifiziert
 
-- **NOT VERIFIED:** Ein neuer vollständiger Alexis-Turn mit realem Modell und tatsächlicher Spielstand-Persistenz nach der Korrektur. Der konkrete alte Fehler ist in der Kopie belegt; die Korrektur wurde isoliert und in Browser-Fixtures geprüft.
+- **NOT VERIFIED:** Ein neuer vollständiger npc_b-Turn mit realem Modell und tatsächlicher Spielstand-Persistenz nach der Korrektur. Der konkrete alte Fehler ist in der Kopie belegt; die Korrektur wurde isoliert und in Browser-Fixtures geprüft.
 - **NOT VERIFIED:** Alle möglichen sprachlichen Umschreibungen von NPC-Tätigkeiten durch ein Modell. Die deterministische Ergänzung verwendet bei Bedarf den gespeicherten Text; semantisch erfundene Tätigkeiten in ansonsten akzeptierter Modellprosa sind durch die vorhandene Konfliktprüfung nicht vollständig ausschließbar.
 - **NOT VERIFIED:** Vollständiger Reroll-/Löschpfad und mehrtägiger Away-Time-Tick mit zwei echten Spielständen. Die gezielten Timeline-, Reload- und Neustarttests decken diese End-to-End-Fälle nicht ab.
 - **BEGRENZUNG:** Für einen NPC ohne gespeicherte Tätigkeit wird nur seine Präsenz genannt. Die Änderungen implementieren weder NPC Basic Needs noch ein allgemeines NPC Activity System.

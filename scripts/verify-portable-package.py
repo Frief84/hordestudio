@@ -45,7 +45,7 @@ def main():
                 # Include source relocations while they await the main commit.
                 expected_worlds.update(name for name in (
                     'worlds/living_world_storage.py', 'worlds/rpg-mechanics.js',
-                    'worlds/video-worlds.js', 'worlds/bundled/policy-panic-world.js',
+                    'worlds/video-worlds.js', 'worlds/bundled/manifest.json',
                     'worlds/bundled/Policy Panic at Bramble and Pike.horde_world')
                     if (args.source / name).is_file())
                 actual_worlds = {name.removeprefix('Horde Studio/app/') for name in names
