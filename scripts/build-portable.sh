@@ -54,7 +54,10 @@ for file in \
   worlds/rpg-mechanics.js \
   infrastructure/multiplayer/multiplayer-engine.js \
   infrastructure/multiplayer/multiplayer.js \
-  worlds/bundled/policy-panic-world.js \
+  worlds/bundled/manifest.json \
+  worlds/bundled/Vaelora.horde_world \
+  "worlds/bundled/Bellwether 2005.horde_world" \
+  worlds/bundled/Aldenmere.horde_world \
   "worlds/bundled/Policy Panic at Bramble and Pike.horde_world" \
   assets/favicon.svg \
   horde_mcp_bridge.py \

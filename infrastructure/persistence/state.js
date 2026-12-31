@@ -495,9 +495,7 @@ async function loadState() {
         await (0, __hordeExtractPorts_________.saveState)();
     }
 
-    // Optional showcase worlds are shipped separately from STARTER_WORLDS so
-    // their embedded artwork does not bloat the gameplay source or get cloned
-    // on every ordinary state repair. Offer each bundle exactly once. The
+    // Offer each bundled world exactly once. The
     // receipt deliberately survives deletion: a user who removes a showcase
     // world has made a choice and should not have it resurrect on next launch.
     {
@@ -513,39 +511,7 @@ async function loadState() {
             if (!bundleId || offered.includes(bundleId)) continue;
             try {
                 const installed = (0, __hordeExtractPorts_________.state).worlds.find(world => world?.id === candidate.id);
-                // v1 accidentally stored cast standing on each NPC instead of
-                // the canonical society graph. This targeted upgrade adds only
-                // the missing relationships, preserving every authored/player
-                // edit elsewhere in the bundled world.
-                if (['policy-panic-v1', 'policy-panic-v2', 'policy-panic-v3'].includes(installed?.bundledId)
-                    && bundleId === 'policy-panic-v4') {
-                    if (!Array.isArray(installed.relationships)) {
-                        installed.relationships = (0, __hordeExtractPorts_________.safeJsonClone)(candidate.relationships || []);
-                    }
-                    // New visual metadata is additive. Fill only missing NPC
-                    // dialogue colours so creator customisations always win.
-                    (candidate.entities || []).forEach(candidateEntity => {
-                        const target = (installed.entities || []).find(entity => entity.id === candidateEntity.id);
-                        const candidateColor = candidateEntity.visuals?.dialogueColor;
-                        if (!target || target.visuals?.dialogueColor || !candidateColor) return;
-                        target.visuals = isPlainObject(target.visuals) ? target.visuals : {};
-                        target.visuals.dialogueColor = candidateColor;
-                    });
-                    installed.hudConfig = installed.hudConfig || {};
-                    installed.hudConfig.startTimeHours = 8;
-                    installed.hudConfig.startTimeMinutes = 57;
-                    installed.hudConfig.startWeekday = 'Monday';
-                    // Repair only the opening scene of an existing timeline.
-                    // Later play is never rewritten by a bundled-world update.
-                    const timelines = (0, __hordeExtractPorts_________.state).worldInstances?.[installed.id]?.sessions || [];
-                    timelines.filter(timeline => (timeline.history || []).length <= 4
-                        && timeline.playerLocation === 'loc_reception').forEach(timeline => {
-                        const opening = (timeline.history || []).filter(entry => entry.role === 'dm')
-                            .map(entry => entry.text || '').join('\n\n');
-                        if (opening) (0, __hordeExtractPorts_________.applyNarratedPresence)(installed, timeline, opening);
-                    });
-                    installed.bundledId = bundleId;
-                } else if (!(0, __hordeExtractPorts_________.state).worlds.some(world => world?.bundledId === bundleId || world?.id === candidate.id)) {
+                if (!(0, __hordeExtractPorts_________.state).worlds.some(world => world?.bundledId === bundleId || world?.id === candidate.id)) {
                     const world = (0, __hordeExtractPorts_________.validateWorldData)(candidate, `Included world ${bundleId}`);
                     world.locations.forEach((location, index) => {
                         if (!location.id) location.id = `loc_included_${Date.now()}_${index}`;
@@ -565,9 +531,7 @@ async function loadState() {
         }
         if (changed) {
             (0, __hordeExtractPorts_________.state).globalSettings.includedWorldReceipts = [...new Set(offered)];
-            // The one-time opening-scene repair above can touch an inactive
-            // timeline; ordinary saves deliberately omit those large shards.
-            await (0, __hordeExtractPorts_________.saveState)({ allWorldInstances: true });
+            await (0, __hordeExtractPorts_________.saveState)();
         }
     }
 

@@ -70,7 +70,7 @@ Der Produktions-Browsertest mit 500 NPCs und geladenem Goal-Modul bestand
 
 | ID | Subject | Evidence |
 |---|---|---|
-| BUGFIX-001 | World "Submission Vault" bugfix | untracked `docs/audits/BUGFIX_001_VERIFICATION.md` + `scratch/Submission_Vault_Bugfix_001_007.horde_world` + test `worlds/tests/bugfix-001.test.js` (3KB) |
+| BUGFIX-001 | World regression fixture bugfix | `docs/audits/BUGFIX_001_VERIFICATION.md` + test `worlds/tests/fixtures/world_engine_regression_fixture.horde_world` + test `worlds/tests/bugfix-001.test.js` (3KB) |
 | BUGFIX-002 | (verified with browser variant) | untracked `docs/audits/BUGFIX_002_VERIFICATION.md` + `worlds/tests/bugfix-002.test.js` (5KB) + `bugfix-002-browser.test.js` (5KB) |
 | Gameplay bugfixes 001–009 | live fixture tests | `worlds/tests/gameplay-bugfix-001-007.test.js` (8KB); `scratch/gameplay-bugfix-008-live.json`, `-009-fixture.json`, `-009-live.json` |
 | NPC arrival & goal regressions | commit `3f92b1b` 2026-12-12 | git log |

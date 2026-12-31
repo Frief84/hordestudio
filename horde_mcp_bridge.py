@@ -418,9 +418,6 @@ STATIC_FILES = {
     "/worlds/horde-client.js": ("worlds/horde-client.js", "text/javascript"),
     "/worlds/world-time.js": ("worlds/world-time.js", "text/javascript"),
     "/worlds/background-sim.js": ("worlds/background-sim.js", "text/javascript"),
-    "/worlds/bundled/bellwether-2005.js": ("worlds/bundled/bellwether-2005.js", "text/javascript"),
-    "/worlds/bundled/vaelora.js": ("worlds/bundled/vaelora.js", "text/javascript"),
-    "/worlds/bundled/aldenmere.js": ("worlds/bundled/aldenmere.js", "text/javascript"),
     "/worlds/app/editor/controller.js": ("worlds/app/editor/controller.js", "text/javascript"),
     "/worlds/app/editor/definition.js": ("worlds/app/editor/definition.js", "text/javascript"),
     "/worlds/app/editor/locations-ui.js": ("worlds/app/editor/locations-ui.js", "text/javascript"),
@@ -451,7 +448,6 @@ STATIC_FILES = {
     "/worlds/video-worlds.js": ("worlds/video-worlds.js", "text/javascript"),
     "/chat/presets/presets.js": ("chat/presets/presets.js", "text/javascript"),
     "/infrastructure/boot-diagnostics.js": ("infrastructure/boot-diagnostics.js", "text/javascript"),
-    "/worlds/bundled/policy-panic-world.js": ("worlds/bundled/policy-panic-world.js", "text/javascript"),
     "/infrastructure/labs/labs-embedded.js": ("infrastructure/labs/labs-embedded.js", "text/javascript"),
     "/infrastructure/labs/labs-embedded-worker.js": ("infrastructure/labs/labs-embedded-worker.js", "text/javascript"),
     "/infrastructure/labs/labs-needle.js": ("infrastructure/labs/labs-needle.js", "text/javascript"),
@@ -469,7 +465,6 @@ STATIC_FILES = {
     "/vh-conversation-engine.js": ("virtual_humans/engine/vh-conversation-engine.js", "application/javascript"),
     "/vh-activity-engine.js": ("virtual_humans/engine/vh-activity-engine.js", "text/javascript"),
     "/assets/favicon.svg": ("assets/favicon.svg", "image/svg+xml"),
-    "/worlds/policy-panic.horde_world": ("worlds/bundled/Policy Panic at Bramble and Pike.horde_world", "application/json"),
     "/Start%20Horde%20Studio.command": ("Start Horde Studio.command", "application/octet-stream"),
     "/Start%20Horde%20Studio.bat": ("Start Horde Studio.bat", "application/octet-stream"),
     "/start-horde-studio.sh": ("start-horde-studio.sh", "application/octet-stream"),
@@ -573,6 +568,7 @@ STATIC_FILES.update({
 # Serve only these explicit public trees; never expose arbitrary files from the
 # application directory through the localhost bridge.
 STATIC_MEDIA_ROOTS = (
+    ("/worlds/bundled/", APP_DIR / "worlds" / "bundled"),
     ("/world-packs/", APP_DIR / "world-packs"),
     ("/assets/manual/", APP_DIR / "assets" / "manual"),
     ("/assets/bundled/", APP_DIR / "assets" / "bundled"),
@@ -4346,7 +4342,7 @@ class MultiplayerHandler(BaseHTTPRequestHandler):
                     self.respond(403, {"error": "Invalid public asset path."})
                     return True
                 target = candidate
-                content_type = mimetypes.guess_type(candidate.name)[0] or content_type
+                content_type = "application/json" if candidate.suffix == ".horde_world" else (mimetypes.guess_type(candidate.name)[0] or content_type)
                 break
             if target is None:
                 return False
@@ -4635,7 +4631,7 @@ class BridgeHandler(BaseHTTPRequestHandler):
                     self.respond(403, {"error": "Static media path is outside the public asset tree."})
                     return True
                 target = candidate
-                content_type = mimetypes.guess_type(candidate.name)[0] or content_type
+                content_type = "application/json" if candidate.suffix == ".horde_world" else (mimetypes.guess_type(candidate.name)[0] or content_type)
                 break
             if target is None:
                 return False

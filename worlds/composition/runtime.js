@@ -874,14 +874,6 @@ async function persistPreparedWorldTurn(arg0, arg1, arg2) { return getHordeWorld
 
 async function saveWorldsState() { return getHordeWorldPersistenceInstance().saveWorldsState.apply(this, arguments); }
 
-function createThronefallSandboxWorld() {
-    return HordeVaeloraWorld.createThronefallSandboxWorld();
-}
-
-function createBellwether2005World() {
-    return HordeBellwetherWorld.createBellwether2005World();
-}
-
 function normalizeWorldPresentation(arg0) { return getHordeWorldPersistenceInstance().normalizeWorldPresentation.apply(this, arguments); }
 
 function worldPresentationForDisplay(arg0) { return getHordeWorldMediaInstance().worldPresentationForDisplay.apply(this, arguments); }
