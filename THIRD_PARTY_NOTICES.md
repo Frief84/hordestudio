@@ -20,7 +20,7 @@ Horde Studio does not modify or redistribute the downloaded model weights. TinyB
 
 ## Freaky Frankenstein 5.4 Internal States
 
-Horde Studio bundles dptgreg's Freaky Frankenstein 5.4 Internal States SillyTavern preset, including its accompanying FF5 Regex 3.0 definitions, alongside the earlier Freaky Frankenstein 4 MAX preset. The 5.4 preset is adapted at runtime for Horde's macro, rendering, and context systems; the upstream data is retained in `presets.js`.
+Horde Studio bundles dptgreg's Freaky Frankenstein 5.4 Internal States SillyTavern preset, including its accompanying FF5 Regex 3.0 definitions, alongside the earlier Freaky Frankenstein 4 MAX preset. The 5.4 preset is adapted at runtime for Horde's macro, rendering, and context systems; the upstream data is retained in `chat/presets/presets.js`.
 
 - Author's archive: https://rentry.org/freaky-frankenstein-presets
 - Original download: https://www.mediafire.com/file/9f70q840092j5lr/Freaky_Frankenstein_5.4_Internal_States_%25282%2529.json/file

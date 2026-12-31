@@ -7,7 +7,7 @@
 
     const VERSION = 3;
     const Shared = window.HordeRpgMechanics;
-    if (!Shared) throw new Error('rpg-mechanics.js must load before multiplayer-engine.js');
+    if (!Shared) throw new Error('worlds/rpg-mechanics.js must load before infrastructure/multiplayer/multiplayer-engine.js');
     const clone = value => JSON.parse(JSON.stringify(value ?? null));
     const clamp = (value, min, max) => Math.max(min, Math.min(max, Number(value) || 0));
     const id = prefix => `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 9)}`;

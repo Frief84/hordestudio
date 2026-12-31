@@ -1,0 +1,210 @@
+{
+  "BUGFIX_001_VERIFICATION.md": {
+    "branch": "test",
+    "to": "docs/audits/BUGFIX_001_VERIFICATION.md"
+  },
+  "BUGFIX_002_VERIFICATION.md": {
+    "branch": "test",
+    "to": "docs/audits/BUGFIX_002_VERIFICATION.md"
+  },
+  "DOOR_NPC_BUGFIX_VERIFICATION.md": {
+    "branch": "test",
+    "to": "docs/audits/DOOR_NPC_BUGFIX_VERIFICATION.md"
+  },
+  "INSTALL_DEPENDENCIES.md": {
+    "branch": "main",
+    "to": "docs/development/INSTALL_DEPENDENCIES.md"
+  },
+  "LIVING_WORLDS_AUDIT.md": {
+    "branch": "test",
+    "to": "docs/audits/LIVING_WORLDS_AUDIT.md"
+  },
+  "LIVING_WORLDS_CORE_CONSISTENCY_CAUSE_ANALYSIS.md": {
+    "branch": "test",
+    "to": "docs/audits/LIVING_WORLDS_CORE_CONSISTENCY_CAUSE_ANALYSIS.md"
+  },
+  "LIVING_WORLDS_CORE_CONSISTENCY_REPAIR_REPORT.md": {
+    "branch": "test",
+    "to": "docs/audits/LIVING_WORLDS_CORE_CONSISTENCY_REPAIR_REPORT.md"
+  },
+  "LIVING_WORLDS_GAMEPLAY_INTENT_AUDIT.md": {
+    "branch": "test",
+    "to": "docs/audits/LIVING_WORLDS_GAMEPLAY_INTENT_AUDIT.md"
+  },
+  "LIVING_WORLDS_GAMEPLAY_REPAIR_AND_OBJECT_AUDIT.md": {
+    "branch": "test",
+    "to": "docs/audits/LIVING_WORLDS_GAMEPLAY_REPAIR_AND_OBJECT_AUDIT.md"
+  },
+  "LIVING_WORLDS_MANUAL_REPAIR_REPORT_20261114.md": {
+    "branch": "test",
+    "to": "docs/audits/LIVING_WORLDS_MANUAL_REPAIR_REPORT_20261114.md"
+  },
+  "LIVING_WORLDS_REPAIR_REPORT.md": {
+    "branch": "test",
+    "to": "docs/audits/LIVING_WORLDS_REPAIR_REPORT.md"
+  },
+  "LIVING_WORLDS_SNAPSHOT_OPTIMIZATION_AND_FINAL_REPAIR_REPORT.md": {
+    "branch": "test",
+    "to": "docs/audits/LIVING_WORLDS_SNAPSHOT_OPTIMIZATION_AND_FINAL_REPAIR_REPORT.md"
+  },
+  "MCP_SETUP.md": {
+    "branch": "main",
+    "to": "docs/development/MCP_SETUP.md"
+  },
+  "NPC_ACTIVITY_PHASE32_IMPLEMENTATION.md": {
+    "branch": "test",
+    "to": "docs/audits/NPC_ACTIVITY_PHASE32_IMPLEMENTATION.md"
+  },
+  "NPC_ACTIVITY_PHASE32_PREPARATION.md": {
+    "branch": "test",
+    "to": "docs/audits/NPC_ACTIVITY_PHASE32_PREPARATION.md"
+  },
+  "NPC_ACTIVITY_PHASE3_PREPARATION.md": {
+    "branch": "test",
+    "to": "docs/audits/NPC_ACTIVITY_PHASE3_PREPARATION.md"
+  },
+  "NPC_ACTIVITY_PHASE3_VERIFICATION.md": {
+    "branch": "test",
+    "to": "docs/audits/NPC_ACTIVITY_PHASE3_VERIFICATION.md"
+  },
+  "NPC_ACTIVITY_SYSTEM_AUDIT.md": {
+    "branch": "test",
+    "to": "docs/audits/NPC_ACTIVITY_SYSTEM_AUDIT.md"
+  },
+  "NPC_LOCATION_FACILITIES_AUDIT.md": {
+    "branch": "test",
+    "to": "docs/audits/NPC_LOCATION_FACILITIES_AUDIT.md"
+  },
+  "NPC_RELATIONSHIP_SYSTEM_AUDIT.md": {
+    "branch": "test",
+    "to": "docs/audits/NPC_RELATIONSHIP_SYSTEM_AUDIT.md"
+  },
+  "NPC_SCHEDULE_SYSTEM_AUDIT.md": {
+    "branch": "test",
+    "to": "docs/audits/NPC_SCHEDULE_SYSTEM_AUDIT.md"
+  },
+  "Policy Panic at Bramble and Pike.horde_world": {
+    "branch": "main",
+    "to": "worlds/bundled/Policy Panic at Bramble and Pike.horde_world"
+  },
+  "boot-diagnostics.js": {
+    "branch": "main",
+    "to": "infrastructure/boot-diagnostics.js"
+  },
+  "bundled-humans.js": {
+    "branch": "main",
+    "to": "virtual_humans/bundled-humans.js"
+  },
+  "favicon.svg": {
+    "branch": "main",
+    "to": "assets/favicon.svg"
+  },
+  "help-system.js": {
+    "branch": "main",
+    "to": "ui/help/help-system.js"
+  },
+  "horde-handbook.js": {
+    "branch": "main",
+    "to": "ui/help/horde-handbook.js"
+  },
+  "horde-manual.js": {
+    "branch": "main",
+    "to": "ui/help/horde-manual.js"
+  },
+  "horde-support.css": {
+    "branch": "main",
+    "to": "assets/horde-support.css"
+  },
+  "human-package.js": {
+    "branch": "main",
+    "to": "virtual_humans/human-package.js"
+  },
+  "kokoro_tts_adapter.py": {
+    "branch": "main",
+    "to": "infrastructure/tts/kokoro_tts_adapter.py"
+  },
+  "labs-core.js": {
+    "branch": "main",
+    "to": "infrastructure/labs/labs-core.js"
+  },
+  "labs-embedded-worker.js": {
+    "branch": "main",
+    "to": "infrastructure/labs/labs-embedded-worker.js"
+  },
+  "labs-embedded.js": {
+    "branch": "main",
+    "to": "infrastructure/labs/labs-embedded.js"
+  },
+  "labs-guide.js": {
+    "branch": "main",
+    "to": "infrastructure/labs/labs-guide.js"
+  },
+  "labs-needle-worker.js": {
+    "branch": "main",
+    "to": "infrastructure/labs/labs-needle-worker.js"
+  },
+  "labs-needle.js": {
+    "branch": "main",
+    "to": "infrastructure/labs/labs-needle.js"
+  },
+  "labs-tasks.js": {
+    "branch": "main",
+    "to": "infrastructure/labs/labs-tasks.js"
+  },
+  "labs-ui.js": {
+    "branch": "main",
+    "to": "infrastructure/labs/labs-ui.js"
+  },
+  "large-archive.js": {
+    "branch": "main",
+    "to": "infrastructure/transfer/large-archive.js"
+  },
+  "living_world_storage.py": {
+    "branch": "main",
+    "to": "worlds/living_world_storage.py"
+  },
+  "multiplayer-engine.js": {
+    "branch": "main",
+    "to": "infrastructure/multiplayer/multiplayer-engine.js"
+  },
+  "multiplayer.js": {
+    "branch": "main",
+    "to": "infrastructure/multiplayer/multiplayer.js"
+  },
+  "pip-assistant.js": {
+    "branch": "main",
+    "to": "infrastructure/pip/pip-assistant.js"
+  },
+  "pip-knowledge.js": {
+    "branch": "main",
+    "to": "infrastructure/pip/pip-knowledge.js"
+  },
+  "policy-panic-world.js": {
+    "branch": "main",
+    "to": "worlds/bundled/policy-panic-world.js"
+  },
+  "presets.js": {
+    "branch": "main",
+    "to": "chat/presets/presets.js"
+  },
+  "rpg-mechanics.js": {
+    "branch": "main",
+    "to": "worlds/rpg-mechanics.js"
+  },
+  "style.css": {
+    "branch": "main",
+    "to": "assets/style.css"
+  },
+  "tts_kokoro_worker.py": {
+    "branch": "main",
+    "to": "infrastructure/tts/tts_kokoro_worker.py"
+  },
+  "tts_management.py": {
+    "branch": "main",
+    "to": "infrastructure/tts/tts_management.py"
+  },
+  "video-worlds.js": {
+    "branch": "main",
+    "to": "worlds/video-worlds.js"
+  }
+}

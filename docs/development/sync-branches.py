@@ -62,8 +62,13 @@ LOCAL_ONLY_PATTERNS = (
     "/worlds/tests/artifacts/",
     "/scratch/tts-test-config/",
     "/docs/vh2/*/*.png",
-    "/audit-inventory.txt",
-    "/horde-audit-step1.txt",
+    "/scratch/repository-audit/",
+    "/scratch/editor_ui_4_5b_extracted.txt",
+    "/scratch/editor_ui_4_5b_slice.txt",
+    "/scratch/world-inventory-20261231.csv",
+    "/scratch/vh2_http_probe_20261231.js",
+    "/scratch/world_diff_probe.js",
+    "/scratch/world_storage_cleanup_20261231.py",
     "/worlds/*.liv_world",
     "/worlds/*.liv_definition",
 )
@@ -90,7 +95,8 @@ SCRATCH_RUN_DIR_GLOBS = (
     "phase*", "*-check", "*-run*", "*-final*", "*-probe*", "*-strict",
     "*-benchmark", "living_worlds_*_2026*", "living_worlds_audit-*",
     "living-worlds-audit-*", "living-world-manual-*",
-    "living_world_manual_*", "world-model-*",
+    "living_world_manual_*", "world-model-*", "vh2-acceptance-*",
+    "aris-gemma-repro", "root-consolidation-verify",
 )
 SCRATCH_FLAT_JSON_OUTPUT_MARKERS = (
     "-live", "_live", "-final", "_final", "-after", "_after",
@@ -157,6 +163,21 @@ def is_local_only(path):
     /worlds/tests/artifacts/ inside the test-territory /worlds/tests/).
     """
     return any(_match_one(pattern, path) for pattern in LOCAL_ONLY_PATTERNS)
+
+
+def load_relocations(repo):
+    """Pending path moves, shared by main/test without publishing old copies."""
+    manifest = pathlib.Path(repo) / "docs/development/root-relocations.json"
+    if not manifest.is_file():
+        return {}
+    data = json.loads(manifest.read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or any(
+        not isinstance(old, str) or not isinstance(item, dict)
+        or item.get("branch") not in BRANCHES or not isinstance(item.get("to"), str)
+        for old, item in data.items()
+    ):
+        die(f"invalid relocation manifest: {manifest}")
+    return data
 
 
 def is_generated_scratch(path):
@@ -259,15 +280,29 @@ class State:
         return self.trees[ref]
 
     def scan_working_tree(self):
-        self.working = {}
+        paths = []
+        present_without_hash = []
+        tracked = set(self.load_tree("main")) | set(self.load_tree("test"))
         for dirpath, dirnames, filenames in os.walk(self.repo):
             dirnames[:] = [d for d in dirnames if d not in GENERATED_DIRS and d != ".git"]
             for name in filenames:
                 p = pathlib.Path(dirpath) / name
                 rel = p.relative_to(self.repo).as_posix()
-                # Filtered hash: what `git add` would store (LF blobs on
-                # both branches; a CRLF checkout is not a modification).
-                self.working[rel] = git(self.repo, ["hash-object", "--", rel]).stdout.strip()
+                if rel not in tracked and (is_local_only(rel) or is_generated(rel, self.ignore_patterns)):
+                    present_without_hash.append(rel)
+                else:
+                    paths.append(rel)
+        if any("\n" in path for path in paths):
+            die("newline in workspace path cannot be batch hashed safely")
+        result = subprocess.run(["git", "-C", str(self.repo), "hash-object", "--stdin-paths"],
+                                input="\n".join(paths) + "\n", capture_output=True, text=True)
+        if result.returncode != 0:
+            die(f"batch worktree hash failed: {result.stderr.strip()}")
+        hashes = result.stdout.splitlines()
+        if len(hashes) != len(paths):
+            die("batch worktree hash returned an unexpected number of entries")
+        self.working = dict(zip(paths, hashes))
+        self.working.update({path: None for path in present_without_hash})
         return self.working
 
     def branch_state(self):
@@ -400,11 +435,17 @@ def _three_way(st, branch, state):
     r = git(st.repo, ["merge-base", branch, f"origin/{branch}"], check=False)
     base_tree = st.load_tree(r.stdout.strip()) if r.returncode == 0 else {}
     conflicts, local_only, remote_only = [], [], []
+    relocations = load_relocations(st.repo)
     for path in sorted(set(local_tree) | set(remote_tree)):
         if path == ".gitignore":
             continue  # branch-specific, handled by checkout only
         base, remote = base_tree.get(path), remote_tree.get(path)
         working = st.working.get(path)
+        moved = relocations.get(path)
+        if (moved and moved["branch"] == branch and moved["to"] in st.working
+                and working is None and remote != base):
+            conflicts.append(path)  # upstream changed the old name during a local move
+            continue
         if working == base and remote != base:
             remote_only.append(path)
         elif working != base and remote == base:

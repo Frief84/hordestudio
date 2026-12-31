@@ -17,7 +17,7 @@ In **World Editor**, optional Kokoro controls set a narrator or World voice. A c
 
 Settings → Images contains Higgsfield and Magnific MCP connection cards. Connect/authenticate through the local bridge, then select the provider per human under Photos & Voice. A connected bridge and a connected media account are separate checks.
 OAuth credentials are stored outside the browser application in an owner-only mcp-auth.json file in the platform's Horde Studio configuration directory. Ordinary human exports and full browser backups do not include that file; reconnect on another machine.
-For HTTPS certificate failures, the bridge uses its default trust store plus installed certifi or an explicit HORDE_CA_BUNDLE. Do not disable certificate verification. An expired provider/proxy certificate must be renewed by its operator. The repository's MCP_SETUP.md has the detailed procedure.
+For HTTPS certificate failures, the bridge uses its default trust store plus installed certifi or an explicit HORDE_CA_BUNDLE. Do not disable certificate verification. An expired provider/proxy certificate must be renewed by its operator. The repository's docs/development/MCP_SETUP.md has the detailed procedure.
 Settings → Local Runtime also exposes local speech integration for servers implementing POST /v1/audio/speech. Choose the local engine for each human in Photos & Voice. Test audio playback and browser permissions separately from text replies.
 Keep the application launcher running; it owns the loopback bridge. If an MCP card says offline, inspect the launcher status and local address before repeatedly reconnecting the external account.
 

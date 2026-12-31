@@ -10,7 +10,7 @@ case "$VERSION" in
   ''|*[!A-Za-z0-9._-]*) echo "Version must contain only letters, digits, periods, underscores or hyphens." >&2; exit 1 ;;
 esac
 ROOT_DIR=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
-OUTPUT_DIR="$ROOT_DIR/dist"
+OUTPUT_DIR="$ROOT_DIR"
 OUTPUT_FILE="$OUTPUT_DIR/Horde-Studio-v${VERSION}-portable.zip"
 if [ -e "$OUTPUT_FILE" ] || [ -L "$OUTPUT_FILE" ]; then
   echo "Refusing to overwrite existing archive: $OUTPUT_FILE" >&2
@@ -30,44 +30,45 @@ mkdir -p "$APP_DIR" "$OUTPUT_DIR"
 for file in \
   index.html \
   app.js \
-  large-archive.js \
-  human-package.js \
-  bundled-humans.js \
-  video-worlds.js \
-  style.css \
-  presets.js \
-  boot-diagnostics.js \
-  labs-embedded.js \
-  labs-embedded-worker.js \
-  labs-needle.js \
-  labs-needle-worker.js \
-  labs-core.js \
-  labs-tasks.js \
-  horde-handbook.js \
-  horde-manual.js \
-  pip-knowledge.js \
-  pip-assistant.js \
-  horde-support.css \
-  labs-guide.js \
-  labs-ui.js \
-  help-system.js \
-  rpg-mechanics.js \
-  multiplayer-engine.js \
-  multiplayer.js \
-  policy-panic-world.js \
-  favicon.svg \
+  infrastructure/transfer/large-archive.js \
+  virtual_humans/human-package.js \
+  virtual_humans/bundled-humans.js \
+  worlds/video-worlds.js \
+  assets/style.css \
+  chat/presets/presets.js \
+  infrastructure/boot-diagnostics.js \
+  infrastructure/labs/labs-embedded.js \
+  infrastructure/labs/labs-embedded-worker.js \
+  infrastructure/labs/labs-needle.js \
+  infrastructure/labs/labs-needle-worker.js \
+  infrastructure/labs/labs-core.js \
+  infrastructure/labs/labs-tasks.js \
+  ui/help/horde-handbook.js \
+  ui/help/horde-manual.js \
+  infrastructure/pip/pip-knowledge.js \
+  infrastructure/pip/pip-assistant.js \
+  assets/horde-support.css \
+  infrastructure/labs/labs-guide.js \
+  infrastructure/labs/labs-ui.js \
+  ui/help/help-system.js \
+  worlds/rpg-mechanics.js \
+  infrastructure/multiplayer/multiplayer-engine.js \
+  infrastructure/multiplayer/multiplayer.js \
+  worlds/bundled/policy-panic-world.js \
+  "worlds/bundled/Policy Panic at Bramble and Pike.horde_world" \
+  assets/favicon.svg \
   horde_mcp_bridge.py \
-  living_world_storage.py \
-  tts_management.py \
+  worlds/living_world_storage.py \
+  infrastructure/tts/tts_management.py \
   pyproject.toml \
   uv.lock \
   requirements-tts-kokoro.txt \
-  INSTALL_DEPENDENCIES.md \
-  tts_kokoro_worker.py \
-  kokoro_tts_adapter.py \
+  docs/development/INSTALL_DEPENDENCIES.md \
+  infrastructure/tts/tts_kokoro_worker.py \
+  infrastructure/tts/kokoro_tts_adapter.py \
   README.md \
   THIRD_PARTY_NOTICES.md \
-  MCP_SETUP.md \
+  docs/development/MCP_SETUP.md \
   "Start Horde Studio.command" \
   "Start Horde Studio.bat" \
   start-horde-studio.sh
@@ -76,7 +77,8 @@ do
     echo "Portable source files must not be symlinks: $file" >&2
     exit 1
   fi
-  cp "$ROOT_DIR/$file" "$APP_DIR/"
+  mkdir -p "$(dirname "$APP_DIR/$file")"
+  cp "$ROOT_DIR/$file" "$APP_DIR/$file"
 done
 
 # Keep runtime layout while excluding private settings, databases and build

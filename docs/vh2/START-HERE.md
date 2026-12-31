@@ -77,4 +77,4 @@ Export also offers **Editable JSON Template**. It downloads readable JSON with e
 
 Chat Library characters can use image generation when their image capability, provider and model are configured. Generated output must decode as an image before it becomes a successful attachment. VH2 likewise imports actual image bytes before delivering a photo; a prompt-only result is an error, with its failure shown in Image activity.
 
-For Magnific certificate failures, see `MCP_SETUP.md`. The bridge verifies HTTPS using its default trust store plus installed `certifi` or an explicit `HORDE_CA_BUNDLE`. A genuinely expired provider/proxy certificate must be renewed by its operator; certificate verification is never disabled. Windows uses the `.bat` launcher, macOS `.command`, and Linux `.sh`.
+For Magnific certificate failures, see `docs/development/MCP_SETUP.md`. The bridge verifies HTTPS using its default trust store plus installed `certifi` or an explicit `HORDE_CA_BUNDLE`. A genuinely expired provider/proxy certificate must be renewed by its operator; certificate verification is never disabled. Windows uses the `.bat` launcher, macOS `.command`, and Linux `.sh`.

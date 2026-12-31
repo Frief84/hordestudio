@@ -49,7 +49,7 @@ def stage_tree(source, destination, allowed=None):
                 raise ValueError(f'Portable runtime assets must not be symlinks: {path}')
     def ignore(directory, names):
         return [name for name in names if not included(directory, name)]
-    shutil.copytree(source, destination, ignore=ignore)
+    shutil.copytree(source, destination, ignore=ignore, dirs_exist_ok=True)
 
 
 def stage_trees(source, app):

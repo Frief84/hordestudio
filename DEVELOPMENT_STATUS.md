@@ -14,7 +14,7 @@ lifecycle test covers deadline failure, trigger abandonment, and blocked
 activity release. The IndexedDB reload/rewind audit passed with the register.
 The recurring fixture now authors a finite quantity of food sufficient for
 the 72-hour test; production does not regenerate resources. See
-`NPC_ACTIVITY_SYSTEM_AUDIT.md` for results and remaining limits.
+`docs/audits/NPC_ACTIVITY_SYSTEM_AUDIT.md` for results and remaining limits.
 
 ## Lokaler Nachtrag: NPC Activity Phase 1/2 (28.12.2026)
 
@@ -34,7 +34,7 @@ Diese Nachweise decken keine Sozialaktivitäten, Skill-Erwerb oder langfristige
 Ressourcenregeneration ab. Der direkte Route-Benchmark bleibt nach Erreichen
 der endlichen Ziele überwiegend inaktiv; das ist keine Verifikation allgemein
 dauerhaft aktiven Tagesverhaltens. Details und Abnahmegrenzen stehen in
-`NPC_ACTIVITY_SYSTEM_AUDIT.md` und `worlds/tests/NPC_ACTIVITY_BENCHMARK.md`.
+`docs/audits/NPC_ACTIVITY_SYSTEM_AUDIT.md` und `worlds/tests/NPC_ACTIVITY_BENCHMARK.md`.
 Der vollständige Engine-Gate bestand nach der Laufzeitoptimierung mit
 **153/153 Suiten**. Ein lokaler Live-Plan wurde im ersten Versuch angenommen;
 der vollständige mehrstufige Live-Browsertest blieb bei einer späteren
@@ -70,8 +70,8 @@ Der Produktions-Browsertest mit 500 NPCs und geladenem Goal-Modul bestand
 
 | ID | Subject | Evidence |
 |---|---|---|
-| BUGFIX-001 | World "Submission Vault" bugfix | untracked `BUGFIX_001_VERIFICATION.md` + `scratch/Submission_Vault_Bugfix_001_007.horde_world` + test `worlds/tests/bugfix-001.test.js` (3KB) |
-| BUGFIX-002 | (verified with browser variant) | untracked `BUGFIX_002_VERIFICATION.md` + `worlds/tests/bugfix-002.test.js` (5KB) + `bugfix-002-browser.test.js` (5KB) |
+| BUGFIX-001 | World "Submission Vault" bugfix | untracked `docs/audits/BUGFIX_001_VERIFICATION.md` + `scratch/Submission_Vault_Bugfix_001_007.horde_world` + test `worlds/tests/bugfix-001.test.js` (3KB) |
+| BUGFIX-002 | (verified with browser variant) | untracked `docs/audits/BUGFIX_002_VERIFICATION.md` + `worlds/tests/bugfix-002.test.js` (5KB) + `bugfix-002-browser.test.js` (5KB) |
 | Gameplay bugfixes 001–009 | live fixture tests | `worlds/tests/gameplay-bugfix-001-007.test.js` (8KB); `scratch/gameplay-bugfix-008-live.json`, `-009-fixture.json`, `-009-live.json` |
 | NPC arrival & goal regressions | commit `3f92b1b` 2026-12-12 | git log |
 | Door access | commit `463509a` 2026-12-12 | git log |
@@ -80,7 +80,7 @@ Der Produktions-Browsertest mit 500 NPCs und geladenem Goal-Modul bestand
 | Item interactions persistence | commit `0521993` 2026-12-06 | git log |
 | World Inventory System | commit `5e93a02` 2026-12-07 | git log |
 
-Subagent 4 verified: no other meaningful TODO/FIXME/HACK markers exist in the codebase (only a UI string in `calibration-ui.js:561` and a base64 false-positive in `policy-panic-world.js:2`).
+Subagent 4 verified: no other meaningful TODO/FIXME/HACK markers exist in the codebase (only a UI string in `calibration-ui.js:561` and a base64 false-positive in `worlds/bundled/policy-panic-world.js:2`).
 
 ## 3. Test inventory (CONFIRMED file listing of `worlds/tests/`)
 
@@ -103,7 +103,7 @@ Subagent 4 verified: no other meaningful TODO/FIXME/HACK markers exist in the co
 7. **`snapshotCodecVersion: 6`** duplicated in session-state.js and session-controller.js; no version-mismatch guard observed in those files (potential OPEN risk).
 8. **Duplicate constant:** `MAX_FOLLOW_UP_EFFECTS` defined in **both** `working-state.js` and `effect-registry.js` — two sources of truth for the same bound (drift risk).
 9. **`horde-client.js` lacks `module.exports`** — Node-side `require()` cannot load this client; browser path only (limits Node-test coverage of that module).
-10. **`living_world_storage.py` hardening gaps (CONFIRMED, subagent 1):** `export()` omits `allow_nan=False` (can emit `NaN`/`Infinity` into `.horde_world` exports); `load()` double-hydrates (hydration step applied twice); `list()` is O(n) with no index; no media garbage-collection (orphaned media accumulates).
+10. **`worlds/living_world_storage.py` hardening gaps (CONFIRMED, subagent 1):** `export()` omits `allow_nan=False` (can emit `NaN`/`Infinity` into `.horde_world` exports); `load()` double-hydrates (hydration step applied twice); `list()` is O(n) with no index; no media garbage-collection (orphaned media accumulates).
 11. **Load-order side effect (re-verified 2026-12-25 — defensive, NOT a live hazard):** `npc-health.js` L277 calls `HordeNpcNeeds?.registerInfluence('health', …)` (earlier doc wording `HordeNpcPersonality` was wrong) and L228 reads `HordeWorldTime?.getWorldTimeData(...)`. In the current `index.html` order (`world-time.js` L5525 → `npc-needs.js` L5526 → `npc-health.js` L5527), both `HordeNpcNeeds.registerInfluence` (npc-needs.js L92, frozen api L218) and `HordeWorldTime` are defined **before** `npc-health.js` executes, so both `?.` calls land — the guards are defensive. A tag reorder would silently skip the registration (the `WORLD_MODULES_MISSING` gate does not list NPC globals) — keep `world-time.js`/`npc-needs.js` above `npc-health.js`.
 12. **Duplicated projection:** `worldCheckStateProjection` implemented in both the commit and narration-guard code paths (drift risk).
 13. **LLM provider clarification (CONFIRMED, subagent 3):** providers are browser-side (`builtin, openrouter, gptproto, nanogpt, nvidia, bedrock, custom, local, horde`); `mistral` and `local_bind` are **not** provider IDs. TTS providers: `none | kokoro | ming | local`. The Python bridge hosts no LLM providers — only two MCP image endpoints (higgsfield, magnific).
@@ -114,7 +114,7 @@ Subagent 4 verified: no other meaningful TODO/FIXME/HACK markers exist in the co
 - ✅ `app/turn/controller.js` internals — pipeline order, required-module gate, persistence fence, error paths (subagent 1).
 - ✅ NPC modules — `npc-goal-actions.js` goal selection, emotion/motivation in `session.entityStates`, `_worldEpoch` stale-timeline guard (subagent 1).
 - ✅ `horde_mcp_bridge.py` route surface, TTS adapters, MCP endpoints, provider clarification (subagent 3).
-- ✅ `living_world_storage.py` semantics and hardening gaps (subagent 1).
+- ✅ `worlds/living_world_storage.py` semantics and hardening gaps (subagent 1).
 - ✅ Test execution: `node --test`, 21 files (subagent 4).
 - ✅ TODO/FIXME/HACK audit: effectively none (subagent 4).
 
@@ -143,5 +143,5 @@ Subagent 4 verified: no other meaningful TODO/FIXME/HACK markers exist in the co
 | `app/AGENTS.md` | working rules for agents | Updated in this pass |
 | `app/PROJECT_MAP.md` | this analysis — structure | This pass (new) |
 | `app/DEVELOPMENT_STATUS.md` | this analysis — status | This pass (new) |
-| Historical (reference only) | `app/docs/architecture/`, root `LIVING_WORLDS_AUDIT.md`, `LIVING_WORLDS_MANUAL_TEST_FIXES.md` etc. | Not fully read; treated as historical |
+| Historical (reference only) | `app/docs/architecture/`, root `docs/audits/LIVING_WORLDS_AUDIT.md`, `LIVING_WORLDS_MANUAL_TEST_FIXES.md` etc. | Not fully read; treated as historical |
 | Product README | `app/README.md` (25KB) | v18.3.6, fork Frief84/hordestudio |

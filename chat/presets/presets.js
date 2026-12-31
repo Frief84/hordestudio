@@ -16,7 +16,7 @@ DEFAULT_SYSTEM_PRESETS.push({
 });
 
 // Horde compatibility for the bundled Freaky Frankenstein 5.4 preset.
-// The upstream JSON stays intact in presets.js; this adapter interprets the
+// The upstream JSON stays intact in chat/presets/presets.js; this adapter interprets the
 // SillyTavern macros and renders its optional markup without trusting raw HTML.
 const FREAKY_FRANKENSTEIN_5_4_ID = 'freaky_frankenstein_5_4';
 

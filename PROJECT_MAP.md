@@ -1,5 +1,9 @@
 # PROJECT MAP — Horde Studio (Living Worlds focus)
 
+## Root consolidation (2026-12-31)
+
+The current root contains only startup and integration entry points (`index.html`, `app.js`, `horde_mcp_bridge.py`, three platform launchers), dependency manifests and lockfiles, `.env.example`, `.gitignore`, and central repository guides. The older layout description below is historical. `docs/development/root-relocations.json` records every pending tracked move with its branch assignment. `main` owns the playable modules in `chat/`, `worlds/`, `virtual_humans/`, `infrastructure/`, `ui/`, and `assets/`; `test` owns the relocated reports in `docs/audits/` and existing tests. The packaged World definition and its existing assets remain together under `worlds/bundled/` and `assets/worlds/`. The Python bridge stays at the root as a launcher contract; `worlds/living_world_storage.py` and `infrastructure/tts/` preserve their runtime data roots through explicit application paths.
+
 > Generated 2026-12-25 from direct source analysis. **CONFIRMED** = verified against source code; **ASSUMED** = inferred from docs/naming, not fully verified.
 > Companion files: `AGENTS.md` (working rules), `DEVELOPMENT_STATUS.md` (status/bugs/open tasks).
 > Authoritative developer docs live in `docs/development/` (README, MODULE_MAP, ARCHITECTURE, DEVELOPMENT_GUIDE) — all four were read in full and their referenced paths verified to exist.
@@ -12,7 +16,7 @@
 - **Backend:** `horde_mcp_bridge.py` (298KB / 5213 lines) — local HTTP/MCP server, default `127.0.0.1:43127`, launched via platform launchers or `python3 horde_mcp_bridge.py --open`. Node 18+ required for VH2 simulation.
 - **Persistence owners (distinct, CONFIRMED via ARCHITECTURE.md + source):**
   - Browser: IndexedDB `HordeStudioDB` v2 (world shards format `gzip-json-v1`).
-  - Worlds file service: `living_world_storage.py` (368 lines).
+  - Worlds file service: `worlds/living_world_storage.py` (368 lines).
   - VH2: SQLite via `virtual_humans/backend/vh2_runtime.py` (106KB).
 
 ## 2. Top-level layout (CONFIRMED by directory listing)
@@ -23,7 +27,7 @@ N:\Horde Studio\                  <- workspace root (NOT a git repo)
 ├─ backups\, documentation-backups\, integration-temp\, .cache\, apk-merge\
 ├─ hordestudio-upstream-integration-20261103\, hordestudio-ddkhan24-debug\
 ├─ integration-engine-gate-20261103.log (95KB), integration-browser-gate-20261103.log
-├─ LIVING_WORLDS_AUDIT.md (15KB), LIVING_WORLDS_BUILDER_HEALTHCHECK_AUDIT.md (18KB),
+├─ docs/audits/LIVING_WORLDS_AUDIT.md (15KB), LIVING_WORLDS_BUILDER_HEALTHCHECK_AUDIT.md (18KB),
 │  LIVING_WORLDS_MANUAL_TEST_FIXES.md (48KB)     <- historical audit reports at root
 ├─ move_relationship_drift.py, resolve_upstream_conflicts.py   <- migration scripts
 └─ Start Horde Studio.bat / .command / start-horde-studio.sh, START HERE.txt
@@ -33,7 +37,7 @@ N:\Horde Studio\                  <- workspace root (NOT a git repo)
 
 | Path | Role | Evidence |
 |---|---|---|
-| `index.html`, `app.js`, `style.css` | Shell, script register, boot/state owner, styles | CONFIRMED |
+| `index.html`, `app.js`, `assets/style.css` | Shell, script register, boot/state owner, styles | CONFIRMED |
 | `chat/` | Character chat (application/runtime.js → `HordeChatRuntime.create`), personas, presets, memory | MODULE_MAP.md |
 | `worlds/` | Living Worlds: engine modules, editor, runtime, turns, simulation, bundled worlds, tests | CONFIRMED (see §3) |
 | `virtual_humans/` | VH companion + VH2 (kernel `engine/vh-simulation-core.js` 151KB, worker, Python backend) | MODULE_MAP.md + sizes |
@@ -41,7 +45,7 @@ N:\Horde Studio\                  <- workspace root (NOT a git repo)
 | `ui/` | Shared UI controls | MODULE_MAP.md |
 | `scripts/` | Packaging: `build-portable.sh`, `portable-package.py`, `stage-node-runtimes.py`, plus untracked `check-architecture.js` (new) | git status |
 | `horde_mcp_bridge.py` | Python bridge server (routes, LLM provider integration, TTS) | CONFIRMED size |
-| `living_world_storage.py` | Local World file service | CONFIRMED |
+| `worlds/living_world_storage.py` | Local World file service | CONFIRMED |
 | `docs/development/` | Authoritative dev docs (4 files, all read) | CONFIRMED |
 | `docs/architecture/` | **Historical plans only** (untracked; docs/development/README.md warns they are not current interfaces) | CONFIRMED |
 | `docs/vh2/` | VH2 setup/UX docs (untracked, dated 2026-09-10) | git status |
@@ -159,7 +163,7 @@ player input
 
 **Bridge route surface (`horde_mcp_bridge.py`, 5213 lines):**
 - `BridgeHandler` (main HTTP/MCP) + `MultiplayerHandler` (multiplayer chat/rooms).
-- Owns local HTTP/MCP routes, integration with `virtual_humans/backend/` and `living_world_storage.py`, and the two MCP image endpoints above.
+- Owns local HTTP/MCP routes, integration with `virtual_humans/backend/` and `worlds/living_world_storage.py`, and the two MCP image endpoints above.
 - Keeps browser code free of bridge secrets and backend DB writes (per AGENTS.md ownership rule).
 
 ## 8. Known issues found (CONFIRMED in source unless tagged)
@@ -191,7 +195,7 @@ player input
 8. **Duplicate constant:** `MAX_FOLLOW_UP_EFFECTS` defined in **both** `working-state.js` and `effect-registry.js` (two sources of truth for the same bound — drift risk).
 9. **`horde-client.js` lacks `module.exports`** — Node-side tests that `require()` it (via the `typeof module !== 'undefined'` branch pattern used elsewhere) cannot load this client; browser path only.
 10. **Load-order side effect (documented, not a live bug in current order):** `npc-health.js` uses `HordeNpcNeeds?.registerInfluence(...)` — registration is safe under today's `index.html` order (see §5); reordering the script tags would silently drop the wiring with no error.
-11. **`living_world_storage.py` (368 lines) hardening gaps (CONFIRMED by subagent 1):**
+11. **`worlds/living_world_storage.py` (368 lines) hardening gaps (CONFIRMED by subagent 1):**
     - `export()` omits `allow_nan=False` → can emit non-strict JSON (`NaN`/`Infinity`) into `.horde_world` files.
     - `load()` **double-hydrates** (applies the hydration step twice), risking double-applied transforms.
     - `list()` is **O(n)** over the store (no index) — slow as world count grows.

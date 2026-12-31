@@ -1648,7 +1648,112 @@ function schedulePostStartupWork(name, task, timeout = 1200) {
 
 let hordePrimaryStateLoaded = false;
 
+// One-time local storage maintenance for the owner-authorized 2026-12-31 cleanup.
+// v2: the v1 run cleared worldBridgeLedger without seeding it, so the first
+// reconcile after cleanup treated the freshly written bridge definitions as
+// pre-existing divergent local copies and minted "(local conflict copy)"
+// worlds. v2 seeds the ledger with the bridge revision + fingerprint of each
+// kept definition, and removes any non-kept active definitions (conflict
+// copies uploaded by the v1 reconcile) instead of failing on them.
+async function runOneTimeWorldCleanup() {
+    const marker = 'horde_world_cleanup_20261231_v2_done';
+    if (localStorage.getItem(marker) === '1') return;
+    const keep = ['world_bellwether_2005', 'world_1793739264950',
+        'world_policy_panic_bramble_pike', 'world_aldenmere',
+        'world_1796755261232', 'world_vaelora_living_realm'];
+    const fetchCatalog = async () => {
+        const response = await fetch('/living-worlds/catalog', { cache: 'no-store' });
+        if (!response.ok) throw new Error('World cleanup catalog unavailable');
+        return response.json();
+    };
+    let catalog = await fetchCatalog();
+    // Only remove conflict copies minted by the v1 reconcile. Other
+    // non-kept definitions may be legitimate worlds created after the
+    // cleanup (e.g. by another browser or a test) and must be preserved.
+    for (const item of catalog.worlds || []) {
+        if (item.deleted || keep.includes(item.worldId)
+            || !String(item.world?.name || '').endsWith(' (local conflict copy)')) continue;
+        const response = await fetch('/living-worlds/delete-world', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ worldId: item.worldId, expectedRevision: item.revision }) });
+        if (!response.ok) throw new Error(`World cleanup could not remove ${item.worldId}`);
+    }
+    if ((catalog.worlds || []).some(item => !item.deleted && !keep.includes(item.worldId)
+        && String(item.world?.name || '').endsWith(' (local conflict copy)')))
+        catalog = await fetchCatalog();
+    const records = new Map((catalog.worlds || []).filter(item => !item.deleted)
+        .map(item => [item.worldId, item.world]));
+    if (records.size !== 6 || keep.some(id => !records.get(id)?.name))
+        throw new Error('World cleanup expected exactly six valid bridge definitions');
+    await HordeDB.init();
+    const worlds = keep.map(id => records.get(id));
+    const worldMediaAssets = Object.fromEntries(worlds.map(world => [world.id, world.mediaAssets || []]));
+    // Seed the ledger exactly as reconcileLivingWorldBridge does, so the
+    // first reconcile recognises these as already-synced bridge definitions
+    // instead of pre-existing divergent local copies.
+    const definitions = {};
+    for (const item of catalog.worlds) {
+        if (item.deleted || !keep.includes(item.worldId)) continue;
+        const bytes = new TextEncoder().encode(JSON.stringify(item.world));
+        definitions[item.worldId] = { revision: item.revision,
+            fingerprint: [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))]
+                .map(byte => byte.toString(16).padStart(2, '0')).join('') };
+    }
+    await HordeDB.setMultiple({ worlds, worldMediaAssets, worldInstanceIndex: [], worldInstances: {},
+        activeWorldId: null, worldRecoverySnapshots: {}, worldBridgeConflicts: {},
+        worldBridgeLedger: { definitions, timelines: {} }, worldBridgePendingDeletes: {},
+        worldBridgePendingTimelineDeletes: {}, worldBridgeReconcileErrors: [] });
+    const removed = await HordeDB.runTransaction(db => new Promise((resolve, reject) => {
+        const tx = db.transaction([STORE_NAME], 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+        let count = 0;
+        store.openCursor().onsuccess = event => {
+            const cursor = event.target.result;
+            if (!cursor) return;
+            if (typeof cursor.key === 'string' &&
+                /^(?:worldInstance:|worldSnapshotBackup:)/.test(cursor.key)) {
+                cursor.delete();
+                count++;
+            }
+            cursor.continue();
+        };
+        tx.oncomplete = () => resolve(count);
+        tx.onerror = tx.onabort = () => reject(tx.error || Error('World shard cleanup failed'));
+    }), { write: true });
+    localStorage.setItem(marker, '1');
+    // loadState() then repairs/normalises the loaded worlds, so the raw
+    // fingerprints above would still diverge on the first reconcile. Hand
+    // the revisions over so init() can seed the ledger with fingerprints of
+    // the repaired worlds once loadState() has run.
+    localStorage.setItem('horde_world_cleanup_20261231_v2_pending',
+        JSON.stringify(Object.fromEntries(Object.entries(definitions).map(([id, entry]) => [id, entry.revision]))));
+    document.documentElement.dataset.worldCleanup = `done:${removed}`;
+}
+
+// After loadState(), replace the cleanup's raw-definition ledger fingerprints
+// with fingerprints of the repaired worlds actually held in state.
+async function seedCleanupLedgerAfterLoad() {
+    const pendingRaw = localStorage.getItem('horde_world_cleanup_20261231_v2_pending');
+    if (!pendingRaw) return;
+    localStorage.removeItem('horde_world_cleanup_20261231_v2_pending');
+    const revisions = JSON.parse(pendingRaw);
+    const ledger = await HordeDB.get('worldBridgeLedger') || { definitions: {}, timelines: {} };
+    ledger.definitions ||= {};
+    for (const world of state.worlds || []) {
+        if (!Object.hasOwn(revisions, world.id)) continue;
+        const bytes = new TextEncoder().encode(JSON.stringify(world));
+        ledger.definitions[world.id] = { revision: revisions[world.id],
+            fingerprint: [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))]
+                .map(byte => byte.toString(16).padStart(2, '0')).join('') };
+    }
+    await HordeDB.set('worldBridgeLedger', ledger);
+}
+
 async function init() {
+    // Cleanup must never block startup/navigation: a failed catalog check
+    // previously rejected init() before any setup function ran.
+    try { await runOneTimeWorldCleanup(); }
+    catch (error) { console.error('One-time world cleanup failed:', error); }
     // Ask the browser to protect our IndexedDB from storage-pressure eviction
     if (navigator.storage && navigator.storage.persist) {
         navigator.storage.persist().catch(() => {});
@@ -1656,14 +1761,8 @@ async function init() {
 
     const startupAt=performance.now();
     await loadState();
-    try {
-        if (!await reconcileLivingWorldBridge())
-            showToast('Living World bridge unavailable. Showing this browser’s local Worlds; central synchronization has not completed.', 'error');
-    }
-    catch (error) {
-        console.error('Living World bridge reconciliation failed:', error);
-        showToast(`Living Worlds are using this browser's cache: ${error.message}`, 'error');
-    }
+    try { await seedCleanupLedgerAfterLoad(); }
+    catch (error) { console.error('World cleanup ledger seeding failed:', error); }
     hordePrimaryStateLoaded = true;
     window.__hordeStartup.loadStateMs=performance.now()-startupAt;
     setupNavigation();
@@ -1735,6 +1834,9 @@ async function init() {
     if (location.hash.startsWith('#manual/')) window.HordeManual?.route();
     else switchView('library');
     window.__hordeStartup.readyMs=performance.now()-startupAt;
+    // The bridge catalog can be large. Keep its reconciliation on the same
+    // guarded refresh path without delaying the UI and navigation bindings.
+    schedulePostStartupWork('livingWorldBridge', refreshBridgeWorlds);
     schedulePostStartupWork('vectorMemory', () => HordeVectorMemory.init());
     schedulePostStartupWork('bundledHumans', () => installBundledHumans().catch(error => {
         console.error('Included character installation failed:', error);

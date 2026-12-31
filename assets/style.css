@@ -8859,7 +8859,7 @@ button.vh-status:hover { color: var(--text-2); border-color: var(--border2); }
 }
 
 /* One help language across every mode. Native title bubbles are promoted into
-   readable, keyboard-accessible tooltips by help-system.js. */
+   readable, keyboard-accessible tooltips by ui/help/help-system.js. */
 .horde-context-tooltip {
     position: fixed;
     z-index: 12000;

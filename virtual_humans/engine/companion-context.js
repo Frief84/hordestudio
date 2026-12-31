@@ -733,6 +733,12 @@ function applyCompanionGenerationConfig(body, companion, options = {}) {
     if (companion.presPenalty) addParam('presence_penalty', companion.presPenalty);
     if (companion.repPenalty && companion.repPenalty !== 1) addParam('repetition_penalty', companion.repPenalty);
 
+    // Match the local Gemma policy used by Chat and World calls: without an
+    // explicit reasoning request, hidden reasoning can consume the entire
+    // token budget and Ollama returns empty visible content.
+    if ((0, __hordeExtractPorts____.companionTextProviderId)(companion) === 'local'
+        && !companion.reasoning && /^gemma4(?::|$)/i.test(String(body.model || '')))
+        body.reasoning_effort = 'none';
     if (companion.reasoning) {
         const modelId = String(body.model || '').toLowerCase();
         const effort = companion.reasoningEffort === 'auto' ? 'medium' : (companion.reasoningEffort || 'medium');

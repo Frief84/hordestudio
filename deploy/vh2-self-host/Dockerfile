@@ -6,7 +6,8 @@ RUN apt-get update \
 
 WORKDIR /app
 COPY horde_mcp_bridge.py ./
-COPY living_world_storage.py tts_management.py ./
+COPY worlds/living_world_storage.py ./worlds/living_world_storage.py
+COPY infrastructure/tts/tts_management.py ./infrastructure/tts/tts_management.py
 COPY virtual_humans ./virtual_humans
 COPY world-packs ./world-packs
 

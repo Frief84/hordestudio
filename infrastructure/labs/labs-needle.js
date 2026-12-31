@@ -16,7 +16,7 @@
     function ensureWorker() {
         if (worker) return worker;
         if (location.protocol === 'file:') throw localServerError();
-        const workerUrl = new URL('labs-needle-worker.js?v=20260822-v161', document.baseURI);
+        const workerUrl = new URL('infrastructure/labs/labs-needle-worker.js?v=20260822-v161', document.baseURI);
         worker = new Worker(workerUrl, { name: 'horde-tinybrain2' });
         worker.onmessage = event => {
             const message = event.data || {};

@@ -379,11 +379,11 @@ Schemas remain intentionally shallow. Tiny models perform worse when asked to fi
 
 Labs should not add another several thousand lines to `app.js`. Keep it as separately loaded, build-free modules:
 
-- `labs-core.js` — configuration, scheduler, budgets, cache, receipts;
+- `infrastructure/labs/labs-core.js` — configuration, scheduler, budgets, cache, receipts;
 - `labs-runtimes.js` — OpenAI-compatible and embedded-worker adapters;
-- `labs-tasks.js` — versioned schemas, prompts, fallbacks, validators;
+- `infrastructure/labs/labs-tasks.js` — versioned schemas, prompts, fallbacks, validators;
 - `labs-integrations.js` — narrow hooks for Chat, Worlds, and Virtual Humans;
-- `labs-ui.js` — setup, device check, diagnostics, and per-mode controls;
+- `infrastructure/labs/labs-ui.js` — setup, device check, diagnostics, and per-mode controls;
 - `labs-worker.js` — embedded inference isolated from the UI thread;
 - `scratch/labs_cognition_audit.js` — frozen evaluation corpus and regression gates.
 

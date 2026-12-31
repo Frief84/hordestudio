@@ -1,5 +1,7 @@
 # Horde Studio agent guide
 
+Root consolidation (2026-12-31): Keep launchers, `index.html`, `app.js`, the externally used `horde_mcp_bridge.py` entry point, central manifests, lockfiles, and repository guides at the root. Place product files in their mapped owner under `chat/`, `worlds/`, `virtual_humans/`, `infrastructure/`, `ui/`, or `assets/`. See `docs/development/root-relocations.json` for pending old/new paths and the branch owning each move. The workspace root `sync-branches.py` and its `docs/development/` reference copy must have matching SHA-256 hashes. Local-only Scratch inputs are classified without blocking commits.
+
 > **Companion analysis (2026-12-25):** [PROJECT_MAP.md](PROJECT_MAP.md) (structure/ownership) and [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) (git state, bugfixes, known issues, open tasks).
 >
 > **⚠ Critical current-state gotchas (verified 2026-12-25):**
@@ -13,7 +15,7 @@ Start with [docs/development/README.md](docs/development/README.md), then read o
 
 - `chat/` owns character chat, sessions, rooms, personas, presets, presentation, and chat memory. `worlds/` owns World Editor definitions, World Runtime state, turns, simulation, and World memory. `virtual_humans/` owns Virtual Humans and VH2 life state. `infrastructure/` owns cross-product persistence, providers, transfers, and composition; `ui/` owns shared controls.
 - `app.js` owns the legacy shared bindings, startup, state orchestration, and compatibility entry points. Keep domain rules in their owner. Existing modules expose `create(ports)` factories; composition adapters wire their dependencies through live getters. Preserve those contracts and script order.
-- The Python bridge, `horde_mcp_bridge.py`, owns local HTTP/MCP routes and integration with `virtual_humans/backend/` and `living_world_storage.py`. Keep browser code free of bridge secrets and backend database writes.
+- The Python bridge, `horde_mcp_bridge.py`, owns local HTTP/MCP routes and integration with `virtual_humans/backend/` and `worlds/living_world_storage.py`. Keep browser code free of bridge secrets and backend database writes.
 - Preserve existing data formats, public behavior, UI, and recovery paths unless the task explicitly changes them. Use isolated fixtures for tests; never write test data to productive worlds, characters, chats, humans, or timelines.
 
 ## Working method

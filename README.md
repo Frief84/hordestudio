@@ -326,18 +326,18 @@ The included bridge binds to `127.0.0.1` rather than exposing the application to
 ```text
 hordestudio/
 ├── index.html                  # Application shell and views
-├── style.css                   # Complete visual system
+├── assets/style.css                   # Complete visual system
 ├── app.js                      # State, UI, chat, worlds, and simulations
-├── rpg-mechanics.js            # Shared optional RPG and equipment rules
-├── multiplayer-engine.js       # Canonical multiplayer campaign state
-├── multiplayer.js              # LAN/Internet party UI and synchronization
-├── presets.js                  # Included system presets
+├── worlds/rpg-mechanics.js            # Shared optional RPG and equipment rules
+├── infrastructure/multiplayer/multiplayer-engine.js       # Canonical multiplayer campaign state
+├── infrastructure/multiplayer/multiplayer.js              # LAN/Internet party UI and synchronization
+├── chat/presets/presets.js                  # Included system presets
 ├── horde_mcp_bridge.py         # Local server, MCP auth, and image relay
 ├── virtual_humans/             # VH2 and shared Virtual Human code
 │   ├── frontend/               # Workspace, page builders, browser UI and CSS
 │   ├── engine/                 # Simulation engines, Node workers and schemas
 │   └── backend/                # Python services, persistence and providers
-├── MCP_SETUP.md                # Detailed bridge and media setup
+├── docs/development/MCP_SETUP.md                # Detailed bridge and media setup
 ├── Start Horde Studio.command  # macOS launcher
 ├── Start Horde Studio.bat      # Windows launcher
 ├── start-horde-studio.sh       # Linux/macOS shell launcher

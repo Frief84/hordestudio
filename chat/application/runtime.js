@@ -838,18 +838,32 @@ async function handleChat(isReroll = false, specificCharId = null) {
     let requestDeadline = null;
     let requestTimedOut = false;
     let extractedChronicle = null;
+    // Local models use the configured idle timeout (default 300 s), like World
+    // turns: a large local model's prefill alone can exceed a fixed total
+    // deadline, and every streamed chunk resets it. Cloud turns keep the
+    // fixed 120 s total. 0 disables the deadline (matching Settings).
+    const localIdleSeconds = Number(state.globalSettings?.localGenerationTimeoutSeconds);
+    const requestDeadlineMs = originProvider === 'local'
+        ? (Number.isFinite(localIdleSeconds) ? Math.max(0, Math.min(3600, localIdleSeconds)) : 300) * 1000
+        : 120_000;
+    let lastProgressLength = -1;
+    const armRequestDeadline = () => {
+        if (requestDeadline) clearTimeout(requestDeadline);
+        if (!requestDeadlineMs) { requestDeadline = null; return; }
+        requestDeadline = setTimeout(() => {
+            requestTimedOut = true;
+            const error = Error(`The chat provider did not complete within ${Math.round(requestDeadlineMs / 1000)} seconds. Retry or choose another model.`);
+            error.name = 'TimeoutError';
+            ports.generationController?.abort(error);
+        }, requestDeadlineMs);
+    };
 
     try {
         sendBtn.innerHTML = '⏹';
         sendBtn.classList.add('stop');
         sendBtn.disabled = false;
         ports.generationController = new AbortController();
-        requestDeadline = setTimeout(() => {
-            requestTimedOut = true;
-            const error = Error('The chat provider did not complete within 120 seconds. Retry or choose another model.');
-            error.name = 'TimeoutError';
-            ports.generationController?.abort(error);
-        }, 120_000);
+        armRequestDeadline();
 
         // 1. Build modular context
         const apiMessages = await HordeWorldModelClient.runAbortable(() =>
@@ -900,6 +914,11 @@ async function handleChat(isReroll = false, specificCharId = null) {
         // the character has explicitly locked its own sampling.
         if (!config.lockSampling) applyPresetSampling(requestBody, config.activePresetId, addParam);
 
+        // Match the local Gemma policy used by streamed World calls: without
+        // an explicit reasoning request, hidden reasoning can consume the
+        // entire token budget and Ollama returns empty visible content.
+        if (originProvider === 'local' && !config.reasoning && /^gemma4(?::|$)/i.test(modelId))
+            requestBody.reasoning_effort = 'none';
         if (config.reasoning) {
             // For OpenAI models and OpenRouter's standard translation, use reasoning_effort at top level
             if (supported.includes('reasoning_effort') || modelId.includes('o1') || modelId.includes('o3') || modelId.includes('deepseek')) {
@@ -932,6 +951,10 @@ async function handleChat(isReroll = false, specificCharId = null) {
         const completion = await readChatProviderReply(response, ports.generationController.signal, partial => {
                         fullContent = pre_ai_prefix + partial.content;
                         requestBody._reasoningContent = partial.reasoning;
+                        // Meaningful streamed progress resets the local idle
+                        // deadline; usage-only chunks do not.
+                        const progressLength = String(partial.content || '').length + String(partial.reasoning || '').length;
+                        if (originProvider === 'local' && progressLength > lastProgressLength) { lastProgressLength = progressLength; armRequestDeadline(); }
                         if (!isCurrentChat()) return;
                         let displayHtml = '';
                         if (requestBody._reasoningContent && config.includeReasoning) {

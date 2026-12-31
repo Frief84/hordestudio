@@ -16,7 +16,7 @@
     const RELAY_KEY = 'horde_multiplayer_relay_url';
 
     const Engine = window.HordeMultiplayerEngine;
-    if (!Engine) throw new Error('multiplayer-engine.js must load before multiplayer.js');
+    if (!Engine) throw new Error('infrastructure/multiplayer/multiplayer-engine.js must load before infrastructure/multiplayer/multiplayer.js');
     const RULE_PRESETS = Engine.PACKS;
     const Mechanics = window.HordeRpgMechanics;
 

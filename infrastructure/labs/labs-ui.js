@@ -72,11 +72,11 @@
                 return;
             }
             const script = document.createElement('script');
-            script.src = new URL('labs-needle.js?v=20260822-v161', document.baseURI).href;
+            script.src = new URL('infrastructure/labs/labs-needle.js?v=20260822-v161', document.baseURI).href;
             script.async = true;
             script.dataset.hordeNeedleAdapter = 'true';
             script.addEventListener('load', finish, { once: true });
-            script.addEventListener('error', () => reject(new Error('TinyBrain 2 runtime adapter is missing. Keep index.html, labs-needle.js, labs-needle-worker.js and the launcher together.')), { once: true });
+            script.addEventListener('error', () => reject(new Error('TinyBrain 2 runtime adapter is missing. Keep index.html, infrastructure/labs/labs-needle.js, infrastructure/labs/labs-needle-worker.js and the launcher together.')), { once: true });
             document.head.appendChild(script);
         }).catch(error => {
             needleAdapterPromise = null;
@@ -454,7 +454,7 @@
 
     // Emergency core manual: Pip keeps these answers in its own runtime as
     // well as the full versioned handbook. A missing, stale or blocked
-    // labs-guide.js must degrade breadth—not erase Pip's product identity.
+    // infrastructure/labs/labs-guide.js must degrade breadth—not erase Pip's product identity.
     const CORE_GUIDE = Object.freeze([
         {
             match: /\b(?:horde studio|what (?:is|does) horde|explain horde|tell me (?:about )?horde)\b/i,

@@ -12,7 +12,7 @@ The launcher opens the browser automatically.
 
 The app folder contains the supporting code, media, and documentation.
 Keep it beside the launchers. You do not need to open its individual files.
-More help: app/README.md. MCP setup: app/MCP_SETUP.md.
+More help: app/README.md. MCP setup: app/docs/development/MCP_SETUP.md.
 
 Upgrading? Keep your old folder until your saves and settings are confirmed.
 A local .venv can live beside these launchers or inside app.

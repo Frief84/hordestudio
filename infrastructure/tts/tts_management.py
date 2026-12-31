@@ -20,7 +20,7 @@ import uuid
 import urllib.request
 import zipfile
 
-APP = Path(__file__).resolve().parent
+APP = Path(__file__).resolve().parents[2]
 ROOT = APP / ".tts"
 MING_SOURCE_REVISION = "c88c023ea6ccc08fd1e7a1d289cb6246c21deff1"
 SOURCE_URL = f"https://codeload.github.com/inclusionAI/Ming-3.0-tts/zip/{MING_SOURCE_REVISION}"
@@ -260,7 +260,7 @@ def _install_kokoro(key: str) -> None:
                 time.sleep(attempt + 1)
     _update(key, step="Testing Kokoro audio", progress=90)
     output = target / "install-test.wav"
-    _run([python, str(APP / "tts_kokoro_worker.py"), str(model_dir), "test", str(output)],
+    _run([python, "-m", "infrastructure.tts.tts_kokoro_worker", str(model_dir), "test", str(output)],
          APP, key, timeout=300)
     if not output.is_file() or output.stat().st_size < 1000:
         raise RuntimeError("Kokoro did not produce test audio")
@@ -417,7 +417,7 @@ def kokoro_voices() -> dict:
     target = _target("kokoro")
     if not status("kokoro")["installed"]:
         raise RuntimeError("Managed Kokoro is not installed")
-    output = _run([str(_python(target)), str(APP / "tts_kokoro_worker.py"),
+    output = _run([str(_python(target)), "-m", "infrastructure.tts.tts_kokoro_worker",
                    str(target / "model"), "voices"], APP, "kokoro", timeout=60)
     return json.loads(output.splitlines()[-1])
 
@@ -428,7 +428,7 @@ def synthesize_kokoro(request: dict) -> bytes:
     if not status("kokoro")["installed"]:
         raise RuntimeError("Managed Kokoro is not installed")
     output = target / "preview.wav"
-    command = [str(_python(target)), str(APP / "tts_kokoro_worker.py"),
+    command = [str(_python(target)), "-m", "infrastructure.tts.tts_kokoro_worker",
                str(target / "model"), "synthesize", str(output)]
     with _lock:
         if _speech and _speech.poll() is None:

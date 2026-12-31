@@ -45,8 +45,8 @@ from typing import Any
 from virtual_humans.backend.vh2_runtime import WorldService, Conflict as VH2Conflict
 from virtual_humans.backend.vh2_migration import inspect_archive
 from virtual_humans.backend.vh2_provider import RejectedOutput, UnknownOutcome
-import tts_management
-from living_world_storage import LivingWorldStore, RevisionConflict, MAX_ARCHIVE as LIVING_WORLD_MAX_ARCHIVE
+from infrastructure.tts import tts_management
+from worlds.living_world_storage import LivingWorldStore, RevisionConflict, MAX_ARCHIVE as LIVING_WORLD_MAX_ARCHIVE
 
 try:
     from virtual_humans.backend.kokoro_service import (
@@ -219,7 +219,7 @@ def start_optional_kokoro_tts() -> None:
     if os.environ.get("HORDE_KOKORO_TTS_DISABLED", "").strip().lower() in {"1", "true", "yes", "on"}:
         return
     install = _find_kokoro_install()
-    adapter = APP_DIR / "kokoro_tts_adapter.py"
+    adapter = APP_DIR / "infrastructure/tts/kokoro_tts_adapter.py"
     if not install or not adapter.is_file():
         return
     home, interpreter = install
@@ -273,16 +273,16 @@ PROVIDERS = {
     },
 }
 STATIC_FILES = {
-    "/horde-handbook.js": ("horde-handbook.js", "text/javascript"),
-    "/horde-manual.js": ("horde-manual.js", "text/javascript"),
-    "/pip-knowledge.js": ("pip-knowledge.js", "text/javascript"),
-    "/pip-assistant.js": ("pip-assistant.js", "text/javascript"),
-    "/horde-support.css": ("horde-support.css", "text/css"),
+    "/ui/help/horde-handbook.js": ("ui/help/horde-handbook.js", "text/javascript"),
+    "/ui/help/horde-manual.js": ("ui/help/horde-manual.js", "text/javascript"),
+    "/infrastructure/pip/pip-knowledge.js": ("infrastructure/pip/pip-knowledge.js", "text/javascript"),
+    "/infrastructure/pip/pip-assistant.js": ("infrastructure/pip/pip-assistant.js", "text/javascript"),
+    "/assets/horde-support.css": ("assets/horde-support.css", "text/css"),
     "/vh2.html": ("virtual_humans/frontend/vh2.html", "text/html"),
     "/vh2-dashboard.js": ("virtual_humans/frontend/vh2-dashboard.js", "text/javascript"),
     "/": ("index.html", "text/html"),
     "/index.html": ("index.html", "text/html"),
-    "/style.css": ("style.css", "text/css"),
+    "/assets/style.css": ("assets/style.css", "text/css"),
     "/worlds/app/travel.js": ("worlds/app/travel.js", "text/javascript"),
     "/worlds/app/weather.js": ("worlds/app/weather.js", "text/javascript"),
     "/worlds/app/economy.js": ("worlds/app/economy.js", "text/javascript"),
@@ -435,9 +435,9 @@ STATIC_FILES = {
     "/worlds/app/editor/migration-ui.js": ("worlds/app/editor/migration-ui.js", "text/javascript"),
     "/worlds/app/editor/builder-ui.js": ("worlds/app/editor/builder-ui.js", "text/javascript"),
     "/worlds/bgm-player.js": ("worlds/bgm-player.js", "text/javascript"),
-    "/large-archive.js": ("large-archive.js", "text/javascript"),
-    "/bundled-humans.js": ("bundled-humans.js", "text/javascript"),
-    "/human-package.js": ("human-package.js", "text/javascript"),
+    "/infrastructure/transfer/large-archive.js": ("infrastructure/transfer/large-archive.js", "text/javascript"),
+    "/virtual_humans/bundled-humans.js": ("virtual_humans/bundled-humans.js", "text/javascript"),
+    "/virtual_humans/human-package.js": ("virtual_humans/human-package.js", "text/javascript"),
     "/vh-life-schema.js": ("virtual_humans/engine/vh-life-schema.js", "text/javascript"),
     "/vh-workspace.js": ("virtual_humans/frontend/vh-workspace.js", "text/javascript"),
     "/virtual_humans/frontend/kokoro-voice-designer.js": ("virtual_humans/frontend/kokoro-voice-designer.js", "text/javascript"),
@@ -448,28 +448,28 @@ STATIC_FILES = {
     "/vh-page-builder.js": ("virtual_humans/frontend/vh-page-builder.js", "text/javascript"),
     "/vh-workspace.css": ("virtual_humans/frontend/vh-workspace.css", "text/css"),
     "/vh2-horde-integration.js": ("virtual_humans/frontend/vh2-horde-integration.js", "text/javascript"),
-    "/video-worlds.js": ("video-worlds.js", "text/javascript"),
-    "/presets.js": ("presets.js", "text/javascript"),
-    "/boot-diagnostics.js": ("boot-diagnostics.js", "text/javascript"),
-    "/policy-panic-world.js": ("policy-panic-world.js", "text/javascript"),
-    "/labs-embedded.js": ("labs-embedded.js", "text/javascript"),
-    "/labs-embedded-worker.js": ("labs-embedded-worker.js", "text/javascript"),
-    "/labs-needle.js": ("labs-needle.js", "text/javascript"),
-    "/labs-needle-worker.js": ("labs-needle-worker.js", "text/javascript"),
-    "/labs-core.js": ("labs-core.js", "text/javascript"),
-    "/labs-tasks.js": ("labs-tasks.js", "text/javascript"),
-    "/labs-ui.js": ("labs-ui.js", "text/javascript"),
-    "/labs-guide.js": ("labs-guide.js", "text/javascript"),
-    "/help-system.js": ("help-system.js", "text/javascript"),
-    "/multiplayer.js": ("multiplayer.js", "text/javascript"),
-    "/multiplayer-engine.js": ("multiplayer-engine.js", "text/javascript"),
-    "/rpg-mechanics.js": ("rpg-mechanics.js", "text/javascript"),
+    "/worlds/video-worlds.js": ("worlds/video-worlds.js", "text/javascript"),
+    "/chat/presets/presets.js": ("chat/presets/presets.js", "text/javascript"),
+    "/infrastructure/boot-diagnostics.js": ("infrastructure/boot-diagnostics.js", "text/javascript"),
+    "/worlds/bundled/policy-panic-world.js": ("worlds/bundled/policy-panic-world.js", "text/javascript"),
+    "/infrastructure/labs/labs-embedded.js": ("infrastructure/labs/labs-embedded.js", "text/javascript"),
+    "/infrastructure/labs/labs-embedded-worker.js": ("infrastructure/labs/labs-embedded-worker.js", "text/javascript"),
+    "/infrastructure/labs/labs-needle.js": ("infrastructure/labs/labs-needle.js", "text/javascript"),
+    "/infrastructure/labs/labs-needle-worker.js": ("infrastructure/labs/labs-needle-worker.js", "text/javascript"),
+    "/infrastructure/labs/labs-core.js": ("infrastructure/labs/labs-core.js", "text/javascript"),
+    "/infrastructure/labs/labs-tasks.js": ("infrastructure/labs/labs-tasks.js", "text/javascript"),
+    "/infrastructure/labs/labs-ui.js": ("infrastructure/labs/labs-ui.js", "text/javascript"),
+    "/infrastructure/labs/labs-guide.js": ("infrastructure/labs/labs-guide.js", "text/javascript"),
+    "/ui/help/help-system.js": ("ui/help/help-system.js", "text/javascript"),
+    "/infrastructure/multiplayer/multiplayer.js": ("infrastructure/multiplayer/multiplayer.js", "text/javascript"),
+    "/infrastructure/multiplayer/multiplayer-engine.js": ("infrastructure/multiplayer/multiplayer-engine.js", "text/javascript"),
+    "/worlds/rpg-mechanics.js": ("worlds/rpg-mechanics.js", "text/javascript"),
     "/vh-world-engine.js": ("virtual_humans/engine/vh-world-engine.js", "application/javascript"),
     "/vh-simulation-core.js": ("virtual_humans/engine/vh-simulation-core.js", "application/javascript"),
     "/vh-conversation-engine.js": ("virtual_humans/engine/vh-conversation-engine.js", "application/javascript"),
     "/vh-activity-engine.js": ("virtual_humans/engine/vh-activity-engine.js", "text/javascript"),
-    "/favicon.svg": ("favicon.svg", "image/svg+xml"),
-    "/worlds/policy-panic.horde_world": ("Policy Panic at Bramble and Pike.horde_world", "application/json"),
+    "/assets/favicon.svg": ("assets/favicon.svg", "image/svg+xml"),
+    "/worlds/policy-panic.horde_world": ("worlds/bundled/Policy Panic at Bramble and Pike.horde_world", "application/json"),
     "/Start%20Horde%20Studio.command": ("Start Horde Studio.command", "application/octet-stream"),
     "/Start%20Horde%20Studio.bat": ("Start Horde Studio.bat", "application/octet-stream"),
     "/start-horde-studio.sh": ("start-horde-studio.sh", "application/octet-stream"),

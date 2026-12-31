@@ -16,7 +16,7 @@ Choose a domain directory and a small public API, usually `create(ports)` on a n
 
 ## Add a backend route
 
-Put HTTP dispatch in `BridgeHandler` in `horde_mcp_bridge.py`, and put substantial domain behavior in the appropriate backend service: `virtual_humans/backend/vh2_*.py`, `living_world_storage.py`, or the existing bridge integration. Respect origin and loopback checks, input validation, and response/error conventions. Add separately served frontend/worker files to the bridge static route map. Keep MCP OAuth tokens and SQLite writes in backend code; direct provider keys may be held in browser settings. Match the browser caller's request and response shape.
+Put HTTP dispatch in `BridgeHandler` in `horde_mcp_bridge.py`, and put substantial domain behavior in the appropriate backend service: `virtual_humans/backend/vh2_*.py`, `worlds/living_world_storage.py`, or the existing bridge integration. Respect origin and loopback checks, input validation, and response/error conventions. Add separately served frontend/worker files to the bridge static route map. Keep MCP OAuth tokens and SQLite writes in backend code; direct provider keys may be held in browser settings. Match the browser caller's request and response shape.
 
 ## Shared state and persistence
 
@@ -39,7 +39,7 @@ under `worlds/tests/phase33/`.
 
 ## Bundled Worlds and assets
 
-Browser World definitions live in `worlds/bundled/` (with the existing root `policy-panic-world.js`); add a new script to `index.html` before World Editor/Runtime registration and keep media under the appropriate `assets/` path. Treat prompts, descriptions, dialogue, and narrative strings as content. VH2 geography packs use `world-packs/catalog.json` and pack JSON files; `virtual_humans/backend/vh2_world_packs.py` handles installed packs. Bundled human assets use `assets/bundled/` and the `bundled-humans.js`/`human-package.js` path. Confirm the new path survives portable staging.
+Browser World definitions live in `worlds/bundled/` (with the existing root `worlds/bundled/policy-panic-world.js`); add a new script to `index.html` before World Editor/Runtime registration and keep media under the appropriate `assets/` path. Treat prompts, descriptions, dialogue, and narrative strings as content. VH2 geography packs use `world-packs/catalog.json` and pack JSON files; `virtual_humans/backend/vh2_world_packs.py` handles installed packs. Bundled human assets use `assets/bundled/` and the `virtual_humans/bundled-humans.js`/`virtual_humans/human-package.js` path. Confirm the new path survives portable staging.
 
 ## Portable package and checks
 

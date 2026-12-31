@@ -1,6 +1,6 @@
 (function () {
     'use strict';
-    if (!window.HordeLabs) throw new Error('labs-core.js must load before labs-tasks.js');
+    if (!window.HordeLabs) throw new Error('infrastructure/labs/labs-core.js must load before infrastructure/labs/labs-tasks.js');
 
     const object = properties => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false });
     const string = (values) => values ? { type: 'string', enum: values } : { type: 'string' };

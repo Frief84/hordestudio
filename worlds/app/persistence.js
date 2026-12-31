@@ -332,6 +332,15 @@ async function reconcileLivingWorldBridge() {
             if (await bridgeFingerprint({ world: { ...existing, id: world.id },
                 instance: (0, __hordeExtractPorts________.state).worldInstances?.[existing.id] || null }) === localMark) return;
         }
+        // A previous reconcile may already have uploaded this divergent
+        // version as a conflict copy while this tab still holds the stale
+        // local state. Do not mint a second copy of it.
+        for (const remote of catalog.worlds) {
+            if (remote.deleted || !remote.world || remote.worldId === world.id
+                || !String(remote.world.name || '').endsWith(' (local conflict copy)')) continue;
+            if (await bridgeFingerprint({ world: { ...remote.world, id: world.id }, instance: null })
+                === await bridgeFingerprint({ world, instance: null })) return;
+        }
         const copy = (0, __hordeExtractPorts________.safeJsonClone)(world);
         copy.id = `world_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
         copy.name = `${copy.name} (local conflict copy)`;
@@ -433,8 +442,12 @@ async function reconcileLivingWorldBridge() {
                 fingerprint: await bridgeFingerprint({ world: loaded.world, timeline: loaded.timeline }) };
         }
         const priorInstance = (0, __hordeExtractPorts________.state).worldInstances?.[id] || {};
+        // Preserve local sessions the (possibly stale) catalog does not list
+        // yet: a concurrent writeLivingWorldFile may have recorded the
+        // ledger entry after this reconcile fetched the catalog. Only
+        // ledger entries explicitly marked deleted may drop a local session.
         const extra = localSessions.filter(session => !remoteTimelines.has(`${id}\0${session.id}`)
-            && !ledger.timelines[`${id}\0${session.id}`]
+            && !ledger.timelines[`${id}\0${session.id}`]?.deleted
             && !deletedTimelines.has(`${id}\0${session.id}`));
         (0, __hordeExtractPorts________.state).worldInstances[id] = { ...priorInstance,
             sessions: [...sessions, ...extra], activeSessionId:

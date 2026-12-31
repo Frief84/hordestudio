@@ -17,6 +17,3 @@ test = ["osmium>=4,<5"]
 [build-system]
 requires = ["setuptools>=75,<82"]
 build-backend = "setuptools.build_meta"
-
-[tool.setuptools]
-py-modules = ["horde_mcp_bridge", "living_world_storage", "tts_management", "tts_kokoro_worker", "kokoro_tts_adapter"]
