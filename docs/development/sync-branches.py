@@ -600,10 +600,12 @@ def cmd_commit(st, branch, message, yes):
     if cls["unassigned"]:
         die("unassigned new files present; assign them first:\n  "
             + "\n  ".join(cls["unassigned"]))
-    # Defence in depth: never commit a local-only/generated path even if a
-    # stale assignment (created before this guard) points at it.
-    for p, _action in changes:
-        if is_local_only(p) or is_generated(p, st.ignore_patterns):
+    # Guard newly assigned files. Existing tracked paths can need a source
+    # update or removal even when a run-directory name matches a broad
+    # generated-output pattern; removals must never be blocked here.
+    existing = set(st.load_tree(branch))
+    for p, action in changes:
+        if action == "add" and p not in existing and (is_local_only(p) or is_generated(p, st.ignore_patterns)):
             die(f"{p} is local-only/generated and must not be committed; "
                 f"remove its assignment first")
     print(f"Commit plan for '{branch}':")
