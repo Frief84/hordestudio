@@ -5,6 +5,7 @@ __pycache__/
 .env
 .DS_Store
 dist/
+/Horde-Studio-v*-portable.zip
 .claude/
 assets/marketing/Horde-Studio-*-Reddit-Launch-Kit.zip
 assets/marketing/Horde-Studio-*-Reddit-Launch-Kit/
@@ -30,6 +31,7 @@ runtime/
 # Private Living World timelines and shared media (the worlds directory also
 # contains tracked JavaScript engine modules).
 /worlds/*.liv_world
+/worlds/*.liv_definition
 /worlds/media/
 
 # Generated manual Living Worlds audit runs; retain locally, not in Git
@@ -42,6 +44,11 @@ runtime/
 /scratch/
 /worlds/tests/
 /documentation-reports/
+/docs/audits/
+/.github/
+/tools/
+/scripts/check-engine.js
+/scripts/verify-portable-*.py
 
 # Generated audit/test artefacts: retained locally, never re-added to Git.
 /scratch/*.log
@@ -61,5 +68,4 @@ runtime/
 /scratch/*-benchmark/
 /worlds/tests/artifacts/
 /docs/vh2/*/*.png
-/audit-inventory.txt
-/horde-audit-step1.txt
+/scratch/repository-audit/
