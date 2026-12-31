@@ -12,3 +12,23 @@ __pycache__/
 dist/
 runtime/
 .tts/
+
+# Private Living World timelines/definitions and runtime media cache:
+# never tracked on any branch (mirrors main's protection).
+/worlds/*.liv_world
+/worlds/*.liv_definition
+/worlds/media/
+
+# Local-only scratch inputs and repository inventory output
+/scratch/editor_ui_4_5b_extracted.txt
+/scratch/editor_ui_4_5b_slice.txt
+/scratch/repository-audit/
+
+/Horde-Studio-v*-portable.zip
+/scratch/vh2-acceptance-*/
+/scratch/root-consolidation-verify/
+/scratch/aris-gemma-repro/
+/scratch/world-inventory-20261231.csv
+/scratch/vh2_http_probe_20261231.js
+/scratch/world_diff_probe.js
+/scratch/world_storage_cleanup_20261231.py
