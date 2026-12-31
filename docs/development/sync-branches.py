@@ -69,6 +69,7 @@ LOCAL_ONLY_PATTERNS = (
     "/scratch/vh2_http_probe_20261231.js",
     "/scratch/world_diff_probe.js",
     "/scratch/world_storage_cleanup_20261231.py",
+    "/Horde-Studio-v*-portable.zip",
     "/worlds/*.liv_world",
     "/worlds/*.liv_definition",
 )
