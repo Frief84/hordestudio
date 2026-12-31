@@ -36,6 +36,19 @@ lifecycle statuses from the goal selector, records simulated active minutes,
 progress, confirmed event IDs, completion proof, and every transition reason.
 The register is part of the ordinary timeline state, so save, reload, and
 rewind use existing session persistence. It cannot apply world effects.
+Basic NPC survival uses the same situational goal pool, selector, activity
+register, known-place routing, and linked action executor. An authored
+`environmentProfile.foodAccess` or `waterAccess` above zero explicitly enables
+abstract food or water at that location. Other abstract facilities use the
+optional `location.basicSupply` map. Concrete entries reference an existing
+item or interactable by ID. Items pass through `item_transfer` and
+`item_consume`, so finite quantities decrease in the existing inventory state.
+Reusable interactables and abstract facilities pass through the registered
+`supply_use` effect, which checks presence and availability before a committed
+event can provide proof to `NpcNeeds.applyConfirmed` or targeted
+`NpcHealth.applyConfirmed` treatment. No supply is inferred from prose or
+semantic environment caches. Existing worlds without an explicit supply
+declaration keep their previous goal behavior.
 `npc-simulation.js` records directly visible local items through the existing
 knowledge port, executes known-place searches, and gates authored activity
 durations on simulated time. The Director exposes the register and transition
@@ -55,3 +68,24 @@ remain later work. See `worlds/tests/NPC_ACTIVITY_BENCHMARK.md` for evidence.
 `scripts/build-portable.sh` stages root runtime files, `scripts/portable-package.py` copies named runtime trees, `scripts/stage-node-runtimes.py` includes verified Node binaries, and portable verifiers check the staged app. New runtime paths must be accounted for in these lists and in the bridge's static route map when served separately. Private settings, databases, logs, and scratch content are excluded.
 
 The architecture still has broad shared globals, a large `app.js`, script-order coupling, and many live getter/setter ports. World and VH2 persistence have distinct recovery paths. Existing cross-module cycles and compatibility bindings are intentional constraints for changes here; follow the current interfaces rather than assuming an idealized layered design.
+# World Health Check survival validation (Phase 3.4)
+
+The World Editor keeps directory completeness, reference validation, structural lint,
+schedule analysis, static NPC supply validation, production tick simulation, and AI
+Deep Audit as separate checks. Directory readiness measures filled fields and is not
+a survival score. The former Autonomy Health card is a static schedule analysis.
+
+Static supply validation runs against an isolated initial session and uses the
+authored NPC place awareness plus `findWorldTravelPath` with the NPC ID and session.
+It checks declared food, water, sleep, rest, hygiene, and medical supply, concrete
+stock, and competing NPC access. A reachable option is only an initial condition;
+future survival requires simulation.
+
+The survival check clones the editor draft, initializes it through the production
+timeline reset path, and advances `runLivingWorldTick` at the authored World time
+step. The tick itself processes NPC Goals at ten minute intervals during longer
+turns. The checker reads committed supply and consume events and NPC state; it
+never saves the probe session or calls a model. Cancellation discards the probe
+without publishing a completed result. NPCs must actually know supply locations
+under the normal place awareness rules; merely declaring a resource does not
+make it discoverable.

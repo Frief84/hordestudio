@@ -1136,7 +1136,7 @@ function renderWorldInspectorTabs(kind, record) {
     const tabs = kind === 'region'
         ? [['overview', 'Overview'], ['locations', 'Locations'], ['travel', 'Travel links']]
         : kind === 'location'
-        ? [['overview', 'Overview'], ['access', 'Access'], ['map', 'Rooms & map'], ['connections', 'Connections'], ['commerce', 'Commerce'], ['secrets', 'Secrets'], ['visuals', 'Visuals']]
+        ? [['overview', 'Overview'], ['access', 'Access'], ['map', 'Rooms & map'], ['connections', 'Connections'], ['commerce', 'Supply & commerce'], ['secrets', 'Secrets'], ['visuals', 'Visuals']]
         : record?.type !== 'npc'
             ? [['overview', 'Overview'], ['placement', 'Placement'], ['secrets', 'Knowledge & secrets']]
         : [['overview', 'Overview'], ['persona', 'Persona & voice'], ['relationships', 'Relationships'], ['simulation', 'Life & autonomy'], ['secrets', 'Knowledge & secrets'], ['visuals', 'Visuals']];

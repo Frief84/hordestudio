@@ -579,20 +579,51 @@ function runLivingWorldTick(world, sess, options = {}) {
             Object.assign(world, result.candidate.world);
             Object.assign(sess, result.candidate.session);
             const state = sess.entityStates[npc.id];
-            if (['item_consume', 'interactable_transition'].includes(step.effect?.type)) {
+            if (['item_consume', 'interactable_transition', 'supply_use'].includes(step.effect?.type)) {
                 const resourceId = step.effect.type === 'item_consume'
                     ? step.effect.payload?.item_id : step.effect.payload?.target_id;
                 const consumed = (world.entities || []).find(item => item.id === resourceId)
                     || (world.entities || []).find(item => item.type === 'item'
                         && resourceId?.startsWith(`${item.id}_`));
-                const effects = consumed?.properties?.needEffects;
+                const supply = step.effect.type === 'supply_use'
+                    ? step.effect.payload?.supply
+                    : step.effect.type === 'item_consume'
+                        ? Object.entries((world.locations || []).find(place =>
+                            Object.values(place.basicSupply || {}).some(entry =>
+                                entry?.mode === 'concrete' && entry.entityId === consumed?.id))?.basicSupply || {})
+                            .find(([, entry]) => entry?.mode === 'concrete'
+                                && entry.entityId === consumed?.id)?.[0] : null;
+                const relief = { food: [{ need: 'sustenance', cause: 'hunger', delta: -45 }],
+                    water: [{ need: 'sustenance', cause: 'thirst', delta: -50 }],
+                    sleep: [{ need: 'rest', cause: 'fatigue', delta: -55 },
+                        { need: 'rest', cause: 'physicalExhaustion', delta: -35 },
+                        { need: 'rest', cause: 'mentalExhaustion', delta: -35 }],
+                    rest: [{ need: 'rest', cause: 'physicalExhaustion', delta: -45 },
+                        { need: 'rest', cause: 'mentalExhaustion', delta: -25 }],
+                    hygiene: [{ need: 'comfort', cause: 'hygiene', delta: -50 }] };
+                const effects = consumed?.properties?.needEffects?.length
+                    ? consumed.properties.needEffects : relief[supply];
                 if (Array.isArray(effects) && effects.length) globalThis.HordeNpcNeeds?.applyConfirmed(
                     world, sess, npc, effects, { committed: true, id: result.event?.id,
                         source: step.effect.type }, npcSimulationDebug(world, sess, 'needs', simulationMinute));
-                const healthEffects = consumed?.properties?.healthEffects;
+                const medicalCondition = supply === 'medical'
+                    ? Object.entries(state.healthState?.conditions || {})
+                        .sort((a, b) => Number(b[1]?.severity) - Number(a[1]?.severity))[0]?.[0] : null;
+                const healthEffects = consumed?.properties?.healthEffects?.length
+                    ? consumed.properties.healthEffects
+                    : medicalCondition ? [{ type: 'treatment', id: medicalCondition, amount: 25 }] : null;
                 if (Array.isArray(healthEffects) && healthEffects.length) globalThis.HordeNpcHealth?.applyConfirmed(
                     world, sess, npc, healthEffects, { committed: true, id: result.event?.id,
                         source: step.effect.type }, npcSimulationDebug(world, sess, 'health', simulationMinute));
+                if (supply) {
+                    state.lastSupplyUse = { supply, source: step.effect.type,
+                        locationId: state.location, resourceId: resourceId || step.effect.payload?.entity_id || '',
+                        eventId: result.event?.id, needEffects: effects || [],
+                        healthEffects: healthEffects || [] };
+                    (0, __hordeExtractPorts_.worldDebugActivity)(world, sess,
+                        'npc_supply_confirmed', { npcId: npc.id, ...state.lastSupplyUse },
+                        { turn, worldMinute: simulationMinute });
+                }
             }
             // A confirmed goal effect supersedes a timetable description for
             // this turn; the next schedule sync may resume the authored block.

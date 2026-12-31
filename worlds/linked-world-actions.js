@@ -1132,6 +1132,37 @@ function createWorldEffectRegistry(legacyEffectKeys = [], capability = null) {
             removeInventoryUnits(entity.state.inventory, value.item_id, quantity);
         });
     });
+    registerNative('supply_use', value => safeId(value?.actor_id)
+        && safeId(value?.location_id)
+        && (value.entity_id === undefined || safeId(value.entity_id))
+        && ['food', 'water', 'sleep', 'rest', 'hygiene', 'medical'].includes(value?.supply),
+    (value, working) => {
+        if (working.getEntity(value.actor_id).definition?.type !== 'npc'
+            || actorAt(working, value.actor_id) !== value.location_id)
+            throw new BlockedAction('supply_not_present');
+        const place = working.getLocation(value.location_id).definition;
+        const entry = place?.basicSupply?.[value.supply];
+        const available = value.entity_id
+            ? entry?.mode === 'concrete' && entry.entityId === value.entity_id
+                && working.getEntity(value.entity_id).definition?.type === 'interactable'
+                && (working.getEntity(value.entity_id).state?.location
+                    || working.getEntity(value.entity_id).definition?.locationId
+                    || working.getEntity(value.entity_id).definition?.startLocation) === value.location_id
+                && working.getEntity(value.entity_id).state?.reachable !== false
+                && working.getEntity(value.entity_id).definition?.properties?.reachable !== false
+                && working.getEntity(value.entity_id).state?.hidden !== true
+                && working.getEntity(value.entity_id).definition?.properties?.hidden !== true
+            : value.supply === 'food' || value.supply === 'water'
+                ? Number(place?.environmentProfile?.[value.supply === 'food'
+                    ? 'foodAccess' : 'waterAccess']) > 0
+                : entry?.mode === 'abstract';
+        if (!available) throw new BlockedAction('supply_unavailable');
+        working.writeEntity(value.actor_id, entity => {
+            entity.state ||= {};
+            entity.state.lastSupplyUse = { supply: value.supply,
+                locationId: value.location_id, entityId: value.entity_id || '' };
+        });
+    });
     registerNative('entity_introduce', value => ids(value?.id, value?.location_id)
         && typeof value?.name === 'string' && typeof value?.persona === 'string',
     (value, working, context) => {
@@ -1598,6 +1629,10 @@ function executeLinkedActions(plan, world, session, context = {}) {
             && ![itemKey(operation.payload?.item_id), itemKey(working.getEntity(
                 operation.payload?.item_id).definition?.name)].includes(itemKey(event.item))) return false;
         if (operation.type === 'item_consume' && event.action !== 'consume') return false;
+        if (operation.type === 'supply_use'
+            && (event.action !== 'supply_use'
+                || event.target_id !== operation.payload.location_id
+                || event.supply !== operation.payload.supply)) return false;
         if (operation.type === 'contextual_object_introduce'
             && (event.target_id !== operation.payload?.id
                 || itemKey(event.item) !== itemKey(operation.payload?.name))) return false;

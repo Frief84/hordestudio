@@ -429,6 +429,11 @@ function getWorldCalibration() {
         get attributionHeaders() { return attributionHeaders; },
         get authHeaders() { return authHeaders; },
         get findWorldTravelPath() { return findWorldTravelPath; },
+        get normalizeAuthoredWorld() { return normalizeAuthoredWorld; },
+        get normalizeLivingWorldState() { return normalizeLivingWorldState; },
+        get resetWorldTimeline() { return resetWorldTimeline; },
+        get runLivingWorldTick() { return runLivingWorldTick; },
+        get validateWorldData() { return validateWorldData; },
         get formatWorldMapType() { return formatWorldMapType; },
         get getAllPresets() { return getAllPresets; },
         get getExitDirection() { return getExitDirection; },
@@ -489,6 +494,8 @@ function getWorldCalibrationUi() {
         get saveState() { return saveState; },
         get showToast() { return showToast; },
         get simulateWorldAutonomyHealth() { return simulateWorldAutonomyHealth; },
+        get simulateWorldSurvival() { return simulateWorldSurvival; },
+        get validateNpcSupply() { return validateNpcSupply; },
         get state() { return state; },
         set state(value) { state = value; },
         get structuredModelFor() { return structuredModelFor; },
@@ -1324,6 +1331,14 @@ function renderCalibrationPassFindings(world, host) {
 
 function simulateWorldAutonomyHealth(world) {
     return getWorldCalibration().simulateWorldAutonomyHealth.apply(this, arguments);
+}
+
+function simulateWorldSurvival(world) {
+    return getWorldCalibration().simulateWorldSurvival.apply(this, arguments);
+}
+
+function validateNpcSupply(world) {
+    return getWorldCalibration().validateNpcSupply.apply(this, arguments);
 }
 
 function renderWorldAutonomyHealthResult(world, host) {

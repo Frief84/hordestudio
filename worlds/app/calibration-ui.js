@@ -217,13 +217,67 @@ function renderWorldAutonomyHealthResult(world, host) {
     const report = (0, ports.simulateWorldAutonomyHealth)(world, 7);
     host.innerHTML = `<div class="world-health-card" style="margin-top:12px;">
         <div class="world-health-score"><strong>${report.score}</strong><span>/100</span></div>
-        <div><h3>7-day autonomy forecast</h3>
+        <div><h3>Schedule and directory analysis</h3>
         <p>${report.stats.npcs} people · ${report.stats.locations} places · ${report.stats.scheduleTransitions} schedule transitions · ${report.stats.providerCalls} model calls</p>
         ${report.findings.length ? `<div class="world-health-gaps">${report.findings.map(item =>
             `<span><b>${item.severity === 'critical' ? '!' : '•'}</b> ${(0, ports.escapeHTML)(item.text)}</span>`).join('')}</div>`
-            : '<p class="world-health-complete">No spam loops, impossible travel, duplicate events or major directory gaps were detected.</p>'}
-        <p class="form-hint">This is a deterministic dry run. It never edits the world, spends credits or calls a model.</p></div>
+            : '<p class="world-health-complete">No repeated agenda beats, missing schedule paths, duplicate events or major directory gaps were detected.</p>'}
+        <p class="form-hint">Static analysis of the authored schedule, repeated agenda beats and directory. This does not run NPC Needs, Health, Goals or Activities and does not predict survival.</p></div>
     </div>`;
+}
+
+function wireSurvivalControls(world) {
+    const host = document.getElementById('npc-survival-results');
+    const check = document.getElementById('check-npc-supply-btn');
+    const run = document.getElementById('run-npc-survival-btn');
+    const cancel = document.getElementById('cancel-npc-survival-btn');
+    const duration = document.getElementById('npc-survival-days');
+    if (!host || !check || !run || !cancel || !duration) return;
+    const escape = value => (0, ports.escapeHTML)(String(value ?? ''));
+    let controller = null;
+    check.onclick = () => {
+        try {
+            const rows = ports.validateNpcSupply(world);
+            host.innerHTML = `<h4>NPC supply validation · current authored state</h4>
+                <p class="form-hint">Reachability uses each NPC's knowledge and access at the initial state. Finite stock, contention and future survival require simulation.</p>
+                ${rows.map(row => `<details><summary>${escape(row.name)} · ${row.supplies.filter(item => !item.available && item.kind !== 'medical').length} supply gaps</summary>
+                    ${row.supplies.map(item => `<div><b>${escape(item.kind)}:</b> ${item.available ? 'reachable' : item.options.length ? 'no usable known route' : 'no declared supply'}
+                    ${item.kind === 'medical' ? item.required ? ' · current care need' : ' · no current care need' : ''}
+                    ${item.options.map(option => `<span class="mini-tag">${escape(option.locationId)}: ${escape(option.reason)}${option.stock == null ? '' : ` · stock ${escape(option.stock)}`}${option.contended ? ` · ${escape(option.contenders)} NPCs share limited stock` : ''}</span>`).join(' ')}</div>`).join('')}</details>`).join('')}`;
+        } catch (error) { host.textContent = `Supply validation could not run: ${error.message}`; }
+    };
+    run.onclick = async () => {
+        if (controller) return;
+        controller = new AbortController();
+        run.disabled = true;
+        cancel.hidden = false;
+        host.textContent = 'Preparing isolated World simulation…';
+        try {
+            const report = await ports.simulateWorldSurvival(world, Number(duration.value), {
+                signal: controller.signal,
+                onProgress: progress => { host.textContent = `Simulating ${progress.completed} / ${progress.total} World turns…`; }
+            });
+            host.innerHTML = `<h4>${escape(report.days)} day survival simulation · completed</h4>
+                <p>${report.stats.simulated} NPCs · ${report.stats.survivors} survived · ${report.stats.deceased} died · ${report.stats.confirmedSupply} confirmed supply uses · ${report.stats.criticalGaps} initial supply gaps · ${report.stats.unreachableOptions} unreachable supply options</p>
+                <p>Consumed: ${escape(JSON.stringify(report.stats.consumed))} · depleted: ${escape(report.stats.depleted.join(', ') || 'none')} · ${report.turns} turns at ${escape(report.timeStepMinutes)} minutes</p>
+                ${report.npcs.map(npc => `<details><summary>${escape(npc.name)} · ${npc.survived ? npc.incapacitated ? 'alive, incapacitated' : 'survived' : 'died'} · ${npc.supplyProofs.length} confirmed supply uses</summary>
+                    <p>Initial health: ${escape(npc.start.health?.general ?? 'unknown')} · final health: ${escape(npc.end.health?.general ?? 'unknown')}
+                    ${npc.deathCause ? ` · cause: ${escape(npc.deathCause)}` : ''}</p>
+                    <p>Initial needs: ${escape(JSON.stringify(npc.start.needs?.causes || npc.start.needs || {}))}</p>
+                    <p>Final needs: ${escape(JSON.stringify(npc.end.needs?.causes || npc.end.needs || {}))}</p>
+                    <p>Final conditions: ${escape(JSON.stringify(npc.end.health?.conditions || {}))}</p>
+                    <p>Peak needs: ${escape(JSON.stringify(npc.peakNeeds))} · resources consumed: ${escape(JSON.stringify(npc.resourceConsumption))}</p>
+                    <p>Critical needs: ${escape(npc.criticalNeeds.join(', ') || 'none')} · blocked reasons: ${escape(npc.blockedReasons.join(', ') || 'none')}</p>
+                    <p>Blocked activities: ${npc.blockedActivities} · failed activities: ${npc.failedActivities}</p>
+                    <p>Activity details: ${escape(JSON.stringify(npc.blockedActivityDetails))}</p>
+                    <p>Confirmed supply: ${escape(npc.supplyProofs.map(proof => `${proof.kind} @ ${proof.locationId}`).join(', ') || 'none')}</p></details>`).join('')}`;
+        } catch (error) {
+            host.textContent = error.name === 'AbortError'
+                ? 'Simulation cancelled. No survival result was produced; the active World and timeline were not changed.'
+                : `Survival simulation failed: ${error.message}`;
+        } finally { controller = null; run.disabled = false; cancel.hidden = true; }
+    };
+    cancel.onclick = () => controller?.abort();
 }
 
 function renderWorldAudit() {
@@ -325,11 +379,23 @@ function renderWorldAudit() {
     const autonomySection = `
         <div style="margin-top:24px; padding-top:16px; border-top:1px solid var(--border);">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-                <div><h3 style="margin:0;">🫀 Autonomy Health</h3>
-                <p class="form-hint" style="margin:4px 0 0;">Fast-forward seven days without changing canon. Checks schedule travel, repetition, identity gaps, event collisions and directory integrity.</p></div>
-                <button id="run-autonomy-health-btn" class="btn btn-ghost" style="white-space:nowrap;">Simulate 7 days</button>
+                <div><h3 style="margin:0;">Schedule analysis</h3>
+                <p class="form-hint" style="margin:4px 0 0;">Checks authored schedule routes, repetition, identity gaps, event collisions and directory completeness. No simulation is run.</p></div>
+                <button id="run-autonomy-health-btn" class="btn btn-ghost" style="white-space:nowrap;">Analyze schedule</button>
             </div>
             <div id="autonomy-health-results"></div>
+        </div>`;
+    const survivalSection = `
+        <div style="margin-top:24px; padding-top:16px; border-top:1px solid var(--border);">
+            <h3>NPC supply validation</h3>
+            <p class="form-hint">Check declared food, water, sleep, rest, hygiene and medical care per NPC, including knowledge, access and initial finite stock.</p>
+            <button id="check-npc-supply-btn" class="btn btn-ghost">Check supply</button>
+            <h3>Autonomy &amp; survival simulation</h3>
+            <p class="form-hint">Runs the production World tick and NPC goal loop on an isolated copy using the World's time step. No model calls or saves.</p>
+            <select id="npc-survival-days" class="form-select"><option value="1">24 hours</option><option value="7">7 days</option><option value="30">30 days</option></select>
+            <button id="run-npc-survival-btn" class="btn btn-ghost">Run simulation</button>
+            <button id="cancel-npc-survival-btn" class="btn btn-ghost" hidden>Cancel</button>
+            <div id="npc-survival-results" role="status" style="margin-top:12px;"></div>
         </div>`;
 
     const aiSection = `
@@ -350,7 +416,7 @@ function renderWorldAudit() {
                 <div style="font-size:3rem; margin-bottom:15px;">✅</div>
                 <h3>Structure is Healthy</h3>
                 <p style="color:var(--text-3);">All references linked, every room reachable, every secret complete.</p>
-            </div>${directoryHealthHtml}${structuredSection}${calibrationSection}${autonomySection}${aiSection}`;
+            </div>${directoryHealthHtml}${structuredSection}${calibrationSection}${autonomySection}${survivalSection}${aiSection}`;
         const btn = document.getElementById('run-ai-audit-btn');
         if (btn) btn.onclick = runAIWorldAudit;
         (0, ports.wireWorldMigrationControls)(world);
@@ -358,6 +424,7 @@ function renderWorldAudit() {
         (0, ports.wireWorldLoreModelCheck)(container);
         document.getElementById('run-autonomy-health-btn')?.addEventListener('click', () =>
             renderWorldAutonomyHealthResult(world, document.getElementById('autonomy-health-results')));
+        wireSurvivalControls(world);
         return;
     }
 
@@ -391,6 +458,7 @@ function renderWorldAudit() {
         ${lintHtml}
         ${calibrationSection}
         ${autonomySection}
+        ${survivalSection}
         ${aiSection}
     `;
 
@@ -401,6 +469,7 @@ function renderWorldAudit() {
     (0, ports.wireWorldLoreModelCheck)(container);
     document.getElementById('run-autonomy-health-btn')?.addEventListener('click', () =>
         renderWorldAutonomyHealthResult(world, document.getElementById('autonomy-health-results')));
+    wireSurvivalControls(world);
 
     container.querySelectorAll('.fix-ref-btn').forEach(btn => {
         btn.onclick = () => {

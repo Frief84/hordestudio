@@ -26,7 +26,12 @@ Start with [docs/development/README.md](docs/development/README.md), then read o
 
 ## Branch workflow (`main` vs `test`)
 
-Since the branch split, no file is maintained in both branches:
+**Development happens in the shared local project directory**
+(`app/`, one working tree containing the union of both branches'
+files). The two branches are separate file inventories on the same
+remote; no file is maintained in both branches (except the
+branch-specific `.gitignore`, which is never auto-committed).
+Never use full branch merges between `main` and `test`.
 
 - **`main` is the playable application only**: productive source code,
   playable worlds and runtime resources, launchers, installation and
@@ -34,27 +39,56 @@ Since the branch split, no file is maintained in both branches:
   `scripts/portable-package.py`, `scripts/portable/*`,
   `scripts/stage-node-runtimes.py`), and the complete user,
   architecture and developer documentation, including the release
-  notes and the change table in `docs/releases/`. Do not commit test
-  or audit material to `main`; `.gitignore` blocks `scratch/`,
-  `worlds/tests/` and `documentation-reports/` there.
+  notes and the change table in `docs/releases/`.
 - **`test` holds exclusively test and audit material**: automated
   tests (`scratch/`, `worlds/tests/`), test worlds and fixtures,
   test helpers, the engine gate (`scripts/check-engine.js`) and all
   verification scripts (including `scripts/verify-portable-*.py`),
   benchmarks and baselines, historical audit and repair reports, and
   worth-keeping test artefacts. `test` alone is not a runnable app.
-- **Run tests from a combined assembly**: assemble a temporary
-  working copy from `main` plus the files of `test` (relative paths
-  unchanged), then run the engine gate, Phase 3 / Phase 3.2 and
-  benchmarks there. Never weaken a test to make it pass.
-- **Promotion to `main` is selective only**: verify the change in the
-  combined assembly first, then cherry-pick or hand-port only the
-  productive files. Never merge `test` into `main` wholesale — that
-  would reintroduce every removed test file.
-- **Packaging verification runs from the combined assembly** (or
-  `test`), because `scripts/build-portable.sh` calls the
-  verification scripts that live on `test`. The portable package
-  itself must contain only the playable application from `main`.
+- **Publish with the local sync tool** (`sync-branches.py`, kept
+  outside the repository in the workspace root, next to `app/`).
+  It works on the shared working tree without switching branches:
+  - `sync-branches.py fetch` (or `status --fetch`) — fetch both
+    `origin/main` and `origin/test` without switching branches;
+    `status [--fetch]` gives one overview for both branches
+    (ahead/behind, modified, deleted, unassigned new files).
+  - New files must be explicitly assigned first:
+    `sync-branches.py assign <path> main|test` (see
+    `assignments` / `unassign <path>`). The assignment store is
+    local only: `<workspace root>/.branch-assignments.json`.
+    Unassigned new files block every commit; generated artefacts
+    (logs, caches, builds) are detected and stay local only.
+  - `sync-branches.py check <branch> [--dry-run]` — conflict check
+    between the working tree and `origin/<branch>`; `pull <branch>
+    [--dry-run] [--yes]` applies only remote-only changes and
+    never overwrites or deletes local work. The branch-specific
+    `.gitignore` is never auto-committed or pulled over.
+  - `sync-branches.py commit <branch> "<message>" [--yes]` then
+    `sync-branches.py push <branch> [--dry-run]` — separate,
+    per-branch commit and push, never forced. Productive changes
+    go to `main`, test and audit changes go to `test`.
+  - **Sync tool: one maintained copy, one reference copy.** The
+    workspace-root `sync-branches.py` is the only copy that is ever
+    edited or executed. `docs/development/sync-branches.py` (`main`)
+    is a versioned reference snapshot for recovery only — never edit
+    it directly and never run it. To update it, copy the workspace-root
+    file over it, verify the SHA-256 hashes match, then commit it to
+    `main` with the sync tool itself. To recover a lost workspace-root
+    copy, restore `docs/development/sync-branches.py` (or a timestamped
+    backup under `backups/sync-tool/<timestamp>/`, which also carries
+    `.branch-assignments.json` and a `SHA256SUMS.txt`) to the workspace
+    root, then run `sync-branches.py assignments` to check the restored
+    assignment store. The assignment store is local-only state and
+    must never be published to either branch.
+- **Run tests from the shared working tree** (it already contains
+  both inventories at their relative paths), then run the engine
+  gate, Phase 3 / Phase 3.2 and benchmarks there. Never weaken a
+  test to make it pass.
+- **Packaging verification runs from the shared working tree**,
+  because `scripts/build-portable.sh` calls the verification
+  scripts that live on `test`. The portable package itself must
+  contain only the playable application from `main`.
 - Keep community release notes in `docs/releases/` plain and free of
   internal function names, file paths and implementation details;
   keep technical evidence in the change-audit appendix.

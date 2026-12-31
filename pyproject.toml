@@ -1,0 +1,22 @@
+[project]
+name = "horde-studio"
+version = "18.3.6"
+requires-python = ">=3.11,<3.14"
+dependencies = []
+
+[tool.uv]
+package = false
+
+[project.optional-dependencies]
+media = ["certifi>=2025.1,<2027", "Pillow>=11,<13"]
+tts-kokoro = ["kokoro-onnx==0.6.1", "onnxruntime>=1.23,<1.24", "numpy>=2.2,<2.6", "soundfile>=0.13,<0.15"]
+tts-legacy = ["kokoro>=0.9,<1", "torch>=2.6,<2.8", "soundfile>=0.13,<0.15"]
+build = ["Pillow>=11,<13", "reportlab>=4.2,<5"]
+test = ["osmium>=4,<5"]
+
+[build-system]
+requires = ["setuptools>=75,<82"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+py-modules = ["horde_mcp_bridge", "living_world_storage", "tts_management", "tts_kokoro_worker", "kokoro_tts_adapter"]

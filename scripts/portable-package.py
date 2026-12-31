@@ -6,14 +6,16 @@ import os
 from pathlib import Path
 import shutil
 import stat
+import subprocess
 import tempfile
 import zipfile
 
 TREES = ('world-packs', 'worlds', 'virtual_humans', 'infrastructure', 'chat', 'ui', 'assets/bundled',
          'assets/worlds', 'assets/manual', 'assets/bgm', 'multiplayer-relay', 'deploy/vh2-self-host')
 PRIVATE_NAMES = {'.env', '.git', '.venv', '.tts', 'venv', 'node_modules', '.wrangler',
-                 'mcp-auth.json', 'always-on-queue.json', 'storage-state.json', 'cookies.json'}
-NOISE_NAMES = {'__pycache__', '.DS_Store', '__MACOSX'}
+                 'mcp-auth.json', 'always-on-queue.json', 'storage-state.json', 'cookies.json',
+                 'scratch'}
+NOISE_NAMES = {'__pycache__', '.DS_Store', '__MACOSX', 'artifacts'}
 
 
 def excluded(name):
@@ -22,28 +24,44 @@ def excluded(name):
             name.startswith('.env.') and name != '.env.example')
 
 
-def stage_tree(source, destination):
+def tracked_paths(source):
+    """Use committed main paths as provenance for shipped runtime trees."""
+    result = subprocess.run(['git', '-C', str(source), 'ls-tree', '-r', '-z', '--name-only',
+                             'HEAD', '--', *TREES],
+                            check=True, capture_output=True)
+    return {Path(path.decode('utf-8')) for path in result.stdout.split(b'\0') if path}
+
+
+def stage_tree(source, destination, allowed=None):
     """Never follow filesystem links or copy runtime state into a public bundle."""
     source, destination = Path(source), Path(destination)
     if source.is_symlink():
         raise ValueError(f'Portable source tree must not be a symlink: {source}')
+    def included(directory, name):
+        relative = Path(directory).relative_to(source) / name
+        return not excluded(name) and (allowed is None or any(
+            path == relative or relative in path.parents for path in allowed))
     for directory, folders, files in os.walk(source, followlinks=False):
-        folders[:] = [name for name in folders if not excluded(name)]
-        for name in folders + [name for name in files if not excluded(name)]:
+        folders[:] = [name for name in folders if included(directory, name)]
+        for name in folders + [name for name in files if included(directory, name)]:
             path = Path(directory) / name
             if path.is_symlink():
                 raise ValueError(f'Portable runtime assets must not be symlinks: {path}')
-    shutil.copytree(source, destination,
-                    ignore=lambda directory, names: [name for name in names if excluded(name)])
+    def ignore(directory, names):
+        return [name for name in names if not included(directory, name)]
+    shutil.copytree(source, destination, ignore=ignore)
 
 
 def stage_trees(source, app):
     source, app = Path(source), Path(app)
+    tracked = tracked_paths(source)
     for name in TREES:
         tree = source / name
         if not tree.exists() and name == 'assets/worlds':
             continue
-        stage_tree(tree, app / name)
+        allowed = {path.relative_to(name) for path in tracked
+                   if path == Path(name) or Path(name) in path.parents}
+        stage_tree(tree, app / name, allowed)
 
 
 def write_archive(source, output, epoch=None):

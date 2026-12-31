@@ -22,7 +22,8 @@ import zipfile
 
 APP = Path(__file__).resolve().parent
 ROOT = APP / ".tts"
-SOURCE_URL = "https://codeload.github.com/inclusionAI/Ming-3.0-tts/zip/refs/heads/main"
+MING_SOURCE_REVISION = "c88c023ea6ccc08fd1e7a1d289cb6246c21deff1"
+SOURCE_URL = f"https://codeload.github.com/inclusionAI/Ming-3.0-tts/zip/{MING_SOURCE_REVISION}"
 MODELS = {"0.5b": "inclusionAI/Ming-3.0-tts-0.5b", "tiny": "inclusionAI/Ming-3.0-tts-tiny"}
 KOKORO_FILES = {
     "kokoro-v1.0.onnx": "https://huggingface.co/fastrtc/kokoro-onnx/resolve/main/kokoro-v1.0.onnx",
@@ -222,7 +223,7 @@ def _install_kokoro(key: str) -> None:
     _run([sys.executable, "-m", "venv", str(target / "venv")], APP, key)
     python = str(_python(target))
     _update(key, step="Installing Kokoro ONNX dependencies", progress=25)
-    _run([python, "-m", "pip", "install", "kokoro-onnx", "onnxruntime", "numpy", "soundfile"], APP, key)
+    _run([python, "-m", "pip", "install", "-r", str(APP / "requirements-tts-kokoro.txt")], APP, key)
     model_dir = target / "model"
     model_dir.mkdir(exist_ok=True)
     for index, (name, url) in enumerate(KOKORO_FILES.items()):

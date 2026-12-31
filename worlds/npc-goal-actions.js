@@ -345,9 +345,32 @@ function syncNpcActivities(npc, session, minute, turn) {
 }
 function updateSituationalGoals(npc, world, session, turn) {
     const state = session.entityStates?.[npc?.id];
-    if (!state || !Array.isArray(world.npcActivityRules)) return;
+    if (!state) return;
     state.goalPool ||= [];
-    for (const rule of world.npcActivityRules.slice(0, 20)) {
+    const hasBasicSupply = (world.locations || []).some(place =>
+        Number(place.environmentProfile?.foodAccess) > 0
+        || Number(place.environmentProfile?.waterAccess) > 0
+        || Object.keys(place.basicSupply || {}).length > 0);
+    const basicNeeds = !hasBasicSupply ? [] : [
+        ['food', 'sustenance', 'hunger', 55, 25, 82, 15],
+        ['water', 'sustenance', 'thirst', 50, 20, 86, 5],
+        ['sleep', 'rest', 'fatigue', 60, 50, 78, 360],
+        ['rest', 'rest', 'physicalExhaustion', 55, 50, 72, 60],
+        ['hygiene', 'comfort', 'hygiene', 60, 50, 68, 25]
+    ].map(([supply, need, cause, atLeast, value, priority, durationMinutes]) => ({
+        id: `basic_${supply}`, goal: `Meet ${supply} need`, priority,
+        durationMinutes, trigger: { need, cause, atLeast },
+        completion: { type: 'need_at_most', need, cause, value },
+        resource: { need, cause, supply } }));
+    const condition = Object.entries(state.healthState?.conditions || {})
+        .sort((a, b) => Number(b[1]?.severity) - Number(a[1]?.severity))[0];
+    if (hasBasicSupply) basicNeeds.push({ id: 'basic_medical', goal: 'Seek medical care',
+            priority: 75, durationMinutes: 45,
+            trigger: { need: 'health', atLeast: 20 },
+            completion: { any: [{ type: 'confirmed_event', eventType: 'supply_use' },
+                { type: 'confirmed_event', eventType: 'item_consume' }] },
+            resource: { supply: 'medical', conditionId: condition?.[0] || '' } });
+    for (const rule of [...(world.npcActivityRules || []).slice(0, 20), ...basicNeeds]) {
         const key = String(rule?.trigger?.need || '');
         const threshold = Number(rule?.trigger?.atLeast);
         const cause = String(rule?.trigger?.cause || '');
@@ -355,7 +378,8 @@ function updateSituationalGoals(npc, world, session, turn) {
             world.settings?.npcNeedsEnabled === true);
         if (profile && (!profile.enabled || profile.needs?.[key]?.enabled === false
             || cause && profile.needs?.[key]?.causes?.[cause]?.enabled === false)) continue;
-        const value = Number(cause ? state.needState?.causes?.[key]?.[cause]
+        const value = Number(key === 'health' ? Number(condition?.[1]?.severity) || 0
+            : cause ? state.needState?.causes?.[key]?.[cause]
             : state.needs?.[key]);
         if (!rule?.id || !rule.goal || !key || !Number.isFinite(threshold)
             || !Number.isFinite(value)) continue;
@@ -425,7 +449,7 @@ function updateSituationalGoals(npc, world, session, turn) {
             }
             continue;
         }
-        if (state.goalPool.length >= 20) continue;
+        if (state.goalPool.length >= 30) continue;
         state.goalPool.push({ id, goal: String(rule.goal).slice(0, 200),
             type: 'situational', horizon: 'situational', origin: 'need_rule',
             priority: clamp(rule.priority ?? 60), urgency: clamp(value - threshold),
@@ -1115,6 +1139,74 @@ function decideNpcGoalStep(npc, world, session, context = {}) {
             option.targetId === definition.completion.targetId
             && option.effect.type === definition.completion.eventType);
         if (targetStep) return { ...targetStep, reason: 'authored completion target' };
+    }
+    if (definition.resource?.supply) {
+        const supply = definition.resource.supply;
+        const effectForItem = id => {
+            const item = (world.entities || []).find(entry => entry.type === 'item'
+                && (entry.id === id || id?.startsWith(`${entry.id}_`)));
+            if (!item) return false;
+            return (world.locations || []).some(place =>
+                place.basicSupply?.[supply]?.mode === 'concrete'
+                && place.basicSupply[supply].entityId === item.id)
+                || item.properties?.needEffects?.some(change =>
+                    change.need === definition.resource.need
+                    && change.cause === definition.resource.cause && Number(change.delta) < 0);
+        };
+        const availableItem = id => Number(session.entityStates?.[id]?.quantity ?? 1) > 0
+            && session.entityStates?.[id]?.expired !== true;
+        const consume = options.find(option => option.effect.type === 'item_consume'
+            && effectForItem(option.effect.payload.item_id));
+        if (consume) return { ...consume, reason: `confirmed ${supply} from held item` };
+        const take = options.find(option => option.effect.type === 'item_transfer'
+            && option.effect.payload.to_id === npc.id
+            && effectForItem(option.effect.payload.item_id)
+            && availableItem(option.effect.payload.item_id));
+        if (take) return { ...take, reason: `acquire concrete ${supply}` };
+        const use = options.find(option => option.effect.type === 'supply_use'
+            && option.effect.payload.supply === supply);
+        if (use) {
+            state.goalRoute = { targetId: state.location, status: 'available',
+                supply, reason: 'local explicit supply' };
+            return { ...use, reason: `explicit ${supply} at current place` };
+        }
+        let blocked = null;
+        const candidates = [];
+        for (const place of world.locations || []) {
+            if (place.id === state.location || !knowsNpcPlace(npc, session, context, place.id)) continue;
+            const entry = place.basicSupply?.[supply];
+            const abstract = (supply === 'food' || supply === 'water')
+                ? Number(place.environmentProfile?.[supply === 'food' ? 'foodAccess' : 'waterAccess']) > 0
+                : entry?.mode === 'abstract';
+            const entity = entry?.mode === 'concrete'
+                ? (world.entities || []).find(item => item.id === entry.entityId) : null;
+            const present = entity && (session.entityStates?.[entity.id]?.location
+                || entity.locationId || entity.startLocation) === place.id;
+            const concrete = present && session.entityStates?.[entity.id]?.reachable !== false
+                && entity.properties?.reachable !== false
+                && session.entityStates?.[entity.id]?.hidden !== true
+                && entity.properties?.hidden !== true
+                && (entity.type === 'interactable' || entity.type === 'item'
+                    && availableItem(entity.id));
+            if (!abstract && !concrete) {
+                if (entry && candidates.length < 20) candidates.push({ locationId: place.id,
+                    available: false, reason: 'depleted_or_unreachable_supply' });
+                continue;
+            }
+            const route = npcGoalRouteStep(npc, world, session, context, options, place.id);
+            if (route) {
+                if (candidates.length < 20) candidates.push({ locationId: place.id,
+                    available: true, reason: 'known reachable supply' });
+                state.goalRoute = { ...state.goalRoute, supply, candidates };
+                return { ...route, reason: `known ${supply} at ${place.name || place.id}` };
+            }
+            if (candidates.length < 20) candidates.push({ locationId: place.id,
+                available: false, reason: state.goalRoute?.blockedReason || 'no_known_route' });
+            if (state.goalRoute?.status === 'blocked') blocked ||= state.goalRoute;
+        }
+        state.goalRoute = { ...(blocked || { status: 'blocked',
+            blockedReason: 'no_available_supply' }), supply, candidates };
+        return null;
     }
     if (definition.resource?.need) {
         const suitable = itemId => ((world.entities || []).find(item => item.id === itemId)

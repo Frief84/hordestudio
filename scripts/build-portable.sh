@@ -59,6 +59,10 @@ for file in \
   horde_mcp_bridge.py \
   living_world_storage.py \
   tts_management.py \
+  pyproject.toml \
+  uv.lock \
+  requirements-tts-kokoro.txt \
+  INSTALL_DEPENDENCIES.md \
   tts_kokoro_worker.py \
   kokoro_tts_adapter.py \
   README.md \
@@ -109,5 +113,6 @@ cp "$ROOT_DIR/scripts/portable/start-horde-studio.sh" "$PACKAGE_DIR/"
 cp "$ROOT_DIR/scripts/portable/START HERE.txt" "$PACKAGE_DIR/"
 chmod +x "$PACKAGE_DIR/Start Horde Studio.command" "$PACKAGE_DIR/start-horde-studio.sh"
 python3 "$ROOT_DIR/scripts/portable-package.py" archive "$BUILD_DIR" "$OUTPUT_FILE"
+python3 "$ROOT_DIR/scripts/verify-portable-package.py" "$OUTPUT_FILE" --source "$ROOT_DIR"
 
 printf '%s\n' "$OUTPUT_FILE"

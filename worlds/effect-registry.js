@@ -48,6 +48,11 @@ const technicalEffects = new Map(Object.entries({
         actor_id: field('Exact owning actor ID.'),
         quantity: { type: 'integer', minimum: 1, maximum: 100 } },
     ['item_id', 'actor_id'])),
+    supply_use: list(shape({ actor_id: field('Exact NPC ID.'),
+        location_id: field('Exact current location ID.'),
+        supply: { type: 'string', enum: ['food', 'water', 'sleep', 'rest', 'hygiene', 'medical'] },
+        entity_id: field('Configured local interactable ID.') },
+    ['actor_id', 'location_id', 'supply'])),
     item_introduce: list(shape({ id: field('New stable item ID.'), name: field('Item name.', 160),
         location_id: field('Exact present location ID.'), description: field('Short description.', 500),
         container_id: field('Exact existing container ID when the object is found inside it.'),
@@ -107,12 +112,44 @@ technicalEffects.get('item_consume').npcAction = {
                         || id?.startsWith(`${candidate.id}_`)));
             return item && { item, id: typeof entry === 'string' ? item.id : id };
         })
-        .filter(entry => entry?.item?.properties?.npcConsumable === true)
+        .filter(entry => entry?.item?.properties?.npcConsumable === true
+            || world.locations?.some(place => Object.values(place.basicSupply || {})
+                .some(supply => supply?.mode === 'concrete'
+                    && supply.entityId === entry?.item?.id)))
         .map(({ item, id }) => ({ label: `consume ${item.name || item.id}`,
             targetId: id, payload: { actor_id: npc.id, item_id: id,
                 quantity: 1 }, prerequisites: ['owned', 'npc_consumable'] })),
     event: ({ step }) => ({ type: 'inventory', action: 'consume',
         item: step.effect.payload.item_id })
+};
+technicalEffects.get('supply_use').eventTypes = ['activity'];
+technicalEffects.get('supply_use').npcAction = {
+    options: ({ npc, world, session, locationId }) => {
+        const place = world.locations?.find(entry => entry.id === locationId);
+        return ['food', 'water', 'sleep', 'rest', 'hygiene', 'medical']
+            .filter(supply => supply === 'food' || supply === 'water'
+                ? Number(place?.environmentProfile?.[supply === 'food' ? 'foodAccess' : 'waterAccess']) > 0
+                    || place?.basicSupply?.[supply]?.mode === 'concrete'
+                : !!place?.basicSupply?.[supply])
+            .filter(supply => place?.basicSupply?.[supply]?.mode !== 'concrete'
+                || world.entities?.some(entity => entity.id === place.basicSupply[supply].entityId
+                    && entity.type === 'interactable'
+                    && (session.entityStates?.[entity.id]?.location
+                        || entity.locationId || entity.startLocation) === locationId
+                    && session.entityStates?.[entity.id]?.reachable !== false
+                    && entity.properties?.reachable !== false
+                    && session.entityStates?.[entity.id]?.hidden !== true
+                    && entity.properties?.hidden !== true))
+            .map(supply => ({ label: `use ${supply} at ${place.name || place.id}`,
+                targetId: place.id, payload: { actor_id: npc.id,
+                    location_id: locationId, supply,
+                    ...(place?.basicSupply?.[supply]?.mode === 'concrete'
+                        ? { entity_id: place.basicSupply[supply].entityId } : {}) },
+                prerequisites: ['explicit_supply', 'present'] }));
+    },
+    event: ({ step }) => ({ type: 'activity', action: 'supply_use',
+        target_id: step.effect.payload.location_id,
+        supply: step.effect.payload.supply })
 };
 technicalEffects.get('item_introduce').npcAction = {
     // Free goals supply a model-proposed object name. The NPC goal handler

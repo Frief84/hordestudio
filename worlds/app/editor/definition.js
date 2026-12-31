@@ -531,6 +531,38 @@ function validateWorldData(value, label = 'World', { clone = true } = {}) {
         });
     });
     (0, ports.requireArray)(value.entities, `${label} entities`, { optional: true, max: 5000 });
+    value.locations.forEach((loc, index) => {
+        const name = `${label} location ${index + 1}`;
+        const profile = loc.environmentProfile;
+        if (profile !== undefined) {
+            (0, ports.requirePlainObject)(profile, `${name} environment profile`);
+            for (const field of ['foodAccess', 'waterAccess'])
+                if (profile[field] !== undefined && (!Number.isFinite(profile[field])
+                    || profile[field] < 0 || profile[field] > 100))
+                    throw new Error(`${name} ${field} must be between 0 and 100`);
+        }
+        if (loc.basicSupply === undefined) return;
+        (0, ports.requirePlainObject)(loc.basicSupply, `${name} basic supply`);
+        for (const [kind, entry] of Object.entries(loc.basicSupply)) {
+            if (!['food', 'water', 'sleep', 'rest', 'hygiene', 'medical'].includes(kind))
+                throw new Error(`${name} has unknown basic supply ${kind}`);
+            (0, ports.requirePlainObject)(entry, `${name} ${kind} supply`);
+            if (entry.mode === 'abstract') {
+                if (kind === 'food' || kind === 'water' || Object.keys(entry).length !== 1)
+                    throw new Error(`${name} ${kind} abstract supply uses environment access`);
+            } else if (entry.mode === 'concrete') {
+                if (Object.keys(entry).some(key => !['mode', 'entityId'].includes(key)))
+                    throw new Error(`${name} ${kind} concrete supply has unknown fields`);
+                (0, ports.requireSafeId)(entry.entityId, `${name} ${kind} entity ID`);
+                if (!value.entities?.some(entity => entity.id === entry.entityId
+                    && ['item', 'interactable'].includes(entity.type)))
+                    throw new Error(`${name} ${kind} supply needs an existing item or interactable`);
+                if ((kind === 'food' || kind === 'water')
+                    && Number(profile?.[kind === 'food' ? 'foodAccess' : 'waterAccess']) > 0)
+                    throw new Error(`${name} ${kind} cannot combine abstract and concrete supply`);
+            } else throw new Error(`${name} ${kind} supply mode is invalid`);
+        }
+    });
     (0, ports.requireArray)(value.reactionRules, `${label} reaction rules`, { optional: true, max: 32 });
     (value.reactionRules || []).forEach((rule, index) => {
         const name = `${label} reaction rule ${index + 1}`;

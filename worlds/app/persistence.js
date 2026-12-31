@@ -2,6 +2,8 @@
 (function (__hordeExtractRoot________) {
 function create(__hordeExtractPorts________) {
 let bridgeLedger = null;
+let bridgeAvailabilityError = 'The local Living World bridge is unavailable. Start Horde Studio with its launcher.';
+let bridgeAvailabilityProbe = null;
 async function loadBridgeLedger() {
     if (!bridgeLedger) {
         const stored = await (0, __hordeExtractPorts________.HordeDB).get('worldBridgeLedger');
@@ -166,22 +168,40 @@ async function verifyWorldPersisted(world) {
 }
 
 async function livingWorldFileServiceAvailable() {
-    if ((0, __hordeExtractPorts________.livingWorldFileService) === true) return true;
-    if ((0, __hordeExtractPorts________.livingWorldFileService) === false && Date.now() - (0, __hordeExtractPorts________.livingWorldFileCheckedAt) < 5000) return false;
+    if (bridgeAvailabilityProbe) return bridgeAvailabilityProbe;
+    if (Date.now() - (0, __hordeExtractPorts________.livingWorldFileCheckedAt) < 5000)
+        return (0, __hordeExtractPorts________.livingWorldFileService) === true;
     __hordeExtractPorts________.livingWorldFileCheckedAt = Date.now();
-    try {
-        const response = await fetch('/living-worlds/list', { cache: 'no-store' });
-        if (!response.ok) return (__hordeExtractPorts________.livingWorldFileService = false);
-        const result = await response.json();
-        return (__hordeExtractPorts________.livingWorldFileService = Array.isArray(result.timelines));
-    } catch {
+    bridgeAvailabilityProbe = (async () => { try {
+        const [listResponse, catalogResponse] = await Promise.all([
+            fetch('/living-worlds/list', { cache: 'no-store' }),
+            fetch('/living-worlds/catalog', { cache: 'no-store' })
+        ]);
+        if (!listResponse.ok || !catalogResponse.ok) {
+            bridgeAvailabilityError = catalogResponse.status === 404
+                ? 'The running Living World bridge is outdated (catalog endpoint missing). Restart Horde Studio with its launcher.'
+                : `Living World bridge endpoints failed (list ${listResponse.status}, catalog ${catalogResponse.status}).`;
+            return (__hordeExtractPorts________.livingWorldFileService = false);
+        }
+        const [list, catalog] = await Promise.all([listResponse.json(), catalogResponse.json()]);
+        if (!Array.isArray(list.timelines) || !Array.isArray(catalog.worlds)
+            || !Array.isArray(catalog.timelines)) {
+            bridgeAvailabilityError = 'The running Living World bridge has an incompatible catalog response. Restart Horde Studio.';
+            return (__hordeExtractPorts________.livingWorldFileService = false);
+        }
+        bridgeAvailabilityError = '';
+        return (__hordeExtractPorts________.livingWorldFileService = true);
+    } catch (error) {
+        bridgeAvailabilityError = `Living World bridge could not be reached: ${error.message}`;
         return (__hordeExtractPorts________.livingWorldFileService = false);
-    }
+    } })();
+    try { return await bridgeAvailabilityProbe; }
+    finally { bridgeAvailabilityProbe = null; }
 }
 
 async function livingWorldFileRequest(path, options = {}) {
     if (!await (0, __hordeExtractPorts________.livingWorldFileServiceAvailable)())
-        throw new Error('The local Living World file service is unavailable. Start Horde Studio with its launcher.');
+        throw new Error(bridgeAvailabilityError);
     const response = await fetch(`/living-worlds/${path}`, { cache: 'no-store', ...options });
     if (!response.ok) {
         let message = `Living World file request failed (${response.status}).`;
@@ -277,9 +297,16 @@ async function migrateMissingLivingWorldFiles() {
 }
 
 async function reconcileLivingWorldBridge() {
-    if (!await (0, __hordeExtractPorts________.livingWorldFileServiceAvailable)()) return false;
-    await flushBridgePendingDeletes();
-    await flushBridgePendingTimelineDeletes();
+    if (!await (0, __hordeExtractPorts________.livingWorldFileServiceAvailable)()) {
+        if (/outdated|incompatible/.test(bridgeAvailabilityError)) throw new Error(bridgeAvailabilityError);
+        return false;
+    }
+    const reconcileErrors = [];
+    const recordReconcileError = (worldId, error) => {
+        reconcileErrors.push({ worldId: worldId || null, message: error?.message || String(error), savedAt: new Date().toISOString() });
+    };
+    try { await flushBridgePendingDeletes(); } catch (error) { recordReconcileError(null, error); }
+    try { await flushBridgePendingTimelineDeletes(); } catch (error) { recordReconcileError(null, error); }
     const ledger = await loadBridgeLedger();
     const catalog = await (await (0, __hordeExtractPorts________.livingWorldFileRequest)('catalog')).json();
     if (!Array.isArray(catalog.worlds) || !Array.isArray(catalog.timelines))
@@ -290,24 +317,33 @@ async function reconcileLivingWorldBridge() {
     const preexistingIds = new Set((0, __hordeExtractPorts________.state).worldBridgePreexistingWorldIds || []);
     const remoteTimelines = new Map();
     for (const entry of catalog.timelines) {
-        if (entry.error) throw new Error(`Damaged .liv_world file ${entry.file}: ${entry.error}`);
+        if (entry.error) { recordReconcileError(entry.worldId, new Error(`Damaged .liv_world file ${entry.file}: ${entry.error}`)); continue; }
         const key = `${entry.worldId}\0${entry.timelineId}`;
         remoteTimelines.set(key, entry);
     }
     let changed = false;
-    const cloneLocal = (world, reason) => {
+    const cloneLocal = async (world, reason) => {
+        // Do not mint a second copy when an identical divergent version is
+        // already preserved as a conflict copy.
+        const localInstance = (0, __hordeExtractPorts________.state).worldInstances?.[world.id];
+        const localMark = await bridgeFingerprint({ world, instance: localInstance || null });
+        for (const existing of (0, __hordeExtractPorts________.state).worlds) {
+            if (existing.id === world.id || !String(existing.name || '').endsWith(' (local conflict copy)')) continue;
+            if (await bridgeFingerprint({ world: { ...existing, id: world.id },
+                instance: (0, __hordeExtractPorts________.state).worldInstances?.[existing.id] || null }) === localMark) return;
+        }
         const copy = (0, __hordeExtractPorts________.safeJsonClone)(world);
         copy.id = `world_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
         copy.name = `${copy.name} (local conflict copy)`;
-        const instance = (0, __hordeExtractPorts________.state).worldInstances?.[world.id];
-        if (instance) (0, __hordeExtractPorts________.state).worldInstances[copy.id] =
-            (0, __hordeExtractPorts________.safeJsonClone)(instance);
+        if (localInstance) (0, __hordeExtractPorts________.state).worldInstances[copy.id] =
+            (0, __hordeExtractPorts________.safeJsonClone)(localInstance);
         (0, __hordeExtractPorts________.state).worlds.push(copy);
         changed = true;
         (0, __hordeExtractPorts________.showToast)(`${world.name}: ${reason}. Local changes were kept as a separate World.`, 'error');
     };
     for (const remote of catalog.worlds) {
-        const id = remote.worldId;
+     let id = remote.worldId;
+     try {
         const index = (0, __hordeExtractPorts________.state).worlds.findIndex(world => world.id === id);
         const local = index < 0 ? null : (0, __hordeExtractPorts________.state).worlds[index];
         const stamp = ledger.definitions[id];
@@ -333,6 +369,23 @@ async function reconcileLivingWorldBridge() {
         if (!remote.world || remote.world.id !== id) throw new Error(`Invalid bridge World ${id}.`);
         const remoteFingerprint = await bridgeFingerprint(remote.world);
         const entries = catalog.timelines.filter(item => item.worldId === id);
+        // Skip worlds whose definition and every timeline are unchanged
+        // since the last sync (ledger revision + local fingerprint match).
+        // This avoids reloading every .liv_world file on each reconcile.
+        const preSessions = (0, __hordeExtractPorts________.state).worldInstances?.[id]?.sessions || [];
+        let unchanged = !!local && !!stamp && localFingerprint === stamp.fingerprint
+            && remote.revision === stamp.revision && preSessions.length === entries.length
+            && ![...deletedTimelines.keys()].some(key => key.startsWith(`${id}\0`));
+        if (unchanged) for (const entry of entries) {
+            const key = `${id}\0${entry.timelineId}`;
+            const saved = preSessions.find(session => session.id === entry.timelineId);
+            const prior = ledger.timelines[key];
+            if (!saved || !prior || prior.revision !== entry.revision
+                || await bridgeFingerprint({ world: (0, __hordeExtractPorts________.livingWorldFileWorld)(local, saved.id), timeline: saved }) !== prior.fingerprint) {
+                unchanged = false; break;
+            }
+        }
+        if (unchanged) continue;
         const loadedEntries = new Map();
         for (const entry of entries) {
             const query = new URLSearchParams({ worldId: id, timelineId: entry.timelineId });
@@ -367,7 +420,7 @@ async function reconcileLivingWorldBridge() {
                 if (fingerprint !== remotePayloadFingerprint) changed = true;
             }
         }
-        if (divergent) cloneLocal(local, 'another browser has a different version');
+        if (divergent) await cloneLocal(local, 'another browser has a different version');
         if (index >= 0) (0, __hordeExtractPorts________.state).worlds[index] = remote.world;
         else (0, __hordeExtractPorts________.state).worlds.push(remote.world);
         changed ||= !local || localFingerprint !== remoteFingerprint;
@@ -394,15 +447,18 @@ async function reconcileLivingWorldBridge() {
                 revision: tombstone.revision, fingerprint: null, deleted: true };
         for (const timeline of extra)
             await (0, __hordeExtractPorts________.writeLivingWorldFile)(remote.world, timeline, { required: true });
+     } catch (error) { recordReconcileError(id, error); }
     }
     for (const world of (0, __hordeExtractPorts________.state).worlds) {
+     try {
         if (remoteIds.has(world.id)) continue;
-        delete ledger.definitions[world.id];
-        for (const key of Object.keys(ledger.timelines))
-            if (key.startsWith(`${world.id}\0`)) delete ledger.timelines[key];
+        // Do not drop ledger revisions before the upload succeeds: a
+        // rejected definition save must stay retryable with its old
+        // expectedRevision instead of losing the revision guard.
         await saveLivingWorldDefinition(world, { required: true });
         for (const timeline of (0, __hordeExtractPorts________.state).worldInstances?.[world.id]?.sessions || [])
             await (0, __hordeExtractPorts________.writeLivingWorldFile)(world, timeline, { required: true });
+     } catch (error) { recordReconcileError(world.id, error); }
     }
     if ((0, __hordeExtractPorts________.state).activeWorldId
         && !(0, __hordeExtractPorts________.state).worlds.some(world =>
@@ -411,6 +467,12 @@ async function reconcileLivingWorldBridge() {
         changed = true;
     }
     await storeBridgeLedger();
+    if (reconcileErrors.length) {
+        await (0, __hordeExtractPorts________.HordeDB).set('worldBridgeReconcileErrors',
+            reconcileErrors.slice(-20));
+        (0, __hordeExtractPorts________.showToast)(
+            `Bridge sync finished with ${reconcileErrors.length} error(s) on unrelated Worlds; see worldBridgeReconcileErrors.`, 'error');
+    }
     if (changed) {
         __hordeExtractPorts________.worldMediaDirty = true;
         await (0, __hordeExtractPorts________.saveState)({ allWorldInstances: true, replaceWorldLibrary: true });
@@ -566,7 +628,12 @@ async function persistWorldStateSnapshot({ includeActiveInstance = true, request
                 const world = (0, __hordeExtractPorts________.state).worlds.find(item => item.id === id);
                 const instance = (0, __hordeExtractPorts________.state).worldInstances?.[id];
                 const timeline = instance?.sessions?.find(item => item.id === instance.activeSessionId);
-                if (world && timeline) await (0, __hordeExtractPorts________.writeLivingWorldFile)(world, timeline);
+                // required: a failed bridge write must throw here so the
+                // catch below re-queues the request and reports it, instead
+                // of silently returning success while only IndexedDB moved.
+                // Local storage was already committed above, so the change
+                // is retained and retried by the next saveWorldsState call.
+                if (world && timeline) await (0, __hordeExtractPorts________.writeLivingWorldFile)(world, timeline, { required: true });
             }
         }
     } catch (err) {
@@ -620,27 +687,43 @@ async function saveWorldsState({ worldId = null } = {}) {
     if (worldId) (0, __hordeExtractPorts________.worldSaveRequestedIds).add(String(worldId));
     else __hordeExtractPorts________.worldSaveActiveRequested = true;
     __hordeExtractPorts________.worldSaveQueued = true;
-    if ((0, __hordeExtractPorts________.worldSaveInFlight)) return (0, __hordeExtractPorts________.worldSaveInFlight);
-    __hordeExtractPorts________.worldSaveInFlight = (async () => {
-        do {
-            __hordeExtractPorts________.worldSaveQueued = false;
-            const includeActiveInstance = (0, __hordeExtractPorts________.worldSaveActiveRequested);
-            const requestedWorldIds = [...(0, __hordeExtractPorts________.worldSaveRequestedIds)];
-            __hordeExtractPorts________.worldSaveActiveRequested = false;
-            __hordeExtractPorts________.worldSaveRequestedIds = new Set();
-            try {
-                await (0, __hordeExtractPorts________.persistWorldStateSnapshot)({ includeActiveInstance, requestedWorldIds });
-            } catch (error) {
-                __hordeExtractPorts________.worldSaveActiveRequested ||= includeActiveInstance;
-                requestedWorldIds.forEach(id => (0, __hordeExtractPorts________.worldSaveRequestedIds).add(id));
-                __hordeExtractPorts________.worldSaveQueued = true;
-                throw error;
-            }
-        } while ((0, __hordeExtractPorts________.worldSaveQueued));
-    })();
-    try {
-        await (0, __hordeExtractPorts________.worldSaveInFlight);
-    } finally {
+    // Wait out any in-flight flight, then re-check the queue: a request
+    // registered while the previous flight was exiting (after its do/while
+    // re-check, before worldSaveInFlight was cleared) must start a new
+    // flight instead of returning the already-finished promise and being
+    // silently dropped. On failure the flight re-queues its request and
+    // the error propagates; the next explicit call retries it.
+    while (true) {
+        if ((0, __hordeExtractPorts________.worldSaveInFlight)) {
+            try { await (0, __hordeExtractPorts________.worldSaveInFlight); }
+            catch (error) { throw error; } // flight already re-queued its request; do not retry in a loop
+            if (!(0, __hordeExtractPorts________.worldSaveQueued)) return;
+            continue;
+        }
+        if (!(0, __hordeExtractPorts________.worldSaveQueued)) return;
+        __hordeExtractPorts________.worldSaveInFlight = (async () => {
+            do {
+                __hordeExtractPorts________.worldSaveQueued = false;
+                const includeActiveInstance = (0, __hordeExtractPorts________.worldSaveActiveRequested);
+                const requestedWorldIds = [...(0, __hordeExtractPorts________.worldSaveRequestedIds)];
+                __hordeExtractPorts________.worldSaveActiveRequested = false;
+                __hordeExtractPorts________.worldSaveRequestedIds = new Set();
+                try {
+                    await (0, __hordeExtractPorts________.persistWorldStateSnapshot)({ includeActiveInstance, requestedWorldIds });
+                } catch (error) {
+                    __hordeExtractPorts________.worldSaveActiveRequested ||= includeActiveInstance;
+                    requestedWorldIds.forEach(id => (0, __hordeExtractPorts________.worldSaveRequestedIds).add(id));
+                    __hordeExtractPorts________.worldSaveQueued = true;
+                    throw error;
+                }
+            } while ((0, __hordeExtractPorts________.worldSaveQueued));
+        })();
+        try {
+            await (0, __hordeExtractPorts________.worldSaveInFlight);
+        } catch (error) {
+            __hordeExtractPorts________.worldSaveInFlight = null;
+            throw error;
+        }
         __hordeExtractPorts________.worldSaveInFlight = null;
     }
 }

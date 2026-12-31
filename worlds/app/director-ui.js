@@ -463,6 +463,7 @@ function renderWorldNpcDebugger(world, sess) {
             ['Origin', saved.goalOrigin || authored?.origin],
             ['Situational trigger', authored?.trigger],
             ['Activity resource', authored?.resource],
+            ['Supply route and availability', saved.goalRoute],
             ['Dependencies', saved.goalDependencies || authored?.dependsOn],
             ['Last change', saved.goalChangeReason],
             ['Created turn', saved.goalCreatedTurn], ['Updated turn', saved.goalUpdatedTurn],
@@ -530,7 +531,7 @@ function renderWorldNpcDebugger(world, sess) {
         || event.witnessed_by?.includes?.(npc.id) || event.action_id?.includes?.(`npc_goal_${npc.id}_`));
     ownEvents.slice(-40).reverse().forEach(event => line(timeline,
         event.committed ? 'Committed event' : 'Informational event',
-        `turn ${label(event.turn)} · ${label(event.id)} · ${label(event.type)} · action ${label(event.action_id)} · ${label(event.evidence || event.cause || event.summary)} · ${compact(event.world_time)}`));
+        `turn ${label(event.turn)} · ${label(event.id)} · ${label(event.type)} · action ${label(event.action || event.action_id)} · supply ${label(event.supply)} · ${label(event.evidence || event.cause || event.summary)} · ${compact(event.world_time)}`));
     if (!ownEvents.length) line(timeline, 'Events', '—');
     receipts.slice(-20).forEach(entry => {
         const resolution = entry.audit?.turnResolution;
@@ -547,6 +548,7 @@ function renderWorldNpcDebugger(world, sess) {
     });
     line(timeline, 'Current proposal (unconfirmed)', compact(state.goalActionProposal));
     line(timeline, 'Current step result', compact(state.goalActionProgress));
+    line(timeline, 'Last confirmed supply use', compact(state.lastSupplyUse));
     const movement = section('Movement and validation diagnostics');
     const relevantMovement = [...receipts.flatMap(entry => (entry.audit?.turnResolution?.failures || [])
         .flatMap(failure => failure.reasons || []).map(reason => ({ ...reason, turn: entry.turn,

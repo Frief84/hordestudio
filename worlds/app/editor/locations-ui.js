@@ -947,6 +947,26 @@ function renderWorldLocations() {
                     <button class="btn btn-ghost btn-full add-exit-btn" style="margin-top:8px; font-size:0.75rem;">+ Add Exit</button>
                 </div>
 
+                <div class="secret-group world-inspector-section" data-inspector-section="commerce">
+                    <div class="secret-title">Basic NPC supply</div>
+                    <small class="form-hint">Optional. Abstract supply is available at this place. Concrete supply uses an existing item or interactable ID; items are consumed.</small>
+                    ${['food', 'water', 'sleep', 'rest', 'hygiene', 'medical'].map(kind => {
+                        const access = kind === 'food' ? 'foodAccess' : 'waterAccess';
+                        const mode = (kind === 'food' || kind === 'water')
+                            && Number(loc.environmentProfile?.[access]) > 0
+                            ? 'abstract' : loc.basicSupply?.[kind]?.mode || '';
+                        return `<div style="display:grid; grid-template-columns:90px 125px 1fr; gap:6px; align-items:center; margin-top:5px;">
+                            <label>${kind}</label>
+                            <select class="form-input basic-supply-mode" data-kind="${kind}">
+                                <option value="" ${!mode ? 'selected' : ''}>None</option>
+                                <option value="abstract" ${mode === 'abstract' ? 'selected' : ''}>Abstract</option>
+                                <option value="concrete" ${mode === 'concrete' ? 'selected' : ''}>Concrete</option>
+                            </select>
+                            <input class="form-input basic-supply-entity" data-kind="${kind}" value="${(0, ports.escapeHTML)(loc.basicSupply?.[kind]?.entityId || '')}" placeholder="Existing item or interactable ID" ${mode === 'concrete' ? '' : 'disabled'}>
+                        </div>`;
+                    }).join('')}
+                </div>
+
                 <div class="secret-group world-inspector-section" data-inspector-section="commerce" style="border-color:var(--border);">
                     <div class="secret-header">
                         <div class="secret-title" style="color:var(--text-2);">🏪 Shop — what can be bought here</div>
@@ -1039,6 +1059,37 @@ function renderWorldLocations() {
                 (0, ports.pruneWorldMediaAssets)(world);
                 renderWorldLocations();
             };
+
+            // --- Basic NPC supply ---
+            div.querySelectorAll('.basic-supply-mode').forEach(input => {
+                input.onchange = () => {
+                    const kind = input.dataset.kind, mode = input.value;
+                    if (kind === 'food' || kind === 'water') {
+                        loc.environmentProfile ||= {};
+                        const field = kind === 'food' ? 'foodAccess' : 'waterAccess';
+                        if (mode === 'abstract') loc.environmentProfile[field] = 100;
+                        else delete loc.environmentProfile[field];
+                        if (!Object.keys(loc.environmentProfile).length) delete loc.environmentProfile;
+                    }
+                    loc.basicSupply ||= {};
+                    if (mode === 'concrete') loc.basicSupply[kind] = {
+                        mode, entityId: loc.basicSupply[kind]?.entityId || '' };
+                    else if (mode === 'abstract' && kind !== 'food' && kind !== 'water')
+                        loc.basicSupply[kind] = { mode };
+                    else delete loc.basicSupply[kind];
+                    if (!Object.keys(loc.basicSupply).length) delete loc.basicSupply;
+                    (0, ports.updateWorldTokenCount)();
+                    renderWorldLocations();
+                };
+            });
+            div.querySelectorAll('.basic-supply-entity').forEach(input => {
+                input.onchange = () => {
+                    const entry = loc.basicSupply?.[input.dataset.kind];
+                    if (entry?.mode !== 'concrete') return;
+                    entry.entityId = input.value.trim().slice(0, 120);
+                    (0, ports.updateWorldTokenCount)();
+                };
+            });
 
             // --- Shop ---
             div.querySelector('.add-shop-item-btn').onclick = () => {

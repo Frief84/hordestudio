@@ -1797,6 +1797,167 @@ function salvageTruncatedPayload(text, usable) {
     }
 }
 
+const SURVIVAL_SUPPLIES = ['food', 'water', 'sleep', 'rest', 'hygiene', 'medical'];
+
+function survivalProbe(world) {
+    for (const name of ['HordeNpcNeeds', 'HordeNpcHealth', 'HordeNpcGoalActions',
+        'HordeNpcNeedsEnvironment', 'HordeWorldTime', 'HordeWorldLore']) {
+        if (!globalThis[name]) throw new Error(`Survival check unavailable: ${name} did not load.`);
+    }
+    for (const name of ['resetWorldTimeline', 'runLivingWorldTick', 'normalizeAuthoredWorld',
+        'normalizeLivingWorldState', 'findWorldTravelPath']) {
+        if (typeof ports[name] !== 'function') throw new Error(`Survival check unavailable: ${name} did not initialize.`);
+    }
+    const copy = ports.safeJsonClone(world);
+    ports.validateWorldData(copy);
+    ports.normalizeAuthoredWorld(copy);
+    const session = { id: '__health_check_probe__', name: 'Health check probe' };
+    ports.resetWorldTimeline(copy, session);
+    ports.normalizeLivingWorldState(copy, session);
+    return { world: copy, session };
+}
+
+function validateNpcSupply(world) {
+    const probe = survivalProbe(world);
+    const { session } = probe;
+    const people = (probe.world.entities || []).filter(entity => entity.type === 'npc');
+    const rows = people.map(npc => {
+        const from = session.entityStates[npc.id]?.location;
+        const supplies = SURVIVAL_SUPPLIES.map(kind => {
+            const options = [];
+            for (const place of probe.world.locations || []) {
+                const entry = place.basicSupply?.[kind];
+                const abstract = (kind === 'food' || kind === 'water')
+                    ? Number(place.environmentProfile?.[kind === 'food' ? 'foodAccess' : 'waterAccess']) > 0
+                    : entry?.mode === 'abstract';
+                if (!abstract && entry?.mode !== 'concrete') continue;
+                const resource = entry?.mode === 'concrete'
+                    ? probe.world.entities.find(item => item.id === entry.entityId) : null;
+                const stock = resource?.type === 'item'
+                    ? Number(session.entityStates?.[resource.id]?.quantity ?? resource.quantity ?? 0) : null;
+                const present = resource && (session.entityStates?.[resource.id]?.location
+                    || resource.startLocation || resource.locationId) === place.id;
+                const usable = abstract || resource && present
+                    && session.entityStates?.[resource.id]?.reachable !== false
+                    && resource.properties?.reachable !== false
+                    && session.entityStates?.[resource.id]?.hidden !== true
+                    && resource.properties?.hidden !== true
+                    && (resource.type === 'interactable' || resource.type === 'item' && stock > 0);
+                const known = globalThis.HordeWorldLore.placeAwareness(
+                    probe.world, npc.id, place.id, session).known === true;
+                const path = known && from && usable ? ports.findWorldTravelPath(
+                    probe.world, from, place.id, { npcId: npc.id, session }) : null;
+                options.push({ locationId: place.id, mode: abstract ? 'abstract' : 'concrete',
+                    resourceId: resource?.id || null, stock, known, reachable: !!path,
+                    reason: !usable ? 'unavailable_or_depleted' : !known ? 'unknown'
+                        : !path ? 'blocked_or_unreachable' : 'available' });
+            }
+            const required = kind !== 'medical' || Object.values(
+                session.entityStates[npc.id]?.healthState?.conditions || {}).some(
+                condition => Number(condition?.severity) > 0);
+            return { kind, required, available: options.some(option => option.reason === 'available'), options };
+        });
+        return { npcId: npc.id, name: npc.name || npc.id, supplies };
+    });
+    for (const row of rows) for (const supply of row.supplies) for (const option of supply.options) {
+        if (option.stock == null || !option.reachable) continue;
+        option.contenders = rows.filter(other => other.supplies.some(item => item.kind === supply.kind
+            && item.options.some(candidate => candidate.reachable
+                && candidate.resourceId === option.resourceId))).length;
+        option.contended = option.stock < option.contenders;
+    }
+    return rows;
+}
+
+async function simulateWorldSurvival(world, days = 1, { signal, onProgress } = {}) {
+    if (![1, 7, 30].includes(Number(days))) throw new Error('Choose 1, 7 or 30 days.');
+    const probe = survivalProbe(world);
+    const { session } = probe;
+    const step = Number(probe.world.hudConfig?.timeStep ?? 5);
+    if (!Number.isFinite(step) || step <= 0 || step > 1440)
+        throw new Error('Survival check requires a positive World time step of at most one day.');
+    const total = Math.ceil(Number(days) * 1440 / step);
+    const people = (probe.world.entities || []).filter(entity => entity.type === 'npc');
+    const start = Object.fromEntries(people.map(npc => [npc.id,
+        ports.safeJsonClone(session.entityStates[npc.id] || {})]));
+    const seen = new Set(), proofs = Object.fromEntries(people.map(npc => [npc.id, []]));
+    const consumed = {};
+    const consumedByNpc = Object.fromEntries(people.map(npc => [npc.id, {}]));
+    const peakNeeds = Object.fromEntries(people.map(npc => [npc.id, {}]));
+    const blockers = Object.fromEntries(people.map(npc => [npc.id, new Set()]));
+    for (let turn = 0; turn < total; turn++) {
+        if (signal?.aborted) throw new DOMException('Survival simulation cancelled.', 'AbortError');
+        session.turnCount++;
+        const result = ports.runLivingWorldTick(probe.world, session);
+        if (result?.disabled) throw new Error('Living World simulation is disabled for this World.');
+        for (const event of session.turnEvents || []) {
+            if (!event.committed || seen.has(event.id)) continue;
+            seen.add(event.id);
+            if (event.action === 'supply_use' && proofs[event.actor_id])
+                proofs[event.actor_id].push({ kind: event.supply, locationId: event.target_id, eventId: event.id });
+            if (event.action === 'consume') {
+                const id = String(event.item || '').split('_')[0];
+                consumed[id] = (consumed[id] || 0) + 1;
+                if (consumedByNpc[event.actor_id]) consumedByNpc[event.actor_id][id] =
+                    (consumedByNpc[event.actor_id][id] || 0) + 1;
+            }
+        }
+        for (const npc of people) {
+            const state = session.entityStates[npc.id];
+            if (state?.goalRoute?.status === 'blocked') blockers[npc.id].add(
+                state.goalRoute.blockedReason || 'blocked_route');
+            if (state?.goalBlockedReason) blockers[npc.id].add(state.goalBlockedReason);
+            for (const [need, causes] of Object.entries(state?.needState?.causes || {}))
+                for (const [cause, value] of Object.entries(causes || {})) {
+                    const key = `${need}.${cause}`;
+                    peakNeeds[npc.id][key] = Math.max(Number(peakNeeds[npc.id][key]) || 0,
+                        Number(value) || 0);
+                }
+        }
+        if ((turn + 1) % 12 === 0 || turn + 1 === total) {
+            onProgress?.({ completed: turn + 1, total });
+            await new Promise(resolve => setTimeout(resolve, 0));
+        }
+    }
+    if (signal?.aborted) throw new DOMException('Survival simulation cancelled.', 'AbortError');
+    const npcs = people.map(npc => {
+        const state = session.entityStates[npc.id] || {};
+        const activities = Object.values(state.activityRegister || {});
+        const causes = state.needState?.causes || {};
+        const criticalNeeds = [['hunger', 'sustenance', 55], ['thirst', 'sustenance', 50],
+            ['fatigue', 'rest', 60], ['physicalExhaustion', 'rest', 55],
+            ['hygiene', 'comfort', 60]].filter(([cause, need, threshold]) =>
+            Number(causes[need]?.[cause]) >= threshold).map(([cause]) => cause);
+        return { npcId: npc.id, name: npc.name || npc.id,
+            survived: state.status !== 'dead',
+            incapacitated: state.status !== 'dead' && Number(state.healthState?.general ?? 100) <= 0,
+            goal: state.goal || '', goalStatus: state.goalStatus || '', goalSelection: state.goalSelection || null,
+            start: { needs: start[npc.id].needState, health: start[npc.id].healthState },
+            end: { needs: ports.safeJsonClone(state.needState), health: ports.safeJsonClone(state.healthState) },
+            criticalNeeds, peakNeeds: peakNeeds[npc.id],
+            supplyProofs: proofs[npc.id], resourceConsumption: consumedByNpc[npc.id],
+            blockedReasons: [...blockers[npc.id]],
+            blockedActivities: activities.filter(item => item.status === 'blocked').length,
+            failedActivities: activities.filter(item => item.status === 'failed').length,
+            blockedActivityDetails: activities.filter(item => ['blocked', 'failed'].includes(item.status))
+                .map(item => ({ goal: item.goal, status: item.status,
+                    reason: item.transitions?.at(-1)?.reason || '' })).slice(0, 20),
+            deathCause: state.deathCause || state.healthState?.deathCause || null };
+    });
+    const initialSupply = validateNpcSupply(world);
+    return { days: Number(days), turns: total, timeStepMinutes: step, npcs,
+        stats: { simulated: npcs.length, survivors: npcs.filter(npc => npc.survived).length,
+            deceased: npcs.filter(npc => !npc.survived).length,
+            criticalGaps: initialSupply.reduce((sum, row) => sum + row.supplies.filter(item =>
+                item.required && !item.available).length, 0),
+            unreachableOptions: initialSupply.reduce((sum, row) => sum + row.supplies.reduce(
+                (count, item) => count + item.options.filter(option =>
+                    option.reason === 'blocked_or_unreachable').length, 0), 0),
+            confirmedSupply: npcs.reduce((sum, npc) => sum + npc.supplyProofs.length, 0),
+            consumed, depleted: (probe.world.entities || []).filter(item => item.type === 'item'
+                && Number(session.entityStates[item.id]?.quantity) === 0).map(item => item.id) } };
+}
+
 function simulateWorldAutonomyHealth(world, days = 7) {
     const horizon = Math.max(1, Math.min(30, parseInt(days) || 7));
     const findings = [];
@@ -1829,18 +1990,12 @@ function simulateWorldAutonomyHealth(world, days = 7) {
 
     const scheduled = (world.scheduledEvents || []).map(event => `${event.dueTurn ?? ''}|${event.dueMinute ?? ''}|${event.locationId || ''}|${event.title || ''}`);
     eventCollisions = scheduled.length - new Set(scheduled).size;
-    if (impossibleMoves) findings.push({ severity: 'critical', text: `${impossibleMoves} of ${evaluatedMoves} simulated schedule transitions have no travel path.` });
+    if (impossibleMoves) findings.push({ severity: 'critical', text: `${impossibleMoves} of ${evaluatedMoves} authored schedule transitions have no map path across ${horizon} repeated days.` });
     if (repeatedBeats) findings.push({ severity: 'warning', text: `${repeatedBeats} repeated NPC agenda beats may create echoing off-screen updates.` });
     if (missingKnowledge) findings.push({ severity: 'warning', text: `${missingKnowledge} NPCs lack enough authored identity for stable behavior.` });
     if (eventCollisions) findings.push({ severity: 'warning', text: `${eventCollisions} scheduled events are exact duplicates.` });
-    const directory = worldDirectoryHealth(world);
-    directory.issues.slice(0, 8).forEach(issue => findings.push({
-        severity: issue.area === 'Travel' || issue.area === 'Hierarchy' ? 'critical' : 'warning',
-        text: `${issue.count} ${issue.area.toLowerCase()} record(s) ${issue.detail}.`
-    }));
     const score = Math.max(0, Math.min(100, 100
-        - impossibleMoves * 8 - repeatedBeats * 3 - missingKnowledge * 2 - eventCollisions * 4
-        - Math.max(0, 100 - directory.score) * 0.35));
+        - impossibleMoves * 8 - repeatedBeats * 3 - missingKnowledge * 2 - eventCollisions * 4));
     return {
         days: horizon,
         score: Math.round(score),
@@ -2064,6 +2219,8 @@ return {
     parseCalibrationPayload,
     salvageTruncatedPayload,
     simulateWorldAutonomyHealth,
+    simulateWorldSurvival,
+    validateNpcSupply,
     buildWorldLintReport,
     validateWorldReferences
 };

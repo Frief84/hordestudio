@@ -1656,7 +1656,10 @@ async function init() {
 
     const startupAt=performance.now();
     await loadState();
-    try { await reconcileLivingWorldBridge(); }
+    try {
+        if (!await reconcileLivingWorldBridge())
+            showToast('Living World bridge unavailable. Showing this browser’s local Worlds; central synchronization has not completed.', 'error');
+    }
     catch (error) {
         console.error('Living World bridge reconciliation failed:', error);
         showToast(`Living Worlds are using this browser's cache: ${error.message}`, 'error');
@@ -1694,11 +1697,16 @@ async function init() {
     setupPresetEditor();
     setupWorldImport();
     let bridgeSyncInFlight = false;
+    let bridgeFallbackWarningAt = 0;
     const refreshBridgeWorlds = async () => {
         if (bridgeSyncInFlight || worldTurnInProgress || worldMutationInProgress) return;
         bridgeSyncInFlight = true;
         try {
             if (await reconcileLivingWorldBridge()) renderWorlds();
+            else if (Date.now() - bridgeFallbackWarningAt > 60000) {
+                bridgeFallbackWarningAt = Date.now();
+                showToast('Living World bridge unavailable. Showing this browser’s local Worlds; central synchronization has not completed.', 'error');
+            }
         } catch (error) {
             console.error('Living World bridge refresh failed:', error);
             showToast(`Living World bridge sync failed: ${error.message}`, 'error');
