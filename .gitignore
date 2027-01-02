@@ -7,7 +7,7 @@
 /docs/wp03-local-safety-*/
 /docs/integration/
 /dist/
-/*.zip
+*.zip
 /*.log
 /.venv/
 # Application paths remain under app/ after repository migration.
@@ -21,15 +21,15 @@ dist/
 /app/Horde-Studio-v*-portable.zip
 /app/*.log
 .claude/
-assets/marketing/Horde-Studio-*-Reddit-Launch-Kit.zip
-assets/marketing/Horde-Studio-*-Reddit-Launch-Kit/
-assets/marketing/v12/*.png
-assets/readme/horde-studio-v12-poster.png
-scratch/debug_*.js
-scratch/simulate.py
-scratch/verify_*.py
-scratch/v18-marketing-results/
-scratch/v18-release-results/
+app/assets/marketing/Horde-Studio-*-Reddit-Launch-Kit.zip
+app/assets/marketing/Horde-Studio-*-Reddit-Launch-Kit/
+app/assets/marketing/v12/*.png
+app/assets/readme/horde-studio-v12-poster.png
+app/scratch/debug_*.js
+app/scratch/simulate.py
+app/scratch/verify_*.py
+app/scratch/v18-marketing-results/
+app/scratch/v18-release-results/
 
 # Local documentation snapshot
 /app/docs-pre-consolidation-20261026-172149/
