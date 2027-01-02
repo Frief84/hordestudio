@@ -10,4 +10,4 @@ Keep the terminal window open while using Horde Studio. The launcher starts the 
 
 Python 3 or uv is required. This workspace has a Python environment inside app. See app/README.md for usage and app/docs/development/MCP_SETUP.md for MCP setup.
 
-Locally built portable ZIPs are in dist/. Extract a ZIP separately if you want a portable installation; it is not needed to start this workspace.
+The existing Horde-Studio-v18.3.6-portable.zip is beside this file; new portable builds go to dist/. Extract a ZIP separately if you want a portable installation; it is not needed to start this workspace.
