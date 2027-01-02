@@ -1,3 +1,16 @@
+# Workspace-local state and saved migration evidence
+/.migration-backup/
+/.branch-assignments.json
+/sync-branches.py
+/__pycache__/
+/docs/worktree-link-repair-*/
+/docs/wp03-local-safety-*/
+/docs/integration/
+/dist/
+/*.zip
+/*.log
+/.venv/
+# Application paths remain under app/ after repository migration.
 node_modules/
 .venv/
 __pycache__/
@@ -5,7 +18,8 @@ __pycache__/
 .env
 .DS_Store
 dist/
-/Horde-Studio-v*-portable.zip
+/app/Horde-Studio-v*-portable.zip
+/app/*.log
 .claude/
 assets/marketing/Horde-Studio-*-Reddit-Launch-Kit.zip
 assets/marketing/Horde-Studio-*-Reddit-Launch-Kit/
@@ -18,54 +32,54 @@ scratch/v18-marketing-results/
 scratch/v18-release-results/
 
 # Local documentation snapshot
-/docs-pre-consolidation-20261026-172149/
+/app/docs-pre-consolidation-20261026-172149/
 
 # Optional platform-specific local Node runtime for VH background simulation
 runtime/
 
 # Downloaded local speech models, environments and generated caches
-/.tts/
+/app/.tts/
 # Disposable integration-test database and process state
-/scratch/tts-test-config/
+/app/scratch/tts-test-config/
 
 # Private Living World timelines and shared media (the worlds directory also
 # contains tracked JavaScript engine modules).
-/worlds/*.liv_world
-/worlds/*.liv_definition
-/worlds/media/
+/app/worlds/*.liv_world
+/app/worlds/*.liv_definition
+/app/worlds/media/
 
 # Generated manual Living Worlds audit runs; retain locally, not in Git
-/scratch/living-world-manual-*/
+/app/scratch/living-world-manual-*/
 
 # Branch split: test and audit material lives exclusively on the `test`
 # branch. On `main` these trees must never be re-added; the files stay
 # on local disk (untracked) and are backed up on `test`. See AGENTS.md.
 # (Untracking was done with `git rm --cached`; the files stay on disk.)
-/scratch/
-/worlds/tests/
-/documentation-reports/
-/docs/audits/
-/.github/
-/tools/
-/scripts/check-engine.js
-/scripts/verify-portable-*.py
+/app/scratch/
+/app/worlds/tests/
+/app/documentation-reports/
+/app/docs/audits/
+/app/.github/
+/app/tools/
+/app/scripts/check-engine.js
+/app/scripts/verify-portable-*.py
 
 # Generated audit/test artefacts: retained locally, never re-added to Git.
-/scratch/*.log
-/scratch/**/*.log
-/scratch/**/*.txt
-/scratch/*.cpuprofile
-/scratch/*.horde_world
-/scratch/*.out
-/scratch/*.json
-/scratch/**/*.png
-/scratch/phase*/
-/scratch/*-check/
-/scratch/*-run*/
-/scratch/*-final*/
-/scratch/*-probe*/
-/scratch/*-strict/
-/scratch/*-benchmark/
-/worlds/tests/artifacts/
-/docs/vh2/*/*.png
-/scratch/repository-audit/
+/app/scratch/*.log
+/app/scratch/**/*.log
+/app/scratch/**/*.txt
+/app/scratch/*.cpuprofile
+/app/scratch/*.horde_world
+/app/scratch/*.out
+/app/scratch/*.json
+/app/scratch/**/*.png
+/app/scratch/phase*/
+/app/scratch/*-check/
+/app/scratch/*-run*/
+/app/scratch/*-final*/
+/app/scratch/*-probe*/
+/app/scratch/*-strict/
+/app/scratch/*-benchmark/
+/app/worlds/tests/artifacts/
+/app/docs/vh2/*/*.png
+/app/scratch/repository-audit/

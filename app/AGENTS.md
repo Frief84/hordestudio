@@ -1,6 +1,6 @@
 # Horde Studio agent guide
 
-Root consolidation (2026-12-31): Keep launchers, `index.html`, `app.js`, the externally used `horde_mcp_bridge.py` entry point, central manifests, lockfiles, and repository guides at the root. Place product files in their mapped owner under `chat/`, `worlds/`, `virtual_humans/`, `infrastructure/`, `ui/`, or `assets/`. See `docs/development/root-relocations.json` for pending old/new paths and the branch owning each move. The workspace root `sync-branches.py` and its `docs/development/` reference copy must have matching SHA-256 hashes. Local-only Scratch inputs are classified without blocking commits.
+Root consolidation (2027-01-02): Keep launchers at the repository root. Keep `index.html`, `app.js`, the externally used `horde_mcp_bridge.py` entry point, central manifests, lockfiles, and application guides in `app/`. Place product files in their mapped owner under `chat/`, `worlds/`, `virtual_humans/`, `infrastructure/`, `ui/`, or `assets/`. See `docs/development/root-relocations.json` for pending old/new paths and the branch owning each move. The workspace root `sync-branches.py` and its `app/docs/development/` reference copy must have matching SHA-256 hashes. Local-only Scratch inputs are classified without blocking commits.
 
 > **Companion analysis (2026-12-25):** [PROJECT_MAP.md](PROJECT_MAP.md) (structure/ownership) and [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) (git state, bugfixes, known issues, open tasks).
 >
@@ -36,7 +36,7 @@ branch-specific `.gitignore`, which is never auto-committed).
 Never use full branch merges between `main` and `test`.
 
 - **`main` is the playable application only**: productive source code,
-  playable worlds and runtime resources, launchers, installation and
+  playable worlds and runtime resources, root launchers, installation and
   packaging scripts (`scripts/build-portable.sh`,
   `scripts/portable-package.py`, `scripts/portable/*`,
   `scripts/stage-node-runtimes.py`), and the complete user,
@@ -49,7 +49,7 @@ Never use full branch merges between `main` and `test`.
   benchmarks and baselines, historical audit and repair reports, and
   worth-keeping test artefacts. `test` alone is not a runnable app.
 - **Publish with the local sync tool** (`sync-branches.py`, kept
-  outside the repository in the workspace root, next to `app/`).
+  untracked at the repository root, next to `app/`).
   It works on the shared working tree without switching branches:
   - `sync-branches.py fetch` (or `status --fetch`) — fetch both
     `origin/main` and `origin/test` without switching branches;

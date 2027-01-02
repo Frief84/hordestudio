@@ -20,7 +20,7 @@ Safety rules:
   never block a commit; branch territory is reported for unassigned
   files so the correct branch is obvious without guessing.
 
-Usage (run from anywhere; default repo is <script dir>/app):
+Usage (run from anywhere; default repo is the script directory):
     python sync-branches.py status [--fetch]
     python sync-branches.py fetch
     python sync-branches.py check <main|test> [--dry-run]
@@ -31,7 +31,7 @@ Usage (run from anywhere; default repo is <script dir>/app):
     python sync-branches.py commit <main|test> "<message>" [--yes]
     python sync-branches.py push   <main|test> [--dry-run]
 
-The assignment store is local only: <repo parent>/.branch-assignments.json
+The assignment store is local only: <repo>/.branch-assignments.json
 (override with --assignments).
 """
 import argparse
@@ -46,7 +46,7 @@ BRANCHES = ("main", "test")
 GENERATED_EXTS = {".log", ".cpuprofile", ".sqlite", ".sqlite-wal",
                   ".sqlite-shm", ".db", ".pyc", ".pyo", ".out"}
 GENERATED_DIRS = {"node_modules", ".venv", "__pycache__", "dist",
-                  "runtime", ".tts", ".cache"}
+                  "runtime", ".tts", ".cache", ".migration-backup"}
 
 # Local-only files: private runtime data, media cache, local snapshots and
 # generated audit artefacts that must never be assigned to either branch
@@ -177,12 +177,17 @@ def is_local_only(path):
     wins over a branch-territory directory pattern (e.g.
     /worlds/tests/artifacts/ inside the test-territory /worlds/tests/).
     """
-    return any(_match_one(pattern, path) for pattern in LOCAL_ONLY_PATTERNS)
+    if path.startswith(("docs/worktree-link-repair-", "docs/wp03-local-safety-")):
+        return True
+    if path in {"sync-branches.py", ".branch-assignments.json"}:
+        return True
+    application_path = path.removeprefix("app/")
+    return any(_match_one(pattern, application_path) for pattern in LOCAL_ONLY_PATTERNS)
 
 
 def load_relocations(repo):
     """Pending path moves, shared by main/test without publishing old copies."""
-    manifest = pathlib.Path(repo) / "docs/development/root-relocations.json"
+    manifest = pathlib.Path(repo) / "app/docs/development/root-relocations.json"
     if not manifest.is_file():
         return {}
     data = json.loads(manifest.read_text(encoding="utf-8"))
@@ -192,7 +197,8 @@ def load_relocations(repo):
         for old, item in data.items()
     ):
         die(f"invalid relocation manifest: {manifest}")
-    return data
+    return {"app/" + old: {**item, "to": "app/" + item["to"]}
+            for old, item in data.items()}
 
 
 def is_generated_scratch(path):
@@ -202,6 +208,7 @@ def is_generated_scratch(path):
     data files with output markers are generated. Code files, fixtures/
     and marker-less flat JSON (potential new baselines) keep territory.
     """
+    path = path.removeprefix("app/")
     parts = pathlib.PurePosixPath(path).parts
     if len(parts) < 2 or parts[0] != "scratch":
         return False
@@ -385,7 +392,7 @@ def checked_out_branches(repo):
     current = None
     for line in out.splitlines():
         if line.startswith("worktree "):
-            current = line.split()[1]
+            current = line[len("worktree "):]
         elif line.startswith("branch refs/heads/"):
             result[line.split("/")[-1]] = current
     return result
@@ -668,7 +675,7 @@ def cmd_push(st, branch, dry_run):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--repo", default=str(pathlib.Path(__file__).resolve().parent / "app"))
+    parser.add_argument("--repo", default=str(pathlib.Path(__file__).resolve().parent))
     parser.add_argument("--assignments",
                         default=str(pathlib.Path(__file__).resolve().parent / ".branch-assignments.json"))
     sub = parser.add_subparsers(dest="cmd", required=True)

@@ -2,7 +2,7 @@
 
 ## Run locally
 
-From the repository root, use the platform launcher (`Start Horde Studio.bat`, `Start Horde Studio.command`, or `start-horde-studio.sh`), or run `python3 horde_mcp_bridge.py --open`. The Windows launcher prefers a local `.venv`, then `uv`, then system Python. The bridge defaults to `127.0.0.1:43127`; `.env.example` documents optional settings. A source checkout needs Node.js 18+ for VH2 simulation (or `HORDE_NODE_EXECUTABLE`). Reload the browser after editing classic scripts or styles; there is no frontend build step. Do not launch the UI from a `file:` URL.
+From the repository root, use the platform launcher (`Start Horde Studio.bat`, `Start Horde Studio.command`, or `start-horde-studio.sh`), or run `python3 horde_mcp_bridge.py --open` from `app/`. The Windows launcher prefers a root or app-local `.venv`, then `uv`, then system Python. The bridge defaults to `127.0.0.1:43127`; `.env.example` documents optional settings. A source checkout needs Node.js 18+ for VH2 simulation (or `HORDE_NODE_EXECUTABLE`). Reload the browser after editing classic scripts or styles; there is no frontend build step. Do not launch the UI from a `file:` URL.
 
 ## Change an existing feature
 
