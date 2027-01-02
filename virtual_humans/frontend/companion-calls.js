@@ -1,6 +1,15 @@
 /* Existing implementation relocated; live application ports. */
 (function (__hordeExtractRoot_______________) {
 function create(__hordeExtractPorts_______________) {
+const callVoice = __hordeExtractPorts_______________.callVoice;
+function speakCall(companion, call, text, ready) {
+    if (call.voice) return callVoice.speak(call, call.voice, text, ready);
+    if ((0, __hordeExtractPorts_______________.state).globalSettings.ttsProvider === 'none') {
+        const status = document.getElementById('call-audio-status');
+        if (status) status.textContent = 'Audio is off';
+    }
+    return (0, __hordeExtractPorts_______________.speakCompanionLine)(companion, text, ready);
+}
 function companionCallPlan(companion, nowMs = Date.now(), rawExperience = null) {
     const experience = (0, __hordeExtractPorts_______________.normalizeCompanionChatExperience)(rawExperience);
     const dynamics = advanceCompanionHumanDynamics(companion, nowMs);
@@ -101,6 +110,7 @@ function updateCompanionCallStatus(label = 'Connected') {
 function setupCompanionCall() {
     document.getElementById('companion-call-btn').onclick = (0, __hordeExtractPorts_______________.startCompanionCall);
     document.getElementById('companion-call-hangup-btn').onclick = (0, __hordeExtractPorts_______________.endCompanionCall);
+    callVoice.setup();
     
     const liveSendBtn = document.getElementById('call-user-send-btn');
     const liveInput = document.getElementById('call-user-input');
@@ -138,7 +148,7 @@ async function fetchCompanionLiveCallReply(companion) {
         (0, __hordeExtractPorts_______________.activeCompanionCall).transcript.push({ speaker: 'companion', line: replyText, timestamp: Date.now() });
         (0, __hordeExtractPorts_______________.appendCompanionCallLine)('companion', replyText, companion);
         (0, __hordeExtractPorts_______________.updateCompanionCallStatus)(`${companion.name} is speaking`);
-        __hordeExtractPorts_______________._activeCallUtterance = (0, __hordeExtractPorts_______________.speakCompanionLine)(companion, replyText, () => {
+        __hordeExtractPorts_______________._activeCallUtterance = speakCall(companion, call, replyText, () => {
             if (!(0, __hordeExtractPorts_______________.activeCompanionCall)) return;
             (0, __hordeExtractPorts_______________.activeCompanionCall).inFlight = false;
             (0, __hordeExtractPorts_______________.updateCompanionCallStatus)();
@@ -158,9 +168,14 @@ async function fetchCompanionLiveCallReply(companion) {
 async function startCompanionCall() {
     const companion = (0, __hordeExtractPorts_______________.getCompanion)((0, __hordeExtractPorts_______________.state).activeCompanionId);
     if (!companion) return;
-    if(!VHWorldEngine.connected(companion))return (0, __hordeExtractPorts_______________.showToast)('Connect before calling.','info');
-    if (!(0, __hordeExtractPorts_______________.providerHasCredentials)((0, __hordeExtractPorts_______________.companionTextProviderId)(companion))) {
-        return (0, __hordeExtractPorts_______________.showToast)(`${(0, __hordeExtractPorts_______________.providerDisplayName)((0, __hordeExtractPorts_______________.companionTextProviderId)(companion))} API key missing (Settings).`, 'error');
+    // VH2 lives sync their provider inside vh2CallExchange; the legacy
+    // connection/credential pre-gates do not apply to them. The backend
+    // start_call gate is the authority for refusals (paused, busy, active).
+    if (!vh2Linked(companion)) {
+        if(!VHWorldEngine.connected(companion))return (0, __hordeExtractPorts_______________.showToast)('Connect before calling.','info');
+        if (!(0, __hordeExtractPorts_______________.providerHasCredentials)((0, __hordeExtractPorts_______________.companionTextProviderId)(companion))) {
+            return (0, __hordeExtractPorts_______________.showToast)(`${(0, __hordeExtractPorts_______________.providerDisplayName)((0, __hordeExtractPorts_______________.companionTextProviderId)(companion))} API key missing (Settings).`, 'error');
+        }
     }
 
     const overlay = document.getElementById('companion-call-overlay');
@@ -175,11 +190,13 @@ async function startCompanionCall() {
     (0, __hordeExtractPorts_______________.setCompanionCallControls)(false);
     __hordeExtractPorts_______________.activeCompanionCall = {
         companionId: companion.id,
+        voice: (0, __hordeExtractPorts_______________.state).globalSettings.ttsProvider === 'none' ? null : callVoice.selected(companion.id),
         transcript: [],
         startedAt: 0,
         inFlight: true,
         runtimeBeforeCall: (0, __hordeExtractPorts_______________.captureCompanionRuntime)(companion)
     };
+    callVoice.prepareMic((0, __hordeExtractPorts_______________.activeCompanionCall), setCompanionCallControls);
 
     try {
         const plan = vh2Linked(companion) ? {picksUp:true} : (0, __hordeExtractPorts_______________.companionCallPlan)(companion, Date.now(), (0, __hordeExtractPorts_______________.companionChatExperience)(companion.id));
@@ -200,7 +217,7 @@ async function startCompanionCall() {
         (0, __hordeExtractPorts_______________.updateCompanionCallStatus)(`${companion.name} answered`);
         clearInterval((0, __hordeExtractPorts_______________.companionCallTimer));
         __hordeExtractPorts_______________.companionCallTimer = setInterval(() => (0, __hordeExtractPorts_______________.updateCompanionCallStatus)(), 1000);
-        __hordeExtractPorts_______________._activeCallUtterance = (0, __hordeExtractPorts_______________.speakCompanionLine)(companion, greeting, () => {
+        __hordeExtractPorts_______________._activeCallUtterance = speakCall(companion, call, greeting, () => {
             if ((0, __hordeExtractPorts_______________.activeCompanionCall)) (0, __hordeExtractPorts_______________.setCompanionCallControls)(true);
         });
         await (0, __hordeExtractPorts_______________.saveState)();
@@ -213,6 +230,8 @@ async function startCompanionCall() {
 function endCompanionCall() {
     const completedCall = (0, __hordeExtractPorts_______________.activeCompanionCall);
     const companion = completedCall && (0, __hordeExtractPorts_______________.getCompanion)(completedCall.companionId);
+    completedCall?.stopSpeech?.();
+    completedCall?.stopMic?.();
     speechSynthesis.cancel();
     if ((0, __hordeExtractPorts_______________.companionActiveAudio)) {
         (0, __hordeExtractPorts_______________.companionActiveAudio).pause();
@@ -224,7 +243,17 @@ function endCompanionCall() {
     __hordeExtractPorts_______________._activeCallUtterance = null;
     document.getElementById('companion-call-overlay').classList.add('hidden');
     if(companion&&completedCall.serviceCallId){
-        vhUiCommand((0, __hordeExtractPorts_______________.getActiveCompanionTimeline)(companion.id),'end_call',{callId:completedCall.serviceCallId}).catch(error=>(0, __hordeExtractPorts_______________.showToast)('Hang-up receipt unconfirmed: '+error.message,'error'));
+        // The service call ID is assigned before start_call settles, so a
+        // hang-up during the greeting can precede the start receipt. One
+        // delayed retry covers that race; a second failure is surfaced.
+        const sendEndCall=async(attempt=0)=>{
+            try{await vhUiCommand((0, __hordeExtractPorts_______________.getActiveCompanionTimeline)(companion.id),'end_call',{callId:completedCall.serviceCallId});}
+            catch(error){
+                if(attempt===0){await new Promise(resolve=>setTimeout(resolve,1500));return sendEndCall(1);}
+                (0, __hordeExtractPorts_______________.showToast)('Hang-up receipt unconfirmed: '+error.message,'error');
+            }
+        };
+        void sendEndCall();
         return; // The service already owns every delivered turn.
     }
     if (companion && completedCall.transcript.length) {

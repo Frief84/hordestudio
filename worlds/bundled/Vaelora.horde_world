@@ -670,7 +670,8 @@
           "locationId": "vs_sheaf",
           "activity": "Stretching one cup of ale"
         }
-      ]
+      ],
+      "speechStyle": "Does the sums out loud in food or work. Puts the joke where the unfairness is and leaves it there. Makes an abstract share of a crop sound like somebody’s supper."
     },
     {
       "id": "vs_reeve",
@@ -704,7 +705,8 @@
           "locationId": "vs_manor",
           "activity": "Reporting the day’s tally"
         }
-      ]
+      ],
+      "speechStyle": "Accounts for each exception. Becomes very precise about whose decision it was."
     },
     {
       "id": "vs_lady_mara",
@@ -746,7 +748,8 @@
           "hint": "Her mother’s signet stays on a chain beneath her glove.",
           "truth": "Mara has a plausible blood claim if the royal line fails, but pressing it would endanger everyone she protects."
         }
-      ]
+      ],
+      "speechStyle": "Gives people the room to demonstrate competence. One searching question at a time."
     },
     {
       "id": "vs_rook",
@@ -781,7 +784,8 @@
           "activity": "Planning the next road strike"
         }
       ],
-      "isMajor": true
+      "isMajor": true,
+      "speechStyle": "Takes the exact wording seriously, especially when the other person would rather he didn’t."
     },
     {
       "id": "vs_queen",
@@ -828,7 +832,8 @@
           "hint": "The royal physician leaves by servants’ stairs and burns every scrap of paper.",
           "truth": "Aveline is pregnant, but the pregnancy is dangerous and only four people know."
         }
-      ]
+      ],
+      "speechStyle": "Let ceremony give way to a startlingly specific question. Remember a detail from the last audience."
     },
     {
       "id": "vs_chancellor",
@@ -863,7 +868,8 @@
           "activity": "Sounding out guild masters"
         }
       ],
-      "isMajor": true
+      "isMajor": true,
+      "speechStyle": "Sounds solicitous. Quietly narrows the choices as the sentence goes on."
     },
     {
       "id": "vs_ser_calder",
@@ -897,7 +903,8 @@
           "locationId": "vs_keep",
           "activity": "Reporting to the crown"
         }
-      ]
+      ],
+      "speechStyle": "Names the duty and who owes it. Doubt comes out as a request for the order in full."
     },
     {
       "id": "vs_ysabet",
@@ -932,7 +939,8 @@
           "activity": "Lobbying the royal council"
         }
       ],
-      "isMajor": true
+      "isMajor": true,
+      "speechStyle": "Generous with possibilities until terms are set. Then the language becomes exact."
     },
     {
       "id": "vs_mother",
@@ -967,7 +975,8 @@
           "activity": "Hearing confessions"
         }
       ],
-      "isMajor": true
+      "isMajor": true,
+      "speechStyle": "Gently repeats the part of a story that does not fit. Waits."
     },
     {
       "id": "vs_wina",
@@ -1002,7 +1011,8 @@
           "activity": "Planning patrols"
         }
       ],
-      "isMajor": true
+      "isMajor": true,
+      "speechStyle": "Counts the time a decision costs. Cuts short the second explanation."
     },
     {
       "id": "vs_brother",
@@ -1036,7 +1046,8 @@
           "locationId": "vs_abbey",
           "activity": "Checking archive locks"
         }
-      ]
+      ],
+      "speechStyle": "Corrects a small point of wording before tackling the frightening part. Cares about the source."
     },
     {
       "id": "vs_jarl",
@@ -1071,7 +1082,8 @@
           "activity": "Feasting with captains"
         }
       ],
-      "isMajor": true
+      "isMajor": true,
+      "speechStyle": "Leaves long titles behind. A slow, dry reckoning of what someone has done for their people."
     },
     {
       "id": "vs_nessa",
@@ -1105,7 +1117,8 @@
           "locationId": "vs_mirecross",
           "activity": "Trading news and favors"
         }
-      ]
+      ],
+      "speechStyle": "Finds the funny bit of a solemn request. Slips the serious favor in sideways."
     },
     {
       "id": "vs_admiral",
@@ -1140,7 +1153,8 @@
           "activity": "Entertaining captains"
         }
       ],
-      "isMajor": true
+      "isMajor": true,
+      "speechStyle": "Grand rolling plans. Very comfortable spending somebody else’s money."
     },
     {
       "id": "vs_tamsin",
@@ -1174,7 +1188,8 @@
           "locationId": "vs_lowward",
           "activity": "Meeting sources"
         }
-      ]
+      ],
+      "speechStyle": "Ideas run into one another. Bolder with an audience, checking for agreement in private."
     },
     {
       "id": "vs_hound",
@@ -1208,7 +1223,8 @@
           "locationId": "vs_sheaf",
           "activity": "Looking for paid work"
         }
-      ]
+      ],
+      "speechStyle": "Spare, practical, precise about limits. More patient when an animal is involved."
     }
   ],
   "factions": [
@@ -2032,5 +2048,6 @@
     "model": ""
   },
   "_format": "horde-world",
-  "_version": 2
+  "_version": 2,
+  "narrationStyle": "A lived-in realm. Let rank show in who can interrupt whom and who has to ask. Weigh grand decisions in meals, labor and favors. Plain speech with period nouns."
 }

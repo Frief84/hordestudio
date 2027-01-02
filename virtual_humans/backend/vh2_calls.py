@@ -8,6 +8,12 @@ def command(service,db,world,revision,state,body):
  after=json.loads(encode(state));inbox=after['communication'];now=after['simAt'];kind=body['type'];ident=body.get('callId')
  if not isinstance(ident,str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,100}',ident):raise ValueError('Provide a call ID.')
  current=inbox.get('call')
+ if kind=='start_call' and current and current['status']=='active' and current['expiresAt']<=now:
+  # Expire a stale call through the same event path as an explicit hang-up,
+  # so no projection keeps showing an active call that can never turn.
+  current.update(status='ended',endedAt=now)
+  revision=service.commit_event(db,world,revision,state,after,'CALL_ENDED',{'callId':current['id'],'expired':True})
+  current=inbox.get('call')
  if kind=='start_call':
   contacts=_vh_import_module('.vh2_conversations',__package__)
   if any((lambda call:call.get('status')=='active' and call.get('expiresAt',0)>now)(contacts.view(after,p)['communication'].get('call',{})) for p in contacts.ids(after)):

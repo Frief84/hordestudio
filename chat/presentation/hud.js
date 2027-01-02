@@ -40,6 +40,9 @@ function ensureChatHudState(character, session) {
         values: Object.fromEntries(config.meters.map(meter => [meter.id,
             Math.max(meter.min, Math.min(meter.max, Number.isFinite(Number(previous[meter.id])) ? Number(previous[meter.id]) : meter.initial))])),
         status: String(stored.status || '').slice(0, 280),
+        ...(isPlainObject(stored.evidence) ? { evidence: Object.fromEntries(config.meters
+            .filter(meter => typeof stored.evidence[meter.id] === 'string')
+            .map(meter => [meter.id, stored.evidence[meter.id].slice(0, 180)])) } : {}),
         updatedAt: Number(stored.updatedAt) || 0,
         source: ['manual', 'main', 'labs'].includes(stored.source) ? stored.source : 'manual'
     };
@@ -53,9 +56,15 @@ function applyChatHudUpdate(character, session, proposal, source) {
     const definitions = new Map(config.meters.map(meter => [meter.id, meter]));
     (Array.isArray(proposal.meters) ? proposal.meters : []).slice(0, 8).forEach(raw => {
         const definition = definitions.get(String(raw?.id || ''));
-        if (!definition || !Number.isFinite(Number(raw.value))) return;
+        if (!definition || raw.value == null || typeof raw.value === 'boolean' || !String(raw.value).trim() || !Number.isFinite(Number(raw.value))) return;
         const value = Math.max(definition.min, Math.min(definition.max, Number(raw.value)));
-        if (hudState.values[definition.id] !== value) changed = true;
+        if (hudState.values[definition.id] !== value) {
+            changed = true;
+            if (source === 'main' && raw.evidence) {
+                hudState.evidence ||= {};
+                hudState.evidence[definition.id] = String(raw.evidence).trim().slice(0, 180);
+            } else if (hudState.evidence) delete hudState.evidence[definition.id];
+        }
         hudState.values[definition.id] = value;
     });
     const status = String(proposal.status || '').trim().slice(0, 280);
@@ -98,7 +107,7 @@ function groundChatHudProposal(proposal, config, hudState, exchange) {
     const definitions = new Map(config.meters.map(meter => [meter.id, meter]));
     const meters = (Array.isArray(proposal.meters) ? proposal.meters : []).slice(0, 8).filter(raw => {
         const definition = definitions.get(String(raw?.id || ''));
-        if (!definition || !Number.isFinite(Number(raw?.value))) return false;
+        if (!definition || raw.value == null || typeof raw.value === 'boolean' || !String(raw.value).trim() || !Number.isFinite(Number(raw.value))) return false;
         const value = Math.max(definition.min, Math.min(definition.max, Number(raw.value)));
         if (value === hudState.values[definition.id]) return true;
         const evidence = String(raw?.evidence || '').trim().toLocaleLowerCase();
@@ -170,10 +179,15 @@ function renderChatHud(character, session) {
     const aside = document.getElementById('chat-status-col');
     const toggle = document.getElementById('toggle-chat-hud-btn');
     const { config, state: hudState } = (0, __hordeExtractPorts.ensureChatHudState)(character, session);
-    const visible = !!character && config.enabled && config.meters.length > 0;
+    const visible = !!character && !!session && config.enabled && config.meters.length > 0;
     toggle.classList.toggle('hidden', !visible);
-    aside.classList.toggle('hidden', !visible || session?.chatHudCollapsed === true);
-    if (!visible) return;
+    const compact = window.matchMedia('(max-width: 1050px)').matches;
+    const expanded = visible && (compact ? aside.dataset.session === session.id : session.chatHudCollapsed !== true);
+    aside.classList.toggle('hidden', !expanded);
+    toggle.setAttribute('aria-expanded', String(expanded));
+    const transcript = document.querySelector('#chat-view .chat-wrap');
+    if (transcript) transcript.inert = compact && expanded;
+    if (!expanded) return;
     document.getElementById('chat-hud-title').textContent = config.title;
     document.getElementById('chat-hud-controller').textContent = ({ manual: 'Manual', main: 'Main model', labs: 'Labs' })[config.controller];
     const summary = document.getElementById('chat-hud-summary');
@@ -181,23 +195,40 @@ function renderChatHud(character, session) {
     summary.classList.toggle('hidden', !hudState.status);
     document.getElementById('chat-hud-note').textContent = config.controller === 'labs'
         ? 'Local cognition proposes updates; validation and meter bounds remain deterministic.'
-        : config.controller === 'main' ? 'The main chat model updates this private HUD after its reply.'
+        : config.controller === 'main' ? 'The chat model updates values using evidence from the conversation.'
         : 'Values change only when you adjust them.';
     document.getElementById('chat-hud-meters').innerHTML = config.meters.map(meter => {
         const value = hudState.values[meter.id];
         const percent = Math.max(0, Math.min(100, (value - meter.min) / (meter.max - meter.min) * 100));
+        const name = __hordeExtractPorts.escapeHTML(meter.label);
+        const step = Math.min(meter.max - meter.min, Math.max(1, Math.round((meter.max - meter.min) / 20)));
+        const previous = session.messages?.at(-1);
+        const before = previous?.hudBefore?.values?.[meter.id];
+        const delta = previous?.hudAfter?.values?.[meter.id] === value && Number.isFinite(before) ? value - before : 0;
+        const evidence = delta && previous.hudAfter.source === 'main' ? previous.hudAfter.evidence?.[meter.id] : '';
         return `<article class="chat-hud-meter" style="--hud-meter-color:${(0, __hordeExtractPorts.escapeHTML)(meter.color)};--hud-fill:${percent}%">
-            <div class="chat-hud-meter-top"><span>${(0, __hordeExtractPorts.escapeHTML)(meter.label)}</span><span class="chat-hud-meter-value">${value} / ${meter.max}</span></div>
-            <div class="chat-hud-track"><div class="chat-hud-fill"></div></div>
-            ${config.allowManual ? `<div class="chat-hud-meter-controls"><button data-hud-adjust="${(0, __hordeExtractPorts.escapeHTML)(meter.id)}" data-delta="-1" type="button">−</button><button data-hud-adjust="${(0, __hordeExtractPorts.escapeHTML)(meter.id)}" data-delta="1" type="button">+</button></div>` : ''}
+            <div class="chat-hud-meter-top"><span>${name}</span><span class="chat-hud-meter-value">${value} / ${meter.max}</span></div>
+            <div class="chat-hud-track" role="meter" aria-label="${name}" aria-valuenow="${value}" aria-valuemin="${meter.min}" aria-valuemax="${meter.max}"><div class="chat-hud-fill"></div></div>
+            <div class="chat-hud-range"><span>${meter.min} to ${meter.max}</span>${delta ? `<span>Last reply ${delta > 0 ? '+' : ''}${Number(delta.toFixed(3))}</span>` : ''}</div>
+            ${evidence ? `<details class="chat-hud-evidence"><summary>Why it changed</summary>“${__hordeExtractPorts.escapeHTML(evidence)}”</details>` : ''}
+            ${meter.guidance ? `<details><summary>When it changes</summary>${__hordeExtractPorts.escapeHTML(meter.guidance)}</details>` : ''}
+            ${config.allowManual ? `<div class="chat-hud-meter-controls">${[-1, 1].map(direction => `<button data-hud-adjust="${meter.id}" data-delta="${direction}" type="button" aria-label="${direction < 0 ? 'Decrease' : 'Increase'} ${name} by ${step}" ${(direction < 0 ? value <= meter.min : value >= meter.max) ? 'disabled' : ''}>${direction < 0 ? '−' : '+'}${step}</button>`).join('')}</div>` : ''}
         </article>`;
     }).join('');
     aside.querySelectorAll('[data-hud-adjust]').forEach(button => button.onclick = async () => {
         const definition = config.meters.find(meter => meter.id === button.dataset.hudAdjust);
         if (!definition) return;
-        const step = Math.max(1, Math.round((definition.max - definition.min) / 20));
+        if (__hordeExtractPorts.chatTurnInProgress || __hordeExtractPorts.generationController)
+            return __hordeExtractPorts.showToast('Wait for this reply to finish before adjusting meters.', 'info');
+        const step = Math.min(definition.max - definition.min, Math.max(1, Math.round((definition.max - definition.min) / 20)));
         (0, __hordeExtractPorts.applyChatHudUpdate)(character, session, { meters: [{ id: definition.id, value: hudState.values[definition.id] + Number(button.dataset.delta) * step }] }, 'manual');
-        await (0, __hordeExtractPorts.saveState)(); (0, __hordeExtractPorts.renderChatHud)(character, session);
+        const scroll = aside.scrollTop;
+        (0, __hordeExtractPorts.renderChatHud)(character, session);
+        aside.scrollTop = scroll;
+        const controls = [...aside.querySelectorAll('[data-hud-adjust]')].filter(control =>
+            control.dataset.hudAdjust === definition.id && !control.disabled);
+        (controls.find(control => control.dataset.delta === button.dataset.delta) || controls[0])?.focus({ preventScroll: true });
+        await (0, __hordeExtractPorts.saveState)();
     });
 }
 return { chatHudId, normalizeChatHudConfig, ensureChatHudState, applyChatHudUpdate, extractChatHudDirective, chatHudPrompt, groundChatHudProposal, updateChatHudFromTurn, renderChatHudEditor, renderChatHud };

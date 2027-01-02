@@ -95,6 +95,7 @@ function getHordeWorldPlayUiInstance() {
         get normalizePlayerRulesState() { return normalizePlayerRulesState; },
         get normalizeQuestState() { return normalizeQuestState; },
         get normalizeWorldGameRules() { return normalizeWorldGameRules; },
+        get normalizeWorldKernelConfig() { return normalizeWorldKernelConfig; },
         get normalizeWorldPresentation() { return normalizeWorldPresentation; },
         get openNpcDossier() { return openNpcDossier; },
         get openRouterModels() { return openRouterModels; },
@@ -137,6 +138,12 @@ function getHordeWorldPlayUiInstance() {
         get switchView() { return switchView; },
         get toggleWorldOptionalRpg() { return toggleWorldOptionalRpg; },
         get travelThroughWorldExit() { return travelThroughWorldExit; },
+        get attemptWorldStateMutation() { return attemptWorldStateMutation; },
+        get vehicleTripStatus() { return vehicleTripStatus; },
+        get vehicleContinuations() { return vehicleContinuations; },
+        get disembarkVehicle() { return disembarkVehicle; },
+        get continueVehicleRide() { return continueVehicleRide; },
+        get rollSecureDie() { return rollSecureDie; },
         get WORLD_WEATHER_TYPES() { return WORLD_WEATHER_TYPES; },
         get worldEventMinutesRemaining() { return worldEventMinutesRemaining; },
         get worldExitRequirement() { return worldExitRequirement; },
@@ -226,6 +233,15 @@ function getHordeWorldSessionControllerInstance() {
         get getLocationRef() { return getLocationRef; },
         get getWorldTimeData() { return getWorldTimeData; },
         get movePlayerAlongWorldPath() { return movePlayerAlongWorldPath; },
+        get vehicleMode() { return vehicleMode; },
+        get prepareVehicleTrip() { return prepareVehicleTrip; },
+        get boardVehicleTrip() { return boardVehicleTrip; },
+        get disembarkVehicleTrip() { return disembarkVehicleTrip; },
+        get vehicleTripStatus() { return vehicleTripStatus; },
+        get vehicleContinuations() { return vehicleContinuations; },
+        get getExitTravelTime() { return getExitTravelTime; },
+        get worldExitRequirement() { return worldExitRequirement; },
+        get worldLocationTravelBlock() { return worldLocationTravelBlock; },
         get normalizeLivingWorldState() { return normalizeLivingWorldState; },
         get normalizePersona() { return normalizePersona; },
         get normalizePlayerRulesState() { return normalizePlayerRulesState; },
@@ -762,6 +778,8 @@ function getHordeWorldTravelInstance() {
         get getExitTravelTime() { return getExitTravelTime; },
         get getLocationRef() { return getLocationRef; },
         get getWorldTravelLeg() { return getWorldTravelLeg; },
+        get getWorldTimeData() { return getWorldTimeData; },
+        get worldActorEntryPermission() { return worldActorEntryPermission; },
         get isImplicitWorldContainmentEdge() { return isImplicitWorldContainmentEdge; },
         get isNpcActive() { return isNpcActive; },
         get normalizeLocationSearchText() { return normalizeLocationSearchText; },
@@ -1220,6 +1238,24 @@ function getWorldPathTravelTime(arg0, arg1) { return getHordeWorldTravelInstance
 function applyPlayerTravelDoorStates(arg0, arg1, arg2) { return getHordeWorldTravelInstance().applyPlayerTravelDoorStates.apply(this, arguments); }
 
 function movePlayerAlongWorldPath(arg0, arg1, arg2) { return getHordeWorldTravelInstance().movePlayerAlongWorldPath.apply(this, arguments); }
+
+function vehicleMode(arg0) { return getHordeWorldTravelInstance().vehicleMode.apply(this, arguments); }
+function vehicleTripStatus(arg0, arg1) { return getHordeWorldTravelInstance().vehicleTripStatus.apply(this, arguments); }
+function prepareVehicleTrip(arg0, arg1, arg2, arg3) { return getHordeWorldTravelInstance().prepareVehicleTrip.apply(this, arguments); }
+function boardVehicleTrip(arg0, arg1, arg2, arg3) { return getHordeWorldTravelInstance().boardVehicleTrip.apply(this, arguments); }
+function disembarkVehicleTrip(arg0, arg1, arg2) { return getHordeWorldTravelInstance().disembarkVehicleTrip.apply(this, arguments); }
+function vehicleContinuations(arg0, arg1) { return getHordeWorldTravelInstance().vehicleContinuations.apply(this, arguments); }
+function parseVehicleCommand(arg0, arg1, arg2) { return getHordeWorldTravelInstance().parseVehicleCommand.apply(this, arguments); }
+function parseVehicleCommandWithSpeech(arg0, arg1, arg2) { return getHordeWorldTravelInstance().parseVehicleCommandWithSpeech.apply(this, arguments); }
+
+function disembarkVehicle(arg0, arg1, arg2) { return getHordeWorldSessionControllerInstance().disembarkVehicle.apply(this, arguments); }
+function continueVehicleRide(arg0, arg1, arg2) { return getHordeWorldSessionControllerInstance().continueVehicleRide.apply(this, arguments); }
+function handleVehicleChatCommand(arg0, arg1, arg2) { return getHordeWorldSessionControllerInstance().handleVehicleChatCommand.apply(this, arguments); }
+
+// rollSecureDie is pure (crypto only); a minimal stateless instance avoids
+// duplicating the dice algorithm in play-ui. The full rules instance lives
+// in worlds/composition/turn.js and is not loaded by the runtime module.
+function rollSecureDie(sides) { return HordeWorldRuntimeRules.create({}).rollSecureDie(sides); }
 
 function isNpcPinned(arg0, arg1) { return getHordeWorldNpcSimulationInstance().isNpcPinned.apply(this, arguments); }
 

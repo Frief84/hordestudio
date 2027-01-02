@@ -273,6 +273,9 @@ function sessionNpcs(world, sess) {
 function worldNpcMovementNarration(world, beforeSession, afterSession) {
     if (!beforeSession || !afterSession) return [];
     const german = (0, __hordeExtractPorts.worldOutputLanguage)(world) === 'de';
+    const playerView = globalThis.HordeWorldPlayerView;
+    const beforePeople = new Map(playerView.scene(world, beforeSession).people.map(person => [person.id, person]));
+    const afterPeople = new Map(playerView.scene(world, afterSession).people.map(person => [person.id, person]));
     const places = new Map((world.locations || []).map(place =>
         [place.id, place.name || place.id]));
     const place = id => places.get(id) || id || '';
@@ -290,19 +293,24 @@ function worldNpcMovementNarration(world, beforeSession, afterSession) {
         const moved = from && to && from !== to;
         if ((started || movedAndDeparted) && from === beforeSession.playerLocation
             || moved && from === beforeSession.playerLocation) {
-            const destination = started ? after.journey.destinationId : to;
-            notes.push({ actorId: npc.id, kind: 'departure',
-                text: movedAndDeparted
-                    ? german ? `${npc.name} verlässt „${place(from)}“.`
-                        : `${npc.name} leaves “${place(from)}”.`
-                    : german ? `${npc.name} macht sich von „${place(from)}“ aus auf den Weg nach „${place(destination)}“.`
-                        : `${npc.name} sets out from “${place(from)}” toward “${place(destination)}”.` });
+            const label = beforePeople.get(npc.id)?.name;
+            if (label) {
+                const destination = started ? after.journey.destinationId : to;
+                notes.push({ actorId: npc.id, kind: 'departure',
+                    text: movedAndDeparted
+                        ? german ? `${label} verlässt „${place(from)}“.`
+                            : `${label} leaves “${place(from)}”.`
+                        : german ? `${label} macht sich von „${place(from)}“ aus auf den Weg nach „${place(destination)}“.`
+                            : `${label} sets out from “${place(from)}” toward “${place(destination)}”.` });
+            }
         }
         if ((arrived || moved) && to === afterSession.playerLocation
             && (before.journey || from)) {
+            const label = afterPeople.get(npc.id)?.name;
+            if (!label) continue;
             notes.push({ actorId: npc.id, kind: 'arrival',
-                text: german ? `${npc.name} erreicht „${place(to)}“.`
-                    : `${npc.name} arrives at “${place(to)}”.` });
+                text: german ? `${label} erreicht „${place(to)}“.`
+                    : `${label} arrives at “${place(to)}”.` });
         }
     }
     return notes;

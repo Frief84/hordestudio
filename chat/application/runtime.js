@@ -39,6 +39,7 @@ function create(ports) {
         ensureChatContinuity,
         normalizeChatMemoryRecord,
         chatMemoryVisibleTo,
+        chatPersona,
         labsSocialContext,
         chatHudPrompt,
         retrieveWorldLedgerArchive,
@@ -60,6 +61,7 @@ function create(ports) {
         normalizeChatCitations,
         HordeWorldModelClient,
         normalizedProviderId,
+        getTextModelCatalogEntry,
         apiBase,
         authHeaders,
         attributionHeaders,
@@ -222,13 +224,15 @@ async function handleChatImageGeneration(character, session) {
 async function buildContext(config, targetChar, messages, userText, origin = {}) {
     const isRoom = origin.isRoom ?? !!state.activeRoomId;
     const session = origin.session || getCurrentSession();
-    const activePersona = origin.persona !== undefined ? origin.persona : state.personas.find(p => p.id === state.activePersonaId);
+    const activePersona = origin.persona !== undefined ? origin.persona : chatPersona(session);
     const checkStopped = () => { if (origin.signal?.aborted) throw origin.signal.reason || new DOMException('Generation stopped', 'AbortError'); };
     checkStopped();
     const macroOrigin = { session, persona: activePersona || null };
     const expandMacros = value => replaceMacros(value, targetChar, macroOrigin);
-    const memoryQuery = chatMemoryQuery(messages, userText, config, targetChar);
-    const memoryBudgetTokens = Math.max(500, Math.min(2600, Math.floor((config.contextSize || 8192) * 0.16)));
+    const memoryQuery = chatMemoryQuery(messages, userText, config, targetChar, isRoom);
+    const contextLimit = origin.contextLimit || Number(config.contextSize) || 8192;
+    const outputLimit = origin.outputLimit || Number(config.maxTokens) || 2048;
+    const memoryBudgetTokens = Math.max(500, Math.min(2600, Math.floor(contextLimit * 0.16)));
     
     // 1. Gather auxiliary data (Lore, Memory)
     let worldTruths = '';
@@ -297,7 +301,8 @@ async function buildContext(config, targetChar, messages, userText, origin = {})
             ].filter(memory => chatMemoryVisibleTo(memory, targetChar, isRoom, activePersona?.id || ''));
             const episodicResults = await HordeVectorMemory.search(candidates, memoryQuery, Math.max(topk, 6), thresh, null, 12, origin.signal);
             if (episodicResults && episodicResults.length > 0) {
-                relevantEpisodic = memoryTextWithinBudget(episodicResults, Math.floor(memoryBudgetTokens * 0.55));
+                relevantEpisodic = memoryTextWithinBudget(episodicResults, Math.floor(memoryBudgetTokens * 0.55),
+                    origin.onMemoryIncluded);
             }
         } catch (e) {
             console.error("Episodic memory search in buildContext failed:", e);
@@ -467,6 +472,7 @@ Getting this right creates dramatic irony — the reader knowing more than the c
             else parts.push(c);
         });
         // Append blocks not covered by any marker (memories, episodic, matrix, etc.)
+        if (hudInstruction) parts.push(hudInstruction);
         if (relevantMemory) parts.push(`### RELEVANT MEMORIES (BIOGRAPHY & LORE)\n${relevantMemory}`);
         if (relevantEpisodic) parts.push(`### RECALLED CONVERSATION EVENTS (EPISODIC MEMORY)\n${relevantEpisodic}`);
         systemPromptText = expandMacros(parts.join('\n\n') + ledgerPrompt + knowledgeBarrier);
@@ -526,8 +532,6 @@ Do not emit a memory line for ordinary dialogue, repeated information, mood, des
     }
 
     // 4. History Truncation and Macro Replacement
-    const CONTEXT_LIMIT_TOKENS = config.contextSize || 8192;
-    
     // Account for system prompt tokens
     let systemTokens = Math.ceil(systemPromptText.length / 3.5);
     
@@ -540,9 +544,11 @@ Do not emit a memory line for ordinary dialogue, repeated information, mood, des
     // Safety buffer (increased to 500 to account for overhead and imprecise estimation)
     const SAFETY_BUFFER = 500;
     
-    let availableTokens = CONTEXT_LIMIT_TOKENS - systemTokens - injectedTokens - (config.maxTokens || 2048) - SAFETY_BUFFER;
+    let availableTokens = contextLimit - systemTokens - injectedTokens - outputLimit - SAFETY_BUFFER;
     
     const fullHistory = [...messages];
+    const latestUserMessage = fullHistory.findLast(message => message?.role === 'user' && message.content);
+    let keptLatestUserMessage = false;
     let messagesToSend = [];
     let latestFreakyStateKept = false;
 
@@ -581,11 +587,16 @@ Do not emit a memory line for ordinary dialogue, repeated information, mood, des
                 sum + (item.kind === 'image' ? 900 : item.kind === 'video' ? 4000 : item.kind === 'audio' ? 2000 : 1200), 0) : 0);
         if (availableTokens - msgTokens > 0) {
             messagesToSend.unshift({ role, content: await chatProviderContent(m, content) });
+            if (m === latestUserMessage) keptLatestUserMessage = true;
             checkStopped();
             availableTokens -= msgTokens;
         } else {
             break;
         }
+    }
+
+    if (latestUserMessage && !keptLatestUserMessage) {
+        throw new Error('Your latest message does not fit alongside the chat instructions and reply allowance. Increase the context budget, shorten the prompt, or choose a model with a larger window.');
     }
 
     // 5. Apply History Injections at their configured depth + role
@@ -705,15 +716,20 @@ async function handleChat(isReroll = false, specificCharId = null) {
     if (!session) return;
     if (!session.messages) session.messages = [];
     const interactionKey = chatInteractionKey();
-    const persona = state.personas.find(item => item.id === state.activePersonaId) || null;
+    const persona = chatPersona(session);
     const config = isRoom ? state.rooms.find(item => item.id === sessionId) : state.characters.find(item => item.id === sessionId);
     const targetId = specificCharId || (isReroll && isRoom ? session.messages.at(-1)?.charId : null);
     const targetChar = isRoom ? state.characters.find(item => item.id === targetId) : config;
     if (!config || ((isReroll || !isRoom || specificCharId) && !targetChar)) return;
     const originProvider = normalizedProviderId();
-    const originApiUrl = apiBase() + '/chat/completions';
+    const originApiBase = apiBase();
+    const originApiUrl = originApiBase + '/chat/completions';
     const originHeaders = { ...authHeaders(), 'Content-Type': 'application/json', ...attributionHeaders() };
     const originModel = config.model || state.globalSettings.defaultModel;
+    const modelInfo = getTextModelCatalogEntry?.(originModel, originApiBase);
+    const contextLimit = Math.min(Number(config.contextSize) || 8192, Number(modelInfo?.context_length) || Infinity);
+    const outputLimit = Math.min(Number(config.maxTokens) || 2048,
+        Number(modelInfo?.top_provider?.max_completion_tokens) || Infinity);
     const isCurrentChat = () => getCurrentSession() === session;
     const renderOriginChat = () => { if (isCurrentChat()) renderChat(); };
 
@@ -749,7 +765,9 @@ async function handleChat(isReroll = false, specificCharId = null) {
     let rerollLedgerEntries = null; // per-take chronicle entries, parallel to versions
     let rerollHudBefore = null;
     let rerollHudAfter = null;
+    let rerollMeterHistory = null;
     let rerollOriginal = null;
+    const memoryRollback = {};
     let submittedMessage = null;
     let draftAttachments = [];
     let persistedUserAttachments = [];
@@ -762,13 +780,18 @@ async function handleChat(isReroll = false, specificCharId = null) {
         if (isRoom && !specificCharId) {
             specificCharId = lastMsg.charId;
         }
-        invalidateEpisodicFrom(session, session.messages.length - 1);
+        invalidateEpisodicFrom(session, session.messages.length - 1, memoryRollback);
         const popped = session.messages.pop();
         rerollOriginal = popped;
         rerollVersions = popped.versions || [popped.content];
         rerollLedgerEntries = popped.versionLedgerEntries || rerollVersions.map((v, i) => (i === (popped.currentVersion ?? rerollVersions.length - 1) ? (popped.ledgerEntry || null) : null));
         rerollHudBefore = popped.hudBefore ? safeJsonClone(popped.hudBefore) : null;
-        rerollHudAfter = popped.hudAfter ? safeJsonClone(popped.hudAfter) : null;
+        rerollHudAfter = !isRoom && session.chatHudState ? safeJsonClone(session.chatHudState) : null;
+        if (rerollHudBefore && Object.keys(rerollHudBefore.values || {}).length) {
+            rerollMeterHistory = rerollVersions.map((_, i) =>
+                popped.versionHudAfter?.[i] || (i === (popped.currentVersion ?? rerollVersions.length - 1)
+                    ? popped.hudAfter || rerollHudAfter : null));
+        }
         if (!isRoom && rerollHudBefore) session.chatHudState = safeJsonClone(rerollHudBefore);
         stripChatLedgerEntry(session, popped); // ghost-cleanup: rerolled events must leave the chronicle
         renderOriginChat();
@@ -865,9 +888,14 @@ async function handleChat(isReroll = false, specificCharId = null) {
         ports.generationController = new AbortController();
         armRequestDeadline();
 
+        const fittedNotes = [];
+        const onMemoryIncluded = (record, line, partial) => {
+            if (record.id) fittedNotes.push({ id: record.id, fingerprint: HordeVectorMemory.hashText(record.text), line, partial });
+        };
         // 1. Build modular context
         const apiMessages = await HordeWorldModelClient.runAbortable(() =>
-            buildContext(config, targetChar, session.messages, text, { session, isRoom, persona, signal: ports.generationController.signal }),
+            buildContext(config, targetChar, session.messages, text, { session, isRoom, persona, onMemoryIncluded,
+                contextLimit, outputLimit, signal: ports.generationController.signal }),
             ports.generationController.signal);
         
         // Final context size check for UI
@@ -901,7 +929,7 @@ async function handleChat(isReroll = false, specificCharId = null) {
         };
 
         addParam('temperature', config.temp || 0.9);
-        addParam('max_tokens', config.maxTokens || 2048);
+        addParam('max_tokens', outputLimit);
         addParam('top_p', config.topP || 1);
         if (config.freqPenalty) addParam('frequency_penalty', config.freqPenalty);
         if (config.presPenalty) addParam('presence_penalty', config.presPenalty);
@@ -969,7 +997,7 @@ async function handleChat(isReroll = false, specificCharId = null) {
 
                         // Do not flash the private HUD footer into the visible
                         // transcript while a main model is still streaming it.
-                        const visibleStream = fullContent.replace(/<horde_status>[\s\S]*$/i, '').replace(/\[\[HUD_UPDATE\]\][\s\S]*$/i, '');
+                        const visibleStream = fullContent.replace(/(?:<horde_status\b|\[\[HUD_UPDATE\]\]|\[MEMORY\])[\s\S]*$/i, '');
                         displayHtml += formatMessageContent(visibleStream, 'ai', true);
                         aiMsgDiv.innerHTML = displayHtml;
                         
@@ -983,6 +1011,14 @@ async function handleChat(isReroll = false, specificCharId = null) {
         const responseCitations = completion.citations;
         const providerFinishReason = completion.finishReason;
 
+        // Isolate the meter footer before reading a trailing memory note, in either order.
+        let hudDirective = null;
+        if (!isRoom) {
+            const extractedHud = extractChatHudDirective(fullContent);
+            fullContent = extractedHud.text;
+            hudDirective = extractedHud.update;
+        }
+
         // --- MEMORY MATRIX: CHRONICLE EXTRACTION ---
         const memoryMatch = fullContent.match(/\[MEMORY\]:\s*(.*)/i) || fullContent.match(/\[MEMORY\]\s*(.*)/i);
         if (memoryMatch) {
@@ -990,19 +1026,11 @@ async function handleChat(isReroll = false, specificCharId = null) {
             const currentSess = session;
             if (currentSess && chronicleEntry) {
                 extractedChronicle = appendWorldLedgerEntry(currentSess, chronicleEntry);
-                console.log(`Horde Matrix: Chronicle Updated — ${chronicleEntry}`);
             }
             // LEAK FIX: strip the technical tag from the visible/saved message
             // (world mode always did this; chat mode was leaking it into the
             // transcript — and then re-feeding it to the model)
             fullContent = fullContent.replace(/\[MEMORY\].*$/is, '').trim();
-        }
-
-        let hudDirective = null;
-        if (!isRoom) {
-            const extractedHud = extractChatHudDirective(fullContent);
-            fullContent = extractedHud.text;
-            hudDirective = extractedHud.update;
         }
 
         // Scrub tool/engine artifacts models emit as plain text
@@ -1025,10 +1053,17 @@ async function handleChat(isReroll = false, specificCharId = null) {
             // Preserve prior takes: invariant is content === versions[currentVersion]
             newAiMsg.versions = [...rerollVersions, fullContent];
             newAiMsg.currentVersion = newAiMsg.versions.length - 1;
+            if (rerollMeterHistory) newAiMsg.versionHudAfter = [...rerollMeterHistory, hudAfterTurn];
             newAiMsg.versionLedgerEntries = [...(rerollLedgerEntries || rerollVersions.map(() => null)), extractedChronicle || null];
         }
+        const promptSections = requestBody.messages.filter(item => item.role === 'system' && typeof item.content === 'string');
         session.messages.push(newAiMsg);
         replySavedInMemory = true;
+        session.lastMemoryRecall = {
+            messageId: newAiMsg.id, version: newAiMsg.currentVersion || 0,
+            notes: fittedNotes.filter(note => promptSections.some(item => item.content.includes(note.line)))
+                .map(({ id, fingerprint, partial }) => ({ id, fingerprint, partial }))
+        };
         if (extractedChronicle) recordImmediateChatMemory(session, config, extractedChronicle, targetChar, persona?.id || '');
         await saveState();
         renderOriginChat(); // Refresh only the conversation that generated this reply.
@@ -1057,6 +1092,7 @@ async function handleChat(isReroll = false, specificCharId = null) {
                 if (rerollVersions) {
                     partialMsg.versions = [...rerollVersions, fullContent];
                     partialMsg.currentVersion = partialMsg.versions.length - 1;
+                    if (rerollMeterHistory) partialMsg.versionHudAfter = [...rerollMeterHistory, hudBeforeTurn];
                     partialMsg.versionLedgerEntries = [...(rerollLedgerEntries || rerollVersions.map(() => null)), null];
                 }
                 session.messages.push(partialMsg);
@@ -1073,6 +1109,7 @@ async function handleChat(isReroll = false, specificCharId = null) {
                     restoredMsg.ledgerEntry = restoredEntry;
                 }
                 session.messages.push(restoredMsg);
+                memoryRollback.restore?.();
                 await saveState();
                 renderOriginChat();
             } else {
@@ -1094,6 +1131,7 @@ async function handleChat(isReroll = false, specificCharId = null) {
                 restoredMsg.ledgerEntry = restoredEntry;
             }
             session.messages.push(restoredMsg);
+            memoryRollback.restore?.();
         }
 
         // If they just typed a message, give it back to them

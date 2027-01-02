@@ -69,6 +69,16 @@ LIVING_WORLD_STORE = LivingWorldStore(APP_DIR / "worlds")
 ENV_FILE = APP_DIR / ".env"
 
 
+def _horde_studio_version() -> str:
+    """Read the application's version without maintaining a bridge copy."""
+    try:
+        source = (APP_DIR / "app.js").read_text(encoding="utf-8")
+    except OSError:
+        return "unknown"
+    match = re.search(r"^const HORDE_STUDIO_VERSION = '([0-9]+\.[0-9]+\.[0-9]+)';$", source, re.MULTILINE)
+    return match[1] if match else "unknown"
+
+
 def _load_env(path: Path) -> None:
     if not path.exists():
         return
@@ -297,6 +307,8 @@ STATIC_FILES = {
     "/worlds/app/turn/intent-direct.js": ("worlds/app/turn/intent-direct.js", "text/javascript"),
     "/worlds/app/turn/resolved-intent-drafts.js": ("worlds/app/turn/resolved-intent-drafts.js", "text/javascript"),
     "/worlds/app/turn/perception-adapter.js": ("worlds/app/turn/perception-adapter.js", "text/javascript"),
+    "/worlds/encounters.js": ("worlds/encounters.js", "text/javascript"),
+    "/worlds/scene-controls.js": ("worlds/scene-controls.js", "text/javascript"),
     "/worlds/app/play-ui.js": ("worlds/app/play-ui.js", "text/javascript"),
     "/worlds/app/director-ui.js": ("worlds/app/director-ui.js", "text/javascript"),
     "/worlds/app/session-controller.js": ("worlds/app/session-controller.js", "text/javascript"),
@@ -322,6 +334,7 @@ STATIC_FILES = {
     "/virtual_humans/frontend/companion-studio.js": ("virtual_humans/frontend/companion-studio.js", "text/javascript"),
     "/virtual_humans/frontend/companion-model-settings.js": ("virtual_humans/frontend/companion-model-settings.js", "text/javascript"),
     "/virtual_humans/frontend/companion-audio.js": ("virtual_humans/frontend/companion-audio.js", "text/javascript"),
+    "/virtual_humans/frontend/call-voice.js": ("virtual_humans/frontend/call-voice.js", "text/javascript"),
     "/virtual_humans/frontend/companion-calls.js": ("virtual_humans/frontend/companion-calls.js", "text/javascript"),
     "/virtual_humans/frontend/companion-library.js": ("virtual_humans/frontend/companion-library.js", "text/javascript"),
     "/virtual_humans/frontend/companion-builder.js": ("virtual_humans/frontend/companion-builder.js", "text/javascript"),
@@ -382,6 +395,7 @@ STATIC_FILES = {
     "/ui/notifications.js": ("ui/notifications.js", "text/javascript"),
     "/ui/dialogs.js": ("ui/dialogs.js", "text/javascript"),
     "/ui/theme.js": ("ui/theme.js", "text/javascript"),
+    "/ui/appearance.css": ("ui/appearance.css", "text/css"),
     "/ui/accessibility.js": ("ui/accessibility.js", "text/javascript"),
     "/ui/formatting.js": ("ui/formatting.js", "text/javascript"),
     "/chat/presentation/markdown.js": ("chat/presentation/markdown.js", "text/javascript"),
@@ -406,7 +420,10 @@ STATIC_FILES = {
     "/worlds/dynamic-object-discovery.js": ("worlds/dynamic-object-discovery.js", "text/javascript"),
     "/worlds/contextual-object-resolution.js": ("worlds/contextual-object-resolution.js", "text/javascript"),
     "/worlds/linked-world-actions.js": ("worlds/linked-world-actions.js", "text/javascript"),
+    "/worlds/npc-beliefs.js": ("worlds/npc-beliefs.js", "text/javascript"),
     "/worlds/perception.js": ("worlds/perception.js", "text/javascript"),
+    "/worlds/narration.js": ("worlds/narration.js", "text/javascript"),
+    "/worlds/player-view.js": ("worlds/player-view.js", "text/javascript"),
     "/worlds/npc-goal-actions.js": ("worlds/npc-goal-actions.js", "text/javascript"),
     "/worlds/npc-needs.js": ("worlds/npc-needs.js", "text/javascript"),
     "/worlds/npc-health.js": ("worlds/npc-health.js", "text/javascript"),
@@ -452,6 +469,9 @@ STATIC_FILES = {
     "/infrastructure/labs/labs-embedded-worker.js": ("infrastructure/labs/labs-embedded-worker.js", "text/javascript"),
     "/infrastructure/labs/labs-needle.js": ("infrastructure/labs/labs-needle.js", "text/javascript"),
     "/infrastructure/labs/labs-needle-worker.js": ("infrastructure/labs/labs-needle-worker.js", "text/javascript"),
+    "/infrastructure/labs/tinybrain3.js": ("infrastructure/labs/tinybrain3.js", "text/javascript"),
+    "/infrastructure/labs/tinybrain3-worker.js": ("infrastructure/labs/tinybrain3-worker.js", "text/javascript"),
+    "/infrastructure/labs/tinybrain3-provider.js": ("infrastructure/labs/tinybrain3-provider.js", "text/javascript"),
     "/infrastructure/labs/labs-core.js": ("infrastructure/labs/labs-core.js", "text/javascript"),
     "/infrastructure/labs/labs-tasks.js": ("infrastructure/labs/labs-tasks.js", "text/javascript"),
     "/infrastructure/labs/labs-ui.js": ("infrastructure/labs/labs-ui.js", "text/javascript"),
@@ -3794,6 +3814,35 @@ def detect_workflow_input(workflow: dict[str, Any], class_names: set[str], input
     return "", ""
 
 
+def log_comfy_diagnostic(event: str, workflow: dict[str, Any], status: int | None = None) -> None:
+    """Record only structural ComfyUI diagnostics when explicitly enabled."""
+    try:
+        configured_dir = os.environ.get("HORDE_COMFY_DIAGNOSTIC_LOG_DIR", "").strip()
+        if not configured_dir:
+            return
+        output_dir = Path(configured_dir).expanduser()
+        output_dir.mkdir(parents=True, exist_ok=True)
+        node_types: dict[str, int] = {}
+        for node in workflow.values():
+            if not isinstance(node, dict):
+                continue
+            kind = str(node.get("class_type") or "")
+            kind = kind if re.fullmatch(r"[A-Za-z0-9_]{1,80}", kind) else "Unknown"
+            node_types[kind] = node_types.get(kind, 0) + 1
+        record = {
+            "event": event if event in {"submitted", "accepted", "rejected", "completed", "timed_out"} else "unknown",
+            "status": status if type(status) is int and 100 <= status <= 599 else None,
+            "nodeCount": sum(node_types.values()),
+            "nodeTypes": node_types,
+        }
+        stamp = datetime.now().astimezone().strftime("%Y-%m-%d_%H-%M-%S-%f")
+        (output_dir / f"comfy-diagnostic-{stamp}.json").write_text(
+            json.dumps(record, sort_keys=True, separators=(",", ":")), encoding="utf-8")
+    except Exception:
+        # Optional diagnostics must never prevent generation.
+        pass
+
+
 def log_comfy_submission(workflow: dict[str, Any]) -> None:
     """Best-effort human-readable record of the exact graph sent to ComfyUI."""
     try:
@@ -4216,11 +4265,14 @@ def comfy_generate(body: dict[str, Any]) -> str:
         filename='/'.join(part for part in [uploaded.get('subfolder',''),uploaded['name']] if part)
         set_workflow_input(workflow,node,reference_input,filename)
 
+    log_comfy_diagnostic("submitted", workflow)
     log_comfy_submission(workflow)
     status, _, result = json_request(base + "/prompt", "POST", payload={"prompt": workflow}, timeout=60)
     if not 200 <= status < 300 or not result.get("prompt_id"):
+        log_comfy_diagnostic("rejected", workflow, status)
         detail = result.get("error") or result.get("node_errors") or result
         raise RuntimeError(f"ComfyUI rejected the workflow: {detail}")
+    log_comfy_diagnostic("accepted", workflow, status)
     prompt_id = str(result["prompt_id"])
     deadline = time.time() + 330
     while time.time() < deadline:
@@ -4243,10 +4295,13 @@ def comfy_generate(body: dict[str, Any]) -> str:
                     "subfolder": image.get("subfolder", ""),
                     "type": image.get("type", "output"),
                 })
-                return download_image(base + "/view?" + query)
+                image = download_image(base + "/view?" + query)
+                log_comfy_diagnostic("completed", workflow)
+                return image
         status_info = job.get("status") if isinstance(job, dict) else {}
         if isinstance(status_info, dict) and status_info.get("status_str") == "error":
             raise RuntimeError("ComfyUI workflow execution failed. Check its terminal for the failing node.")
+    log_comfy_diagnostic("timed_out", workflow)
     raise TimeoutError("ComfyUI generation timed out after 330 seconds.")
 
 
@@ -4498,8 +4553,11 @@ class BridgeHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", f"{content_type}; charset=utf-8")
         self.send_header("Content-Length", str(len(raw)))
         self.send_header("Cache-Control", "no-store")
-        self.end_headers()
-        self.wfile.write(raw)
+        try:
+            self.end_headers()
+            self.wfile.write(raw)
+        except (BrokenPipeError, ConnectionResetError):
+            self.close_connection = True
 
     def respond_stream(self, status: int, source, size: int, content_type: str) -> None:
         """Send a seekable binary artifact without materializing it in RAM."""
@@ -4603,6 +4661,15 @@ class BridgeHandler(BaseHTTPRequestHandler):
             pass
 
     def serve_app_file(self, path: str) -> bool:
+        # TinyBrain 3 runtime artifacts use fixed filenames and require
+        # explicit local opt-in before the bridge serves them.
+        if path.startswith("/labs/tinybrain3/"):
+            allowed = {"engine.js": "text/javascript", "model.bin": "application/octet-stream"}
+            name = urllib.parse.unquote(path[len("/labs/tinybrain3/"):])
+            if os.environ.get("HORDE_TINYBRAIN3_LOCAL") == "1" and name in allowed:
+                self.serve_cached_app_file(APP_DIR / "infrastructure" / "labs" / "tinybrain3-runtime" / name, allowed[name])
+                return True
+            return self.respond(404, {"error": "TinyBrain 3 local files are not enabled."})
         entry = STATIC_FILES.get(path) or STATIC_FILES.get(urllib.parse.quote(urllib.parse.unquote(path), safe="/"))
         if entry:
             filename, content_type = entry
@@ -4688,7 +4755,7 @@ class BridgeHandler(BaseHTTPRequestHandler):
                 if parsed.path == "/living-worlds/load":
                     return self.respond(200, LIVING_WORLD_STORE.load(world_id, timeline_id))
                 if parsed.path == "/living-worlds/export":
-                    raw = LIVING_WORLD_STORE.export(world_id, timeline_id, "18.3.6")
+                    raw = LIVING_WORLD_STORE.export(world_id, timeline_id, _horde_studio_version())
                     return self.respond_bytes(200, raw, "application/zip")
                 return self.respond(404, {"error": "Unknown Living World endpoint."})
             if parsed.path == "/api/tts/status":
@@ -4976,6 +5043,24 @@ class BridgeHandler(BaseHTTPRequestHandler):
                     return self.respond(200, {"deleted": LIVING_WORLD_STORE.delete(
                         data.get("worldId"), data.get("timelineId"))})
                 return self.respond(404, {"error": "Unknown Living World endpoint."})
+            if parsed_path == "/api/tts/elevenlabs":
+                from virtual_humans.backend import elevenlabs
+                host = urllib.parse.urlsplit("//" + self.headers.get("Host", "")).hostname
+                if not self.kokoro_local_allowed() or host not in {"127.0.0.1", "localhost", "::1"}:
+                    return self.respond(403, {"error": "Open Horde Studio on localhost to use ElevenLabs."})
+                if self.headers.get_content_type() != "application/json":
+                    return self.respond(415, {"error": "Expected a JSON request."})
+                if int(self.headers.get("Content-Length", "0") or 0) > 3 * 1024 * 1024:
+                    return self.respond(413, {"error": "Voice request is too large."})
+                try:
+                    result = elevenlabs.handle(sys.modules[__name__], self.read_json())
+                except elevenlabs.VoiceError as error:
+                    return self.respond(error.status, {"error": str(error)})
+                except Exception:
+                    return self.respond(500, {"error": "Could not process this voice request. Check the local bridge."})
+                if isinstance(result, bytes):
+                    return self.respond_bytes(200, result, "audio/mpeg")
+                return self.respond(200, result)
             if parsed_path == "/api/tts/select":
                 if not self.kokoro_local_allowed():
                     return self.respond(403, {"error": "TTS management is local-only."})

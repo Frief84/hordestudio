@@ -64,7 +64,7 @@ function buildWorldAgentDigest(world, sess) {
 
     const recentPersonal = (0, __hordeExtractPorts__.sessionNpcs)(world, sess).flatMap(npc => {
         const actor = sess.entityStates?.[npc.id];
-        return (actor?.observations || []).filter(item => item?.id && item.eventId
+        return (globalThis.HordeNpcBeliefs?.project(actor?.observations).active || actor?.observations || []).filter(item => item?.id && item.eventId
             && item.sourceType === 'witnessed'
             && (sess.turnCount || 0) - (item.turn || 0) <= 8)
             .slice(-3).map(item => ({ npc_id: npc.id, observation_id: item.id,
@@ -90,7 +90,7 @@ function buildWorldAgentDigest(world, sess) {
         }) || [];
         const memories = globalThis.HordeNpcGoalActions?.relevantNpcMemories(
             actor, sess.worldNews || [], npc.id, choices, 3) ||
-            { observations: (actor.observations || []).slice(-3), knownNews: [] };
+            { observations: (globalThis.HordeNpcBeliefs?.project(actor.observations).active || actor.observations || []).slice(-3), knownNews: [] };
         const objectEvidence = (0, __hordeExtractPorts__.worldAgentLocalObjectEvidenceAllowed)()
             ? globalThis.HordeNpcGoalActions?.npcObjectEvidence(npc, view, sess) || []
             : [];

@@ -11,6 +11,7 @@
     <link id="horde-fonts" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="preload" as="style">
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="assets/style.css?v=20261211-living-worlds">
+    <link id="immersive-appearance-style" rel="stylesheet" href="ui/appearance.css" disabled>
     <link rel="stylesheet" href="virtual_humans/frontend/vh-workspace.css?v=20261009-chat-diagnostics">
 <link rel="stylesheet" href="assets/horde-support.css?v=20261010-pip-rag">
 </head>
@@ -20,16 +21,17 @@
     <!-- ═══════════════════════════════ SIDEBAR ═══════════════════════════════ -->
     <aside class="sidebar">
         <button class="sidebar-logo sidebar-logo-button" id="sidebar-home-btn" type="button" title="Go to Chat Library">Horde<span>Studio</span></button>
-        <nav class="sidebar-nav">
-            <button class="nav-item active" data-view="library">
+        <button type="button" id="more-navigation" aria-expanded="false" aria-controls="app-sections" aria-label="More navigation">More <span aria-hidden="true">☰</span></button>
+        <nav class="sidebar-nav" id="app-sections" aria-label="Horde Studio">
+            <button class="nav-item active" data-short="Chats" data-view="library" aria-current="page">
                 <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9h16M9 9v11"/></svg>
                 Chat Library
             </button>
-            <button class="nav-item" data-view="companions" id="nav-companions-btn">
+            <button class="nav-item" data-short="Humans" data-view="companions" id="nav-companions-btn">
                 <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0116 0v2"/></svg>
                 Virtual Humans 2.0
             </button>
-            <button class="nav-item" data-view="worlds" id="nav-worlds-btn">
+            <button class="nav-item" data-short="Worlds" data-view="worlds" id="nav-worlds-btn">
                 <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zM2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
                 Worlds
             </button>
@@ -339,7 +341,7 @@
                         <h1 class="page-title">Multiplayer</h1>
                         <p class="page-subtitle">Play a Chat or World together. Every player keeps a distinct name and persona, takes one turn, then the host commits the round with one model call.</p>
                     </div>
-                    <div class="multiplayer-transport-summary"><span class="is-ready">LAN ready</span><span class="is-ready">Internet rooms ready</span></div>
+                    <div class="multiplayer-transport-summary"><button class="btn btn-ghost" id="multiplayer-jump-join" type="button">I have an invite</button><span class="is-ready">LAN ready</span><span class="is-ready">Internet rooms ready</span></div>
                 </header>
                 <div class="multiplayer-transport-tabs" role="tablist" aria-label="Connection type">
                     <button id="multiplayer-transport-lan" class="active" type="button" data-multiplayer-transport="lan"><strong>Same Wi-Fi / LAN</strong><small>Host directly from this Horde Studio launcher</small></button>
@@ -472,6 +474,7 @@
                         <button class="tool-btn" id="toggle-headers-btn" title="Toggle Headers">👁️ Metadata</button>
                         <button class="tool-btn" id="summarize-chat-btn" title="Auto-Summarize Story">✨ Summarize</button>
                         <button class="tool-btn" id="open-vector-memory-btn" title="Inspect Vector Memories">🧠 Memory</button>
+                        <button class="tool-btn" type="button" id="chat-reader-toggle" aria-controls="chat-reader" aria-pressed="false">Profile</button>
                         <button class="tool-btn" id="reroll-chat-btn" title="Reroll last AI response">🔄 Reroll</button>
                         <button class="tool-btn hidden" id="toggle-chat-hud-btn" title="Show or hide chat status">◫ HUD</button>
                         <button class="tool-btn" id="download-chat-btn" title="Download Transcript">💾 Save</button>
@@ -526,8 +529,28 @@
                     </div>
                 </div>
             </div>
+            <aside id="chat-reader" aria-label="Current chat profile" hidden>
+                <div class="chat-reader-head">
+                    <strong id="reader-title">Chat profile</strong>
+                    <button class="tool-btn" type="button" id="chat-reader-close" aria-label="Close chat profile">Close</button>
+                </div>
+                <div id="reader-portrait" class="chat-avatar" aria-hidden="true"></div>
+                <strong id="reader-profile-name"></strong>
+                <small id="reader-kind"></small>
+                <p id="reader-summary" hidden></p>
+                <dl>
+                    <dt>Chat</dt><dd id="reader-name"></dd>
+                    <dt>Persona</dt><dd id="reader-persona"></dd>
+                    <dt>Memory scope</dt><dd id="reader-scope"></dd>
+                </dl>
+                <section id="reader-pin" hidden><strong>Pinned memory</strong><p></p></section>
+                <div class="chat-reader-actions">
+                    <button class="tool-btn" type="button" data-reader-tool="open-in-studio-btn">Open Studio</button>
+                    <button class="tool-btn" type="button" data-reader-tool="open-vector-memory-btn">Open memory</button>
+                </div>
+            </aside>
             <aside id="chat-status-col" class="chat-status-col hidden" aria-label="Chat status">
-                <div class="chat-hud-head"><div><span class="vh-eyebrow">LIVE STATUS</span><h3 id="chat-hud-title">Status</h3></div><span id="chat-hud-controller" class="mini-tag">Manual</span></div>
+                <div class="chat-hud-head"><div><span class="vh-eyebrow">LIVE STATUS</span><h3 id="chat-hud-title">Status</h3></div><span id="chat-hud-controller" class="mini-tag">Manual</span><button id="close-chat-hud" class="tool-btn" type="button" aria-label="Close chat meters">Close</button></div>
                 <div id="chat-hud-summary" class="chat-hud-summary hidden"></div>
                 <div id="chat-hud-meters" class="chat-hud-meters"></div>
                 <p id="chat-hud-note" class="chat-hud-note"></p>
@@ -635,6 +658,16 @@
                         </div>
                         <span style="font-size:0.8rem; color:var(--text-3); font-style:italic;" id="world-dm-typing-label">DM is writing...</span>
                     </div>
+                    <details id="world-room-actions" class="world-room-actions" hidden>
+                        <summary>Room actions</summary>
+                        <button id="world-room-actions-sequence-toggle" class="tool-btn" type="button" aria-pressed="false">Sequence: off</button>
+                        <div id="world-room-actions-list" class="world-room-actions-list" aria-label="Available room actions"></div>
+                        <div id="world-room-actions-sequence" class="world-room-actions-sequence" hidden>
+                            <span id="world-room-actions-sequence-status" aria-live="polite"></span>
+                            <button id="world-room-actions-sequence-send" class="tool-btn" type="button">Send sequence</button>
+                            <button id="world-room-actions-sequence-clear" class="tool-btn" type="button">Clear</button>
+                        </div>
+                    </details>
                     <div class="input-wrap">
                         <div id="world-turn-error" class="world-turn-error hidden" role="alert" aria-live="assertive">
                             <span id="world-turn-error-text"></span>
@@ -677,6 +710,23 @@
                             <h4 id="world-loc-name" style="margin-bottom:8px; font-family:'Outfit',sans-serif;">Unknown</h4>
                             <p id="world-loc-desc" style="font-size:0.85rem; color:var(--text-2); line-height:1.4;">Waiting to enter...</p>
                         </div>
+                    </section>
+
+                    <section class="world-status-section" data-world-panel="now" id="world-vehicle-section" hidden>
+                        <h3>Vehicle</h3>
+                        <div id="world-vehicle-status" class="world-card"></div>
+                        <div id="world-vehicle-actions" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
+                    </section>
+
+                    <section class="world-status-section" data-world-panel="now" id="world-room-plan-section" hidden>
+                        <h3>Room Plan</h3>
+                        <div id="world-room-plan" class="world-card"></div>
+                    </section>
+
+                    <section class="world-status-section" data-world-panel="now" id="world-encounter-section" hidden>
+                        <h3>Sparring</h3>
+                        <div id="world-encounter-panel" class="world-card"></div>
+                        <div id="world-encounter-actions" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
                     </section>
 
                     <section class="world-status-section" data-world-panel="now">
@@ -2185,6 +2235,7 @@
                                 </div>
                                 <div class="form-section"><label class="form-label">Status brief</label><textarea id="studio-chat-hud-brief" class="form-textarea" rows="3" placeholder="What should the short status update track? e.g. current relationship tone and immediate situation. Never invent facts."></textarea><p class="form-hint">The status sentence and meters are private engine data and are never shown as raw model markup.</p></div>
                                 <label class="vh-test-check"><input id="studio-chat-hud-manual" type="checkbox" checked> Let players manually adjust meter values in chat</label>
+                                <div id="chat-meter-presets" class="chat-meter-presets" aria-label="Meter starter sets"></div>
                                 <div class="chat-hud-builder-head"><div><h3>Meters</h3><p class="form-hint">Up to eight. Use clear, bounded scales such as Trust 0–100 or Suspicion 0–10.</p></div><button id="studio-add-chat-meter" class="btn btn-ghost" type="button">+ Add meter</button></div>
                                 <div id="studio-chat-hud-meter-list" class="chat-hud-meter-editor"></div>
                             </div>
@@ -3763,6 +3814,7 @@
                                     </div>
                                 </div>
                                 <p class="form-hint" style="margin-top:8px;">Neural speech uses the active cloud provider in Settings for voice notes and live phone calls.</p>
+                                <button type="button" class="btn btn-ghost" id="cs-call-voice">Set up call voice</button>
                             </div>
                         </div>
                     </div>
@@ -3794,6 +3846,7 @@
                 </div>
                 <div class="companion-chat-actions">
                     <button id="companion-call-btn" class="companion-header-btn" title="Call" aria-label="Call">☎</button>
+                    <button id="companion-call-voice-btn" type="button" class="companion-header-btn">Call voice</button>
                     <details id="companion-immersion-menu" class="companion-immersion-menu">
                         <summary class="companion-header-btn" title="Chat immersion" aria-label="Chat immersion controls">◐</summary>
                         <div class="companion-immersion-popover">
@@ -3912,16 +3965,90 @@
         </div>
 
         <!-- ────────── LIVE CALL OVERLAY ────────── -->
+        <dialog id="cv-dialog" aria-labelledby="cv-title">
+            <header><h2 id="cv-title">Call voice</h2><button type="button" id="cv-close" class="btn btn-ghost" aria-label="Close call voice">Close</button></header>
+            <div class="cv-body">
+                <label for="cv-mode">Voice for <strong id="cv-person"></strong></label>
+                <select class="form-select" id="cv-mode">
+                    <option value="default">Use this human’s speech settings</option>
+                    <option value="elevenlabs">ElevenLabs</option>
+                </select>
+                <p id="cv-muted" hidden>Speech is off in Settings. Select a TTS system to hear calls.</p>
+                <section id="cv-cloud" hidden>
+                    <p>ElevenLabs receives spoken replies and any recordings you submit for transcription. Speech, Voice Design previews and transcription can use credits.</p>
+                    <details id="cv-account">
+                        <summary>ElevenLabs key · <span id="cv-source"></span></summary>
+                        <label for="cv-key">API key for this device</label>
+                        <input class="form-input" id="cv-key" type="password" autocomplete="off" maxlength="512" placeholder="Paste your ElevenLabs API key">
+                        <div class="cv-row">
+                            <button type="button" class="btn btn-ghost" id="cv-save-key">Save key on device</button>
+                            <button type="button" class="btn btn-ghost" id="cv-forget">Remove saved key</button>
+                        </div>
+                        <p>Stored by the local bridge for all humans. You can also set ELEVENLABS_API_KEY before launching.</p>
+                    </details>
+                    <label for="cv-model">Call model</label>
+                    <select class="form-select" id="cv-model">
+                        <option value="eleven_flash_v2_5">Flash v2.5 · fast replies</option>
+                        <option value="eleven_multilingual_v2">Multilingual v2 · natural speech</option>
+                        <option value="eleven_v3">Eleven v3 · expressive speech</option>
+                    </select>
+                    <label for="cv-voices">Voice library</label>
+                    <div class="cv-row">
+                        <select class="form-select" id="cv-voices"></select>
+                        <button type="button" id="cv-load" class="btn btn-ghost">Load voices</button>
+                    </div>
+                    <label for="cv-id" id="cv-id-label">Voice ID</label>
+                    <input class="form-input" id="cv-id" maxlength="128" autocomplete="off" placeholder="Paste a voice ID">
+                    <details id="cv-designer">
+                        <summary>Design a new voice</summary>
+                        <label for="cv-description">Describe the voice · 20–1,000 characters</label>
+                        <textarea class="form-input" id="cv-description" rows="3" maxlength="1000" placeholder="Warm, low adult voice with a light Dublin accent. Speaks quickly, then pauses before a joke."></textarea>
+                        <label for="cv-script">Optional sample · 100–1,000 characters</label>
+                        <textarea class="form-input" id="cv-script" rows="2" maxlength="1000" placeholder="Leave blank for an automatic script."></textarea>
+                        <button type="button" class="btn btn-ghost" id="cv-design">Generate previews</button>
+                        <section id="cv-choices" hidden>
+                            <div id="cv-previews"></div>
+                            <label for="cv-name">New voice name</label>
+                            <input class="form-input" id="cv-name" maxlength="80" placeholder="Name in your ElevenLabs library">
+                            <p>Creating the selected voice uses a slot in your ElevenLabs library. It stays there if you change your call settings.</p>
+                            <button type="button" class="btn btn-primary" id="cv-create">Create voice in ElevenLabs</button>
+                        </section>
+                    </details>
+                    <label for="cv-sample">Try the call voice</label>
+                    <input class="form-input" id="cv-sample" maxlength="500" value="Hey, it’s me. Can you hear me all right?">
+                    <div class="cv-row">
+                        <button type="button" class="btn btn-ghost" id="cv-test">Test voice</button>
+                        <audio controls hidden id="cv-player" aria-label="Call voice sample"></audio>
+                    </div>
+                </section>
+            </div>
+            <footer>
+                <p id="cv-status" role="status"></p>
+                <button type="button" id="cv-apply" class="btn btn-primary">Save call voice</button>
+            </footer>
+        </dialog>
+
         <div id="companion-call-overlay" class="companion-call-overlay hidden">
             <div class="companion-call-kicker"><span></span> Live voice call</div>
             <div class="companion-call-avatar" id="call-avatar"></div>
             <div class="companion-call-name" id="call-name">—</div>
             <div class="companion-call-status" id="call-status">Calling…</div>
             <div class="companion-call-truth">Only turns that actually happen on this call appear below.</div>
+            <div class="companion-call-truth" id="call-audio-status" role="status"></div>
+            <div id="call-audio-controls" hidden>
+                <audio id="call-audio" aria-label="Spoken reply" controls hidden></audio>
+                <button class="btn btn-ghost" id="call-skip" type="button">Skip audio</button>
+            </div>
             <div class="companion-call-transcript" id="call-transcript"></div>
             <div id="call-live-controls" class="companion-call-live-controls">
-                <input type="text" id="call-user-input" class="form-input" placeholder="Type what you say aloud…">
+                <button type="button" class="btn btn-ghost" id="call-mic" hidden>Record</button>
+                <input type="text" id="call-user-input" class="form-input" placeholder="Type what you say aloud…" maxlength="600">
                 <button id="call-user-send-btn" class="btn btn-primary" type="button">Speak</button>
+            </div>
+            <div id="call-recording" hidden>
+                <p id="call-recording-note" role="status"></p>
+                <button type="button" class="btn btn-ghost" id="call-transcribe" hidden>Transcribe</button>
+                <button type="button" class="btn btn-ghost" id="call-discard">Discard</button>
             </div>
             <button id="companion-call-hangup-btn" class="companion-call-hangup" type="button" aria-label="End call">☎</button>
             <span class="companion-call-end-label">End call</span>
@@ -4369,6 +4496,7 @@
 
             <section class="settings-section" data-settings-section="appearance" data-settings-keywords="appearance edit text window font size color background editor">
                 <div class="settings-section-head"><span class="settings-section-kicker">Reading comfort</span><h3>Editor Appearance</h3><p>Adjust the long-form text editor without changing chat themes.</p></div>
+                <button id="settings-theme-btn" class="btn btn-ghost" type="button">App appearance</button>
                 <div class="settings-card">
                 <div class="form-row" style="margin-top:12px;">
                     <div class="form-col">
@@ -4506,12 +4634,24 @@
 
 <!-- Customize Modal -->
 <div id="customize-modal-overlay" class="modal-bg hidden">
-    <div class="modal modal-xl" style="height: 80vh; max-height: 850px; display:flex; flex-direction:column;">
+    <div class="modal modal-xl" role="dialog" aria-modal="true" aria-labelledby="appearance-dialog-title" style="height: 80vh; max-height: 850px; display:flex; flex-direction:column;">
         <div class="modal-hd">
-            <h2>🎨 Customize Theme</h2>
+            <h2 id="appearance-dialog-title">🎨 Customize Theme</h2>
             <button id="close-customize-btn" class="modal-close" type="button" aria-label="Close customization">✕</button>
         </div>
         <div class="modal-body" style="flex:1; overflow-y:auto; gap:0;">
+            <fieldset class="appearance-choice"><legend>Design</legend>
+                <label><input type="radio" name="design-mode" value="classic" checked> Classic</label>
+                <label><input type="radio" name="design-mode" value="immersive"> Immersive</label>
+            </fieldset>
+            <fieldset class="appearance-choice"><legend>Palette</legend>
+                <label><input type="radio" name="theme-mode" value="dark"> Dark</label>
+                <label><input type="radio" name="theme-mode" value="light"> Light</label>
+                <label><input type="radio" name="theme-mode" value="system"> System</label>
+                <label><input type="radio" name="theme-mode" value="custom" checked> Custom</label>
+            </fieldset>
+            <p id="theme-error" role="alert" hidden></p>
+            <div id="theme-custom">
 
             <!-- Chat Bubble Colors -->
             <div style="margin-bottom:28px;">
@@ -4650,8 +4790,10 @@
             <div style="display:flex; gap:12px; margin-top:8px;">
                 <button id="reset-customize-btn" class="btn btn-ghost">↩ Reset to Defaults</button>
             </div>
+            </div>
         </div>
         <div class="modal-ft">
+            <button id="cancel-customize-btn" class="btn btn-ghost" type="button">Cancel</button>
             <button id="save-customize-btn" class="btn btn-primary btn-full">Save Theme</button>
         </div>
     </div>
@@ -4984,35 +5126,44 @@
 <div id="vector-memory-modal-overlay" class="modal-bg hidden">
     <div class="modal modal-lg" style="height: 80vh; max-height: 800px; display:flex; flex-direction:column;">
         <div class="modal-hd">
-            <h2>🧠 Story Memory Inspector</h2>
-            <button id="close-vector-memory-btn" class="modal-close" type="button" aria-label="Close memory search">✕</button>
+            <h2 id="memory-title">Chat memory</h2>
+            <button id="close-vector-memory-btn" class="modal-close" type="button" aria-label="Close memory search">×</button>
         </div>
-        <div class="modal-body" style="flex:1; overflow-y:auto; padding:20px; display:flex; flex-direction:column; gap:16px;">
-            <p class="form-hint" style="margin-top:0;">Inspect durable facts, relationships, state, open threads, and scene memories in the active continuity.</p>
-            
-            <!-- Tabs Header -->
-            <div style="display:flex; border-bottom:1px solid var(--border2); padding-bottom:8px; gap:16px;">
-                <button id="vector-tab-episodic" class="tab-btn active-tab" style="background:none; border:none; color:var(--accent); font-weight:bold; cursor:pointer; padding:4px 8px; font-size:0.9rem;">📚 Story Continuity</button>
-                <button id="vector-tab-biography" class="tab-btn" style="background:none; border:none; color:var(--text-3); font-weight:normal; cursor:pointer; padding:4px 8px; font-size:0.9rem;">📖 Character Bio & Lore</button>
+        <div class="modal-body memory-browser">
+            <p id="memory-scope"></p>
+            <div class="memory-tabs">
+                <button id="vector-tab-episodic" type="button">Memories</button>
+                <button id="vector-tab-biography" type="button">Background</button>
+                <button id="memory-add" class="tool-btn" type="button" aria-expanded="false" aria-controls="memory-compose">+ Add</button>
             </div>
-            
-            <!-- Cosine Similarity Test Playground -->
-            <div style="background:var(--surface2); border:1px solid var(--border); padding:12px; border-radius:8px; display:flex; flex-direction:column; gap:10px;">
-                <div style="font-size:0.75rem; color:var(--text-3); font-weight:bold; text-transform:uppercase; letter-spacing:0.5px;">Vector Similarity Tester</div>
-                <div style="display:flex; gap:8px;">
-                    <input type="text" id="vector-test-query" class="form-input" style="flex:1; margin:0;" placeholder="Type a concept to test cosine matching (e.g. 'key', 'dragon')...">
-                    <button id="vector-test-search-btn" class="btn btn-primary" style="padding:0 16px;">Test Recall</button>
+            <form id="memory-compose" class="hidden">
+                <label for="memory-note">What should be remembered?</label>
+                <textarea class="form-textarea" id="memory-note" rows="3" maxlength="2000" required></textarea>
+                <div class="memory-options">
+                    <select id="memory-kind" class="tool-select" aria-label="Memory type">
+                        <option value="fact">Fact</option><option value="relationship">Relationship</option>
+                        <option value="thread">Open thread</option><option value="state">Current state</option>
+                    </select>
+                    <label><input id="memory-priority" type="checkbox" checked> Pin for recall</label>
+                    <button class="btn btn-primary" type="submit">Save memory</button>
                 </div>
+                <small id="memory-compose-hint"></small>
+            </form>
+            <div class="memory-search">
+                <input type="search" id="vector-test-query" class="form-input" placeholder="Find a word or phrase" aria-label="Search memory">
+                <button id="vector-test-search-btn" class="tool-btn" type="button" title="Rank results with your configured embedding model">Find related</button>
             </div>
-            
-            <!-- Memory List Container -->
-            <div id="vector-memory-list" style="flex:1; display:flex; flex-direction:column; gap:10px; overflow-y:auto; margin-top:8px;">
-                <!-- Cards injected dynamically by JS -->
+            <div class="memory-options" id="memory-filters">
+                <button type="button" class="tool-btn" id="memory-pins" aria-pressed="false">Pinned only</button>
+                <button type="button" class="tool-btn hidden" id="memory-recalled" aria-pressed="false" title="Show unchanged saved notes found in the prompt for the latest reply">Last reply</button>
+                <span role="status" id="memory-result-count"></span>
             </div>
+            <div id="vector-memory-list"></div>
         </div>
-        <div class="modal-ft" style="display:flex; justify-content:space-between; align-items:center;">
-            <button id="force-archive-now-btn" class="btn btn-ghost" style="color:var(--accent); border-color:var(--accent);">⚡ Force Archive Now</button>
-            <button id="close-vector-memory-ft-btn" class="btn btn-ghost">Close</button>
+        <div class="modal-ft">
+            <div><button id="force-archive-now-btn" class="btn btn-ghost" type="button">Archive messages</button>
+                <small id="memory-archive-count" aria-live="polite"></small></div>
+            <button id="close-vector-memory-ft-btn" class="btn btn-ghost" type="button">Close</button>
         </div>
     </div>
 </div>
@@ -5411,6 +5562,7 @@
                     <label class="labs-runtime-card selected"><input type="radio" name="labs-runtime" value="connected" checked><strong>Connected local server</strong><span>Ollama, LM Studio, llama.cpp, KoboldCpp or OpenAI-compatible localhost.</span></label>
                     <label class="labs-runtime-card labs-runtime-recommended"><input type="radio" name="labs-runtime" value="needle"><strong>TinyBrain 2 · Needle <em>Recommended</em></strong><span>45M structured router. Grammar-safe tool calls, confidence gating and about a 14 MB model download.</span></label>
                     <label class="labs-runtime-card"><input type="radio" name="labs-runtime" value="embedded"><strong>TinyBrain 1 · Legacy</strong><span>SmolLM2 free-form compatibility runtime. Larger download and less reliable structured output.</span></label>
+                    <label class="labs-runtime-card"><input type="radio" name="labs-runtime" value="tinybrain3"><strong>TinyBrain 3 · CPU intent classifier</strong><span>English-only action classification for Worlds, disabled by default. Local-only after hash verification (bridge opt-in); model not distributed (license pending); abstains on German and low confidence.</span></label>
                 </div>
                 <div id="labs-connected-setup" class="labs-connection-grid">
                     <label><span>Local server URL</span><input id="labs-base-url" class="form-input" value="http://127.0.0.1:11434/v1" spellcheck="false"></label>
@@ -5450,6 +5602,16 @@
                     <div class="labs-install-progress"><div id="labs-install-progress-fill"></div></div>
                     <p id="labs-install-status" class="form-hint">Nothing downloads until you press Install. The model runs only narrow Labs tasks; it does not replace your main chat model.</p>
                 </div>
+                <div id="labs-tinybrain3-setup" class="labs-embedded-setup hidden">
+                    <div class="labs-embedded-model-card">
+                        <div><span class="labs-embedded-icon">🧠</span></div>
+                        <div><strong>TinyBrain 3 · mini6</strong><span>CPU-only intent and slot classifier · 23 MB pinned checkpoint · World actions only. It cannot write roleplay, chat replies, or world state.</span></div>
+                        <span id="labs-tinybrain3-state" class="labs-tier-badge">Not verified</span>
+                    </div>
+                    <div class="labs-embedded-controls"><button id="labs-tinybrain3-verify-btn" class="btn btn-primary" type="button">Verify local model (this device)</button></div>
+                    <label><span>Action handling</span><select id="labs-tinybrain3-action-mode" class="form-select"><option value="review">Review each bound action</option><option value="assist">Automatically submit strictly bound actions</option></select></label>
+                    <p id="labs-tinybrain3-status" class="form-hint">Local-only use: the model is not distributed (license pending). Verification loads scratch/wp03-tinybrain/ through the local bridge with HORDE_TINYBRAIN3_LOCAL=1, checks the pinned engine and model SHA-256 hashes in a worker, and smoke-classifies one English action. Verification is required again after reload. Uncertain or unsupported input uses regular World processing.</p>
+                </div>
                 <div id="labs-capability-summary" class="labs-capability-summary" aria-live="polite"></div>
             </section>
 
@@ -5477,6 +5639,8 @@
 <script src="chat/presets/presets.js"></script>
     <script src="infrastructure/labs/labs-needle.js?v=20260822-v161" data-horde-needle-adapter="true"></script>
 <script src="infrastructure/labs/labs-embedded.js?v=20260810-pip-conversation-v2"></script>
+<script src="infrastructure/labs/tinybrain3.js?v=20270101-ap23"></script>
+<script src="infrastructure/labs/tinybrain3-provider.js?v=20270102-ap28"></script>
 <script src="infrastructure/labs/labs-core.js?v=20260822-v161"></script>
 <script src="infrastructure/labs/labs-tasks.js?v=20260822-v161"></script>
 <script src="ui/help/horde-handbook.js?v=20261010-rag"></script>
@@ -5522,7 +5686,12 @@
     <script src="worlds/contextual-object-resolution.js?v=20261122-living-worlds"></script>
     <script src="worlds/linked-world-actions.js?v=20261030-p43h"></script>
     <script src="worlds/resolved-intent.js?v=20261111-generalized-intent"></script>
+    <script src="worlds/npc-beliefs.js?v=20270101-wp03"></script>
     <script src="worlds/perception.js?v=20261024-p27a"></script>
+    <script src="worlds/narration.js?v=20270101-wp03"></script>
+    <script src="worlds/player-view.js?v=20270101-wp03"></script>
+    <script src="worlds/scene-controls.js?v=20270101-wp03"></script>
+    <script src="worlds/encounters.js?v=20270101-wp03"></script>
     <script src="worlds/npc-goal-actions.js?v=20261030-p43h"></script>
     <script src="worlds/scene-draft.js?v=20261111-generalized-intent"></script>
     <script src="worlds/turn-binding.js?v=20261111-generalized-intent"></script>
@@ -5605,6 +5774,7 @@
     <script src="virtual_humans/frontend/companion-studio.js"></script>
     <script src="virtual_humans/frontend/companion-model-settings.js"></script>
     <script src="virtual_humans/frontend/companion-audio.js"></script>
+    <script src="virtual_humans/frontend/call-voice.js"></script>
     <script src="virtual_humans/frontend/companion-calls.js"></script>
     <script src="virtual_humans/frontend/companion-library.js"></script>
     <script src="virtual_humans/frontend/companion-builder.js"></script>

@@ -856,6 +856,11 @@ function runLivingWorldTick(world, sess, options = {}) {
                 sess.worldClock = { absoluteMinutes: minute, turnCount: sess.turnCount,
                     bonusTimeMinutes: sess.bonusTimeMinutes || 0 };
                 advanceNpcGoals(minute, minute);
+                // Social life advances in the same step; the cursor below
+                // remains the single NPC clock (advanceSocialLife only
+                // marks the step as processed, it derives no elapsed time).
+                globalThis.HordeNpcGoalActions?.advanceSocialLife(world, sess, minute,
+                    (0, __hordeExtractPorts_.sessionNpcs)(world, sess));
                 sess.lastNpcSimulationMinute = minute;
                 if (minute === targetNpcMinute) break;
             }

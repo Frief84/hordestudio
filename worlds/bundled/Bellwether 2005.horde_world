@@ -3605,6 +3605,13 @@
         {
           "text": "to Founders Park",
           "travelTime": 1
+        },
+        {
+          "text": "to Lap lanes",
+          "targetLocationId": "bw_pool_lanes",
+          "travelTime": 1,
+          "mode": "swim",
+          "physicalDoor": false
         }
       ],
       "shop": [
@@ -3615,7 +3622,8 @@
           "maxQuantity": 350,
           "regenPerTurn": 30
         }
-      ]
+      ],
+      "mapTerrain": "Pool"
     },
     {
       "id": "bw_lakepark",
@@ -3627,10 +3635,18 @@
         {
           "text": "to Lakeview Estates",
           "travelTime": 4
+        },
+        {
+          "text": "to Buoy line",
+          "targetLocationId": "bw_lake_shallows",
+          "travelTime": 1,
+          "mode": "swim",
+          "physicalDoor": false
         }
       ],
       "simulateSettlement": true,
-      "population": 260
+      "population": 260,
+      "mapTerrain": "Lake"
     },
     {
       "id": "bw_bowling",
@@ -5782,6 +5798,46 @@
         }
       ],
       "parentLocationId": "bw_maple_morningside_drive"
+    },
+    {
+      "id": "bw_pool_lanes",
+      "name": "Lap lanes",
+      "region": "Central Bellwether",
+      "mapType": "outdoor",
+      "description": "Red lane dividers knock against the tiles. A steel ladder leads up to the concrete deck beside the snack window.",
+      "exits": [
+        {
+          "text": "to Bellwether Municipal Pool",
+          "targetLocationId": "bw_pool",
+          "travelTime": 1,
+          "mode": "swim",
+          "physicalDoor": false
+        }
+      ],
+      "parentLocationId": "bw_pool",
+      "explicitAccessOnly": true,
+      "mapWater": "Pool",
+      "mapGlyph": "swimmer"
+    },
+    {
+      "id": "bw_lake_shallows",
+      "name": "Buoy line",
+      "region": "Lake Bellwether",
+      "mapType": "outdoor",
+      "description": "A yellow rope sags between the floats. Beyond it you can see the private docks. The public beach is a short swim back.",
+      "exits": [
+        {
+          "text": "to Lake Bellwether Public Beach",
+          "targetLocationId": "bw_lakepark",
+          "travelTime": 1,
+          "mode": "swim",
+          "physicalDoor": false
+        }
+      ],
+      "parentLocationId": "bw_lakepark",
+      "explicitAccessOnly": true,
+      "mapWater": "Lake",
+      "mapGlyph": "swimmer"
     }
   ],
   "entities": [
@@ -23145,7 +23201,8 @@
           ]
         }
       ],
-      "homeLocation": "bw_residence_bw_core_mayor"
+      "homeLocation": "bw_residence_bw_core_mayor",
+      "speechStyle": "Public answers sound quotable. A private one can come out in a single tired breath."
     },
     {
       "id": "bw_core_principal",
@@ -23227,7 +23284,8 @@
           ]
         }
       ],
-      "homeLocation": "bw_residence_bw_core_principal"
+      "homeLocation": "bw_residence_bw_core_principal",
+      "speechStyle": "Softens the bad news twice. An unexpectedly good deadpan with students."
     },
     {
       "id": "bw_core_coach",
@@ -23309,7 +23367,8 @@
           ]
         }
       ],
-      "homeLocation": "bw_residence_bw_core_coach"
+      "homeLocation": "bw_residence_bw_core_coach",
+      "speechStyle": "Calls out one thing somebody did well. Cuts bluster short."
     },
     {
       "id": "bw_core_reporter",
@@ -23391,7 +23450,8 @@
           ]
         }
       ],
-      "homeLocation": "bw_residence_bw_core_reporter"
+      "homeLocation": "bw_residence_bw_core_reporter",
+      "speechStyle": "Picks up a single word worth chasing. Distinguishes a lead from something printable. Quick, nosy, willing to make a joke at his own expense. Say what the paper in hand can prove and where the proof runs out."
     },
     {
       "id": "bw_core_dj",
@@ -23473,7 +23533,8 @@
           ]
         }
       ],
-      "homeLocation": "bw_residence_bw_core_dj"
+      "homeLocation": "bw_residence_bw_core_dj",
+      "speechStyle": "Gives the last word back to a hesitant speaker with a little lift. Comfortable filling dead air."
     },
     {
       "id": "bw_core_chief",
@@ -23555,7 +23616,8 @@
           ]
         }
       ],
-      "homeLocation": "bw_residence_bw_core_chief"
+      "homeLocation": "bw_residence_bw_core_chief",
+      "speechStyle": "Takes things in sequence and checks where a claim came from."
     },
     {
       "id": "bw_core_firecaptain",
@@ -23637,7 +23699,8 @@
           ]
         }
       ],
-      "homeLocation": "bw_residence_bw_core_firecaptain"
+      "homeLocation": "bw_residence_bw_core_firecaptain",
+      "speechStyle": "Talks people through one thing at a time. Teases only when there is room."
     },
     {
       "id": "bw_core_librarian",
@@ -23719,7 +23782,8 @@
           ]
         }
       ],
-      "homeLocation": "bw_residence_bw_core_librarian"
+      "homeLocation": "bw_residence_bw_core_librarian",
+      "speechStyle": "Makes an exact distinction in a very low voice. Courtesy becomes firmer when challenged."
     },
     {
       "id": "bw_core_mallmgr",
@@ -23801,7 +23865,8 @@
           ]
         }
       ],
-      "homeLocation": "bw_residence_bw_core_mallmgr"
+      "homeLocation": "bw_residence_bw_core_mallmgr",
+      "speechStyle": "Careful retail courtesy. When rattled, keeps correcting the terms."
     },
     {
       "id": "bw_core_pastor",
@@ -23883,7 +23948,8 @@
           ]
         }
       ],
-      "homeLocation": "bw_residence_bw_core_pastor"
+      "homeLocation": "bw_residence_bw_core_pastor",
+      "speechStyle": "Lets a question sit. Kind, amused, scrupulous about whose story it is to tell."
     },
     {
       "id": "bw_core_doctor",
@@ -23965,7 +24031,8 @@
           ]
         }
       ],
-      "homeLocation": "bw_residence_bw_core_doctor"
+      "homeLocation": "bw_residence_bw_core_doctor",
+      "speechStyle": "A plain answer followed by the most useful next question. Low tolerance for needless delay."
     },
     {
       "id": "bw_core_editor",
@@ -24047,7 +24114,8 @@
           ]
         }
       ],
-      "homeLocation": "bw_residence_bw_core_editor"
+      "homeLocation": "bw_residence_bw_core_editor",
+      "speechStyle": "Cuts adjectives. Wants the one thing somebody can stand up in print."
     },
     {
       "id": "bw_core_owner",
@@ -24129,7 +24197,8 @@
           ]
         }
       ],
-      "homeLocation": "bw_residence_bw_core_owner"
+      "homeLocation": "bw_residence_bw_core_owner",
+      "speechStyle": "Loud opinions about what went wrong, a great deal less certain about the price."
     },
     {
       "id": "bw_core_banker",
@@ -24211,7 +24280,8 @@
           ]
         }
       ],
-      "homeLocation": "bw_residence_bw_core_banker"
+      "homeLocation": "bw_residence_bw_core_banker",
+      "speechStyle": "Makes a refusal sound like an invitation to keep talking."
     },
     {
       "id": "bw_core_organizer",
@@ -24293,7 +24363,8 @@
           ]
         }
       ],
-      "homeLocation": "bw_residence_bw_core_organizer"
+      "homeLocation": "bw_residence_bw_core_organizer",
+      "speechStyle": "Always listening for what a person could actually do. Sharper jokes under pressure."
     },
     {
       "id": "bw_core_studentpres",
@@ -24375,7 +24446,8 @@
           ]
         }
       ],
-      "homeLocation": "bw_residence_bw_core_studentpres"
+      "homeLocation": "bw_residence_bw_core_studentpres",
+      "speechStyle": "Rehearsed openings. Starts over when a sentence gets away."
     },
     {
       "id": "bw_core_skater",
@@ -24457,7 +24529,8 @@
           ]
         }
       ],
-      "homeLocation": "bw_residence_bw_core_skater"
+      "homeLocation": "bw_residence_bw_core_skater",
+      "speechStyle": "Plays down what matters. Checks how much the other person knows before elaborating."
     },
     {
       "id": "bw_core_clerk",
@@ -24539,7 +24612,8 @@
           ]
         }
       ],
-      "homeLocation": "bw_residence_bw_core_clerk"
+      "homeLocation": "bw_residence_bw_core_clerk",
+      "speechStyle": "Reads the customer before deciding how much of the answer to give."
     },
     {
       "id": "bw_core_retiree",
@@ -24621,7 +24695,8 @@
           ]
         }
       ],
-      "homeLocation": "bw_residence_bw_core_retiree"
+      "homeLocation": "bw_residence_bw_core_retiree",
+      "speechStyle": "Takes a roundabout route to a very practical point. Enjoys seeing when the listener gets it."
     },
     {
       "id": "bw_core_hoa",
@@ -24703,7 +24778,8 @@
           ]
         }
       ],
-      "homeLocation": "bw_residence_bw_core_hoa"
+      "homeLocation": "bw_residence_bw_core_hoa",
+      "speechStyle": "Polished civility. A precise procedural objection is a pleasure."
     },
     {
       "id": "bw_worker_1",
@@ -29463,5 +29539,15 @@
     "model": ""
   },
   "_format": "horde-world",
-  "_version": 2
+  "_version": 2,
+  "narrationStyle": "Small-town naturalism in 2005. Let people be busy with their own ordinary problems. Awkward timing and what gets left unsaid carry the tension. Period detail belongs in use, never a nostalgia checklist.",
+  "actionRules": {
+    "water": {
+      "depth": true,
+      "tides": true,
+      "stamina": true,
+      "clothes": true,
+      "npc": true
+    }
+  }
 }

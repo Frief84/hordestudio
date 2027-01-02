@@ -20,6 +20,7 @@
         embeddedModel: 'HuggingFaceTB/SmolLM2-135M-Instruct',
         embeddedDevice: 'auto',
         needleConfidence: 0.85,
+        tinybrain3ActionMode: 'review',
         budget: 'balanced',
         policies: { chat: 'off', worlds: 'off', humans: 'off' },
         diagnosticsEnabled: true,
@@ -74,13 +75,14 @@
         const policy = value => ['off', 'shadow', 'assist', 'audit'].includes(value) ? value : 'off';
         return {
             enabled: source.enabled === true,
-            runtime: ['needle', 'embedded', 'connected'].includes(source.runtime) ? source.runtime : 'needle',
+            runtime: ['needle', 'embedded', 'connected', 'tinybrain3'].includes(source.runtime) ? source.runtime : 'needle',
             baseUrl: normalizeLoopbackBase(source.baseUrl),
             apiKey: String(source.apiKey || '').slice(0, 500),
             model: String(source.model || '').trim().slice(0, 300),
             embeddedModel: 'HuggingFaceTB/SmolLM2-135M-Instruct',
             embeddedDevice: ['auto', 'webgpu', 'wasm'].includes(source.embeddedDevice) ? source.embeddedDevice : 'auto',
             needleConfidence: clamp(source.needleConfidence ?? 0.85, 0.5, 0.99),
+            tinybrain3ActionMode: source.tinybrain3ActionMode === 'assist' ? 'assist' : 'review',
             budget: ['eco', 'balanced', 'responsive'].includes(source.budget) ? source.budget : 'balanced',
             policies: {
                 chat: policy(policies.chat),
@@ -252,6 +254,15 @@
             }
             return { ...result.candidate, _needleConfidence: Number(result.confidence) || 0 };
         }
+        if (settings.runtime === 'tinybrain3') {
+            // Only world_micro_frame reaches here (gated in propose()). The
+            // adapter abstains on non-English input, low confidence and
+            // unresolved spans; the task validator and controller gates
+            // still decide, and the classifier never commits state itself.
+            const result = await window.HordeLabsTinyBrain3.classifyWorld(envelope, signal);
+            if (!result || result.abstained) throw new Error('TinyBrain 3 abstained; deterministic parsing remains authoritative.');
+            return result.candidate;
+        }
         if (settings.runtime === 'embedded') {
             if (!window.HordeLabsEmbedded) throw new Error('Embedded Tiny Brain runtime is unavailable.');
             const result = await window.HordeLabsEmbedded.completeStructured({
@@ -327,7 +338,7 @@
         // the isolated worker a realistic deadline; failures still fall back.
         const timeoutMs = settings.runtime === 'embedded'
             ? Math.max(configuredTimeout, job.background ? 60000 : 30000)
-            : settings.runtime === 'needle'
+            : ['needle', 'tinybrain3'].includes(settings.runtime)
                 ? Math.max(configuredTimeout, job.background ? 15000 : 8000)
                 : configuredTimeout;
         const controller = new AbortController();
@@ -385,13 +396,16 @@
         if (settings.runtime === 'connected' && (!settings.model || !settings.baseUrl)) return { ok: false, skipped: true, reason: 'Local cognition is not configured.' };
         if (settings.runtime === 'needle' && typeof window.HordeLabsNeedle?.completeStructured !== 'function') return { ok: false, skipped: true, reason: 'TinyBrain 2 runtime is unavailable.' };
         if (settings.runtime === 'needle' && task.needleCompatible === false) return { ok: false, skipped: true, reason: `${task.id} needs generative local cognition and is not a TinyBrain 2 routing task.` };
+        if (settings.runtime === 'tinybrain3' && task.id !== 'world_micro_frame') return { ok: false, skipped: true, reason: 'TinyBrain 3 only classifies World actions; it does not serve this task.' };
+        if (settings.runtime === 'tinybrain3' && typeof window.HordeLabsTinyBrain3?.classifyWorld !== 'function') return { ok: false, skipped: true, reason: 'TinyBrain 3 model is not installed; deterministic parsing remains authoritative.' };
         if (!plainObject(envelope)) return { ok: false, skipped: true, reason: 'Cognition envelope must be an object.' };
         // An unrecognised model is allowed to attempt Micro classifiers, but it
         // must never bypass the Small/Extended gates merely because its name is
         // unfamiliar. The previous `unknown: 99` made unknown mean strongest.
         const ranks = { unknown: 1, micro: 1, small: 2, extended: 3 };
         const effectiveModel = settings.runtime === 'needle' ? 'needle2-45m-small'
-            : settings.runtime === 'embedded' ? 'smollm2-135m' : settings.model;
+            : settings.runtime === 'embedded' ? 'smollm2-135m'
+            : settings.runtime === 'tinybrain3' ? 'tinybrain3-mini6' : settings.model;
         const tier = capabilityTier(effectiveModel);
         if (ranks[tier] < ranks[task.minimumTier]) {
             const reason = `${task.id} needs a ${task.minimumTier}-tier model; ${effectiveModel} was detected as ${tier}.`;
@@ -416,6 +430,32 @@
             priority: Number(options?.priority) || (task.background ? 10 : 100),
             queuedAt: Date.now()
         });
+    }
+
+    async function classifyWorldAction(input, references) {
+        const settings = currentConfig();
+        if (!settings.enabled || settings.runtime !== 'tinybrain3'
+            || policyFor('worlds') !== 'assist'
+            || !window.HordeLabsTinyBrain3Provider?.isVerified?.()
+            || !window.HordeLabsTinyBrain3?.classifyAction
+            || !canSpendCall(false)) return null;
+        const startedAt = Date.now();
+        callTimes.push(startedAt);
+        try {
+            const proposal = await window.HordeLabsTinyBrain3.classifyAction(input, references);
+            recordDiagnostic({ mode: 'worlds', task: 'tinybrain3_action', policy: 'assist',
+                accepted: !!proposal?.intent, valid: !!proposal?.intent,
+                reason: proposal?.intent ? 'Bound to live World references.' : 'Classifier abstained.',
+                latencyMs: Date.now() - startedAt, inputHash: hash({ input }),
+                runtime: settings.runtime });
+            return proposal;
+        } catch (error) {
+            recordDiagnostic({ mode: 'worlds', task: 'tinybrain3_action', policy: 'assist',
+                accepted: false, valid: false, reason: String(error?.message || error),
+                latencyMs: Date.now() - startedAt, inputHash: hash({ input }),
+                runtime: settings.runtime });
+            return null;
+        }
     }
 
     async function health(rawConfig) {
@@ -463,6 +503,9 @@
 
     async function completeText(options = {}) {
         const settings = normalizeConfig(options.config || currentConfig());
+        if (settings.runtime === 'tinybrain3') {
+            throw new Error('TinyBrain 3 is an intent classifier, not a conversational model. It routes World actions only.');
+        }
         if (settings.runtime === 'needle') {
             throw new Error('TinyBrain 2 is a structured router, not a conversational model. Pip uses it for help routing and diagnostics only.');
         }
@@ -517,6 +560,7 @@
 
     function capabilityTier(model) {
         const id = String(model || '').toLowerCase();
+        if (/tinybrain3/.test(id)) return 'micro';
         if (/needle2|tinybrain2/.test(id)) return 'small';
         if (/135m|150m|160m|270m|350m|360m|0\.1b|0\.13b|0\.15b|0\.16b|0\.2b|0\.27b|0\.3b|0\.35b|0\.36b|0\.4b/.test(id)) return 'micro';
         if (/0\.5b|0\.6b|0\.7b|500m|600m|700m/.test(id)) return 'small';
@@ -527,18 +571,22 @@
     function taskCapabilities(rawConfig) {
         const settings = normalizeConfig(rawConfig || currentConfig());
         const model = settings.runtime === 'needle' ? 'needle2-45m-small'
-            : settings.runtime === 'embedded' ? 'smollm2-135m' : settings.model;
+            : settings.runtime === 'embedded' ? 'smollm2-135m'
+            : settings.runtime === 'tinybrain3' ? 'tinybrain3-mini6' : settings.model;
         const tier = capabilityTier(model);
         const ranks = { unknown: 1, micro: 1, small: 2, extended: 3 };
         return [...TASKS.values()].map(task => ({
             id: task.id, mode: task.mode, minimumTier: task.minimumTier,
-            available: (settings.runtime !== 'needle' || task.needleCompatible) && ranks[tier] >= ranks[task.minimumTier], tier
+            available: (settings.runtime !== 'needle' || task.needleCompatible)
+                && (settings.runtime !== 'tinybrain3' || task.id === 'world_micro_frame')
+                && ranks[tier] >= ranks[task.minimumTier], tier
         }));
     }
 
     window.HordeLabs = Object.freeze({
         VERSION, BUDGETS, normalizeConfig, configure, currentConfig,
-        registerTask, propose, health, discover, completeText, policyFor, capabilityTier, taskCapabilities,
+        registerTask, propose, classifyWorldAction, health, discover, completeText, policyFor,
+        capabilityTier, taskCapabilities,
         tasks: () => [...TASKS.values()].map(task => ({
             id: task.id, mode: task.mode, minimumTier: task.minimumTier, background: task.background
         }))

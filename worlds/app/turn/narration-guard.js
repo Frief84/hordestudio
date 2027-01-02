@@ -452,8 +452,11 @@ function worldNpcHasWhereaboutsEvidence(world, sess, speaker, target, location) 
     const place = new RegExp(`\\b(?:${escapedLocations.join('|')})\\b`, 'i');
     const own = [speaker.description, speaker.persona,
         ...(globalThis.HordeWorldLore?.knowledge(world, speaker.id) || []).map(f => f.text),
-        ...(sess.entityStates?.[speaker.id]?.observations || [])
+        ...(globalThis.HordeNpcBeliefs?.project(sess.entityStates?.[speaker.id]?.observations).active
+            || sess.entityStates?.[speaker.id]?.observations || [])
             .filter(item => typeof item === 'string' || (item?.contradicted !== true
+                && item?.allowedToShare !== false && item?.allowed_to_share !== false
+                && !item?.belief?.guess && item?.evidenceMode !== 'inference'
                 && !['suspected', 'believed', 'inferred'].includes(String(item?.sourceType || item?.source || '').toLowerCase())))
             .map(item => typeof item === 'string' ? item : item?.text || item?.observation || '')];
     const heard = (sess.history || []).slice(-60).filter(message => message.role === 'user'

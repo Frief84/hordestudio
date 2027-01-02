@@ -167,7 +167,9 @@ function getObservationWindow(npcId) {
     const entState = sess ? sess.entityStates[npcId] : null;
     if (!entState) return [];
     // Normalize: old sessions may hold raw strings (pre-fix tool handler)
-    return (entState.observations || []).map(o => typeof o === 'string' ? { text: o } : o);
+    const observations = globalThis.HordeNpcBeliefs?.project(entState.observations).active
+        || entState.observations || [];
+    return observations.map(o => typeof o === 'string' ? { text: o } : o);
 }
 
 function selectWorldNpcKnowledge(observations, query, limit = 10) {

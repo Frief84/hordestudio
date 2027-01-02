@@ -104,9 +104,52 @@ function setupStudioLogic() {
         };
     });
     document.getElementById('studio-chat-hud-manual').onchange = event => { state.editingChar.chatHud.allowManual = event.target.checked; };
+    const meterSets = [
+        ['Relationship', [
+            ['trust', 'Trust', 30, '#62CDAC', 'Keep a promise or share something at a personal cost to gain trust. Break a confidence to lose it.'],
+            ['closeness', 'Closeness', 20, '#CF9CF7', 'Grow through time spent together and mutual support. Respect personal boundaries.'],
+            ['tension', 'Tension', 10, '#FF9B78', 'Raise during conflict. Lower only when the disagreement eases or is addressed.']
+        ]],
+        ['Mystery', [
+            ['suspicion', 'Suspicion', 15, '#E9B261', 'Raise when a contradiction is noticed. Lower after a credible explanation.'],
+            ['evidence', 'Evidence', 0, '#68CDE5', 'Increase only when a clue is corroborated. Reduce if the evidence is disproved.']
+        ]],
+        ['Survival', [
+            ['health', 'Health', 100, '#79D099', 'Change only for injuries, illness or actual recovery.'],
+            ['stamina', 'Stamina', 80, '#78A8FF', 'Spend on sustained effort. Recover with food or rest.'],
+            ['supplies', 'Supplies', 60, '#F5AC77', 'Count supplies acquired or used. Talking about them alone changes nothing.']
+        ]]
+    ];
+    const starters = document.getElementById('chat-meter-presets');
+    starters.replaceChildren();
+    for (const [name, rows] of meterSets) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'tool-btn';
+        const label = document.createElement('strong');
+        label.textContent = name;
+        const detail = document.createElement('span');
+        detail.textContent = rows.map(row => row[1]).join(' · ');
+        button.append(label, detail);
+        starters.appendChild(button);
+        button.onclick = () => {
+            const config = normalizeChatHudConfig(state.editingChar.chatHud);
+            const additions = rows.filter(([id, title]) => !config.meters.some(m => m.id === id ||
+                m.label.toLowerCase() === title.toLowerCase()));
+            if (config.meters.length + additions.length > 8)
+                return showToast('This set would exceed eight meters. Remove a meter first.', 'info');
+            additions.forEach(([id, label, initial, color, guidance]) =>
+                config.meters.push({ id, label, min: 0, max: 100, initial, color, guidance }));
+            config.enabled = true;
+            state.editingChar.chatHud = config;
+            renderChatHudEditor();
+            showToast(additions.length ? name + ' meters added to this draft.' : 'These meters are already in the draft.', 'info');
+        };
+    }
     document.getElementById('studio-add-chat-meter').onclick = () => {
         state.editingChar.chatHud = normalizeChatHudConfig(state.editingChar.chatHud);
         if (state.editingChar.chatHud.meters.length >= 8) return showToast('A chat HUD supports up to eight meters.', 'info');
+        state.editingChar.chatHud.enabled = true;
         const index = state.editingChar.chatHud.meters.length + 1;
         state.editingChar.chatHud.meters.push({ id: `meter_${index}`, label: `Meter ${index}`, min: 0, max: 100, initial: 50, color: '#E63946', guidance: '' });
         renderChatHudEditor();
@@ -881,7 +924,7 @@ async function saveStudioCharacter() {
     const model = document.getElementById('studio-model').value.trim();
     
     if (!name) { showToast('Character Name is required', 'error'); return false; }
-    if (!model) { showToast('Model ID is required', 'error'); return false; }
+    if (!model && !state.globalSettings.defaultModel) { showToast('Model ID is required', 'error'); return false; }
 
     c.name = name;
     c.desc = document.getElementById('studio-desc').value.trim();

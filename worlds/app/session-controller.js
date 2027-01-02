@@ -814,6 +814,161 @@ function enterWorld(worldId) {
     }
 }
 
+// Vehicle boarding/disembarking reuse the same mutation + save/rollback
+// wrapper as ordinary travel; only the cabin-trip owner differs.
+async function commitVehicleMutation(world, sess, apply, message, chatInput = '') {
+    if ((0, __hordeExtractPorts__.worldTurnInProgress) || (0, __hordeExtractPorts__.worldMutationInProgress)) {
+        (0, __hordeExtractPorts__.showToast)('Finish the current World action before travelling.', 'info');
+        return { ok: false, reason: 'busy' };
+    }
+    if (!world || !sess || (0, __hordeExtractPorts__.state).activeWorldId !== world.id
+        || (0, __hordeExtractPorts__.getCurrentWorldSession)() !== sess) return { ok: false, reason: 'stale_timeline' };
+    __hordeExtractPorts__.worldMutationInProgress = true;
+    try {
+        const attempt = (0, __hordeExtractPorts__.attemptWorldStateMutation)(world, sess, () => {
+            const originId = sess.playerLocation;
+            const result = apply();
+            if (result?.ok) {
+                if (chatInput) (0, __hordeExtractPorts__.addWorldMessage)('user', chatInput,
+                    { location: originId, arrivalLocation: sess.playerLocation,
+                        deferPersist: true, deferEmbedding: true }, sess, world);
+                (0, __hordeExtractPorts__.addWorldMessage)('system', message, { deferPersist: true, deferEmbedding: true }, sess, world);
+            }
+            return result;
+        }, result => result?.ok);
+        if (!attempt.accepted) {
+            (0, __hordeExtractPorts__.showToast)(attempt.result?.error || 'That vehicle action is not available right now.', 'info');
+            return { ok: false, reason: attempt.result?.error || 'vehicle_unavailable' };
+        }
+        try {
+            await (0, __hordeExtractPorts__.saveWorldsState)({ worldId: world.id });
+            attempt.commit();
+        } catch (error) {
+            attempt.rollback();
+            if ((0, __hordeExtractPorts__.state).activeWorldId === world.id && (0, __hordeExtractPorts__.getCurrentWorldSession)() === sess) (0, __hordeExtractPorts__.renderWorldPlayState)();
+            (0, __hordeExtractPorts__.showToast)('Vehicle action was not saved. Your previous location is restored; retry after checking storage.', 'error');
+            return { ok: false, reason: 'save_failed', error };
+        }
+        (0, __hordeExtractPorts__.playWorldLocationBgm)((0, __hordeExtractPorts__.worldForSession)(world, sess), sess);
+        if ((0, __hordeExtractPorts__.state).activeWorldId === world.id && (0, __hordeExtractPorts__.getCurrentWorldSession)() === sess) (0, __hordeExtractPorts__.renderWorldPlayState)();
+        return attempt.result;
+    } finally {
+        __hordeExtractPorts__.worldMutationInProgress = false;
+    }
+}
+
+async function boardVehicleThroughExit(world, sess, exit, target, chatInput = '') {
+    const view = (0, __hordeExtractPorts__.worldForSession)(world, sess);
+    const source = (0, __hordeExtractPorts__.getLocationRef)(view, sess.playerLocation);
+    if (!source) return { ok: false, reason: 'broken_exit' };
+    const authoredExit = (source.exits || []).find(candidate => candidate === exit
+        || JSON.stringify(candidate) === JSON.stringify(exit));
+    if (!authoredExit || (0, __hordeExtractPorts__.resolveWorldExitTarget)(view, authoredExit)?.id !== target.id)
+        return { ok: false, reason: 'invalid_exit' };
+    if ((0, __hordeExtractPorts__.worldLocationTravelBlock)(sess, target.id))
+        return { ok: false, reason: 'impassable_destination' };
+    const requirement = (0, __hordeExtractPorts__.worldExitRequirement)(sess, authoredExit, source.id, '', view);
+    if (!requirement.ok) return { ok: false, reason: requirement.reason };
+    if (String(authoredExit.cost || '').trim()) return { ok: false, reason: 'unpriced_route_cost' };
+    const fare = authoredExit.fare;
+    if (fare && (!/^[a-zA-Z][a-zA-Z0-9_-]{0,119}$/.test(fare.resourceId || '')
+        || !Number.isSafeInteger(fare.amount) || fare.amount <= 0)) return { ok: false, reason: 'invalid_route_fare' };
+    if (fare && (!Number.isFinite(sess.playerStats?.[fare.resourceId])
+        || sess.playerStats[fare.resourceId] < fare.amount)) return { ok: false, reason: 'insufficient_resource' };
+    const leg = { from: source, to: target,
+        travelTime: (0, __hordeExtractPorts__.getExitTravelTime)(view, source.id, target.id) || Number(exit.travelTime) || 0,
+        routeName: exit.routeName, mode: exit.mode };
+    const ready = (0, __hordeExtractPorts__.prepareVehicleTrip)(world, sess, leg);
+    if (ready?.error) {
+        (0, __hordeExtractPorts__.showToast)('That vehicle is not available right now.', 'info');
+        return { ok: false, reason: ready.error };
+    }
+    return commitVehicleMutation(world, sess,
+        () => {
+            const result = (0, __hordeExtractPorts__.boardVehicleTrip)(world, sess, ready, []);
+            if (result.ok && fare) sess.playerStats[fare.resourceId] -= fare.amount;
+            return result;
+        },
+        `You board the ${ready.trip.mode} toward ${target.name}. The clock decides when you arrive.`, chatInput);
+}
+
+async function disembarkVehicle(world, sess, back = false, chatInput = '') {
+    return commitVehicleMutation(world, sess,
+        () => (0, __hordeExtractPorts__.disembarkVehicleTrip)(world, sess, back),
+        'You get out at the stop.', chatInput);
+}
+
+async function continueVehicleRide(world, sess, action, chatInput = '') {
+    if (!action || action.kind !== 'continueRide') return { ok: false, reason: 'invalid_continuation' };
+    const view = (0, __hordeExtractPorts__.worldForSession)(world, sess);
+    const canonical = (0, __hordeExtractPorts__.vehicleContinuations)(world, sess)
+        .find(option => option.action.stopId === action.stopId
+            && option.action.locationId === action.locationId
+            && option.action.exitIndex === action.exitIndex);
+    if (!canonical) return { ok: false, reason: 'invalid_continuation' };
+    const from = (0, __hordeExtractPorts__.getLocationRef)(view, action.stopId);
+    const target = canonical.target, exit = canonical.exit;
+    if (String(exit.cost || '').trim()) return { ok: false, reason: 'unpriced_route_cost' };
+    const fare = exit.fare;
+    if (fare && (!/^[a-zA-Z][a-zA-Z0-9_-]{0,119}$/.test(fare.resourceId || '')
+        || !Number.isSafeInteger(fare.amount) || fare.amount <= 0)) return { ok: false, reason: 'invalid_route_fare' };
+    if (fare && (!Number.isFinite(sess.playerStats?.[fare.resourceId])
+        || sess.playerStats[fare.resourceId] < fare.amount)) return { ok: false, reason: 'insufficient_resource' };
+    const leg = { from, to: target,
+        travelTime: (0, __hordeExtractPorts__.getExitTravelTime)(view, from.id, target.id) || Number(exit.travelTime) || 0,
+        routeName: exit.routeName, mode: exit.mode };
+    const ready = (0, __hordeExtractPorts__.prepareVehicleTrip)(world, sess, leg, true);
+    if (ready?.error) {
+        (0, __hordeExtractPorts__.showToast)('That onward service is not available right now.', 'info');
+        return { ok: false, reason: ready.error };
+    }
+    return commitVehicleMutation(world, sess,
+        () => {
+            const result = (0, __hordeExtractPorts__.boardVehicleTrip)(world, sess, ready, []);
+            if (result.ok && fare) sess.playerStats[fare.resourceId] -= fare.amount;
+            return result;
+        },
+        `You stay aboard toward ${target.name}.`, chatInput);
+}
+
+async function handleVehicleChatCommand(world, sess, input) {
+    const transport = __hordeExtractRoot__.HordeWorldTransport;
+    const action = transport?.withSpeech?.(world, sess, input) || transport?.parse?.(world, sess, input);
+    if (!action || !['travel', 'continueRide', 'disembark', 'blocked'].includes(action.kind)) return null;
+    if (action.kind === 'blocked') {
+        (0, __hordeExtractPorts__.showToast)(action.message, 'info');
+        return { handled: true, ok: false, reason: 'blocked' };
+    }
+    if ((0, __hordeExtractPorts__.state).activeWorldId !== world?.id
+        || (0, __hordeExtractPorts__.getCurrentWorldSession)() !== sess) return { handled: true, ok: false, reason: 'stale_timeline' };
+    const playerState = (0, __hordeExtractPorts__.normalizePlayerRulesState)(world, sess);
+    if (playerState.status !== 'active' || sess.pendingChecks?.length || sess.pendingCheck)
+        return { handled: true, ok: false, reason: playerState.status !== 'active' ? playerState.status : 'pending_check' };
+    const view = (0, __hordeExtractPorts__.worldForSession)(world, sess);
+    const source = (0, __hordeExtractPorts__.getLocationRef)(view, sess.playerLocation);
+    let result;
+    if (action.kind === 'travel') {
+        const exit = source?.exits?.[action.exitIndex];
+        const target = exit && (0, __hordeExtractPorts__.resolveWorldExitTarget)(view, exit);
+        result = target?.id === action.locationId
+            ? await boardVehicleThroughExit(world, sess, exit, target, input)
+            : { ok: false, reason: 'invalid_exit' };
+    } else if (action.kind === 'continueRide') result = await continueVehicleRide(world, sess, action, input);
+    else result = await disembarkVehicle(world, sess, false, input);
+    if (!result.ok && result.reason !== 'save_failed') {
+        const explanation = result.reason === 'insufficient_resource' ? 'You cannot afford this fare.'
+            : result.reason === 'unpriced_route_cost' ? 'This route has a cost without a payment rule.'
+            : result.reason === 'pending_check' ? 'Resolve the pending check before travelling.'
+            : result.reason === 'impassable_destination' ? 'The stop is blocked.'
+            : result.reason === 'invalid_exit' || result.reason === 'invalid_continuation'
+                ? 'This route changed. Check the current exits and try again.'
+                : 'That vehicle action is not available right now.';
+        (0, __hordeExtractPorts__.showToast)(explanation, 'info');
+    }
+    if (result.ok && action.speech) await (0, __hordeExtractPorts__.executeWorldTurn)(action.speech);
+    return { handled: true, ...result };
+}
+
 async function travelThroughWorldExit(world, sess, exit, selectedExitIndex = null) {
     if ((0, __hordeExtractPorts__.worldTurnInProgress) || (0, __hordeExtractPorts__.worldMutationInProgress)) {
         (0, __hordeExtractPorts__.showToast)('Finish the current World action before travelling.', 'info');
@@ -837,6 +992,11 @@ async function travelThroughWorldExit(world, sess, exit, selectedExitIndex = nul
     if (!target) {
         (0, __hordeExtractPorts__.showToast)('This exit no longer resolves to one place. Repair it in World Studio.', 'error');
         return { ok: false, reason: 'broken_exit' };
+    }
+    // Vehicle exits board a clock-bound cabin trip instead of moving instantly
+    // through movePlayerAlongWorldPath; the World clock alone decides arrival.
+    if (typeof exit === 'object' && (0, __hordeExtractPorts__.vehicleMode)(exit)) {
+        return boardVehicleThroughExit(world, sess, exit, target);
     }
 
     if (sess.setupComplete === true && world.kernel?.enabled !== false
@@ -1080,7 +1240,7 @@ function openWorldStateCorrection() {
     };
     document.body.appendChild(dialog); dialog.showModal();
 }
-return { hardResetActiveWorldTimeline, createNewWorldSession, sessionRoleSelections, renderSessionRoleSetup, openSessionZero, openNpcDossier, runWorldBackgroundCatchUp, enterWorld, travelThroughWorldExit, recordEngineWorldTravel, commitWorldPlayerStateChange, correctWorldState, openWorldStateCorrection };
+return { hardResetActiveWorldTimeline, createNewWorldSession, sessionRoleSelections, renderSessionRoleSetup, openSessionZero, openNpcDossier, runWorldBackgroundCatchUp, enterWorld, travelThroughWorldExit, disembarkVehicle, continueVehicleRide, handleVehicleChatCommand, recordEngineWorldTravel, commitWorldPlayerStateChange, correctWorldState, openWorldStateCorrection };
 }
 __hordeExtractRoot__.HordeWorldSessionController = { create };
 })(globalThis);

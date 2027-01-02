@@ -2,9 +2,13 @@
   "starter": [
     "Vaelora.horde_world",
     "Bellwether 2005.horde_world",
-    "Aldenmere.horde_world"
+    "Aldenmere.horde_world",
+    "Cedar Station.horde_world",
+    "Linnet Reach.horde_world"
   ],
   "included": [
-    "Policy Panic at Bramble and Pike.horde_world"
+    "Policy Panic at Bramble and Pike.horde_world",
+    "Heron Lake.horde_world",
+    "Stillwater.horde_world"
   ]
 }

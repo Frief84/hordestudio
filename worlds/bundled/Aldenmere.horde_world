@@ -391,7 +391,8 @@
           "hint": "She never speaks of her adventuring days, and she oils a longsword she claims she cannot swing.",
           "truth": "Thirty years ago her company — the Last Company — opened the Deepgate. Her captain, Ser Kaelen, fell, and something wearing his armor walked out. She and Brannoc's father sealed the gate and swore never to speak of it. Her map of the lower galleries lies under the cellar's third flagstone."
         }
-      ]
+      ],
+      "speechStyle": "Warm practical instructions, a little too brisk when talk turns personal."
     },
     {
       "id": "ent_rowena",
@@ -448,7 +449,8 @@
           "hint": "She rang the funeral bell herself, and a priestess does not miscount the god-hours.",
           "truth": "The reeve's wound was bloodless and rimmed with frost — a grave-cold blade. The Dawnmother's rites would not settle him; he sat up on the slab and spoke one word, \"Vane,\" before she pinned him with a blessed nail. She has told no one."
         }
-      ]
+      ],
+      "speechStyle": "Ordinary words, pastoral patience. Gives a troubling thing its proper name. Final when the dead are concerned."
     },
     {
       "id": "ent_brannoc",
@@ -505,7 +507,8 @@
           "hint": "The signet he stamps his best work with is far older than any smith's mark.",
           "truth": "His line served King Aldric as royal quartermasters. The Vault of Embers answers to Ironvein blood and will open for no one else. His grandmother's journal, hidden in the forge chimney, records exactly where the Ember Shard was laid — and why the family never went back."
         }
-      ]
+      ],
+      "speechStyle": "Thinks before he prices or promises anything. Corrects himself if the first answer favored him."
     },
     {
       "id": "ent_quill",
@@ -562,7 +565,8 @@
           "hint": "His grain ledger is thumbed from the wrong edge, and he has never once sold any grain.",
           "truth": "He is a factor of the Red Ledger. The book is a coded manifest of every debt in Emberwick — he has quietly bought the mine, the mill, and the Griffin's mortgage. His standing orders, signed M.V., are to have the mine surveyed and any shard-bearing stone crated for Karsholm. His true second ledger sits behind a loose brick by the square's fountain."
         }
-      ]
+      ],
+      "speechStyle": "Treats a stranger as a promising customer. Offers a useful half of the truth for free. Puts a price on the other half with almost affectionate courtesy."
     },
     {
       "id": "ent_odo",
@@ -614,7 +618,8 @@
           "hint": "He drinks until his hands stop shaking, and he sleeps with wax in his ears.",
           "truth": "Three nights after the collapse he heard the twelve missing miners from the airshaft — twelve voices in perfect unison, sharing one throat's worth of breath. They were singing a coronation hymn that has not been sung in the Vale for two hundred years. It is getting louder."
         }
-      ]
+      ],
+      "speechStyle": "Answers in fragments. Patient company can draw a longer sentence out of him."
     },
     {
       "id": "ent_pip",
@@ -671,7 +676,8 @@
           "hint": "Pip sees everyone come and go, and nobody ever sees Pip.",
           "truth": "At dusk on the day the reeve died, Pip saw Silas Quill hand a purse to a rider at the crossroads — and saw under the rider's hood: a man with candle-pale skin, covered in tattooed writing. Pip also knows about Quill's loose brick by the fountain."
         }
-      ]
+      ],
+      "speechStyle": "Fast, wary, already negotiating. Buries the interesting part between two ordinary things."
     },
     {
       "id": "ent_grizzel",
@@ -698,7 +704,8 @@
           "hint": "Her raiders steal bread and nails, never gold — and they refuse to go underground.",
           "truth": "Her warren lived the deep roads below Ironvein for nine generations. When the mine broke the Deepgate's seal, the Hollow Knights came through the dark and took her people's names — those taken now stand guard in the Barrow, answering to numbers. She fled with the young. She can draw the deep roads from memory: a back way into both the Vault of Embers and the Sunken Barrow."
         }
-      ]
+      ],
+      "speechStyle": "Says the terms once and means them. Pride shows in what she will not bargain over."
     },
     {
       "id": "ent_elowen",
@@ -730,7 +737,8 @@
           "hint": "She wears the ducal signet's box at her belt, but she never signs anything in public.",
           "truth": "The box is empty. Two famine winters forced her to pawn the true ducal signet to the Red Ledger; every writ since bears a copy. By Karsholm's own charter, whoever holds the true signet may convene the Oathcourt — which is why Verrick Sable has never used it. He is keeping it for his master."
         }
-      ]
+      ],
+      "speechStyle": "Formal courtesy, an exacting ear for costs. An occasional tired shortcut."
     },
     {
       "id": "ent_sable",
@@ -762,7 +770,8 @@
           "hint": "The Ledger's vault holds one contract no clerk may file, shelve, or read aloud.",
           "truth": "The company's founding contract is signed by Malachar Vane, dated two hundred years ago, in ink that is still wet. It pledges every asset to \"the restoration of lawful order in Aldenmere.\" Sable is not lying when he says he wants to save the Vale — he is lying to himself about the price, and part of him already knows."
         }
-      ]
+      ],
+      "speechStyle": "Talks as if your objection is reasonable and already provided for."
     },
     {
       "id": "ent_yew",
@@ -777,7 +786,8 @@
           "hint": "The heart-oak's bark has grown over something that still glows through the grain.",
           "truth": "The Verdant Shard is grown into the heart-oak's core. Cut it out and the wood's eldest dream dies with it — and she goes to war. But it will be freely given if a broken oath of the Vale is truly mended in her presence. She does not care which: an innkeeper's silence, a duchess's pawned word, a knight's unkept promise. Mend one before her, and the oak opens like a hand."
         }
-      ]
+      ],
+      "speechStyle": "Rare long sentences, attentive to how things were made or mended. Allow silence."
     },
     {
       "id": "ent_kaelen",
@@ -792,7 +802,8 @@
           "hint": "The revenant stays his blade whenever anyone says the name \"Liesse.\"",
           "truth": "In life he swore to his daughter Liesse that he would return her mother's sword before her wedding day. He died in the Deepgate; the wedding passed; the broken promise is the hook Vane's craft caught him by. Liesse grew old and died in Karsholm, but her grave is on the chapel hill in Emberwick. Lay the Oathblade on it and the oath completes: the armor empties, and every name taken from Grizzel's warren is released with him."
         }
-      ]
+      ],
+      "speechStyle": "Quiet, economical. A limit stated without anger."
     },
     {
       "id": "ent_vane",
@@ -807,7 +818,8 @@
           "hint": "He signs every decree \"In faithful service to the Crown\" — present tense, after two hundred years.",
           "truth": "Vane swore an unbreakable oath of service to the Crown of Aldenmere. When Aldric shattered it, the oath could neither complete nor release him; it has kept him alive, and in pain, ever since. Reforging the crown would end him in service; a formal annulment before a convened Oathcourt would end him in peace. He has never once imagined the second option — service is all he is. Show it to him, and he must truly choose."
         }
-      ]
+      ],
+      "speechStyle": "Polite, conditional sentences that make a dreadful cost sound fully considered."
     },
     {
       "id": "ent_oathblade",
@@ -984,5 +996,6 @@
     "zeroHpMode": "fail_forward"
   },
   "_format": "horde-world",
-  "_version": 2
+  "_version": 2,
+  "narrationStyle": "Low fantasy with a working town underneath. Keep the uncanny close to ordinary trade, faith and worn tools. Let the smallest wrong detail disturb a familiar one. Spare the antique flourishes."
 }

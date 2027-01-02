@@ -16,7 +16,25 @@ const VH2_CHECKPOINT_MIME = 'application/vnd.horde.vh2-transfer+zip';
 const VH2_CHECKPOINT_BYTES = 2 * 1024 * 1024 * 1024;
 const encoder = new TextEncoder();
 
-function jsonSize(value) { return encoder.encode(JSON.stringify(value)).length; }
+// Archive nodes are measured once. Re-stringifying every nested subtree at
+// each parent makes large World libraries quadratic during full backup.
+const jsonByteSizes = new WeakMap();
+function jsonSize(value) {
+    if (!value || typeof value !== 'object') return encoder.encode(JSON.stringify(value)).length;
+    const cached = jsonByteSizes.get(value);
+    if (cached !== undefined) return cached;
+    let size = 2;
+    if (Array.isArray(value)) {
+        value.forEach((item, index) => { size += jsonSize(item) + (index ? 1 : 0); });
+    } else {
+        let count = 0;
+        for (const [key, item] of Object.entries(value)) {
+            size += jsonSize(key) + 1 + jsonSize(item) + (count++ ? 1 : 0);
+        }
+    }
+    jsonByteSizes.set(value, size);
+    return size;
+}
 function plain(value) { return value && typeof value === 'object' && !Array.isArray(value) && !(value instanceof Blob); }
 function assertDepth(depth) { if (depth > MAX_DEPTH) throw Error('Archive nesting is too deep.'); }
 
@@ -43,13 +61,13 @@ async function pack(value, kind, onProgress = () => {}) {
         assertDepth(depth);
         if (item === null || typeof item === 'boolean' || typeof item === 'number') return item;
         if (typeof item === 'string') {
-            const size = new Blob([item]).size;
-            if (size > 65536 && DATA_URL.test(item)) {
+            if (item.length > 65536 && DATA_URL.test(item)) {
                 if ((item.length - item.indexOf(',') - 1) * 3 / 4 > 1024 * 1024 * 1024 + 3) {
                     throw Error('One encoded media item exceeds the supported 1 GB archive asset limit.');
                 }
                 let path = media.get(item);
                 if (!path) {
+                    onProgress(`Decoding media asset ${media.size + 1}`);
                     const blob = await root.HordeHumanPackage.dataBlob(item);
                     if (blob.size > 1024 * 1024 * 1024) throw Error('One media item exceeds the supported 1 GB archive asset limit.');
                     path = add('media', 'bin', blob);
@@ -58,6 +76,7 @@ async function pack(value, kind, onProgress = () => {}) {
                 }
                 return reference('data-url', { path, prefix: item.slice(0, item.indexOf(',') + 1) });
             }
+            const size = item.length <= 65536 ? item.length : encoder.encode(item).length;
             if (size > 512 * 1024 * 1024) throw Error('One text field exceeds the supported 512 MB archive limit.');
             if (size > PART_BYTES / 2) return reference('text', {
                 path: add('text', 'txt', new Blob([item], { type: 'text/plain' }))

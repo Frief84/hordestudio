@@ -21,6 +21,7 @@ async function summarizeStory() {
     const isRoom = !invokedFromStudio && !!(0, __hordeExtractPorts_____.state).activeRoomId;
     const sessionId = invokedFromStudio ? (0, __hordeExtractPorts_____.state).editingChar.id : (isRoom ? (0, __hordeExtractPorts_____.state).activeRoomId : (0, __hordeExtractPorts_____.state).activeCharId);
     const session = (0, __hordeExtractPorts_____.getSessionForOwner)(sessionId);
+    const personaId = __hordeExtractPorts_____.chatPersona(session)?.id || '';
 
     if (!session || !session.messages || session.messages.length < 2) {
         return (0, __hordeExtractPorts_____.showToast)('Not enough history to summarize', 'info');
@@ -128,7 +129,7 @@ async function summarizeStory() {
                         type: 'manual_summary', scope: 'timeline', sourceSessionId: session.id,
                         sourceMessageIds: trimmedMessages.map(message => message.id).filter(Boolean),
                         startIndex: startIdx, endIndex: allMessages.length,
-                        personaId: (0, __hordeExtractPorts_____.state).activePersonaId || ''
+                         personaId
                     });
                     for (const record of inserted) await (0, __hordeExtractPorts_____.hydrateChatMemoryEmbedding)(record);
                 }

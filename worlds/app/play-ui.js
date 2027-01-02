@@ -725,6 +725,11 @@ function setupWorldPlayLogic() {
     };
 }
 
+// Pending multi-step room sequence. Kept in the factory closure so it
+// survives re-renders; the controller rebinds and revalidates it as one
+// resolved_intent_v1 turn, so a stale queue fails closed there too.
+let pendingRoomSequence = { worldId: '', sessionId: '', locationId: '', keys: [], building: false };
+
 function renderWorldPlayState() {
     const sourceWorld = (0, __hordeExtractPorts.state).worlds.find(w => w.id === (0, __hordeExtractPorts.state).activeWorldId);
     const inst = (0, __hordeExtractPorts.state).worldInstances[(0, __hordeExtractPorts.state).activeWorldId];
@@ -869,14 +874,99 @@ function renderWorldPlayState() {
     document.getElementById('world-loc-desc').textContent = loc ? loc.description : 'The surroundings are indistinct.';
     document.getElementById('world-mobile-loc-name').textContent = loc ? loc.name : 'Unknown Realm';
 
+    const roomSection = document.getElementById('world-room-actions');
+    const roomList = document.getElementById('world-room-actions-list');
+    if (roomSection && roomList) {
+        roomList.replaceChildren();
+        const enabled = world.kernel?.enabled !== false
+            && world.kernel?.sceneDrafts !== false
+            && world.kernel?.sceneDraftProtocol !== 'scene_draft_v2'
+            && (0, __hordeExtractPorts.normalizeWorldKernelConfig)(world).resolveFirst;
+        const choices = enabled && globalThis.HordeWorldSceneControls
+            ? HordeWorldSceneControls.options(playWorldView, sess, ruleModules) : [];
+        roomSection.hidden = !choices.length;
+        if (pendingRoomSequence.worldId !== sourceWorld.id
+            || pendingRoomSequence.sessionId !== sourceSess.id
+            || pendingRoomSequence.locationId !== sourceSess.playerLocation)
+            pendingRoomSequence = { worldId: sourceWorld.id, sessionId: sourceSess.id,
+                locationId: sourceSess.playerLocation, keys: [], building: false };
+        const busy = !!(0, __hordeExtractPorts.worldTurnInProgress)
+            || !!(0, __hordeExtractPorts.worldMutationInProgress)
+            || !!sess.pendingChecks?.length;
+        const executeKeys = keys => (0, __hordeExtractPorts.executeWorldTurn)({
+            type: 'world_scene_actions', worldId: sourceWorld.id,
+            sessionId: sourceSess.id, locationId: sourceSess.playerLocation, keys
+        });
+        for (const choice of choices.slice(0, 60)) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'tool-btn';
+            button.textContent = choice.label;
+            button.disabled = busy;
+            button.addEventListener('click', () => {
+                if (pendingRoomSequence.building) {
+                    if (pendingRoomSequence.keys.length >= 8) return;
+                    pendingRoomSequence.keys.push(choice.key);
+                    (0, __hordeExtractPorts.renderWorldPlayState)();
+                    return;
+                }
+                executeKeys([choice.key]);
+            });
+            roomList.appendChild(button);
+        }
+        const sequenceToggle = document.getElementById('world-room-actions-sequence-toggle');
+        if (sequenceToggle) {
+            sequenceToggle.hidden = !choices.length;
+            sequenceToggle.disabled = busy;
+            sequenceToggle.textContent = pendingRoomSequence.building
+                ? 'Sequence: on' : 'Sequence: off';
+            sequenceToggle.setAttribute('aria-pressed', String(pendingRoomSequence.building));
+            sequenceToggle.onclick = () => {
+                pendingRoomSequence.building = !pendingRoomSequence.building;
+                if (!pendingRoomSequence.building) pendingRoomSequence.keys = [];
+                (0, __hordeExtractPorts.renderWorldPlayState)();
+            };
+        }
+        const sequenceRow = document.getElementById('world-room-actions-sequence');
+        if (sequenceRow) {
+            sequenceRow.hidden = !pendingRoomSequence.keys.length;
+            const status = document.getElementById('world-room-actions-sequence-status');
+            if (status) {
+                status.textContent = pendingRoomSequence.keys.map((key, index) => {
+                    const label = choices.find(choice => choice.key === key)?.label || key;
+                    return `${index + 1}. ${label}`;
+                }).join(' → ');
+            }
+            const send = document.getElementById('world-room-actions-sequence-send');
+            if (send) {
+                send.disabled = busy || !pendingRoomSequence.keys.length;
+                send.onclick = () => {
+                    const keys = [...pendingRoomSequence.keys];
+                    pendingRoomSequence = { ...pendingRoomSequence, keys: [], building: false };
+                    executeKeys(keys);
+                };
+            }
+            const clear = document.getElementById('world-room-actions-sequence-clear');
+            if (clear) {
+                clear.disabled = !pendingRoomSequence.keys.length;
+                clear.onclick = () => {
+                    pendingRoomSequence.keys = [];
+                    (0, __hordeExtractPorts.renderWorldPlayState)();
+                };
+            }
+        }
+    }
+
     const exitList = document.getElementById('world-exits-list');
     exitList.innerHTML = '';
     const mobileExits = document.getElementById('world-mobile-exits-list');
     mobileExits.replaceChildren();
-    const exitCount = Array.isArray(loc?.exits) ? loc.exits.length : 0;
+    const knownExits = globalThis.HordeWorldPlayerView.allowedExits(playWorldView, sess, loc,
+        __hordeExtractPorts.resolveWorldExitTarget);
+    const exitCount = knownExits.length;
     document.getElementById('world-mobile-exit-count').textContent = `${exitCount} exit${exitCount === 1 ? '' : 's'}${exitCount > 4 ? ' · scroll for more' : ''}`;
     if (loc && loc.exits) {
-        loc.exits.forEach((exit, exitIndex) => {
+        knownExits.forEach(({ exit, index: exitIndex }) => {
             const isObj = typeof exit === 'object';
             const exitText = isObj ? (exit.text || "") : exit;
             const oneWay = isObj ? exit.isOneWay : false;
@@ -941,6 +1031,93 @@ function renderWorldPlayState() {
         emptyExits.className = 'world-mobile-exits-empty';
         emptyExits.textContent = 'No connected exits';
         mobileExits.appendChild(emptyExits);
+    }
+
+    // Vehicle cabin status, room plan and sparring (AP29): read projections
+    // for display; mutations go through the session-controller owners with
+    // the same attempt/save/rollback discipline as ordinary travel.
+    const vehicleSection = document.getElementById('world-vehicle-section');
+    const vehicleStatus = document.getElementById('world-vehicle-status');
+    const vehicleActions = document.getElementById('world-vehicle-actions');
+    if (vehicleSection && vehicleStatus && vehicleActions) {
+        const status = globalThis.HordeWorldTransport?.status?.(playWorldView, sess);
+        vehicleSection.hidden = !status;
+        if (status) {
+            vehicleStatus.textContent = `${status.heading} — ${status.direction}`;
+            vehicleActions.replaceChildren();
+            const getOut = document.createElement('button');
+            getOut.type = 'button'; getOut.className = 'tool-btn';
+            getOut.textContent = status.atStop ? 'Get out here' : `Get out (not yet — ${status.remaining} min)`;
+            getOut.disabled = !status.atStop || !!(0, __hordeExtractPorts.worldTurnInProgress) || !!(0, __hordeExtractPorts.worldMutationInProgress);
+            getOut.onclick = async () => { await (0, __hordeExtractPorts.disembarkVehicle)(sourceWorld, sourceSess); };
+            vehicleActions.appendChild(getOut);
+            if (status.atStop) {
+                for (const option of globalThis.HordeWorldTransport?.continuations?.(playWorldView, sess) || []) {
+                    const ride = document.createElement('button');
+                    ride.type = 'button'; ride.className = 'tool-btn';
+                    ride.textContent = `Stay aboard → ${option.target.name}`;
+                    ride.disabled = !!(0, __hordeExtractPorts.worldTurnInProgress) || !!(0, __hordeExtractPorts.worldMutationInProgress);
+                    ride.onclick = async () => { await (0, __hordeExtractPorts.continueVehicleRide)(sourceWorld, sourceSess, option.action); };
+                    vehicleActions.appendChild(ride);
+                }
+            }
+        }
+    }
+    const roomPlanSection = document.getElementById('world-room-plan-section');
+    const roomPlanEl = document.getElementById('world-room-plan');
+    if (roomPlanSection && roomPlanEl && globalThis.HordeWorldPlayerView?.roomPlan) {
+        const plan = globalThis.HordeWorldPlayerView.roomPlan(playWorldView, sess, sess.playerLocation, __hordeExtractPorts.resolveWorldExitTarget);
+        roomPlanSection.hidden = !plan?.known;
+        if (plan?.known) {
+            roomPlanEl.textContent = `${plan.name} (${plan.symbol})${plan.water ? ` · ${plan.water.rate ?? ''} water` : ''}`
+                + (plan.children?.length ? ` · Sub-places: ${plan.children.map(child => child.name).join(', ')}` : '')
+                + (plan.exits?.length ? ` · Exits: ${plan.exits.map(exit => `${exit.targetName || exit.exit?.text || 'exit'}${exit.label ? ` (${exit.label})` : ''}`).join(' · ')}` : '')
+                + (plan.people?.length ? ` · Present: ${plan.people.map(person => person.name).join(', ')}` : '');
+        }
+    }
+    const encounterSection = document.getElementById('world-encounter-section');
+    const encounterPanel = document.getElementById('world-encounter-panel');
+    const encounterActions = document.getElementById('world-encounter-actions');
+    if (encounterSection && encounterPanel && encounterActions && globalThis.HordeWorldEncounters) {
+        const active = sourceSess.encounter?.status === 'active';
+        const present = (0, __hordeExtractPorts.sessionNpcs)(playWorldView, sourceSess)
+            .filter(npc => sourceSess.entityStates?.[npc.id]?.location === sourceSess.playerLocation && (0, __hordeExtractPorts.isNpcActive)(sourceSess.entityStates[npc.id]));
+        encounterSection.hidden = !active && !present.length;
+        encounterActions.replaceChildren();
+        const commitEncounter = async (apply, message) => {
+            const attempt = (0, __hordeExtractPorts.attemptWorldStateMutation)(sourceWorld, sourceSess, () => {
+                const result = apply();
+                if (result?.ok && message) (0, __hordeExtractPorts.addWorldMessage)('system', message(result), { deferPersist: true, deferEmbedding: true }, sourceSess, sourceWorld);
+                return result;
+            }, result => result?.ok);
+            if (!attempt.accepted) { (0, __hordeExtractPorts.showToast)(attempt.result?.message || 'That sparring action is not available.', 'info'); return; }
+            try { await (0, __hordeExtractPorts.saveWorldsState)({ worldId: sourceWorld.id }); attempt.commit(); }
+            catch (_) { attempt.rollback(); (0, __hordeExtractPorts.showToast)('Sparring action was not saved; state restored.', 'error'); return; }
+            (0, __hordeExtractPorts.renderWorldPlayState)();
+        };
+        if (active) {
+            encounterPanel.textContent = globalThis.HordeWorldEncounters.summary(sourceSess.encounter);
+            for (const option of globalThis.HordeWorldEncounters.options(sourceSess.encounter)) {
+                const button = document.createElement('button');
+                button.type = 'button'; button.className = 'tool-btn'; button.textContent = option.label;
+                button.disabled = !!(0, __hordeExtractPorts.worldTurnInProgress) || !!(0, __hordeExtractPorts.worldMutationInProgress);
+                button.onclick = () => void commitEncounter(
+                    () => globalThis.HordeWorldEncounters.performEncounterAction(sourceSess, option.verb, (0, __hordeExtractPorts.rollSecureDie)),
+                    result => result.text);
+                encounterActions.appendChild(button);
+            }
+        } else if (present.length) {
+            encounterPanel.textContent = 'Start a nonlethal practice bout with someone here. The bout uses d20 rolls and never writes needs, health, or inventory.';
+            for (const npc of present) {
+                const button = document.createElement('button');
+                button.type = 'button'; button.className = 'tool-btn'; button.textContent = `Spar with ${npc.name}`;
+                button.disabled = !!(0, __hordeExtractPorts.worldTurnInProgress) || !!(0, __hordeExtractPorts.worldMutationInProgress);
+                button.onclick = () => void commitEncounter(
+                    () => globalThis.HordeWorldEncounters.beginEncounter(sourceWorld, sourceSess, npc, (0, __hordeExtractPorts.rollSecureDie)),
+                    result => result.text);
+                encounterActions.appendChild(button);
+            }
+        }
     }
 
     // 4. Inventory & Outfit
@@ -1011,25 +1188,28 @@ function renderWorldPlayState() {
     const activeSess = (0, __hordeExtractPorts.getCurrentWorldSession)();
     const presentNPCs = (0, __hordeExtractPorts.sessionNpcs)(world, activeSess).filter(ent =>
         activeSess.entityStates[ent.id]?.location === activeSess.playerLocation && (0, __hordeExtractPorts.isNpcActive)(activeSess.entityStates[ent.id]));
+    const visiblePeople = globalThis.HordeWorldPlayerView.scene(playWorldView, activeSess).people;
 
-    if (presentNPCs.length) {
-        presentNPCs.forEach(npc => {
+    if (visiblePeople.length) {
+        visiblePeople.forEach(person => {
+            const npc = presentNPCs.find(entry => entry.id === person.id);
+            if (!npc) return;
             const div = document.createElement('div');
             div.className = 'world-present-npc';
             div.style.padding = '8px'; div.style.background = 'var(--surface2)'; div.style.borderRadius = '6px';
             div.style.marginBottom = '4px';
             div.style.fontSize = '0.85rem';
             div.style.borderLeft = '3px solid var(--accent)';
-            div.style.cursor = 'pointer';
-            div.title = 'Open dossier';
+            div.style.cursor = person.knownName ? 'pointer' : 'default';
+            if (person.knownName) div.title = 'Open dossier';
             const portrait = activePresentation ? (0, __hordeExtractPorts.worldMediaSource)(world, npc.visuals?.portraitAssetId) : '';
             if (activePresentation) {
-                const initials = String(npc.name || '?').split(/\s+/).map(part => part[0]).join('').slice(0, 2).toUpperCase();
-                div.innerHTML = `<span class="world-present-npc-avatar" style="${portrait ? `background-image:url('${(0, __hordeExtractPorts.cssUrl)(portrait)}')` : ''}">${portrait ? '' : (0, __hordeExtractPorts.escapeHTML)(initials)}</span><span>${(0, __hordeExtractPorts.escapeHTML)(npc.name)}</span>`;
+                const initials = String(person.name || '?').split(/\s+/).map(part => part[0]).join('').slice(0, 2).toUpperCase();
+                div.innerHTML = `<span class="world-present-npc-avatar" style="${portrait ? `background-image:url('${(0, __hordeExtractPorts.cssUrl)(portrait)}')` : ''}">${portrait ? '' : (0, __hordeExtractPorts.escapeHTML)(initials)}</span><span>${(0, __hordeExtractPorts.escapeHTML)(person.name)}</span>`;
             } else {
-                div.textContent = npc.name;
+                div.textContent = person.name;
             }
-            div.onclick = () => (0, __hordeExtractPorts.openNpcDossier)(npc.id);
+            if (person.knownName) div.onclick = () => (0, __hordeExtractPorts.openNpcDossier)(npc.id);
             div.onmouseenter = () => { div.style.background = 'var(--surface3)'; };
             div.onmouseleave = () => { div.style.background = 'var(--surface2)'; };
             presList.appendChild(div);

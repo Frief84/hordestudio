@@ -41,6 +41,7 @@ for file in \
   infrastructure/labs/labs-embedded-worker.js \
   infrastructure/labs/labs-needle.js \
   infrastructure/labs/labs-needle-worker.js \
+  infrastructure/labs/tinybrain3.js \
   infrastructure/labs/labs-core.js \
   infrastructure/labs/labs-tasks.js \
   ui/help/horde-handbook.js \

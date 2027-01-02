@@ -281,7 +281,23 @@ function vhRenderSystemStatus(companion){
   else {b.textContent='Check reply worker';b.onclick=()=>vhOpenLifeStatus(companion);}
   nav.append(b);
  }
- for(const id of ['companion-call-btn','companion-reroll-btn','companion-fork-timeline-btn']){const button=document.getElementById(id);if(button&&link){if(!button.dataset.vhUnsupported){button.dataset.vhPriorTitle=button.title;button.dataset.vhPriorDisabled=String(button.disabled);}button.dataset.vhUnsupported='true';button.disabled=true;button.title='Not supported in VH2 yet.';}else if(button?.dataset.vhUnsupported){button.disabled=button.dataset.vhPriorDisabled==='true';button.title=button.dataset.vhPriorTitle||'';delete button.dataset.vhUnsupported;}}
+ for(const id of ['companion-reroll-btn','companion-fork-timeline-btn']){const button=document.getElementById(id);if(button&&link){if(!button.dataset.vhUnsupported){button.dataset.vhPriorTitle=button.title;button.dataset.vhPriorDisabled=String(button.disabled);}button.dataset.vhUnsupported='true';button.disabled=true;button.title='Not supported in VH2 yet.';}else if(button?.dataset.vhUnsupported){button.disabled=button.dataset.vhPriorDisabled==='true';button.title=button.dataset.vhPriorTitle||'';delete button.dataset.vhUnsupported;}}
+ // Calls are supported in VH2 through the life-owned call state
+ // (start_call/call_turn/end_call); only reroll/fork remain unsupported.
+ // The button stays disabled while life is paused, another call is active,
+ // or the present state is not available -- the backend enforces the same
+ // gates, so this only mirrors them for the control.
+ const callButton=document.getElementById('companion-call-btn');
+ if(callButton){
+  if(link){
+   if(!callButton.dataset.vhCallState){callButton.dataset.vhCallPriorTitle=callButton.title;callButton.dataset.vhCallPriorDisabled=String(callButton.disabled);}
+   callButton.dataset.vhCallState='true';
+   const activeCall=link.call?.status==='active'&&Number(link.call.expiresAt||0)>Number(link.simAt||0);
+   const callable=!activeCall&&link.running!==false&&link.present?.availability==='available';
+   callButton.disabled=!callable;
+   callButton.title=callable?'Start a voice call':activeCall?'A call is already active.':link.running===false?'Life is paused. Resume life before calling.':'They cannot answer a call during their current activity.';
+  }else if(callButton.dataset.vhCallState){callButton.disabled=callButton.dataset.vhCallPriorDisabled==='true';callButton.title=callButton.dataset.vhCallPriorTitle||'';delete callButton.dataset.vhCallState;}
+ }
 }
 function vhLifeReadiness(link={}){
  const entries=[],add=(id,state,message,destination,action)=>entries.push({id,state,message,destination,action});

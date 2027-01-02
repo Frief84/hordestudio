@@ -115,7 +115,8 @@ function companionPhotoCapturePlan(companion, sceneDescription, atMs = Date.now(
 function companionPhotoLocationReference(companion, scene, options = {}) {
     if(options.includeReference===false||options.locationReferenceOnly)return null;
     const locations=[...(companion.lifeProfile?.places||[]),...(companion.photoLocations||[])].filter(p=>p.photo&&!p.referenceDisabled);
-    if(options.photoLocationId)return locations.find(p=>p.id===options.photoLocationId)||null;
+    const explicitSetting=companionPhotoHasExplicitSetting(scene);
+    if(options.photoLocationId&&!explicitSetting)return locations.find(p=>p.id===options.photoLocationId)||null;
     const present=options.photoContext||(!options.historicalPhoto?companionSituationAt(companion,Number(options.atMs)||Date.now()):{});
     const words=' '+String(scene||'').toLowerCase().replace(/[^a-z0-9]+/g,' ')+' ';
     const matches=locations.filter(p=>{
@@ -123,6 +124,7 @@ function companionPhotoLocationReference(companion, scene, options = {}) {
         return [p.label,p.referenceRole,...String(p.referenceAliases||'').split(',')].filter(Boolean).some(label=>{const text=String(label).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();return text&&words.includes(' '+text+' ');});
     });
     if(matches.length===1)return matches[0];
+    if(explicitSetting)return null;
     return locations.find(p=>p.id===present.placeId)||null;
 }
 
@@ -133,12 +135,18 @@ function companionPhotoSnapshot(companion,scene,atMs){
 
 function companionPhotoPrevious(messages,context,minutes=90,allowSameTime=false){
     if(minutes<=0||!context.placeId&&!context.placeLabel)return null;
-    return [...(messages||[])].reverse().find(m=>m.role==='companion'&&m.type==='photo'&&m.photo&&!m.invalidated&&m.photoContext&&(m.timestamp<context.atMs||(allowSameTime&&m.timestamp===context.atMs))&&context.atMs-m.timestamp<=minutes*60000
-        &&!(m.photoContext.environment?.isDay!=null&&context.environment?.isDay!=null&&m.photoContext.environment.isDay!==context.environment.isDay)&&m.photoContext.placeId===context.placeId&&m.photoContext.placeLabel===context.placeLabel&&m.photoContext.roomId===context.roomId&&m.photoContext.zoneId===context.zoneId&&m.photoContext.zoneRevision===context.zoneRevision&&m.photoContext.outfitRevision===context.outfitRevision&&m.photoContext.outfit===context.outfit)||null;
+    return [...(messages||[])].reverse().find(m=>{
+        const capturedAt=allowSameTime?(m.photoContext?.atMs??m.timestamp):m.timestamp;
+        if(m.role!=='companion'||m.type!=='photo'||!m.photo||m.invalidated||!m.photoContext)return false;
+        if(capturedAt>context.atMs||!allowSameTime&&capturedAt===context.atMs||context.atMs-capturedAt>minutes*60000)return false;
+        const photoDay=m.photoContext.environment?.isDay,day=context.environment?.isDay;
+        if(photoDay!=null&&day!=null&&photoDay!==day)return false;
+        return ['placeId','placeLabel','roomId','zoneId','zoneRevision','outfitRevision','outfit'].every(key=>m.photoContext[key]===context[key]);
+    })||null;
 }
 
 function companionPhotoHasExplicitSetting(scene){
-    return /\b(?:in|at|inside|outside|near|by|on)\s+(?:(?:the|a|an|my|your|her|his)\s+)?(?:living room|bedroom|kitchen|bathroom|office|studio|garden|park|beach|street|caf[eé]|store|shop|car|train|bus|hotel|apartment|home|room|bed|sofa|couch|porch|yard|balcony|classroom|restaurant)\b/i.test(String(scene||''));
+    return /\b(?:in|at|inside|outside|near|by|beside|on)\s+(?:(?:the|a|an|my|your|her|his)\s+)?(?:living room|bedroom|kitchen|bathroom|office|studio|garden|park|beach|street|caf[eé]|coffee shop|store|shop|car|train|bus|hotel|apartment|home|room|bed|sofa|couch|porch|yard|balcony|classroom|restaurant)\b/i.test(String(scene||''));
 }
 function companionPhotoHasExplicitClothing(scene){
     return /\b(?:wear(?:ing)?|dressed? in|outfit|clothes|clothing|garments?|topless|shirtless|braless|nude|naked|bare(?:\s+(?:chest|breasts?|upper\s+body))?|bra|bralette|camisole|tank\s+top|crop\s+top|t-?shirt|shirt|blouse|sweater|hoodie|jacket|coat|dress|skirt|shorts|pants|jeans|leggings|underwear|lingerie)\b/i.test(String(scene||''));
@@ -151,7 +159,7 @@ function companionPhotoReferences(companion,scene,options={}){
     const explicitClothing=companionPhotoHasExplicitClothing(scene),explicitSetting=companionPhotoHasExplicitSetting(scene);
     const room=companionPhotoLocationReference(companion,scene,{...options,photoLocationId:options.photoContext?.roomId||options.photoLocationId});
     const ids=options.photoContext?.garmentIds||companion.lifeRuntime?.world?.outfit?.ids||[];
-    const garments=!explicitClothing&&companion.lifeProfile?.world?.closet.mode==='items'&&!options.historicalPhoto?ids.map(id=>companion.lifeProfile.world.items.find(i=>i.id===id)?.photo).filter(Boolean):[];
+    const garments=!explicitClothing&&companion.lifeProfile?.world?.closet?.mode==='items'&&!options.historicalPhoto?ids.map(id=>companion.lifeProfile.world.items.find(i=>i.id===id)?.photo).filter(Boolean):[];
     const bibleReferences=(options.bibleReferences||[]).filter((_,i)=>{const role=options.photoContext?.bibleRoles?.[i];return (!explicitClothing||role?.role!=='garment')&&(!explicitSetting||!['place','zone'].includes(role?.role)||String(scene).toLowerCase().includes(String(role?.label||'').toLowerCase()));});
     return [...new Set([companion.basePhoto,explicitClothing||explicitSetting?null:options.previousPhoto?.photo,room?.photo,...garments,...bibleReferences].filter(Boolean))];
 }

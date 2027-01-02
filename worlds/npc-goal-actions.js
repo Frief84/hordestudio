@@ -500,6 +500,9 @@ function selectNpcGoal(npc, world, session, turn, context = {}) {
     const state = session.entityStates?.[npc?.id];
     if (!state || state.goalAutonomy === 'paused') return null;
     updateSituationalGoals(npc, world, session, turn);
+    projectSocialGoals(npc, world, session, turn);
+    projectRoutineGoals(npc, world, session, turn);
+    projectSwimGoals(npc, world, session, turn);
     if (npc.playable === true && !root.HordeNpcPersonality?.config(world, npc).playable) return null;
     const primary = String(npc.goal || npc.agenda || '').trim();
     const personality = root.HordeNpcPersonality;
@@ -1896,6 +1899,562 @@ function executeNpcGoalStep(npc, step, world, session, context = {}) {
     return { ok: true, candidate: result.working.prepare(), event,
         events: result.verifiedEvents };
 }
+// --- NPC social life and resident routines (AP21 consolidation) ---
+// Single owners, no parallel systems: this module remains the only goal
+// selector and activity lifecycle; npc-simulation remains the only NPC
+// clock. Social exchanges only write the canonical entityState.socialLife
+// register, the shared session.npcRelationships bonds (autoManaged only,
+// as in the existing drift), and the existing Needs/Personality owners
+// through their committed-proof applyConfirmed/emotionDelta contracts.
+// The social advance is called once per 10-minute step from that loop and
+// reuses sess.lastNpcSimulationMinute as its only cursor; there is no
+// lastSocialMinute. Item disputes (collect/deliver) are intentionally not
+// ported: they need an upstream item-custody ledger that does not exist
+// locally, where custody is decided by npcGoalOptions/effect-registry.
+const socialList = value => Array.isArray(value) ? value : [];
+const socialClamp100 = value => Math.max(-100, Math.min(100, Number(value) || 0));
+const socialClean = value => String(value || '').replace(/\s+/gu, ' ').trim().slice(0, 140);
+const socialKey = (a, b) => [a, b].sort().join('|');
+function socialEnabled(world) {
+    return world?.socialRules?.enabled === true
+        && world.gameRules?.modules?.livingWorld !== false
+        && world.gameRules?.modules?.relationships !== false;
+}
+function ensureSocialLife(state) {
+    const data = state.socialLife;
+    if (data && Array.isArray(data.memories) && Array.isArray(data.ties)) return data;
+    return state.socialLife = { memories: [], ties: [], next: 0 };
+}
+function socialRemember(state, memory, important) {
+    const data = ensureSocialLife(state);
+    if (data.memories.some(row => row?.id === memory.id)) return;
+    data.memories.push({ ...memory, important });
+    while (data.memories.length > 24) {
+        const older = data.memories.slice(0, -8);
+        let forget = older.findIndex(row => !row?.important);
+        if (forget < 0) forget = older.findIndex(row => !row.itemId && row.kind !== 'missed');
+        data.memories.splice(Math.max(0, forget), 1);
+    }
+}
+function socialHistory(state, other) {
+    return socialList(ensureSocialLife(state).ties).find(t => t?.id === other);
+}
+function socialUpdateTie(state, id, minute, opinion, owes = 0) {
+    const data = ensureSocialLife(state);
+    const prior = socialHistory(state, id);
+    const tie = { id, minute, opinion: socialClamp100((prior?.opinion || 0) + opinion),
+        owes: Math.max(0, Math.min(3, (prior?.owes || 0) + owes)) };
+    data.ties = data.ties.filter(t => t?.id && t.id !== id);
+    if (data.ties.length >= 16) {
+        const free = data.ties.findIndex(t => !t.owes);
+        data.ties.splice(Math.max(0, free), 1);
+    }
+    data.ties.push(tie);
+}
+function socialBond(session, a, b) { return session.npcRelationships?.[socialKey(a, b)]; }
+function socialTrust(session, a, b) {
+    return socialClamp100((Number(socialBond(session, a, b)?.score) || 0)
+        + (Number(socialHistory(session.entityStates?.[a], b)?.opinion) || 0));
+}
+function socialAllowedToShare(session, a, b) {
+    return socialTrust(session, a, b) > -25 || socialHistory(session.entityStates?.[a], b)?.owes > 0;
+}
+function changeSocialBond(session, a, b, delta) {
+    session.npcRelationships ||= {};
+    const existing = session.npcRelationships[socialKey(a, b)];
+    // Authored bonds are never overwritten; only drift/social exchanges own
+    // autoManaged rows, matching the existing relationship drift rule.
+    if (existing && !existing.autoManaged) return 0;
+    const row = existing || (session.npcRelationships[socialKey(a, b)] = {
+        label: 'acquaintances', reason: '', score: 0, autoManaged: true });
+    const before = Number(row.score) || 0;
+    row.score = socialClamp100(before + delta);
+    row.lastChangedTurn = session.turnCount || 1;
+    if (row.autoManaged) row.label = row.score >= 50 ? 'close' : row.score >= 20 ? 'friendly'
+        : row.score <= -50 ? 'bitter enemies' : row.score <= -20 ? 'strained' : 'acquaintances';
+    return row.score - before;
+}
+function socialStrain(state) {
+    const causes = state.needState?.causes || {};
+    const value = (group) => Math.max(0, ...Object.values(causes[group] || {}).map(Number),
+        Number(state.needs?.[group]) || 0);
+    return Math.max(0, ...['sustenance', 'rest', 'safety', 'comfort'].map(value));
+}
+function socialPressure(state) {
+    return Math.max(socialStrain(state), state.goalStatus === 'active' ? 42 : 20,
+        state.goalDeadlineTurn && state.goalStatus === 'active' ? 60 : 0,
+        Number(state.needs?.social) || 0,
+        Number(state.personalityState?.emotions?.anxiety?.intensity) || 0);
+}
+function socialAvailable(world, session, npc) {
+    const state = session.entityStates?.[npc.id];
+    if (!npc || npc.type !== 'npc' || !state?.location || state.journey || state.followingPlayer
+        || (session.encounter?.status === 'active' && session.encounter.npcId === npc.id)
+        || npc.id === session.playerId || npc.id === session.playerEntityId
+        || (state.goalAutonomy ?? npc.goalAutonomy) === 'paused'
+        || Number(state.pinnedUntilTurn || 0) > (session.turnCount || 1)
+        || [state, npc].some(x => x.asleep || x.hidden || x.secret || x.visible === false
+            || x.reachable === false || ['dead', 'gone', 'sleeping', 'asleep', 'unconscious', 'departed'].includes(x.status))) return false;
+    if (npc.playable === true && root.HordeNpcPersonality
+        && !root.HordeNpcPersonality.config(world, npc).playable) return false;
+    try { return !root.HordeWorldPerception?.canSeeHere
+        || root.HordeWorldPerception.canSeeHere(world, session, npc, state.location) !== false; }
+    catch { return true; }
+}
+function recordSocialExchange(world, session, minute, a, b, kind, effect, playerPresent, detail = {}) {
+    const stateA = session.entityStates?.[a], stateB = session.entityStates?.[b];
+    if (!stateA || !stateB) return null;
+    const location = stateA.location;
+    const id = `social_${minute}_${a}_${b}`;
+    const shared = { id, minute, location, kind, ...detail };
+    for (const [self, other, role] of [[a, b, 'actor'], [b, a, 'peer']]) {
+        const state = self === a ? stateA : stateB;
+        const personal = { ...shared, other, role };
+        delete personal[role === 'actor' ? 'peerPurpose' : 'actorPurpose'];
+        socialRemember(state, personal, kind !== 'invited');
+        const change = effect[role] || [0];
+        socialUpdateTie(state, other, minute, change[0], change[1] || 0);
+        ensureSocialLife(state).next = minute + 90;
+        ensureSocialLife(state).lastExchangeId = id;
+        if (change[0] && root.HordeNpcPersonality) {
+            const npc = (world.entities || []).find(entry => entry.id === self);
+            if (npc) root.HordeNpcPersonality.emotionDelta(world, session, npc,
+                change[0] > 0 ? 'gratitude' : 'frustration', Math.abs(change[0]),
+                { committed: true, id }, minute);
+        }
+    }
+    changeSocialBond(session, a, b, effect.score || 0);
+    if ((kind === 'helped' || kind === 'returned') && root.HordeNpcNeeds?.applyConfirmed) {
+        for (const [self, other] of [[a, b], [b, a]]) {
+            const npc = (world.entities || []).find(entry => entry.id === self);
+            if (npc) root.HordeNpcNeeds.applyConfirmed(world, session, npc,
+                [{ need: 'social', cause: 'loneliness', delta: -12 }],
+                { committed: true, id: `support_${minute}_${a}_${b}` });
+        }
+    }
+    if (playerPresent && location === session.playerLocation && !session.playerState?.blind
+        && !session.playerState?.asleep
+        && !['sleeping', 'asleep', 'unconscious'].includes(session.playerState?.status)) {
+        session.turnEvents ||= [];
+        session.turnEvents.push({ id, action_id: 'npc_social_' + id, committed: true,
+            turn: session.turnCount || 1, status: 'completed', type: 'social',
+            actor_id: a, target_id: b, action: kind, location_id: location,
+            item: detail.itemId, witnessed_by: ['player'],
+            world_time: { absolute_minute: minute } });
+        session.turnEvents = session.turnEvents.slice(-1200);
+    }
+    return id;
+}
+function planSocialConversation(session, a, b, minute, room, purpose) {
+    const actor = ensureSocialLife(session.entityStates[a]);
+    const peer = ensureSocialLife(session.entityStates[b]);
+    if (actor.visit) actor.holdUntil = minute + 5;
+    delete actor.visit; delete peer.visit;
+    const appointment = { created: minute, due: minute + 20, room };
+    actor.plan = { type: 'await_help', other: b, purpose, ...appointment };
+    peer.plan = { type: 'support', other: a, purpose: 'make time to listen', ...appointment };
+}
+function socialMeetings(world, session, minute, here) {
+    const state = id => session.entityStates[id];
+    const used = new Set();
+    const entries = [...here.keys()].sort();
+    for (const a of entries) {
+        const data = ensureSocialLife(state(a));
+        const p = data.plan;
+        if (!p || minute <= p.created || used.has(a)) continue;
+        const b = p.other;
+        if (p.type === 'support') {
+            if (minute > p.due || state(b)?.socialLife?.plan?.other !== a) delete data.plan;
+            continue;
+        }
+        if (p.type === 'check_in') {
+            const friend = state(b)?.socialLife;
+            if (minute > p.due || !here.has(b) || state(b).location !== p.room
+                || state(a).location !== p.room || friend?.plan?.type !== 'seek_ally') {
+                delete data.plan;
+            } else if (!used.has(b) && socialStrain(state(a)) < 80 && socialTrust(session, b, a) > 5) {
+                recordSocialExchange(world, session, minute, b, a, 'offered',
+                    { score: 0, actor: [0], peer: [0] }, true);
+                planSocialConversation(session, b, a, minute, p.room, friend.plan.purpose);
+                used.add(a); used.add(b);
+            }
+            continue;
+        }
+        if (p.type !== 'await_help') continue;
+        const other = state(b)?.socialLife;
+        const together = here.has(b) && state(a).location === state(b).location
+            && other?.plan?.type === 'support' && other.plan.other === a;
+        if (together && minute <= p.due) {
+            const returning = socialHistory(state(b), a)?.owes > 0;
+            recordSocialExchange(world, session, minute, a, b, returning ? 'returned' : 'helped',
+                { score: 4, actor: [6, returning ? 0 : 1], peer: [2, returning ? -1 : 0] }, true);
+            for (const id of [a, b]) {
+                used.add(id);
+                delete state(id).socialLife.plan;
+                delete state(id).socialLife.holdUntil;
+            }
+        } else if (minute > p.due) {
+            if (state(a).location === p.room && !p.left) {
+                socialRemember(state(a), { id: `missed_${p.created}_${a}`, minute, kind: 'missed',
+                    location: p.room, other: b }, true);
+                socialUpdateTie(state(a), b, minute, -8);
+                changeSocialBond(session, a, b, -3);
+            }
+            data.plan = { ...p, type: 'seek_ally', created: minute, due: minute + 60 };
+            data.next = minute + 1;
+        } else if (state(a).location !== p.room) p.left = true;
+    }
+    const rooms = new Map();
+    for (const id of entries) {
+        const room = state(id).location;
+        if (!rooms.has(room)) rooms.set(room, []);
+        rooms.get(room).push(id);
+    }
+    const offers = [];
+    for (const ids of rooms.values()) {
+        if (ids.length < 2) continue;
+        const willing = ids.filter(id => {
+            if (used.has(id)) return false;
+            const data = state(id).socialLife;
+            if (data?.next > minute) return false;
+            return !data?.plan || ['seek_ally', 'ask_later'].includes(data.plan.type);
+        });
+        for (const a of willing) {
+            const actor = state(a), p = actor.socialLife?.plan;
+            let best;
+            for (const b of willing) {
+                if (a === b || p?.type === 'seek_ally' && p.other === b && minute <= p.due) continue;
+                const prior = socialHistory(actor, b);
+                if (prior?.minute + 180 > minute && !p) continue;
+                const credit = (socialHistory(state(b), a)?.owes || 0) > 0;
+                const sympathy = socialTrust(session, a, b);
+                const reconcile = sympathy < 0 && !!prior;
+                if (sympathy < -35 && !reconcile && !credit) continue;
+                const score = (actor.socialLife?.visit?.other === b ? 65 : 0) + socialPressure(actor)
+                    + sympathy / 2 + (credit ? 50 : 0) + (p ? 55 : 0) + (reconcile ? 20 : 0)
+                    + (socialBond(session, a, b) ? 15 : 0);
+                if (!best || score > best.score) best = { a, b, score, credit, reconcile };
+            }
+            if (best) offers.push(best);
+        }
+    }
+    offers.sort((x, y) => y.score - x.score);
+    for (const { a, b, credit, reconcile } of offers) {
+        if (used.has(a) || used.has(b)) continue;
+        const actor = state(a), peer = state(b);
+        const room = actor.location;
+        const plan = actor.socialLife?.plan;
+        const purpose = plan?.purpose || socialClean(state(a).goal || here.get(a).goal || state(a).currentActivity || 'get through the next shift');
+        const cost = socialPressure(peer) + (peer.socialLife?.plan ? 20 : 0);
+        const gratitude = socialClamp100(peer.personalityState?.emotions?.gratitude?.intensity);
+        const irritation = socialClamp100(peer.personalityState?.emotions?.frustration?.intensity);
+        const accepts = socialStrain(peer) < 85
+            && (gratitude - irritation) / 4 + socialTrust(session, b, a) + (credit ? 55 : 0)
+            + (Number(peer.needs?.social) || 0) / 3 + (reconcile ? 18 : 0) >= cost - 36;
+        if (accepts) {
+            recordSocialExchange(world, session, minute, a, b, 'invited',
+                { score: 0, actor: [0], peer: [0] }, true);
+            planSocialConversation(session, a, b, minute, room, purpose);
+        } else {
+            delete actor.socialLife.visit;
+            recordSocialExchange(world, session, minute, a, b, 'refused',
+                { score: -1, actor: [-4], peer: [0] }, true);
+            actor.socialLife.plan = { type: 'seek_ally', other: b, purpose,
+                created: minute, due: minute + 180, room };
+            actor.socialLife.next = minute + 10;
+        }
+        used.add(a); used.add(b);
+    }
+}
+function planSocialVisits(world, session, minute, here) {
+    // Planning only: movement is left to the Visit goal in the goal pool,
+    // executed by the existing linked executor via decideNpcGoalStep.
+    for (const [id, npc] of here) {
+        const state = session.entityStates[id];
+        const data = ensureSocialLife(state);
+        const plan = data.plan;
+        if (plan?.type !== 'seek_ally' || plan.tried || minute < data.next
+            || minute > plan.due || socialStrain(state) >= 80) continue;
+        if (data.visit) {
+            if (data.visit.place === state.location) { data.visit.until = minute + 5; data.next = minute; }
+            continue;
+        }
+        const known = new Map();
+        for (const m of socialList(data.memories)) {
+            if (!m?.other || !m.location || !['returned', 'helped', 'repaid', 'conceded'].includes(m.kind)) continue;
+            known.set(m.other, { other: m.other, place: m.location, minute: m.minute });
+        }
+        for (const c of socialList(world.socialRules?.contacts)) {
+            if (c?.actor === id && !known.has(c.other) && plan.itemId) known.set(c.other, c);
+        }
+        const contacts = [...known.values()].filter(c => c.other !== plan.other && c.other !== id
+            && c.other !== session.playerEntityId && c.other !== session.playerId
+            && c.place !== state.location && session.entityStates[c.other]
+            && socialTrust(session, id, c.other) > 5);
+        contacts.sort((x, y) => socialTrust(session, id, y.other) - socialTrust(session, id, x.other)
+            || (y.minute || 0) - (x.minute || 0));
+        const target = contacts.find(c => (world.locations || []).some(place => place.id === c.place));
+        if (!target) {
+            plan.tried = true;
+            if (contacts.length) data.lastFailure = { minute, reason: 'no_route', itemId: plan.itemId };
+            continue;
+        }
+        data.visit = { other: target.other, place: target.place, until: plan.due };
+    }
+}
+// NPC swimming exhaustion: while an NPC stands in a water place, exertion
+// from the travel-owned HordeSwimming conditions is applied to the Needs
+// owner only. No swimState.energy, no swimPlan, no journey bypass.
+function applySwimExertionForStep(world, session, minute, npcs) {
+    if (world?.actionRules?.water?.stamina !== true || !root.HordeSwimming || !root.HordeNpcNeeds?.applyConfirmed)
+        return 0;
+    let applied = 0;
+    for (const npc of npcs || []) {
+        const state = session.entityStates?.[npc.id];
+        const place = (world.locations || []).find(entry => entry.id === state?.location);
+        if (!state || !place?.mapWater) continue;
+        const previous = Number(state.lastSwimExertionMinute);
+        if (!Number.isFinite(previous)) { state.lastSwimExertionMinute = minute; continue; }
+        if (minute <= previous) continue;
+        const amount = root.HordeSwimming.exertion(world, place, previous, minute);
+        state.lastSwimExertionMinute = minute;
+        if (amount > 0 && root.HordeNpcNeeds.applyConfirmed(world, session, npc,
+            [{ need: 'rest', cause: 'physicalExhaustion', delta: amount }],
+            { committed: true, id: `swim_${npc.id}_${previous}_${minute}` })) applied++;
+    }
+    return applied;
+}
+function projectSwimGoals(npc, world, session, turn) {
+    if (world?.actionRules?.water?.npc !== true || npc.swimsForLeisure !== true) return;
+    const state = session.entityStates?.[npc?.id];
+    if (!state || state.goal || state.goalAutonomy === 'paused' || state.journey || state.followingPlayer
+        || (session.npcScheduleOverrides?.[npc.id] ?? npc.schedule)?.length
+        || ['sleeping', 'asleep', 'unconscious', 'departed'].includes(state.status)
+        || state.asleep || state.unconscious) return;
+    const minute = Number(session.worldClock?.absoluteMinutes);
+    const dayMinute = Number.isFinite(minute) ? ((minute % 1440) + 1440) % 1440 : null;
+    if (dayMinute == null || dayMinute < 480 || dayMinute >= 1080) return;
+    const place = (world.locations || []).find(entry => entry.id === state.location);
+    if (!place || place.mapWater) return;
+    for (const exit of socialList(place.exits)) {
+        if (exit.mode !== 'swim' || exit.hidden || !exit.targetLocationId) continue;
+        const target = (world.locations || []).find(entry => entry.id === exit.targetLocationId);
+        if (!target?.mapWater || target.hidden || target.secret || target.sessionOrigin) continue;
+        if (root.HordeSwimming?.conditions(world, target, minute)?.strong) continue;
+        if (!root.HordeSwimming?.canSwim(world, session, target, Math.max(1, Math.ceil(Number(exit.travelTime) || 10)), npc)) continue;
+        state.goalPool ||= [];
+        const id = goalSlotId(npc.id, `swim:${target.id}`, 0);
+        if (state.goalPool.some(entry => entry?.id === id) || state.goalPool.length >= 30) continue;
+        state.goalPool.push({ id, goal: `Swim at ${target.name}`, type: 'leisure',
+            horizon: 'short', origin: 'swimming', priority: 25,
+            completion: { type: 'actor_location', locationId: target.id },
+            reason: 'leisure swim' });
+        return;
+    }
+}
+function advanceSocialLife(world, session, minute, npcs) {
+    applySwimExertionForStep(world, session, minute, npcs);
+    if (!socialEnabled(world)) return { advanced: false, disabled: true };
+    // Step idempotency only: elapsed time is always derived from the single
+    // clock (worldClock / needState / personalityState), never from this mark.
+    // The caller advances sess.lastNpcSimulationMinute after this call.
+    if (Number.isFinite(session.socialLifeMinute) && minute <= session.socialLifeMinute)
+        return { advanced: false, stale: true };
+    const here = new Map((Array.isArray(npcs) ? npcs : [])
+        .filter(npc => socialAvailable(world, session, npc)).map(npc => [npc.id, npc]));
+    for (const id of here.keys()) {
+        const data = ensureSocialLife(session.entityStates[id]);
+        if (data?.visit && minute > data.visit.until) {
+            if (data.plan) data.plan.tried = true;
+            data.lastFailure = { minute, reason: 'missed_connection', itemId: data.plan?.itemId };
+            delete data.visit;
+        }
+        if (['ask_later', 'seek_ally'].includes(data?.plan?.type) && minute > data.plan.due)
+            delete data.plan;
+    }
+    socialMeetings(world, session, minute, here);
+    planSocialVisits(world, session, minute, here);
+    resolveSocialGoals(world, session, [...here.keys()].map(id => here.get(id)), minute);
+    session.socialLifeMinute = minute;
+    return { advanced: true };
+}
+function socialLoneliness(state) {
+    return Number(state.needState?.causes?.social?.loneliness ?? state.needs?.social ?? 0) || 0;
+}
+function projectSocialGoals(npc, world, session, turn) {
+    if (!socialEnabled(world)) return;
+    const state = session.entityStates?.[npc?.id];
+    if (!state || state.goalAutonomy === 'paused') return;
+    state.goalPool ||= [];
+    const data = ensureSocialLife(state);
+    const visit = data.visit;
+    if (visit && visit.place !== state.location) {
+        const place = (world.locations || []).find(entry => entry.id === visit.place);
+        const id = goalSlotId(npc.id, `social_visit:${visit.place}`, 0);
+        const existing = state.goalPool.find(entry => entry?.id === id);
+        if (place && !existing && state.goalPool.length < 30) state.goalPool.push({
+            id, goal: `Visit ${place.name}`, type: 'social', horizon: 'short',
+            origin: 'social_life', priority: 35, completion: { type: 'actor_location', locationId: visit.place },
+            reason: 'seek a social contact' });
+        return;
+    }
+    const loneliness = socialLoneliness(state);
+    const owes = Math.max(0, ...socialList(data.ties).map(tie => Number(tie.owes) || 0));
+    const seeking = data.plan && ['seek_ally', 'ask_later'].includes(data.plan.type);
+    const id = goalSlotId(npc.id, 'social_company', 0);
+    const existing = state.goalPool.find(entry => entry?.id === id);
+    if (loneliness < 40 && !owes && !seeking) {
+        if (existing) state.goalPool = state.goalPool.filter(entry => entry !== existing);
+        return;
+    }
+    if (loneliness < 55 && !owes && !seeking) return;
+    const entry = { id, goal: 'Seek company', type: 'social', horizon: 'short',
+        origin: 'social_life', priority: owes > 0 ? 60 : Math.max(45, Math.min(75, 45 + loneliness - 55)),
+        urgency: Math.max(0, loneliness - 55), durationMinutes: 20,
+        completion: { type: 'need_at_most', need: 'social', cause: 'loneliness', value: 45 },
+        reason: owes > 0 ? 'a favor is owed' : `social loneliness ${Math.round(loneliness)}` };
+    if (existing) Object.assign(existing, entry);
+    else if (state.goalPool.length < 30) state.goalPool.push(entry);
+}
+function resolveSocialGoals(world, session, npcs, minute) {
+    const turn = session.turnCount || 1;
+    for (const npc of npcs || []) {
+        const state = session.entityStates?.[npc.id];
+        if (!state || state.goalType !== 'social' || state.goalStatus !== 'active') continue;
+        const rule = state.goalCompletion;
+        if (!rule || rule.type !== 'need_at_most' || rule.need !== 'social' || rule.cause !== 'loneliness') continue;
+        const value = Number(rule.cause ? state.needState?.causes?.[rule.need]?.[rule.cause]
+            : state.needs?.[rule.need]);
+        const proofId = state.socialLife?.lastExchangeId;
+        if (!Number.isFinite(value) || value > Number(rule.value) || !proofId) continue;
+        state.goalStatus = 'completed';
+        state.goalProgress = 100;
+        state.goalResolvedTurn = turn;
+        state.goalCompletionProof = { eventId: proofId, condition: rule };
+        state.goalChangeReason = `completed by social exchange ${proofId}`;
+        rememberNpcGoal(state);
+        syncNpcActivities(npc, session, minute, turn);
+    }
+}
+function socialDescribe(memory, otherLabel) {
+    const other = otherLabel(memory.other);
+    switch (memory.kind) {
+        case 'helped': return memory.role === 'actor' ? `${other} took time to hear me out.` : `I stopped work to listen to ${other}.`;
+        case 'returned': return memory.role === 'actor' ? `${other} returned a favor by hearing me out.` : `I returned a favor by hearing ${other} out.`;
+        case 'refused': return memory.role === 'actor' ? `${other} turned me down when I asked for help.` : `I turned down a request for help from ${other}.`;
+        case 'invited': return memory.role === 'actor' ? `${other} agreed to help me.` : `I offered to help ${other}.`;
+        case 'offered': return memory.role === 'actor' ? `${other} offered to listen.` : `I offered to hear ${other} out.`;
+        case 'missed': return `I waited for help from ${other}. It never came.`;
+        default: return '';
+    }
+}
+function socialNotes(world, session, id, otherLabel) {
+    const data = session.entityStates?.[id]?.socialLife;
+    if (!data) return [];
+    const lines = [];
+    if (data.plan) lines.push(`Plan · ${String(data.plan.type || '').replaceAll('_', ' ')} · ${otherLabel(data.plan.other)} · ${data.plan.purpose}`);
+    for (const tie of socialList(data.ties).filter(Boolean))
+        lines.push(`${otherLabel(tie.id)} · trust ${socialTrust(session, id, tie.id)} · favors owed ${tie.owes} · ${socialBond(session, id, tie.id)?.label || ''}`);
+    if (data.visit) lines.push(`Looking for ${otherLabel(data.visit.other)} at ${(world.locations || []).find(row => row.id === data.visit.place)?.name || 'a familiar place'}`);
+    if (data.lastFailure) lines.push(`Reconsidered · ${data.lastFailure.reason}`);
+    for (const memory of socialList(data.memories).filter(Boolean).slice(-8).reverse()) {
+        const line = socialDescribe(memory, otherLabel);
+        if (line) lines.push(`Minute ${memory.minute} · ${line}`);
+    }
+    return lines;
+}
+// --- Resident routines (adapted from upstream rpg-simulation household/profile) ---
+function residentProfile(world, id) {
+    const residents = world?.actionRules?.residents;
+    return residents && Object.hasOwn(residents, id) && residents[id]?.enabled !== false ? residents[id] : null;
+}
+function residentRoutine(world, session, npc) {
+    if (!npc?.homeLocation || residentProfile(world, npc.id)
+        || (npc.needProfile?.enabled ?? world.settings?.npcNeedsEnabled) !== true
+        || (session.npcScheduleOverrides?.[npc.id] ?? npc.schedule)?.length
+        || npc.id === session.playerEntityId || npc.id === session.playerId) return null;
+    const rooms = (world.locations || []).filter(room => !room.sessionOrigin && !room.hidden && !room.secret);
+    const home = rooms.find(room => room.id === npc.homeLocation);
+    if (!home) return null;
+    const belongs = room => room === home || room.parentLocationId === home.id
+        || (home.parentLocationId && room.parentLocationId === home.parentLocationId
+            && /^(?:bedroom|bedchamber)$/iu.test(home.roomType || home.name));
+    const unique = pattern => {
+        const found = rooms.filter(room => belongs(room) && (pattern.test(room.roomType || '') || pattern.test(room.name || '')));
+        return found.length === 1 ? found[0].id : '';
+    };
+    const bedroom = /^(bedroom|bedchamber|sleeping quarters)$/iu.test(home.roomType || home.name)
+        ? home.id : unique(/^(bedroom|bedchamber|sleeping quarters)$/iu);
+    const kitchen = unique(/^(kitchen|dining room)$/iu);
+    if (!bedroom && !kitchen) return null;
+    return { homeId: home.id, household: true, kitchen, useSupplies: true,
+        breaks: bedroom ? [{ need: 'rest', threshold: 70, minutes: 240, locationId: bedroom, activity: 'sleeping', sleep: true }] : [] };
+}
+function validateResidentRoutines(world) {
+    const plans = world?.actionRules?.residents;
+    if (plans === undefined) return;
+    const plain = value => !!value && typeof value === 'object' && !Array.isArray(value);
+    if (!plain(plans)) throw new Error('Resident routines must be an object.');
+    const entities = new Map((world.entities || []).filter(d => !d.sessionOrigin).map(d => [d.id, d]));
+    const places = new Set((world.locations || []).filter(d => !d.sessionOrigin).map(d => d.id));
+    const clock = value => typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/u.test(value);
+    const surface = id => entities.get(id)?.properties?.supportsItems === true;
+    const definitions = root.HordeNpcNeeds?.definitions || null;
+    for (const [id, plan] of Object.entries(plans)) {
+        const npc = entities.get(id);
+        const invalid = detail => { throw new Error(`${npc?.name || id} needs a valid ${detail} in Independent routines.`); };
+        if (!npc || npc.type !== 'npc' || !plain(plan) || plan.enabled != null && typeof plan.enabled !== 'boolean')
+            invalid('resident');
+        if (plan.enabled === false) continue;
+        if (plan.homeId && !places.has(plan.homeId)) invalid('home');
+        for (const field of ['shifts', 'breaks', 'returns']) {
+            const rows = plan[field] ?? [];
+            if (!Array.isArray(rows) || rows.length > 16) invalid(field + ' list (up to 16 entries)');
+            for (const row of rows) {
+                if (!plain(row) || row.activity != null && (typeof row.activity !== 'string' || row.activity.length > 180))
+                    invalid('activity');
+                if (field !== 'returns' && !places.has(row.locationId)) invalid('destination');
+                if ((field === 'shifts' || row.start || row.end) && !(clock(row.start) && clock(row.end)))
+                    invalid('time range');
+                if (field === 'breaks' && ((definitions && !Object.hasOwn(definitions, row.need))
+                    || !Number.isInteger(row.threshold) || row.threshold < 1 || row.threshold > 100
+                    || !Number.isInteger(row.minutes) || row.minutes < 1 || row.minutes > 240)) invalid('break');
+                if (field === 'returns' && (entities.get(row.itemId)?.type !== 'item'
+                    || !surface(row.surfaceId) || (row.fromId && !surface(row.fromId))
+                    || (row.roomId && !places.has(row.roomId)) || row.fromId === row.surfaceId
+                    || row.surfaceId === row.itemId || row.fromId === row.itemId)) invalid('item and return surface');
+            }
+        }
+    }
+}
+function projectRoutineGoals(npc, world, session, turn) {
+    const state = session.entityStates?.[npc?.id];
+    if (!state || state.goalAutonomy === 'paused') return;
+    const profile = residentProfile(world, npc.id);
+    const breaks = profile ? socialList(profile.breaks) : socialList(residentRoutine(world, session, npc)?.breaks);
+    if (!breaks.length) return;
+    state.goalPool ||= [];
+    for (const breakRow of breaks) {
+        if (!breakRow?.locationId || !Number.isFinite(Number(breakRow.threshold))) continue;
+        const value = Number(state.needState?.causes?.[breakRow.need]?.fatigue
+            ?? state.needState?.causes?.[breakRow.need]?.[Object.keys(state.needState?.causes?.[breakRow.need] || {})[0]]
+            ?? state.needs?.[breakRow.need]);
+        const id = goalSlotId(npc.id, `routine:${breakRow.locationId}`, 0);
+        const existing = state.goalPool.find(entry => entry?.id === id);
+        if (!Number.isFinite(value) || value < breakRow.threshold) {
+            if (existing) state.goalPool = state.goalPool.filter(entry => entry !== existing);
+            continue;
+        }
+        const place = (world.locations || []).find(entry => entry.id === breakRow.locationId);
+        if (!place || existing || state.goalPool.length >= 30) continue;
+        state.goalPool.push({ id, goal: `Rest at ${place.name}`, type: 'situational',
+            horizon: 'situational', origin: 'routine', priority: 55,
+            urgency: Math.max(0, Math.round(value - breakRow.threshold)),
+            durationMinutes: Math.max(0, Number(breakRow.minutes) || 0),
+            completion: { type: 'need_at_most', need: breakRow.need, cause: 'fatigue', value: 45 },
+            reason: `routine break ${breakRow.activity || ''}`.trim() });
+    }
+}
 const api = { executeNpcGoalStep, npcGoalOptions, decideNpcGoalStep,
     selectNpcGoal, rememberNpcGoal, syncNpcActivities, goalDefinition, evaluateObservationReactions,
     runtimeGoalId: goalSlotId,
@@ -1903,7 +2462,11 @@ const api = { executeNpcGoalStep, npcGoalOptions, decideNpcGoalStep,
     relevantNpcMemories, npcObjectEvidence, goalCompletionProof,
     completeParentFromConfirmedChildren,
     confirmConcurrentNpcGoals,
-    npcGoalStepSatisfied, confirmNpcGoalBeat, confirmNpcGoalBeats };
+    npcGoalStepSatisfied, confirmNpcGoalBeat, confirmNpcGoalBeats,
+    socialEnabled, ensureSocialLife, socialAvailable, socialTrust, socialAllowedToShare,
+    recordSocialExchange, advanceSocialLife, projectSocialGoals, resolveSocialGoals,
+    socialNotes, residentRoutine, residentProfile, validateResidentRoutines,
+    projectRoutineGoals, applySwimExertionForStep, projectSwimGoals };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 root.HordeNpcGoalActions = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

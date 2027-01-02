@@ -239,6 +239,9 @@ async function assertBackupSourceRevision(expected, label) {
 }
 
 function inMemoryBackupPayload() {
+    const preview = __hordeExtractPorts__________.state.worldPlaytest;
+    const instances = { ...__hordeExtractPorts__________.state.worldInstances };
+    if (preview) delete instances[preview.id];
     ((0, __hordeExtractPorts__________.state).companions || []).forEach(companion => (0, __hordeExtractPorts__________.persistCompanionRuntime)(companion));
     return {
         _format: 'horde-studio-backup',
@@ -255,10 +258,10 @@ function inMemoryBackupPayload() {
         theme: (0, __hordeExtractPorts__________.state).theme,
         systemPresets: (0, __hordeExtractPorts__________.state).systemPresets,
         regexScripts: (0, __hordeExtractPorts__________.state).regexScripts,
-        worlds: (0, __hordeExtractPorts__________.state).worlds,
-        worldInstances: (0, __hordeExtractPorts__________.state).worldInstances,
+        worlds: (__hordeExtractPorts__________.state.worlds || []).filter(world => !preview || world.id !== preview.id),
+        worldInstances: instances,
         worldRecoverySnapshots: (0, __hordeExtractPorts__________.state).worldRecoverySnapshots,
-        activeWorldId: (0, __hordeExtractPorts__________.state).activeWorldId,
+        activeWorldId: preview ? preview.previousId : __hordeExtractPorts__________.state.activeWorldId,
         videoWorlds: (0, __hordeExtractPorts__________.state).videoWorlds,
         videoWorldSessions: (0, __hordeExtractPorts__________.state).videoWorldSessions,
         activeVideoWorldId: (0, __hordeExtractPorts__________.state).activeVideoWorldId,
@@ -307,6 +310,7 @@ async function exportFullBackup() {
     if ((0, __hordeExtractPorts__________.chatTurnInProgress) || (0, __hordeExtractPorts__________.generationController) || window.HordeVideoWorlds?.hasPendingWork?.()) throw new Error('A chat reply or video generation started during backup export. Finish it before exporting a full backup.');
     if ((0, __hordeExtractPorts__________.worldTurnInProgress) || (0, __hordeExtractPorts__________.worldMutationInProgress)) throw new Error('A World turn started during backup export. No incomplete file was downloaded; try again when it finishes.');
     if ((0, __hordeExtractPorts__________.hasUnsettledCompanionWork)()) throw new Error('A Virtual Human action started during backup export. No incomplete file was downloaded; try again when it finishes.');
+    if (backupButton) backupButton.textContent = 'Collecting browser media…';
     const companionVideoAssets = {};
     const assetIds = new Set(((0, __hordeExtractPorts__________.state).companions || []).flatMap(companion => [
         ...(companion.videoJobs || []), ...(companion.startingVideoClips || []),
@@ -332,6 +336,7 @@ async function exportFullBackup() {
     const vh2Worlds=new Set(Object.values((0, __hordeExtractPorts__________.state).companionTimelines||{}).flatMap(store=>(store.sessions||[])
         .flatMap(t=>[t.vh2?.worldId,t.vh2?.archiveWorldId]).filter(Boolean)));
     for(const worldId of vh2Worlds){
+        if (backupButton) backupButton.textContent = `Exporting Virtual Human life ${vh2Checkpoints.length + 1}/${vh2Worlds.size}…`;
         const timeline=typeof vh2TimelineForWorld==='function'?vh2TimelineForWorld(worldId):null;
         const response=typeof vh2Fetch==='function'
             ? await vh2Fetch(timeline,'/vh2/transfer-checkpoint?worldId='+encodeURIComponent(worldId),{timeoutMs:1800000})
@@ -353,6 +358,7 @@ async function exportFullBackup() {
         companionVideoAssets,
         chatAssets
     };
+    if (backupButton) backupButton.textContent = 'Packing complete backup…';
     const blob = await HordeLargeArchive.pack(payload, 'full-backup', message => {
         if (backupButton) backupButton.textContent = message;
     });
@@ -364,7 +370,7 @@ async function exportFullBackup() {
     a.href = URL.createObjectURL(blob);
     a.download = `horde_backup_${new Date().toISOString().slice(0, 10)}.hordebackup`;
     a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
     (0, __hordeExtractPorts__________.showToast)(`Full backup exported (${(0, __hordeExtractPorts__________.formatByteSize)(blob.size)}). Keep this file somewhere safe.`, 'success');
     } finally {
         if (backupButton) { backupButton.disabled = false; backupButton.textContent = originalLabel; }

@@ -27,7 +27,7 @@ def excluded(name):
 def tracked_paths(source):
     """Use committed main paths as provenance for shipped runtime trees."""
     result = subprocess.run(['git', '-C', str(source), 'ls-tree', '-r', '-z', '--name-only',
-                             'HEAD', '--', *TREES],
+                             'refs/heads/main', '--', *TREES],
                             check=True, capture_output=True)
     return {Path(path.decode('utf-8')) for path in result.stdout.split(b'\0') if path}
 

@@ -9,6 +9,21 @@ async function executeWorldTurn(commandOrReroll = null) {
         (0, __hordeExtractPorts_____.showToast)('The DM is still responding — please wait.', 'info');
         return;
     }
+    if (commandOrReroll === null || typeof commandOrReroll === 'string'
+        && !['init', 'look', 'continue'].includes(commandOrReroll)) {
+        const input = (typeof commandOrReroll === 'string' ? commandOrReroll
+            : document.getElementById('world-user-input')?.value || '').trim();
+        const activeWorld = (0, __hordeExtractPorts_____.state).worlds
+            .find(item => item.id === (0, __hordeExtractPorts_____.state).activeWorldId);
+        const activeSession = (0, __hordeExtractPorts_____.getCurrentWorldSession)();
+        if (input && activeWorld && activeSession) {
+            const vehicle = await (0, __hordeExtractPorts_____.handleVehicleChatCommand)(activeWorld, activeSession, input);
+            if (vehicle?.handled) {
+                if (vehicle.ok && commandOrReroll === null) document.getElementById('world-user-input').value = '';
+                return;
+            }
+        }
+    }
     (0, __hordeExtractPorts_____.stopWorldSpeech)();
     (0, __hordeExtractPorts_____.clearWorldTurnError)();
     // Submitting an action opts back into the live end of the transcript.
@@ -63,6 +78,8 @@ async function executeWorldTurn(commandOrReroll = null) {
     let command = (typeof commandOrReroll === 'string') ? commandOrReroll : null;
     let isReroll = commandOrReroll === true;
     const structuredExit = commandOrReroll?.type === 'world_exit_move'
+        ? commandOrReroll : null;
+    const structuredScene = commandOrReroll?.type === 'world_scene_actions'
         ? commandOrReroll : null;
     let turnSnapshot = null;
     let historyStartLength = null;
@@ -265,8 +282,8 @@ async function executeWorldTurn(commandOrReroll = null) {
         return result;
     };
     const contextualObjectAuthorizations = new Map();
-    const interpretWorldAction = async input => {
-        if (!(0, __hordeExtractPorts_____.hasApiCredentials)() || !globalThis.HordeResolvedIntent) return null;
+    const interpretWorldAction = async (input, preboundIntent = null, skipTinyBrain = false) => {
+        if (!globalThis.HordeResolvedIntent) return null;
         const view = (0, __hordeExtractPorts_____.worldForSession)(canonicalWorld, canonicalSess);
         const current = (0, __hordeExtractPorts_____.getLocationRef)(view, canonicalSess.playerLocation);
         if (!current) return null;
@@ -371,6 +388,36 @@ async function executeWorldTurn(commandOrReroll = null) {
                 .map(entity => ({ id: entity.id, name: entity.name,
                     aliases: Array.isArray(entity.aliases) ? entity.aliases : [] })).slice(0, 60)
         };
+        references.visibleEntityIds = (globalThis.HordeWorldSceneControls
+            ?.roomContents(view, canonicalSess)?.entities || []).map(entity => entity.id);
+        let tinybrainBound = false;
+        const labsConfig = window.HordeLabs?.currentConfig?.();
+        if (!preboundIntent && !skipTinyBrain && labsConfig?.enabled
+            && labsConfig.runtime === 'tinybrain3'
+            && window.HordeLabs?.policyFor?.('worlds') === 'assist'
+            && window.HordeLabs?.classifyWorldAction
+            && window.HordeLabsTinyBrain3Provider?.isVerified?.()) {
+            try {
+                const proposed = await window.HordeLabs.classifyWorldAction(input, references);
+                const intent = proposed?.intent;
+                if (intent) {
+                    const automatic = labsConfig.tinybrain3ActionMode === 'assist'
+                        && proposed.automatic === true;
+                    const approved = automatic || typeof window.confirm === 'function'
+                        && window.confirm(`TinyBrain 3 proposes these World actions:\n\n${intent.steps.map(
+                            step => `${step.kind}: ${step.source_quote}`).join('\n')}\n\nSubmit them to the normal World action validator? Cancel uses regular processing.`);
+                    if (approved) {
+                        preboundIntent = intent;
+                        tinybrainBound = true;
+                        turnCallAudit.tinybrain3Action = { status: automatic ? 'automatic' : 'review_approved',
+                            stepCount: intent.steps.length };
+                    } else turnCallAudit.tinybrain3Action = { status: 'review_declined' };
+                } else if (proposed) turnCallAudit.tinybrain3Action = { status: 'abstained' };
+            } catch (error) {
+                turnCallAudit.tinybrain3Action = { status: 'abstained', reason: String(error?.message || error) };
+            }
+        }
+        if (!preboundIntent && !(0, __hordeExtractPorts_____.hasApiCredentials)()) return null;
         const body = { model: canonicalWorld.model || (0, __hordeExtractPorts_____.state).globalSettings.defaultModel,
             stream: false, max_tokens: Math.min(2400, Math.max(900, String(input || '').length * 2)), temperature: 0.1,
             response_format: { type: 'json_schema', json_schema: {
@@ -393,13 +440,14 @@ async function executeWorldTurn(commandOrReroll = null) {
             turnCallAudit.metrics.intentOutputReserve = body.max_tokens;
             turnCallAudit.metrics.intentContextLimit = intentContextLimit;
         }
-        if (Math.ceil(intentPromptCharacters / 3.2) + body.max_tokens + 1000
+        if (!preboundIntent && Math.ceil(intentPromptCharacters / 3.2) + body.max_tokens + 1000
             > intentContextLimit) {
             const error = new Error('World intent context is too small for the current input and world references');
             error.code = 'WORLD_INTENT_CONTEXT_LIMIT';
             throw error;
         }
-        turnCallAudit.intentInterpretationCalls = (turnCallAudit.intentInterpretationCalls || 0) + 1;
+        if (!preboundIntent) turnCallAudit.intentInterpretationCalls =
+            (turnCallAudit.intentInterpretationCalls || 0) + 1;
         const failClosed = (reason, stage = 'semantic') => {
             const error = new Error(`World intent ${stage} validation failed: ${reason}. Your input has been preserved.`);
             error.code = stage === 'schema' ? 'WORLD_INTENT_SCHEMA_ERROR' : 'WORLD_INTENT_SEMANTIC_ERROR';
@@ -425,19 +473,24 @@ async function executeWorldTurn(commandOrReroll = null) {
                 method: 'POST', signal, headers: { ...(0, __hordeExtractPorts_____.authHeaders)(),
                     'Content-Type': 'application/json', ...(0, __hordeExtractPorts_____.attributionHeaders)() }
             };
-            let { response, data } = await fetchWorldTurnJSON('resolvedIntent', body, init);
-            // A provider's explicit capability rejection is safe to retry once:
-            // no interpretation or state update has happened. Keep the schema
-            // in the prompt and enforce exactly the same validator afterward.
-            if (HordeWorldModelClient.structuredFormatUnsupported(response, data)) {
-                const { response_format, ...compatibleBody } = body;
-                compatibleBody.messages = [{ role: 'system', content:
-                    `Return one JSON object matching this schema: ${JSON.stringify(HordeResolvedIntent.schema())}` }, ...body.messages];
-                ({ response, data } = await fetchWorldTurnJSON('resolvedIntent', compatibleBody, init));
+            let parsed;
+            if (preboundIntent) {
+                parsed = (0, __hordeExtractPorts_____.safeJsonClone)(preboundIntent);
+                turnCallAudit.sceneControlBinding = tinybrainBound
+                    ? 'tinybrain3_bound_action' : 'local_validated_choice';
+            } else {
+                let { response, data } = await fetchWorldTurnJSON('resolvedIntent', body, init);
+                // A provider's explicit capability rejection is safe to retry once.
+                if (HordeWorldModelClient.structuredFormatUnsupported(response, data)) {
+                    const { response_format, ...compatibleBody } = body;
+                    compatibleBody.messages = [{ role: 'system', content:
+                        `Return one JSON object matching this schema: ${JSON.stringify(HordeResolvedIntent.schema())}` }, ...body.messages];
+                    ({ response, data } = await fetchWorldTurnJSON('resolvedIntent', compatibleBody, init));
+                }
+                if (!response.ok) throw HordeWorldModelClient.responseError(response, data);
+                intentStage = 'parsing';
+                parsed = HordeWorldModelClient.structuredCompletion(data);
             }
-            if (!response.ok) throw HordeWorldModelClient.responseError(response, data);
-            intentStage = 'parsing';
-            let parsed = HordeWorldModelClient.structuredCompletion(data);
             rawIntentProposal = parsed;
             turnCallAudit.resolvedIntentRaw = Array.isArray(parsed?.steps)
                 ? parsed.steps.map(step => ({ kind: step?.kind || '',
@@ -481,6 +534,7 @@ async function executeWorldTurn(commandOrReroll = null) {
             let coverage = HordeWorldSceneDraft.playerRequestCoverage(input,
                 normalizedProposal.steps.map(step => ({ request: step?.source_quote })));
             if (!coverage.ok) {
+                if (preboundIntent) return failClosed('scene_control_source_coverage_failed');
                 const omittedExcerpt = coverage.excerpt;
                 // Ask the same structured interpreter to repair its missing
                 // source span once. The original input and the validator still
@@ -533,6 +587,7 @@ async function executeWorldTurn(commandOrReroll = null) {
                         ['untyped_physical_interaction', 'invalid_interaction_intent',
                             'approach_cannot_resolve_contact'].includes(error.reason));
             if (initialOtherCount || semanticIssues.length) {
+                if (preboundIntent) return failClosed('scene_control_semantic_classification_failed');
                 let previous = parsed;
                 for (let attempt = 1; attempt <= 2; attempt++) {
                     const feedback = attempt === 1
@@ -700,6 +755,7 @@ async function executeWorldTurn(commandOrReroll = null) {
                         reason: 'unknown_intent_target' }] : [])];
             });
             if (unknownSteps.length) {
+              if (preboundIntent) return failClosed('scene_control_unknown_reference');
               for (const { step: unresolved, field: unresolvedField,
                   reason: unresolvedReason, listIndex, target: secondaryTarget } of unknownSteps) {
                 if (virtualReferences.length && !HordeResolvedIntent.validate(
@@ -1107,6 +1163,11 @@ async function executeWorldTurn(commandOrReroll = null) {
             return { ...compiled, travelTargets: quoteTargets, intent: checked.intent };
         } catch (error) {
             if (controller.signal.aborted) throw error;
+            if (tinybrainBound) {
+                turnCallAudit.tinybrain3Action = { status: 'validation_abstained',
+                    reason: error?.reason || error?.code || String(error?.message || error) };
+                return interpretWorldAction(input, null, true);
+            }
             turnCallAudit.resolvedIntentValidation ||= { accepted: false,
                 reason: error?.reason || error?.code || error?.name || 'intent_model_error',
                 stage: error?.stage || intentStage,
@@ -1753,7 +1814,20 @@ async function executeWorldTurn(commandOrReroll = null) {
         submittedInput = userInput;
         showPendingTurn();
     } else {
-        userInput = structuredExit
+        const sceneBinding = structuredScene
+            && linkedWorldTurn && effectiveKernel.resolveFirst
+            && structuredScene.worldId === canonicalWorld.id
+            && structuredScene.sessionId === canonicalSess.id
+            && structuredScene.locationId === canonicalSess.playerLocation
+            && globalThis.HordeWorldSceneControls?.bind(
+                (0, __hordeExtractPorts_____.worldForSession)(canonicalWorld, canonicalSess),
+                canonicalSess, structuredScene.keys,
+                (0, __hordeExtractPorts_____.normalizeWorldGameRules)(canonicalWorld).modules);
+        if (structuredScene && !sceneBinding) {
+            (0, __hordeExtractPorts_____.showToast)('Room choices changed. Review the current scene.', 'info');
+            return;
+        }
+        userInput = sceneBinding ? sceneBinding.input : structuredExit
             ? `I go to ${(0, __hordeExtractPorts_____.getLocationRef)((0, __hordeExtractPorts_____.worldForSession)(canonicalWorld, canonicalSess),
                 structuredExit.toId)?.name || structuredExit.toId}.`
             : command || document.getElementById('world-user-input').value.trim();
@@ -1770,7 +1844,7 @@ async function executeWorldTurn(commandOrReroll = null) {
             if (structuredExit) preflight = (0, __hordeExtractPorts_____.resolveWorldStructuredExitIntentP0)(
                 canonicalWorld, canonicalSess, structuredExit);
             else {
-                const interpreted = await interpretWorldAction(userInput);
+                const interpreted = await interpretWorldAction(userInput, sceneBinding?.intent || null);
                 if (interpreted) {
                     // The compact adapter certifies the player's speech but has
                     // no NPC reaction in its receipt. Resolve addressed dialogue
@@ -4858,12 +4932,22 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                                 ? event.observation || event.evidence || '' : event.evidence || '').trim();
                             if (!fact) return;
                             const recipients = HordeWorldTurnContext.eventAudience(event);
+                            const handling = event.type === 'inventory' && event.actor_id === 'player'
+                                && !!event.item_id && !!event.from_id && !!event.to_id;
                             const informedNpcs = [];
                             for (const npcId of recipients) if (npcId !== 'player') {
+                                if (event.type === 'dialogue') continue;
+                                if (event.source_type === 'told' && (!committedSpeech.some(row =>
+                                    row.action_id === event.action_id && row.speaker === event.source_npc_id
+                                    && row.listeners.includes(npcId) && row.statement === fact)
+                                    || globalThis.HordeNpcBeliefs?.question(fact))) continue;
                                 const knowledge = (0, __hordeExtractPorts_____.addNpcKnowledge)(candidateWorld, candidateSession, npcId, {
                                     id: `obs_${receiptEventId}_${index}_${npcId}`,
                                     eventId: `${receiptEventId}_${index}`,
+                                    belief: globalThis.HordeNpcBeliefs?.physical(candidateWorld, event),
                                     text: fact, sourceType: event.source_type || 'witnessed',
+                                    ...(handling ? { channel: 'sight', kind: 'physical_' + event.action,
+                                        sourceLocationId: event.location_id } : {}),
                                     sourceNpcId: event.source_npc_id || '',
                                     confidence: event.confidence,
                                     allowedToShare: event.allowed_to_share !== false,
@@ -4876,7 +4960,7 @@ ${directorNotesRequired ? 'Keep the required Plot Momentum block inside the fina
                             // Only confirmed, shareable events enter the existing
                             // world-news circulation. Testimony and beliefs remain personal
                             // knowledge rather than becoming objective world facts.
-                            if (livingWorldEnabled
+                            if (livingWorldEnabled && !handling
                                 && HordeWorldTurnContext.circulatesAsWorldFact(event)) {
                                 const knownBy = informedNpcs;
                                 if (knownBy.length) {

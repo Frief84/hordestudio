@@ -8,6 +8,11 @@ function setupLibraryFilters() {
     const sort = document.getElementById('lib-sort');
 
     search.oninput = () => {
+        if (!document.getElementById('lib-rooms-pane').classList.contains('hidden')) {
+            state.libFilter.roomSearch = search.value;
+            ports.renderRooms();
+            return;
+        }
         state.libFilter.search = search.value.toLowerCase();
         renderLibrary();
     };
@@ -19,6 +24,7 @@ function setupLibraryFilters() {
 }
 function renderLibrary() {
     charGrid.innerHTML = '';
+    if (!document.getElementById('lib-rooms-pane').classList.contains('hidden')) ports.renderRooms();
 
     // Generate filtered list
     let list = [...state.characters];

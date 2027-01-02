@@ -7,6 +7,7 @@
     let embeddedInstalled = false;
     let needleInstalled = false;
     let needleAdapterPromise = null;
+    let tinybrain3Verified = false;
     let guideBusy = false;
     let guideEpoch = 0;
     const guideHistory = [];
@@ -94,6 +95,7 @@
             model: byId('labs-model-search').value,
             embeddedDevice: byId('labs-embedded-device').value,
             needleConfidence: Number(byId('labs-needle-confidence').value) / 100,
+            tinybrain3ActionMode: byId('labs-tinybrain3-action-mode').value,
             budget: byId('labs-budget').value,
             policies: {
                 chat: byId('labs-policy-chat').value,
@@ -117,6 +119,7 @@
         byId('labs-embedded-device').value = draft.embeddedDevice;
         byId('labs-needle-confidence').value = Math.round(draft.needleConfidence * 100);
         byId('labs-needle-confidence-value').textContent = `${Math.round(draft.needleConfidence * 100)}%`;
+        byId('labs-tinybrain3-action-mode').value = draft.tinybrain3ActionMode;
         document.querySelectorAll('input[name="labs-runtime"]').forEach(input => { input.checked = input.value === draft.runtime; });
         byId('labs-budget').value = draft.budget;
         byId('labs-policy-chat').value = draft.policies.chat;
@@ -124,6 +127,10 @@
         byId('labs-policy-humans').value = draft.policies.humans;
         byId('labs-diagnostics-enabled').checked = draft.diagnosticsEnabled;
         renderRuntime();
+        if (draft.enabled && draft.runtime === 'tinybrain3' && !tinybrain3Verified) {
+            byId('labs-tinybrain3-state').textContent = 'Verification required';
+            byId('labs-tinybrain3-status').textContent = 'TinyBrain 3 was enabled in a previous session. It is inactive after reload until you verify the local engine and model again. Regular World processing continues.';
+        }
         renderStatus(draft);
     }
 
@@ -131,9 +138,11 @@
         const runtime = document.querySelector('input[name="labs-runtime"]:checked')?.value || 'needle';
         const embedded = runtime === 'embedded';
         const needle = runtime === 'needle';
-        ['labs-connected-setup', 'labs-connected-actions', 'labs-connected-model'].forEach(id => byId(id).classList.toggle('hidden', embedded || needle));
+        const tinybrain3 = runtime === 'tinybrain3';
+        ['labs-connected-setup', 'labs-connected-actions', 'labs-connected-model'].forEach(id => byId(id).classList.toggle('hidden', embedded || needle || tinybrain3));
         byId('labs-embedded-setup').classList.toggle('hidden', !embedded);
         byId('labs-needle-setup').classList.toggle('hidden', !needle);
+        byId('labs-tinybrain3-setup')?.classList.toggle('hidden', !tinybrain3);
         document.querySelectorAll('.labs-runtime-card').forEach(card => card.classList.toggle('selected', card.querySelector('input')?.checked));
         renderStatus(configFromForm());
         if (embedded) void refreshEmbeddedStatus();
@@ -144,19 +153,25 @@
         const enabled = config.enabled;
         const embedded = config.runtime === 'embedded';
         const needle = config.runtime === 'needle';
-        const configured = needle ? needleInstalled : embedded ? embeddedInstalled : !!config.model;
+        const tinybrain3 = config.runtime === 'tinybrain3';
+        const configured = tinybrain3 ? tinybrain3Verified
+            && window.HordeLabsTinyBrain3Provider?.isVerified?.()
+            : needle ? needleInstalled : embedded ? embeddedInstalled : !!config.model;
         const dot = byId('labs-status-dot');
         dot.className = `labs-status-dot ${enabled && configured ? 'ready' : enabled ? 'waiting' : ''}`;
         byId('labs-status-label').textContent = !enabled ? 'Local cognition is off'
             : connection?.ok ? `Connected · ${connection.latencyMs} ms`
-            : configured ? (needle ? 'TinyBrain 2 is ready' : embedded ? 'Legacy Tiny Brain is ready' : 'Ready to use local cognition')
-            : needle ? 'Install TinyBrain 2' : embedded ? 'Install the legacy Tiny Brain' : 'Choose a local model';
+            : configured ? (needle ? 'TinyBrain 2 is ready' : embedded ? 'Legacy Tiny Brain is ready' : tinybrain3 ? 'TinyBrain 3 verified locally' : 'Ready to use local cognition')
+            : tinybrain3 ? 'TinyBrain 3 local model not verified' : needle ? 'Install TinyBrain 2' : embedded ? 'Install the legacy Tiny Brain' : 'Choose a local model';
         byId('labs-status-copy').textContent = !enabled
             ? 'Normal Horde Studio behavior is unchanged.'
+            : tinybrain3 ? (configured
+                ? 'TinyBrain 3 is verified locally (engine and model hashes checked in a worker). It classifies English World actions on CPU only; uncertain results continue through regular processing.'
+                : 'TinyBrain 3 is inactive until its local engine and model are verified in this browser session. Its files are not distributed. Regular World processing continues until verification.')
             : needle ? 'Needle routes structured events locally. Horde validates every proposal before it can assist.'
             : embedded ? 'Cognition stays on this device. Your main text, image and voice settings are untouched.'
             : 'Only enabled modes may call this local server. Cloud text, image and voice settings are untouched.';
-        const tier = window.HordeLabs.capabilityTier(needle ? 'needle2' : embedded ? 'smollm2-135m' : config.model);
+        const tier = window.HordeLabs.capabilityTier(tinybrain3 ? 'tinybrain3-mini6' : needle ? 'needle2' : embedded ? 'smollm2-135m' : config.model);
         byId('labs-tier-badge').textContent = configured ? `${tier === 'unknown' ? 'Unrated' : tier} tier` : 'No model';
         const capabilityBox = byId('labs-capability-summary');
         if (capabilityBox) {
@@ -209,7 +224,10 @@
         ['chat', 'worlds', 'humans'].forEach(mode => {
             const select = byId(`labs-policy-${mode}`);
             const output = byId(`labs-policy-${mode}-help`);
-            if (select && output) output.textContent = copy[select.value] || copy.off;
+            if (select && output) output.textContent = mode === 'worlds'
+                && configFromForm().runtime === 'tinybrain3' && select.value === 'assist'
+                ? 'Bound English actions enter the regular World validator. Review asks before submission; automatic mode requires stricter confidence. Uncertain actions use regular processing.'
+                : copy[select.value] || copy.off;
         });
     }
 
@@ -745,7 +763,35 @@
             byId('labs-needle-confidence-value').textContent = `${event.target.value}%`;
             renderStatus(configFromForm());
         });
-        document.querySelectorAll('input[name="labs-runtime"]').forEach(input => input.onchange = renderRuntime);
+        document.querySelectorAll('input[name="labs-runtime"]').forEach(input => input.onchange = () => {
+            if (input.checked && input.value !== 'tinybrain3' && tinybrain3Verified) {
+                tinybrain3Verified = false;
+                window.HordeLabsTinyBrain3Provider?.dispose();
+            }
+            renderRuntime();
+        });
+        const verifyButton = byId('labs-tinybrain3-verify-btn');
+        if (verifyButton) verifyButton.onclick = async () => {
+            verifyButton.disabled = true;
+            byId('labs-tinybrain3-status').textContent = 'Verifying local TinyBrain 3 model (hash check + smoke classification)…';
+            try {
+                window.HordeLabsTinyBrain3Provider?.install();
+                const result = await window.HordeLabsTinyBrain3Provider.verify();
+                tinybrain3Verified = true;
+                byId('labs-tinybrain3-state').textContent = `Verified · ${result.label} ${result.score.toFixed(2)}`;
+                byId('labs-tinybrain3-status').textContent = `Verified locally this session: engine and model SHA-256 matched in the worker and “I go to the market” classified as travel (${result.score.toFixed(2)}). Enabling is now allowed for this session only; the model stays local and is not distributed.`;
+                host.toast?.('TinyBrain 3 verified locally.', 'success');
+            } catch (error) {
+                tinybrain3Verified = false;
+                window.HordeLabsTinyBrain3Provider?.dispose();
+                byId('labs-tinybrain3-state').textContent = 'Not verified';
+                byId('labs-tinybrain3-status').textContent = `Verification failed: ${error?.message || error} Start the local bridge with HORDE_TINYBRAIN3_LOCAL=1. Labs stays off for TinyBrain 3.`;
+                host.toast?.(`TinyBrain 3 verification failed: ${error?.message || error}`, 'error');
+            } finally {
+                verifyButton.disabled = false;
+                renderStatus(configFromForm());
+            }
+        };
         byId('labs-clear-diagnostics-btn').onclick = async () => {
             await host.clearDiagnostics?.();
             renderDiagnostics();
@@ -755,12 +801,14 @@
             if (next.enabled && next.runtime === 'connected' && !next.model) return host.toast?.('Choose a local cognition model before enabling Labs.', 'error');
             if (next.enabled && next.runtime === 'embedded' && !embeddedInstalled) return host.toast?.('Install the Embedded Tiny Brain before enabling it.', 'error');
             if (next.enabled && next.runtime === 'needle' && !needleInstalled) return host.toast?.('Install TinyBrain 2 before enabling Labs.', 'error');
+            if (next.enabled && next.runtime === 'tinybrain3' && !window.HordeLabsTinyBrain3Provider?.isVerified?.()) return host.toast?.('TinyBrain 3 is not verified locally yet. Use “Verify local model (this device)” in the TinyBrain 3 panel first; the model is not distributed (license pending).', 'error');
             await host.setConfig(next);
             draft = next;
             renderStatus(next);
             close();
         };
-        ['labs-enabled', 'labs-model-search', 'labs-policy-chat', 'labs-policy-worlds', 'labs-policy-humans']
+        ['labs-enabled', 'labs-model-search', 'labs-policy-chat', 'labs-policy-worlds', 'labs-policy-humans',
+            'labs-tinybrain3-action-mode']
             .forEach(id => byId(id).addEventListener('change', () => renderStatus(configFromForm())));
         byId('labs-model-search').addEventListener('input', () => renderStatus(configFromForm()));
         byId('labs-overlay').addEventListener('mousedown', event => {

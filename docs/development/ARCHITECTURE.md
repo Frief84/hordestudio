@@ -1,5 +1,14 @@
 # Application architecture
 
+WP03 vehicle commands are recognized before a World model turn. The existing
+transport parser grounds them in authored exits or the current cabin trip;
+the session controller performs validated mutations and saves them through
+the same rollback wrapper used by the vehicle UI. World definitions sent to
+the local file bridge omit separately stored `mediaAssets`, matching the
+IndexedDB World manifest and avoiding JSON serialization of media handles.
+Portable tree staging reads the local committed `main` ref because the shared
+integration checkout can have a different `HEAD` after branch-sync commits.
+
 Horde Studio is a browser application served by a local Python HTTP/MCP bridge. The main UI uses classic scripts and shared global bindings, with domain factories created through composition adapters. There is no frontend compilation step. Node.js is used by VH2 simulation workers and release tooling. Browser state and local backend state have separate owners.
 
 The repository root contains `index.html`, `app.js`, `horde_mcp_bridge.py`, the three platform launchers, dependency manifests and lockfiles, `.env.example`, `.gitignore`, and central repository documentation. Shared browser code lives in `infrastructure/` and `ui/`; domain code lives in `chat/`, `worlds/`, and `virtual_humans/`. Styles and the favicon live in `assets/`. Test and audit code belongs to `test` even when its files share this working tree.

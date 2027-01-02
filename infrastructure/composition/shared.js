@@ -32,6 +32,7 @@ function getHordeStorySummaryInstance() {
         get apiBase() { return apiBase; },
         get authHeaders() { return authHeaders; },
         get buildWorldSummary() { return buildWorldSummary; },
+        get chatPersona() { return chatPersona; },
         get ensureChatContinuity() { return ensureChatContinuity; },
         get getCurrentWorldSession() { return getCurrentWorldSession; },
         get getSessionForOwner() { return getSessionForOwner; },
@@ -107,15 +108,18 @@ function getHordeMemoryViewerInstance() {
         get chatOwnerId() { return chatOwnerId; },
         get consolidateSessionEpisodicMemory() { return consolidateSessionEpisodicMemory; },
         get cosineSimilarity() { return cosineSimilarity; },
-        get currentEpisodicStore() { return currentEpisodicStore; },
-        set currentEpisodicStore(__hordeExtractValue_________________________________) { currentEpisodicStore = __hordeExtractValue_________________________________; },
+        get memorySessionPersonaId() { return memorySessionPersonaId; },
+        get upsertContinuityMemoryRecords() { return upsertContinuityMemoryRecords; },
+        get restoreSupersededMemories() { return restoreSupersededMemories; },
+        get unlinkChatMemoryNote() { return unlinkChatMemoryNote; },
+        get saveWorldsState() { return saveWorldsState; },
+        get showConfirmModal() { return showConfirmModal; },
         get currentVectorTab() { return currentVectorTab; },
         set currentVectorTab(__hordeExtractValue_________________________________) { currentVectorTab = __hordeExtractValue_________________________________; },
         get ensureChatContinuity() { return ensureChatContinuity; },
         get escapeHTML() { return escapeHTML; },
         get getCurrentSession() { return getCurrentSession; },
         get getCurrentWorldSession() { return getCurrentWorldSession; },
-        get getEmbedding() { return getEmbedding; },
         get HordeVectorMemory() { return HordeVectorMemory; },
         get isNpcActive() { return isNpcActive; },
         get recordWorldEmbeddingAttempt() { return recordWorldEmbeddingAttempt; },
@@ -145,8 +149,11 @@ function updateContextSliderUI(sliderId, valId, badgeId) {
     return HordeContextControls.updateContextSliderUI(sliderId, valId, badgeId, document);
 }
 
-function configureContextSliderForModel(sliderId, modelId) {
-    return HordeContextControls.configureContextSliderForModel(sliderId, modelId, openRouterModels, document);
+function configureContextSliderForModel(sliderId, modelId, requestedBudget) {
+    const effectiveModel = modelId || state.globalSettings.defaultModel;
+    const model = getTextModelCatalogEntry(effectiveModel);
+    return HordeContextControls.configureContextSliderForModel(sliderId, effectiveModel,
+        model ? [model] : [], document, requestedBudget);
 }
 
 function applyGlobalStyles() {

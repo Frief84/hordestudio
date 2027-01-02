@@ -137,6 +137,12 @@ def autonomous_budget(db,scope,config,now):
  limit=config['dailyLimit']
  return {'used':used,'limit':limit,'remaining':max(0,limit-used),'resetsAt':reset}
 
+def explicit_budget(db,scope,config,now):
+ day=now//86400000*86400000;reset=day+86400000
+ used=db.execute("SELECT COUNT(*) FROM vh2_provider_jobs WHERE kind='image' AND created_at>=? AND created_at<? AND json_extract(snapshot,'$.scope')=? AND json_extract(snapshot,'$.explicitRequest')=1",(day,reset,scope)).fetchone()[0]
+ limit=config.get('explicitDailyLimit',100)
+ return {'used':used,'limit':limit,'remaining':max(0,limit-used),'resetsAt':reset}
+
 def retry_photo_id(key):return str(uuid.uuid5(uuid.NAMESPACE_URL,'vh2-photo-retry:'+key))
 
 IMAGE_PARAMETER_KEYS=frozenset(('resolution','aspect_ratio','size','quality','output_format','background','output_compression','seed'))
@@ -187,9 +193,11 @@ def settings(service,body=None,scope=None):
  from .vh2_runtime import encode
  with service.connect() as db:
   if body is not None:
-   scope=body.get('scope');enabled=body.get('enabled');model=body.get('model');limit=body.get('dailyLimit',4);refs=body.get('maxReferences',10)
+   scope=body.get('scope');saved=current(db,scope) if isinstance(scope,str) else None
+   saved_config=json.loads(saved['config']) if saved else {}
+   enabled=body.get('enabled');model=body.get('model');limit=body.get('dailyLimit',saved_config.get('dailyLimit',4));explicit_limit=body.get('explicitDailyLimit',saved_config.get('explicitDailyLimit',100));refs=body.get('maxReferences',10)
    if not isinstance(scope,str) or not scope.startswith('horde:') or len(scope)>120 or type(enabled) is not bool:raise ValueError('Choose a Horde profile and enabled state.')
-   if not isinstance(model,str) or not 1<=len(model.strip())<=200 or type(limit) is not int or not 1<=limit<=100 or type(refs) is not int or not 1<=refs<=20:raise ValueError('Choose an image model, daily cap and supported reference limit.')
+   if not isinstance(model,str) or not 1<=len(model.strip())<=200 or type(limit) is not int or not 1<=limit<=100 or type(explicit_limit) is not int or not 1<=explicit_limit<=100 or type(refs) is not int or not 1<=refs<=20:raise ValueError('Choose an image model, daily caps and supported reference limit.')
    key=body.get('apiKey','')
    if not isinstance(key,str) or len(key)>4096 or any(c in key for c in '\r\n'):raise ValueError('Invalid key.')
    provider=body.get('provider','openrouter')
@@ -197,7 +205,7 @@ def settings(service,body=None,scope=None):
    arguments=body.get('arguments',{});tool=body.get('tool','')
    if not isinstance(arguments,dict) or len(json.dumps(arguments))>30000 or not isinstance(tool,str) or len(tool)>300:raise ValueError('Invalid MCP image configuration.')
    if provider in ('magnific','higgsfield') and not tool:raise ValueError('Select an MCP image generation tool first.')
-   config=dict(scope=scope,enabled=enabled,provider=provider,tool=tool,arguments=arguments,model=model.strip(),dailyLimit=limit,maxReferences=refs,baseUrl='https://openrouter.ai/api/v1',**image_options(body))
+   config=dict(scope=scope,enabled=enabled,provider=provider,tool=tool,arguments=arguments,model=model.strip(),dailyLimit=limit,explicitDailyLimit=explicit_limit,maxReferences=refs,baseUrl='https://openrouter.ai/api/v1',**image_options(body))
    prior=current(db,scope)
    if not key and prior and json.loads(prior['config']).get('provider','openrouter')==provider and not body.get('clearKey'):key=prior['api_key']
    if enabled and provider in ('openrouter','gemini') and not key:raise ValueError('Configure this image provider’s API key first.')
@@ -205,7 +213,7 @@ def settings(service,body=None,scope=None):
    if not prior or json.loads(prior['config'])!=config or prior['api_key']!=key:db.execute('INSERT INTO vh2_service_providers VALUES (?,?,?,?,?)',(str(uuid.uuid4()),scope,encode(config),key,service.clock()))
   row=current(db,scope)
   config=json.loads(row['config']) if row else {}
-  return {'version':row['id'] if row else None,'configured':bool(row),**config,'hasKey':bool(row and row['api_key']),'autonomousBudget':autonomous_budget(db,scope,config,service.clock()) if row else None}
+  return {'version':row['id'] if row else None,'configured':bool(row),**config,'hasKey':bool(row and row['api_key']),'autonomousBudget':autonomous_budget(db,scope,config,service.clock()) if row else None,'explicitBudget':explicit_budget(db,scope,config,service.clock()) if row else None}
 
 def image_transport(config,key,body):
  if config.get('provider')=='gemini':return _vh_import_module('.vh2_image_adapters',__package__).gemini(config,key,body)
@@ -255,6 +263,9 @@ def compile_image(db,world,state,snapshot,config,photo=None):
   present=[p for p in c.get('lifeProfile',{}).get('socialCircle',[]) if p['id'] in ctx.get('personIds',[]) or ('personIds' not in ctx and p.get('name') in ctx.get('withNames',[]))]
   cast='; '.join(p['name']+': '+(p.get('appearance') or 'use assigned person reference; appearance otherwise unspecified') for p in present)
   prompt=f"One personal photograph of the {(_vh_import_module('.vh2_calendar',__package__).current_age(c) or 'unspecified-age')}-year-old person in the identity references. Preserve their face, age and natural proportions. Reference-sheet views identify ONE person; do not reproduce a sheet, collage or multiple views.\nScene request: {snapshot['scene']}\nCaptured setting and clothing: {visible}.\nOther people present: {cast or 'none established'}. Do not infer appearance from occupation, relationship or name.\n{camera}\nPreserve the established outfit and location. Personality may affect expression and gesture only, never identity: {str(c.get('personality',''))[:2000]}."
+  scene_lower=str(snapshot['scene'] or '').lower()
+  if re.search(r"\b(?:wearing|wears|wear|dress|jacket|coat|shirt|skirt|hat|boots|outfit)\b",scene_lower):prompt+='\nThe clothing explicitly requested in the scene request takes precedence over the frozen outfit description.'
+  if re.search(r"\b(?:beach|park|street|cafe|café|kitchen|bedroom|bathroom|office|rooftop|garden|lake|forest|city|home|hallway|library|museum)\b",scene_lower):prompt+='\nThe location explicitly requested in the scene request takes precedence over the frozen captured setting.'
   treatments={'realistic':'Natural phone-camera photograph, realistic skin texture, available light and subtle sensor grain.', 'illustrated':'Hand-painted animation illustration with textured shadows, expressive brushwork and casual phone framing.', 'film':'Candid 35mm consumer-film snapshot with fine grain and soft halation.', 'instant':'Instant-film photo with soft flash falloff, imperfect color dyes and spontaneous framing.', 'graphic_novel':'Painterly graphic-novel image with ink contours and textured color fills.'}
   prompt+='\nVisual treatment: '+treatments.get(c.get('photoStyle'),treatments['realistic'])
   if c.get('photoDirection'):prompt+='\nPersonal photo direction: '+str(c['photoDirection'])[:4000]
@@ -270,7 +281,7 @@ def compile_image(db,world,state,snapshot,config,photo=None):
   if selected['imageProviderOptions']:request['provider']['options']={selected['imageProviderSlug']:selected['imageProviderOptions']}
  return request,[hashlib.sha256(r.encode()).hexdigest() for r in refs],ref_ids
 
-def queue_image(service,db,world,revision,state,photo_id,automatic=False,purpose=None):
+def queue_image(service,db,world,revision,state,photo_id,automatic=False,purpose=None,explicit_request=False):
  from . import vh2_media
  from .vh2_runtime import encode, Conflict
  scope=state.get('integration',{}).get('providerScope');provider=current(db,scope)
@@ -280,6 +291,7 @@ def queue_image(service,db,world,revision,state,photo_id,automatic=False,purpose
  if config.get('provider','openrouter') in ('openrouter','gemini') and not provider['api_key']:raise ValueError('Add the selected image provider’s API key in image settings first.')
  if db.execute('SELECT 1 FROM vh2_provider_jobs WHERE id=?',(job_id,)).fetchone():raise Conflict('This capture already has a background job. Resolve it instead of submitting again.')
  if automatic and not autonomous_budget(db,scope,config,service.clock())['remaining']:raise ValueError('Today’s automatic image allowance is used up. It resets at 00:00 UTC; manual generation is still available.')
+ if explicit_request and not explicit_budget(db,scope,config,service.clock())['remaining']:raise ValueError('Today’s requested-photo allowance is used up. It resets at 00:00 UTC; you can continue chatting normally.')
  row=db.execute('SELECT snapshot FROM photo_jobs WHERE world_id=? AND id=?',(world,photo_id)).fetchone()
  if not row:raise ValueError('Unknown capture.')
  photo=next((p for p in state.get('photos',[]) if p['id']==photo_id),None) or _vh_import_module('.vh2_library',__package__).get(db,world,'photo',photo_id)
@@ -289,7 +301,7 @@ def queue_image(service,db,world,revision,state,photo_id,automatic=False,purpose
  frozen=json.loads(row['snapshot']);request,hashes,ref_ids=compile_image(db,world,state,frozen,config,photo)
  revision,after,_=vh2_media.command(service,db,world,revision,state,{'type':'submit_photo','photoId':photo_id,'manifest':{'provider':config.get('provider','openrouter')+'-background','model':config['model'],'promptPreview':request['prompt'],'referenceHashes':hashes}})
  request.pop('input_references',None)
- db.execute('INSERT INTO vh2_provider_jobs VALUES (?,?,?,?,?,?,?,?,?,?)',(job_id,world,'image','queued',encode({'scope':scope,'providerId':provider['id'],'photoId':photo_id,'personaId':state.get('communication',{}).get('personaId'),'request':request,'referenceAssetIds':ref_ids,'automatic':automatic,'purpose':purpose}),None,'',service.clock(),None,None))
+ db.execute('INSERT INTO vh2_provider_jobs VALUES (?,?,?,?,?,?,?,?,?,?)',(job_id,world,'image','queued',encode({'scope':scope,'providerId':provider['id'],'photoId':photo_id,'personaId':state.get('communication',{}).get('personaId'),'request':request,'referenceAssetIds':ref_ids,'automatic':automatic,'explicitRequest':bool(explicit_request),'purpose':purpose}),None,'',service.clock(),None,None))
  return revision,after
 
 def command(service,db,world,revision,state,body):

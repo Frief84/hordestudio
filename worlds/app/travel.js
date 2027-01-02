@@ -916,6 +916,10 @@ function movePlayerAlongWorldPath(world, sess, targetLocation, options = {}) {
         }
     }
     sess.playerLocation = targetLocation.id;
+    // Water entry/exit only updates wet-outfit tracking (no stamina register;
+    // NPC exhaustion goes through HordeNpcNeeds, see HordeSwimming below).
+    const swimFrom = world.locations?.find(place => place.id === previousLocation);
+    if (swimFrom?.mapWater || targetLocation.mapWater) swimTransfer(world, sess, swimFrom, targetLocation);
     // A monotonic marker lets short-lived conditional promises distinguish
     // "the player never left" from "the player went away and quietly returned".
     // Direct travel and receipt-driven travel both pass through this reducer.
@@ -956,7 +960,271 @@ function movePlayerAlongWorldPath(world, sess, targetLocation, options = {}) {
         explicitCompanionsMoved: followersMoved.filter(id => explicitCompanions.includes(id))
     };
 }
-return { getExitTargetName, getExitDirection, normalizeLocationSearchText, findFuzzyLocation, canTravelDirectly, resolveWorldExitTarget, worldExitUnlockKey, ensureWorldDoorIds, worldPlayerHoldsExitItem, worldExitDoorKeys, worldExitLockConfig, worldExitLegacySealed, worldExitPhysicalDoor, worldDoorPassagePreference, worldExitRequirement, worldLocationTravelBlock, resolveWorldContainmentParent, isImplicitWorldContainmentEdge, findWorldTravelPath, findWorldTravelPathCore, resolveWorldMovementTarget, getExitTravelTime, getWorldTravelLeg, describeWorldTravelLeg, applyTravelTime, getWorldPathTravelTime, applyPlayerTravelDoorStates, movePlayerAlongWorldPath };
+    // --- Vehicle trips (consolidated from upstream worlds/transport.js) ---
+    // Travel owns access, cost and boarding; the World clock alone decides
+    // when a stop is reached. A cabin is an ordinary session-scoped timeline
+    // location with no walking exits. Boarding/disembarking only relocate
+    // occupants through the helpers below; fares, requirements and door
+    // state stay with getWorldTravelLeg/movePlayerAlongWorldPath.
+    const vehicleModes = new Map([['bus', 'bus'], ['taxi', 'taxi'], ['cab', 'taxi'], ['car', 'car'],
+        ['drive', 'car'], ['driving', 'car'], ['train', 'train'], ['boat', 'boat'], ['ferry', 'ferry']]);
+    const vehicleCrewed = mode => mode === 'bus' || mode === 'taxi';
+    const vehicleNoun = mode => mode === 'car' ? 'Car' : mode[0].toUpperCase() + mode.slice(1);
+    function vehicleMode(value) {
+        return Number(value?.travelTime) > 0
+            ? vehicleModes.get(String(value?.mode || '').trim().toLowerCase()) || '' : '';
+    }
+    function vehicleLabel(exit) {
+        const mode = vehicleMode(exit);
+        return mode ? (mode === 'car' ? 'Drive' : vehicleNoun(mode)) + ' · ' + Math.ceil(exit.travelTime) + ' min' : '';
+    }
+    function vehicleTime(world, sess, copy) {
+        const fn = (0, __hordeExtractPorts.getWorldTimeData) || __hordeExtractRoot.HordeWorldTime?.getWorldTimeData;
+        return fn ? fn(world, copy ? { ...sess } : sess).currentTotalMinutes : null;
+    }
+    function vehicleTripStatus(world, sess) {
+        const trip = sess?.vehicleTrip;
+        if (!trip || sess.playerLocation !== trip.cabinId || !vehicleModes.has(trip.mode)) return null;
+        const now = vehicleTime(world, sess, true);
+        if (now == null) return null;
+        const remaining = Math.max(0, Math.ceil(trip.arrival - now));
+        const who = trip.mode === 'car' ? 'You are driving' : 'You are aboard the ' + trip.mode;
+        const atStop = remaining === 0;
+        const heading = atStop ? 'Stopped at ' + trip.to : trip.from + ' → ' + trip.to + ' · ' + remaining + ' min left';
+        const direction = atStop ? 'You are still inside the ' + trip.mode + ' at ' + trip.to + '. Check the stop before getting out.'
+            : who + ' from ' + trip.from + ' toward ' + trip.to + '. ' + remaining + ' min until the stop. You are between stops.';
+        return { mode: trip.mode, remaining, atStop, heading, direction,
+            progress: Math.min(1, Math.max(0, 1 - remaining / Math.max(1, trip.arrival - trip.departure))),
+            from: trip.from, to: trip.to,
+            instruction: direction + (trip.driverId ? ' The driver is at the wheel. Use the supplied driver role for speech.' : '')
+                + ' Only the occupants are present. Describe the ride from inside. Do not narrate an exit, boarding, a new driver, an arrival ahead of the clock or contact with people at a stop.' };
+    }
+    function prepareVehicleTrip(world, sess, leg, through = false) {
+        const mode = vehicleMode(leg);
+        const duration = Math.ceil(Number(leg?.travelTime));
+        if (!mode || !Number.isSafeInteger(duration) || duration > 100000) return { error: 'invalid_duration' };
+        const time = vehicleTime(world, sess, true);
+        if (time == null) return { error: 'no_clock' };
+        const line = mode === 'car' ? 'car' : JSON.stringify([mode, leg.routeName, leg.routeName || [leg.from.id, leg.to.id].sort()]);
+        const prior = world.locations.find(place => place.sessionOrigin === sess.id && place.mapType === 'transit'
+            && (through ? place.id === sess.playerLocation : place.vehicleLine === line));
+        if (through && !prior) return { error: 'aboard' };
+        if (prior?.parkedAt && prior.parkedAt !== leg.from.id) return { error: 'car_elsewhere' };
+        if (!prior && world.locations.length >= 2000) return { error: 'world_full' };
+        let n = 0;
+        while (!prior && world.locations.some(place => place.id === 'cabin_' + n)) n++;
+        const base = vehicleNoun(mode) + (leg.routeName ? ' · ' + leg.routeName : '');
+        let name = base, suffix = 1;
+        while (!prior && world.locations.some(place => (!place.sessionOrigin || place.sessionOrigin === sess.id) && place.name === name)) name = base + ' ' + (++suffix);
+        const cabin = prior || { id: 'cabin_' + n, name, vehicleLine: line, sessionOrigin: sess.id, explicitAccessOnly: true,
+            exits: [], mapType: 'transit', description: 'Inside the ' + mode + '.' };
+        let driver = null, driverId = cabin.driverId;
+        if (!driverId && vehicleCrewed(mode)) {
+            if (world.entities.length >= 5000) return { error: 'world_full' };
+            driverId = 'driver_' + cabin.id;
+            while (world.entities.some(entry => entry.id === driverId)) driverId = 'driver_' + cabin.id + '_' + (++suffix);
+            const role = mode === 'bus' ? 'Bus driver' : 'Taxi driver';
+            driver = { id: driverId, name: role + ' ' + cabin.id.slice(6), type: 'npc', playerLabel: 'The driver',
+                playerDescription: 'The driver at the wheel.', description: 'Drives this ' + mode + '. Knows the route and only what passengers share.',
+                persona: 'Keep replies short while driving. Use the next stop and the road ahead. Do not invent a stop or decide for a passenger.',
+                startLocation: cabin.id, sessionOrigin: sess.id, vehicleCrew: cabin.id, goalAutonomy: 'paused' };
+        }
+        if (driverId && !driver && (sess.entityStates?.[driverId]?.location !== cabin.id
+            || ['dead', 'gone', 'departed', 'asleep', 'unconscious'].includes(sess.entityStates?.[driverId]?.status)))
+            return { error: 'no_driver' };
+        return { cabin, prior, driver, trip: { cabinId: cabin.id, mode, routeName: leg.routeName, driverId,
+            fromId: leg.from.id, toId: leg.to.id, from: leg.from.name, to: leg.to.name,
+            departure: time, arrival: time + duration } };
+    }
+    function relocateVehicle(sess, id, followers, activity) {
+        const from = sess.playerLocation;
+        sess.playerLocation = id;
+        sess.playerMovementSerial = (Number(sess.playerMovementSerial) || 0) + 1;
+        for (const actor of followers) {
+            Object.assign(sess.entityStates[actor], { lastKnownLocation: from, location: id, currentActivity: activity });
+            __hordeExtractRoot.HordeWorldLore?.rememberPlace(sess, actor, id);
+        }
+    }
+    function boardVehicleTrip(world, sess, ready, followers = []) {
+        const { cabin, prior, trip, driver } = ready;
+        if (!prior) world.locations.push(cabin);
+        if (driver) {
+            cabin.driverId = driver.id;
+            world.entities.push(driver);
+            (sess.entityStates ||= {})[driver.id] = { location: cabin.id, observations: [], currentActivity: 'At the wheel.' };
+        }
+        delete cabin.parkedAt;
+        sess.vehicleTrip = trip;
+        relocateVehicle(sess, cabin.id, followers, 'Riding in the ' + trip.mode + '.');
+        return { ok: true, moved: true, boarding: true, previousLocation: trip.fromId, destination: cabin.id,
+            path: [trip.fromId, cabin.id], followersMoved: followers, travelMinutes: 0, travelLegs: [], doorChanges: [] };
+    }
+    function vehicleStopAccess(world, sess) {
+        const trip = sess.vehicleTrip;
+        const view = (0, __hordeExtractPorts.worldForSession)(world, sess);
+        const group = view.entities.filter(entry => entry.type === 'npc' && entry.vehicleCrew !== trip.cabinId
+            && sess.entityStates?.[entry.id]?.location === trip.cabinId
+            && !['dead', 'gone', 'departed'].includes(sess.entityStates[entry.id].status)).map(entry => entry.id);
+        const open = id => view.locations.some(place => place.id === id)
+            && !(0, __hordeExtractPorts.worldLocationTravelBlock)(sess, id)
+            && ['player', ...group].every(actor => (0, __hordeExtractPorts.worldActorEntryPermission)(view, sess, actor, id).allowed);
+        return { open, group };
+    }
+    function disembarkVehicleTrip(world, sess, back = false) {
+        const trip = vehicleTripStatus(world, sess), state = sess.vehicleTrip;
+        if (!trip?.atStop) return { error: trip?.direction || 'You are not aboard.' };
+        const { open, group } = vehicleStopAccess(world, sess);
+        if (back) {
+            if (open(state.toId) || !open(state.fromId)) return { error: 'A return is only available when the stop is closed and the origin is open.' };
+            const start = vehicleTime(world, sess, false);
+            if (start == null) return { error: 'no_clock' };
+            sess.vehicleTrip = { ...state, fromId: state.toId, toId: state.fromId, from: state.to, to: state.from,
+                departure: start, arrival: start + state.arrival - state.departure };
+            return { returning: true };
+        }
+        if (!open(state.toId)) return { error: 'This stop is closed or entry is restricted. Wait for it to reopen or return to the previous stop.' };
+        const cabin = world.locations.find(place => place.id === state.cabinId && place.sessionOrigin === sess.id);
+        if (!cabin) return { error: 'This vehicle is no longer in this timeline.' };
+        if (state.mode === 'car') cabin.parkedAt = state.toId;
+        relocateVehicle(sess, state.toId, group, 'Got out at ' + state.to + '.');
+        delete sess.vehicleTrip;
+        return { ok: true, moved: true, disembarked: true, previousLocation: cabin.id, destination: state.toId,
+            path: [cabin.id, state.toId], followersMoved: group, travelMinutes: 0, travelLegs: [], doorChanges: [] };
+    }
+    function vehicleContinuations(world, sess) {
+        if (!vehicleTripStatus(world, sess)?.atStop) return [];
+        const trip = sess.vehicleTrip;
+        const view = (0, __hordeExtractPorts.worldForSession)(world, sess);
+        const stop = view.locations.find(place => place.id === trip.toId);
+        const access = vehicleStopAccess(world, sess);
+        if (!stop || !access.open(trip.toId)) return [];
+        return (__hordeExtractRoot.HordeWorldPlayerView?.allowedExits(view, sess, stop, (0, __hordeExtractPorts.resolveWorldExitTarget)) || [])
+            .filter(({ target, exit }) => target.id !== trip.fromId && target.id !== trip.toId && !target.vehicleLine
+                && vehicleMode(exit) === trip.mode && (trip.mode === 'car' || String(exit.routeName || '').trim() === (trip.routeName || ''))
+                && access.open(target.id) && (0, __hordeExtractPorts.worldExitRequirement)(sess, exit, stop.id, '', view).ok)
+            .map(({ target, exit, index }) => ({ target, exit, action: { kind: 'continueRide', source: trip.cabinId,
+                stopId: trip.toId, locationId: target.id, exitIndex: index, exit: JSON.parse(JSON.stringify(exit)) } }));
+    }
+    function parseVehicleCommand(world, sess, text) {
+        const line = String(text || '').trim().replace(/^I\s+/i, '').replace(/[.!]$/, '').trim();
+        if (!line || line.length > 210 || /[\n?!;"“”*]|\b(then|when|while|if|unless|and|instead|until after)\b/i.test(line)) return null;
+        const source = sess.playerLocation;
+        const trip = vehicleTripStatus(world, sess);
+        const blocked = message => ({ kind: 'blocked', message, source });
+        if (trip) {
+            const onward = /^(?:stay (?:aboard|on(?: (?:the )?(bus|train|ferry|boat|taxi|cab))?)|keep driving|drive on|continue (?:the ride|driving))(?: to (.+))?$/i.exec(line);
+            if (onward && trip.atStop) {
+                if ((onward[1] && vehicleModes.get(onward[1].toLowerCase()) !== trip.mode)
+                    || (/driv/i.test(line) && trip.mode !== 'car')) return blocked(trip.direction);
+                const choices = vehicleContinuations(world, sess).filter(option => !onward[2]
+                    || option.target.name.toLowerCase() === onward[2].toLowerCase());
+                if (choices.length !== 1) return blocked(choices.length ? 'Choose the next stop below.' : 'No onward service here. Check the stop before getting out.');
+                return choices[0].action;
+            }
+            if (/^(?:get (?:off|out)(?: of)?|exit|leave|step (?:off|out)(?: of)?|disembark|alight)(?: (?:the |my )?(bus|taxi|cab|car|train|boat|ferry))?$/i.test(line)) {
+                const vehicle = vehicleModes.get(line.split(' ').at(-1).toLowerCase());
+                if (vehicle && vehicle !== trip.mode) return blocked(trip.direction);
+                return { kind: 'disembark', source };
+            }
+            if (/^(?:ride to (?:the )?(?:next )?stop|wait (?:until|till) (?:we |i )?(?:arrive|arrival|the next stop)|finish (?:the )?(?:trip|drive|ride)|continue (?:driving|the ride)|keep driving|next stop)$/i.test(line))
+                return trip.remaining ? { kind: 'wait', source, minutes: Math.min(trip.remaining, 1440) } : blocked(trip.direction);
+            if (/^(?:where am i|look (?:out(?: of)? (?:the )?window|around)|look)$/i.test(line)) return { kind: 'look', source };
+            const wait = /^wait(?: for)? (\d+) ?(?:m|mins?|minutes?)$/i.exec(line);
+            if (wait) return { kind: 'wait', source, minutes: Number(wait[1]) };
+        }
+        const ride = /^(?:(?:get (?:on|in|into)|hop (?:on|in|into)|board|catch|take|ride|grab|enter) (?:the |a |my )?(bus|taxi|cab|car|train|boat|ferry)|drive(?: (?:the |my )?car)?)(?: (?:to|toward|towards) (.+))?$/i.exec(line);
+        if (!ride) return null;
+        if (trip) return blocked(trip.direction);
+        const view = (0, __hordeExtractPorts.worldForSession)(world, sess);
+        const origin = view.locations.find(place => place.id === source);
+        const vehicle = vehicleModes.get((ride[1] || 'car').toLowerCase());
+        const normalize = value => String(value || '').toLowerCase().replace(/^the /, '').trim();
+        const options = (__hordeExtractRoot.HordeWorldPlayerView?.allowedExits(view, sess, origin, (0, __hordeExtractPorts.resolveWorldExitTarget)) || [])
+            .filter(({ exit, target }) => vehicleMode(exit) === vehicle && (!ride[2] || normalize(target.name) === normalize(ride[2])));
+        if (!options.length && !view.locations.some(place => place.exits?.some(exit => vehicleMode(exit)))) return null;
+        if (!options.length) return blocked('No matching ' + vehicle + ' route leaves here. Check the exits for stops and transport.');
+        if (options.length > 1) return blocked('Which stop? Choose a ' + vehicle + ' route in Exits.');
+        const { target, exit, index } = options[0];
+        return { kind: 'travel', source, locationId: target.id, exitIndex: index, exit };
+    }
+    function parseVehicleCommandWithSpeech(world, sess, text) {
+        const match = /^\s*([^,.;!?“”"\n]{1,145}?)(?:\s*,\s*(?:and |then )?|\s+(?:and |then )|[.!]\s+)((?:I\s+)?(?:ask|tell|say|whisper|mutter|call|shout|reply)\b[^\n]+|["“][^"”\n]+["”][.!?]?)\s*$/iu.exec(text);
+        if (!match) return null;
+        const action = parseVehicleCommand(world, sess, match[1]);
+        if (!action || !['travel', 'continueRide', 'disembark', 'blocked'].includes(action.kind)) return null;
+        return { ...action, speech: match[2] };
+    }
+    // --- Swimming (consolidated from upstream worlds/swimming.js) ---
+    // Water conditions are pure World-clock functions of the place. There is
+    // no separate swimState.energy register: NPC exhaustion is applied to the
+    // existing Needs owner (rest/physicalExhaustion) via its committed-proof
+    // applyConfirmed, and the player only tracks wet-outfit state.
+    function waterEnabled(world, key) { return world?.actionRules?.water?.[key] === true; }
+    function swimConditions(world, place, now) {
+        const open = place?.mapWater === 'Sea';
+        const tidal = open && waterEnabled(world, 'tides');
+        const phase = Math.floor(Number(now) / 180) % 4;
+        const strong = tidal && (phase === 1 || phase === 3);
+        const deep = waterEnabled(world, 'depth') && (place?.waterDepth === 'deep'
+            || (place?.waterDepth !== 'shallow' && (place?.mapWater === 'Pool' || tidal && phase === 2)));
+        return { rate: 1 + Number(deep) + Number(strong), deep, strong,
+            tide: tidal ? ['Low tide', 'Rising tide', 'High tide', 'Falling tide'][phase] : '' };
+    }
+    function swimExertion(world, place, start, end) {
+        let total = 0;
+        for (let t = start; t < end && total < 1000;) {
+            const next = Math.min(end, (Math.floor(t / 180) + 1) * 180);
+            total += (next - t) * swimConditions(world, place, t).rate;
+            t = next;
+        }
+        return total;
+    }
+    function swimTransfer(world, sess, from, to) {
+        if (!from?.mapWater && !to?.mapWater) return;
+        if (!waterEnabled(world, 'stamina') && !waterEnabled(world, 'clothes')) return;
+        const now = vehicleTime(world, sess, true);
+        if (now == null) return;
+        const at = now;
+        sess.playerSwim = { inside: to?.mapWater ? to.id : null, at,
+            wetUntil: waterEnabled(world, 'clothes') ? at + 30 : 0, outfit: sess.outfit || '' };
+    }
+    function swimReport(world, sess, place) {
+        if (!world?.actionRules?.water || !sess) return '';
+        place ||= world.locations.find(entry => entry.id === sess.playerLocation);
+        const now = vehicleTime(world, sess, true);
+        if (now == null) return '';
+        const parts = [];
+        const spot = place?.mapWater ? place : world.locations.find(entry => entry.mapWater
+            && place?.exits?.some(exit => exit.mode === 'swim' && !exit.hidden && exit.targetLocationId === entry.id)
+            && !entry.hidden && !entry.secret && !entry.sessionOrigin);
+        if (spot) {
+            const condition = swimConditions(world, spot, now);
+            if (waterEnabled(world, 'depth')) parts.push(condition.deep ? 'Deep water' : 'Shallow water');
+            if (condition.tide) parts.push(condition.tide + (condition.strong ? ' · Strong current' : ''));
+            if (waterEnabled(world, 'stamina')) parts.push(condition.rate + ' per min');
+        }
+        const state = sess.playerSwim;
+        if (waterEnabled(world, 'clothes') && state?.outfit && state.outfit === sess.outfit
+            && (place?.mapWater || state.wetUntil > now))
+            parts.push(place?.mapWater ? 'Wet outfit' : 'Dry in ' + (state.wetUntil - now) + ' min');
+        return parts.join(' · ');
+    }
+    function swimCanSwim(world, sess, place, duration, npc) {
+        if (!Number.isFinite(Number(duration)) || duration > 30) return false;
+        if (!waterEnabled(world, 'stamina') || !npc) return true;
+        const now = vehicleTime(world, sess, true);
+        if (now == null) return false;
+        const state = sess.entityStates?.[npc.id];
+        const exhaustion = Number(state?.needState?.causes?.rest?.physicalExhaustion ?? state?.needs?.rest ?? 0) || 0;
+        return (100 - exhaustion) >= swimExertion(world, place, now, now + duration);
+    }
+    __hordeExtractRoot.HordeSwimming = Object.freeze({ enabled: waterEnabled, conditions: swimConditions,
+        exertion: swimExertion, report: swimReport, transfer: swimTransfer, canSwim: swimCanSwim });
+    __hordeExtractRoot.HordeWorldTransport = Object.freeze({ status: vehicleTripStatus, mode: vehicleMode,
+        label: vehicleLabel, parse: parseVehicleCommand, withSpeech: parseVehicleCommandWithSpeech,
+        continuations: vehicleContinuations, prepare: prepareVehicleTrip, board: boardVehicleTrip,
+        stopAccess: vehicleStopAccess, disembark: disembarkVehicleTrip });
+    return { getExitTargetName, getExitDirection, normalizeLocationSearchText, findFuzzyLocation, canTravelDirectly, resolveWorldExitTarget, worldExitUnlockKey, ensureWorldDoorIds, worldPlayerHoldsExitItem, worldExitDoorKeys, worldExitLockConfig, worldExitLegacySealed, worldExitPhysicalDoor, worldDoorPassagePreference, worldExitRequirement, worldLocationTravelBlock, resolveWorldContainmentParent, isImplicitWorldContainmentEdge, findWorldTravelPath, findWorldTravelPathCore, resolveWorldMovementTarget, getExitTravelTime, getWorldTravelLeg, describeWorldTravelLeg, applyTravelTime, getWorldPathTravelTime, applyPlayerTravelDoorStates, movePlayerAlongWorldPath, vehicleMode, vehicleLabel, vehicleTripStatus, prepareVehicleTrip, boardVehicleTrip, vehicleStopAccess, disembarkVehicleTrip, vehicleContinuations, parseVehicleCommand, parseVehicleCommandWithSpeech };
 }
 __hordeExtractRoot.HordeWorldTravel = { create };
 })(globalThis);

@@ -97,6 +97,7 @@ function recordWorldTurnCommit(world, sess, validation, actionResult, source = '
                 sourceType: 'witnessed',
                 evidenceMode: 'direct',
                 confidence: 1,
+                belief: globalThis.HordeNpcBeliefs?.physical(world, event),
                 visibility: 'private',
                 turn,
                 absoluteMinute: worldTime.absolute_minute

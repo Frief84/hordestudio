@@ -363,6 +363,9 @@ function evaluate(world, session, npc, minute, debug, context = {}) {
             }).filter(entry => entry.score).slice(0, 3);
         const obligation = (npc.obligations || []).some(entry => overlaps(typeof entry === 'string'
             ? entry : entry?.description || entry?.goal || ''));
+        // Favors owed in the canonical socialLife register (npc-goal-actions)
+        // count as an obligation-like pressure on authored goals.
+        const socialOwes = (state.socialLife?.ties || []).filter(tie => Number(tie?.owes) > 0).length;
         const schedule = overlaps(state.currentActivity || state.activity);
         const development = Number(data.developed?.goals?.[goal]) || 0;
         const remembered = observations.reduce((total, entry) => {
@@ -380,8 +383,9 @@ function evaluate(world, session, npc, minute, debug, context = {}) {
             - aversions.length * 8 + development * 0.5 + remembered + experienceContribution
             + knownNews.length * 2 + opportunities.length * 8
             + related.reduce((sum, entry) => sum + entry.score * 0.05, 0)
-            + (obligation ? 5 : 0) + (schedule ? 3 : 0),
+            + (obligation ? 5 : 0) + (socialOwes ? 5 : 0) + (schedule ? 3 : 0),
             { authored: !developedGoals.includes(goal), semanticMatches: matches.map(entry => entry.value),
+                socialOwes,
                 aversions: aversions.map(entry => entry.value), development,
                 memoryContribution: remembered, experienceContribution,
                 observationIds: observations.map(entry => entry.eventId || entry.id),

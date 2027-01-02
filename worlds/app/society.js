@@ -349,6 +349,7 @@ function normalizeNpcKnowledgeEntry(raw, defaults = {}) {
     const turn = Math.max(0, parseInt(item.turn ?? defaults.turn) || 0);
     const text = String(item.text || item.observation || defaults.text || '').trim().slice(0, 500);
     if (!text) return null;
+    const belief = globalThis.HordeNpcBeliefs?.claim(item.belief);
     return {
         id: String(item.id || defaults.id || livingId('obs', `${turn}_${text}`)).slice(0, 100),
         eventId: String(item.eventId || item.event_id || defaults.eventId || '').slice(0, 100),
@@ -375,6 +376,7 @@ function normalizeNpcKnowledgeEntry(raw, defaults = {}) {
             turn,
             absoluteMinute: Math.max(0, parseInt(item.learnedAt?.absoluteMinute ?? item.absoluteMinute ?? defaults.absoluteMinute) || 0)
         },
+        ...(belief ? { belief } : {}),
         ...(item.channel ? { channel: String(item.channel).slice(0, 80) } : {}),
         ...(item.kind ? { kind: String(item.kind).slice(0, 80) } : {}),
         ...(item.sourceLocationId ? { sourceLocationId:
@@ -392,6 +394,10 @@ function addNpcKnowledge(world, sess, npcRef, raw, defaults = {}) {
     const entry = (0, __hordeExtractPorts.normalizeNpcKnowledgeEntry)(raw, defaults);
     if (!entry) return null;
     if (!Array.isArray(entState.observations)) entState.observations = [];
+    if (entry.sourceType === 'told' && !entry.belief) {
+        const belief = globalThis.HordeNpcBeliefs?.deliveredClaim(entry, entState.observations);
+        if (belief) entry.belief = belief;
+    }
     const duplicate = entState.observations.find(item => item.id === entry.id
         || (entry.sourceType === 'told' && item.sourceType === 'told'
             && entry.sourceNpcId && entry.sourceObservationId
@@ -400,7 +406,8 @@ function addNpcKnowledge(world, sess, npcRef, raw, defaults = {}) {
         || (entry.sourceType !== 'told' && item.sourceType === entry.sourceType
             && !item.sourceObservationId && !entry.sourceObservationId
             && ((entry.eventId && item.eventId === entry.eventId)
-                || String(item.text || '').toLowerCase() === entry.text.toLowerCase())));
+                || (!entry.eventId && !item.eventId && !entry.kind?.startsWith('physical_')
+                    && String(item.text || '').toLowerCase() === entry.text.toLowerCase()))));
     if (duplicate) {
         if (entry.sourceType === 'witnessed' && entry.entityId
             && duplicate.entityId === entry.entityId

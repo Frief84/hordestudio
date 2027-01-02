@@ -274,6 +274,7 @@ function getHordeWorldTurnControllerInstance() {
         get getWorldWeather() { return getWorldWeather; },
         get getWorldWeekday() { return getWorldWeekday; },
         get hasApiCredentials() { return hasApiCredentials; },
+        get handleVehicleChatCommand() { return handleVehicleChatCommand; },
         get hasReadableWorldNarrative() { return hasReadableWorldNarrative; },
         get HORDE_IMMERSION_DIRECTIVE() { return HORDE_IMMERSION_DIRECTIVE; },
         get HORDE_NARRATIVE_RULES() { return HORDE_NARRATIVE_RULES; },
@@ -575,6 +576,7 @@ function getHordeWorldResolvedIntentDraftsInstance() {
         get worldPhysicalTransportCandidates() { return worldPhysicalTransportCandidates; },
         get worldResolvedIntentPeople() { return worldResolvedIntentPeople; },
         get worldSpeechFallback() { return worldSpeechFallback; },
+        get resolveWorldExitTarget() { return resolveWorldExitTarget; },
     });
     return getHordeWorldResolvedIntentDraftsInstanceCache;
 }

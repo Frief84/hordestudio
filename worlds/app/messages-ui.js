@@ -817,6 +817,8 @@ function addWorldMessage(role, text, metadata = {}, targetSession = null, target
 
             // Canon text changed → drop any episodic memory covering this message
             (0, __hordeExtractPorts____.invalidateEpisodicFrom)(sess, sess.history.length - 1);
+            if (role === 'dm' || role === 'system')
+                globalThis.HordeWorldPlayerView?.remember(targetWorld || (0, __hordeExtractPorts____.state).worlds.find(w => w.id === (0, __hordeExtractPorts____.state).activeWorldId), sess, lastMsg);
 
             if (!metadata.deferPersist) {
                 (0, __hordeExtractPorts____.saveWorldsState)({ worldId: targetWorld?.id || (0, __hordeExtractPorts____.state).activeWorldId }).catch(() => {});
@@ -836,6 +838,8 @@ function addWorldMessage(role, text, metadata = {}, targetSession = null, target
         // witness set explicitly. Do not recompute it from a later schedule
         // state or a newly selected timeline.
         const world = targetWorld || (0, __hordeExtractPorts____.state).worlds.find(w => w.id === (0, __hordeExtractPorts____.state).activeWorldId);
+        if (role === 'dm' || role === 'system')
+            globalThis.HordeWorldPlayerView?.remember(world, sess, newMsg);
         if (world) {
             const explicitWitnesses = Array.isArray(metadata.witnesses)
                 ? new Set(metadata.witnesses.map(String)) : null;

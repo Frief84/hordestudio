@@ -266,7 +266,9 @@ function vh2ProjectionMessageSignature(messages){
 }
 function vh2NormalizeProjectionMessages(companion,timeline,messages){
  const link=timeline.vh2;
- const normalized=(messages||[]).map(message=>({...normalizeCompanionMessage({...message,
+ // The start_call greeting is an internal trigger, not player speech; real
+ // call turns (channel 'call') are still projected below.
+ const normalized=(messages||[]).filter(message=>!String(message.text||'').startsWith('[Phone call connected]')).map(message=>({...normalizeCompanionMessage({...message,
   photo:message.assetId&&message.type==='photo'?vh2PhotoAssetUrl(link.worldId,message.assetId,timeline):message.photo,
   audio:message.assetId&&message.type==='voice'?vh2PhotoAssetUrl(link.worldId,message.assetId,timeline):message.audio,
   role:message.role==='assistant'?'companion':message.role,
@@ -328,7 +330,7 @@ function vh2ImageConfiguration(companion,saved={}){
  const model=companion.imageModel||(mcp?'provider default':saved.provider===provider?saved.model:'');
  if(!model)throw Error('Select an image model for '+provider+'.');
  const apiKey=provider==='openrouter'?(providerAuthHeaders(provider).Authorization||'').replace(/^Bearer\s+/i,''):'';
- return {scope:'horde:'+companion.id,provider,enabled:saved.enabled===true,tool:mcp?companion.mcpImageTool:'',arguments:mcp?safeJsonClone(companion.mcpImageArguments||{}):{},model,dailyLimit:saved.dailyLimit||4,maxReferences:saved.maxReferences||10,apiKey,imageParameters:provider==='openrouter'?safeJsonClone(companion.imageParameters||{}):{},imageProviderOptions:provider==='openrouter'?safeJsonClone(companion.imageProviderOptions||{}):{},imageProviderTag:provider==='openrouter'?companion.imageProviderTag||'':'',imageProviderSlug:provider==='openrouter'?saved.imageProviderSlug||'':''};
+ return {scope:'horde:'+companion.id,provider,enabled:saved.enabled===true,tool:mcp?companion.mcpImageTool:'',arguments:mcp?safeJsonClone(companion.mcpImageArguments||{}):{},model,dailyLimit:saved.dailyLimit||4,explicitDailyLimit:saved.explicitDailyLimit||100,maxReferences:saved.maxReferences||10,apiKey,imageParameters:provider==='openrouter'?safeJsonClone(companion.imageParameters||{}):{},imageProviderOptions:provider==='openrouter'?safeJsonClone(companion.imageProviderOptions||{}):{},imageProviderTag:provider==='openrouter'?companion.imageProviderTag||'':'',imageProviderSlug:provider==='openrouter'?saved.imageProviderSlug||'':''};
 }
 function vh2SupportsDurableImages(companion,timeline=getActiveCompanionTimeline(companion.id)){
  if(['local_image','comfyui'].includes(companion.imageSource))return false;
@@ -1460,8 +1462,8 @@ function vh2ImageSettingsFields(host,companion,timeline){
  const providerSelect=document.createElement('select');providerSelect.className='form-input';providerSelect.setAttribute('aria-label','Background image provider');for(const id of ['openrouter','gemini','magnific','higgsfield']){const option=document.createElement('option');option.value=id;option.textContent=id==='gemini'?'Google Gemini (direct API)':id;providerSelect.append(option);}providerSelect.value=p.provider||'openrouter';host.append(providerSelect);
  const toolLabel=document.createElement('label');toolLabel.textContent='Image tool';const toolSelect=document.createElement('select');toolSelect.setAttribute('aria-label','Image tool');toolLabel.append(toolSelect);host.append(toolLabel);
  const geminiKey=document.createElement('input');geminiKey.type='password';geminiKey.autocomplete='off';geminiKey.className='form-input';geminiKey.placeholder='Gemini API key (blank keeps the saved key)';geminiKey.setAttribute('aria-label','Background Gemini API key');host.append(geminiKey);
- const controls={};for(const [key,label,value,type] of [['enabled','Render photos selected for social posts',p.enabled||false,'checkbox'],['model','Image model',p.model||companion.imageModel||'','text'],['dailyLimit','Automatic photos per day',p.dailyLimit||4,'number'],['maxReferences','Model reference capacity',p.maxReferences||10,'number']]){const row=document.createElement('label');row.textContent=label;const input=document.createElement('input');input.className='form-input';input.type=type;if(type==='checkbox')input.checked=value;else input.value=value;row.append(input);host.append(row);controls[key]=input;}
- const save=document.createElement('button');save.className='tool-btn';save.textContent='Save image settings';save.onclick=async()=>{save.disabled=true;try{const provider=providerSelect.value;const key=provider==='openrouter'?(providerAuthHeaders('openrouter').Authorization||'').replace(/^Bearer\s+/i,''):provider==='gemini'?geminiKey.value:'';if(['magnific','higgsfield'].includes(provider)&&!toolSelect.value)throw Error('Choose an image generation tool.');await vh2SaveImageProvider(companion,timeline,{...(provider===p.provider?{imageParameters:p.imageParameters||{},imageProviderOptions:p.imageProviderOptions||{},imageProviderTag:p.imageProviderTag||'',imageProviderSlug:p.imageProviderSlug||''}:{}),provider,tool:toolSelect.value||'',arguments:safeJsonClone(provider===p.provider?p.arguments||{}:companion.imageSource===provider?companion.mcpImageArguments||{}:{}),scope:'horde:'+companion.id,apiKey:key,enabled:controls.enabled.checked,model:controls.model.value||(['magnific','higgsfield'].includes(provider)?'provider default':''),dailyLimit:Number(controls.dailyLimit.value),maxReferences:Number(controls.maxReferences.value)});feedback.textContent='Image settings saved. '+vh2ImageBudgetText(timeline.vh2.imageProvider);}catch(error){feedback.textContent=error.message;}finally{save.disabled=false;}};host.append(save,feedback);
+ const controls={};for(const [key,label,value,type] of [['enabled','Render photos selected for social posts',p.enabled||false,'checkbox'],['model','Image model',p.model||companion.imageModel||'','text'],['dailyLimit','Automatic photos per day',p.dailyLimit||4,'number'],['explicitDailyLimit','Requested photos per day',p.explicitDailyLimit||100,'number'],['maxReferences','Model reference capacity',p.maxReferences||10,'number']]){const row=document.createElement('label');row.textContent=label;const input=document.createElement('input');input.className='form-input';input.type=type;if(type==='checkbox')input.checked=value;else input.value=value;row.append(input);host.append(row);controls[key]=input;}
+ const save=document.createElement('button');save.className='tool-btn';save.textContent='Save image settings';save.onclick=async()=>{save.disabled=true;try{const provider=providerSelect.value;const key=provider==='openrouter'?(providerAuthHeaders('openrouter').Authorization||'').replace(/^Bearer\s+/i,''):provider==='gemini'?geminiKey.value:'';if(['magnific','higgsfield'].includes(provider)&&!toolSelect.value)throw Error('Choose an image generation tool.');await vh2SaveImageProvider(companion,timeline,{...(provider===p.provider?{imageParameters:p.imageParameters||{},imageProviderOptions:p.imageProviderOptions||{},imageProviderTag:p.imageProviderTag||'',imageProviderSlug:p.imageProviderSlug||''}:{}),provider,tool:toolSelect.value||'',arguments:safeJsonClone(provider===p.provider?p.arguments||{}:companion.imageSource===provider?companion.mcpImageArguments||{}:{}),scope:'horde:'+companion.id,apiKey:key,enabled:controls.enabled.checked,model:controls.model.value||(['magnific','higgsfield'].includes(provider)?'provider default':''),dailyLimit:Number(controls.dailyLimit.value),explicitDailyLimit:Number(controls.explicitDailyLimit.value),maxReferences:Number(controls.maxReferences.value)});feedback.textContent='Image settings saved. '+vh2ImageBudgetText(timeline.vh2.imageProvider);}catch(error){feedback.textContent=error.message;}finally{save.disabled=false;}};host.append(save,feedback);
 
  const models=document.createElement('datalist');models.id='vh-image-models-'+crypto.randomUUID();controls.model.setAttribute('list',models.id);host.append(models);let version=0,tools=[];
  const populateModels=()=>{models.replaceChildren();const tool=tools.find(t=>t.name===toolSelect.value),root=tool?.inputSchema||{},schema=root.properties?.params?.properties?root.properties.params:root;const fields=schema.properties||{},key=['model','model_id','modelId','model_name','mode'].find(k=>fields[k]?.enum);for(const value of fields[key]?.enum||[])models.append(new Option(String(value),String(value)));};toolSelect.onchange=populateModels;
@@ -1470,7 +1472,7 @@ function vh2ImageSettingsFields(host,companion,timeline){
   if(mcp){const args=provider===p.provider?p.arguments||{}:companion.mcpImageArguments||{},native=args.params||args;if(controls.model.value==='provider default')controls.model.value=native.model||native.mode||'';toolSelect.disabled=true;feedback.textContent='Loading available image tools…';try{const result=await mcpBridgeRequest('/providers/'+provider+'/tools',{timeoutMs:15000});if(epoch!==version)return;tools=result.tools||result;for(const tool of tools){const root=tool.inputSchema||{},schema=root.properties?.params?.properties?root.properties.params:root;if(!['prompt','text','description','positive_prompt'].some(k=>schema.properties?.[k]))continue;if(![...toolSelect.options].some(o=>o.value===tool.name))toolSelect.append(new Option(tool.title||tool.name,tool.name));}populateModels();feedback.textContent='';}catch(error){if(epoch===version)feedback.textContent='Could not load tool choices. '+error.message;}finally{if(epoch===version)toolSelect.disabled=false;}}
   else if(provider==='openrouter'&&typeof getCompanionOutputModels==='function'){try{const choices=await getCompanionOutputModels('image',false,'openrouter');if(epoch===version)for(const m of choices||[])models.append(new Option(m.name||m.id,m.id));}catch(error){if(epoch===version)feedback.textContent='Saved model kept. Model choices could not be refreshed.';}}
  };providerSelect.onchange();
- controls.dailyLimit.min=1;controls.dailyLimit.max=100;controls.maxReferences.min=1;controls.maxReferences.max=20;
+ controls.dailyLimit.min=1;controls.dailyLimit.max=100;controls.explicitDailyLimit.min=1;controls.explicitDailyLimit.max=100;controls.maxReferences.min=1;controls.maxReferences.max=20;
 }
 
 function vh2BackgroundPanel(host,companion,timeline){
@@ -1639,7 +1641,7 @@ async function vh2CallExchange(companion,call,text=null){
   if(reply)return reply.text;
   const job=timeline.vh2.replyJob;
   if(['failed','unknown','abandoned'].includes(job?.status))throw Error(job.reason||'The reply needs attention in Life → Connections.');
-  if(timeline.vh2.call?.status!=='active')throw Error('The call has ended.');
+  if(timeline.vh2.call?.status!=='active'||(timeline.vh2.call?.expiresAt&&timeline.vh2.call.expiresAt<=(timeline.vh2.simAt||0)))throw Error('The call has ended.');
   await new Promise(resolve=>setTimeout(resolve,1500));
   if(activeCompanionCall!==call)break;
   await vh2Poll(companion,timeline,{force:true,throwOnError:true});
@@ -1671,8 +1673,8 @@ function vh2ImageJobPresentation(photo,job){
  return {title:value[0],detail:value[1],state:value[2]};
 }
 function vh2ImageBudgetText(p={}){
- const b=p.autonomousBudget;
- return 'Automatic photos: '+(p.enabled?(b?`${b.used} / ${b.limit} today`:`up to ${p.dailyLimit||4} per day`):'off')+'. Manual generation is outside this allowance.';
+ const automatic=p.autonomousBudget,requested=p.explicitBudget;
+ return 'Automatic photos: '+(p.enabled?(automatic?`${automatic.used} / ${automatic.limit} today`:`up to ${p.dailyLimit||4} per day`):'off')+'. Requested photos: '+(requested?`${requested.used} / ${requested.limit} today`:`up to ${p.explicitDailyLimit||100} per day`)+'. Manual generation is outside these allowances.';
 }
 async function vh2OpenImageSettings(companion,timeline){
  const d=vhProductDialog('Image settings','Choose the renderer for this life. Automatic photos have a daily allowance; images you generate yourself are separate.');

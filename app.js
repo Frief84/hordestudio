@@ -1766,6 +1766,7 @@ async function init() {
 // --- Context Size Slider Helper ---
 // --- Configure Context Slider dynamically for a specific Model ID ---
 const THEME_DEFAULTS = {
+    mode: 'custom', designMode: 'classic',
     chatUserBg: '#000000', chatUserText: '#ffffff', chatUserBorder: '#111111',
     chatAiBg: '#000000', chatAiText: '#ffffff', chatAiBorder: '#111111',
     chatItalic: '#ffffff', chatBold: '#ffffff', chatDialogue: '#E63946',
@@ -1775,86 +1776,47 @@ const THEME_DEFAULTS = {
 };
 
 function setupCustomizeModal() {
-    const btn     = document.getElementById('customize-modal-btn');
-    const overlay = document.getElementById('customize-modal-overlay');
-    const closeBtn= document.getElementById('close-customize-btn');
-    const saveBtn = document.getElementById('save-customize-btn');
-    const resetBtn= document.getElementById('reset-customize-btn');
-
-    // Map: [pickerId, textId, themeKey]
-    const FIELDS = [
-        ['c-user-bg',     'c-user-bg-text',     'chatUserBg'],
-        ['c-user-text',   'c-user-text-text',   'chatUserText'],
-        ['c-user-border', 'c-user-border-text', 'chatUserBorder'],
-        ['c-ai-bg',       'c-ai-bg-text',       'chatAiBg'],
-        ['c-ai-text',     'c-ai-text-text',     'chatAiText'],
-        ['c-ai-border',   'c-ai-border-text',   'chatAiBorder'],
-        ['c-italic',      'c-italic-text',      'chatItalic'],
-        ['c-bold',        'c-bold-text',        'chatBold'],
-        ['c-dialogue',    'c-dialogue-text',    'chatDialogue'],
-        ['c-narration',   'c-narration-text',   'chatNarration'],
-        ['c-accent',      'c-accent-text',      'chatAccent'],
-        ['c-bg',          'c-bg-text',          'appBg'],
-        ['c-surface',     'c-surface-text',     'appSurface'],
-        ['c-red',         'c-red-text',         'appRed'],
-        ['c-text',        'c-text-text',        'appText'],
-    ];
-
-    // Sync pickers <-> text inputs
-    FIELDS.forEach(([pickId, txtId]) => {
-        const pick = document.getElementById(pickId);
-        const txt  = document.getElementById(txtId);
-        if (!pick || !txt) return;
-        pick.addEventListener('input', () => { txt.value = pick.value; });
-        txt.addEventListener('input', () => { if (/^#[0-9A-Fa-f]{6}$/.test(txt.value)) pick.value = txt.value; });
-    });
-
-    function populateFromState() {
-        const t = { ...THEME_DEFAULTS, ...(state.theme || {}) };
-        FIELDS.forEach(([pickId, txtId, key]) => {
-            const val = t[key] || '#000000';
-            const pick = document.getElementById(pickId);
-            const txt  = document.getElementById(txtId);
-            if (pick) pick.value = val;
-            if (txt)  txt.value  = val;
-        });
-
-        const fontSizeInput = document.getElementById('c-font-size');
-        if (fontSizeInput) fontSizeInput.value = t.chatFontSize || 15;
-    }
-
-    if (btn) btn.onclick = () => {
-        populateFromState();
-        overlay.classList.remove('hidden');
-    };
-    if (closeBtn) closeBtn.onclick = () => overlay.classList.add('hidden');
-
-    if (saveBtn) saveBtn.onclick = async () => {
-        if (!state.theme) state.theme = {};
-        FIELDS.forEach(([pickId,, key]) => {
-            const pick = document.getElementById(pickId);
-            if (pick) state.theme[key] = pick.value;
-        });
-
-        const fontSizeInput = document.getElementById('c-font-size');
-        if (fontSizeInput) state.theme.chatFontSize = parseInt(fontSizeInput.value) || 15;
-
-        await saveState();
-        applyTheme();
-        overlay.classList.add('hidden');
-        showToast('Theme saved!', 'success');
-    };
-
-    if (resetBtn) resetBtn.onclick = () => {
-        state.theme = { ...THEME_DEFAULTS };
-        populateFromState();
-        applyTheme();
-        showToast('Reset to defaults', 'info');
-    };
+    return HordeTheme.setup({
+        getTheme: () => state.theme,
+        defaults: THEME_DEFAULTS,
+        save: async next => {
+            const previous = state.theme;
+            state.theme = next;
+            try { await saveState(); }
+            catch (error) { state.theme = previous; throw error; }
+        },
+        notify: showToast
+    }, document);
 }
 
 // --- Navigation ---
 function setupNavigation() {
+    const more = document.getElementById('more-navigation');
+    const rail = more.closest('.sidebar');
+    const compact = window.matchMedia('(max-width: 900px)');
+    function setExpanded(expanded) {
+        rail.classList.toggle('is-expanded', expanded && compact.matches);
+        more.setAttribute('aria-expanded', String(expanded && compact.matches));
+        rail.scrollTop = 0;
+    }
+    more.onclick = () => setExpanded(!rail.classList.contains('is-expanded'));
+    compact.addEventListener('change', () => setExpanded(false));
+    document.addEventListener('click', event => {
+        if (rail.classList.contains('is-expanded') && !more.contains(event.target)) {
+            setExpanded(false);
+            if (rail.contains(event.target) && !event.target.getClientRects().length) more.focus();
+        }
+    }, true);
+    document.addEventListener('focusin', event => {
+        if (rail.classList.contains('is-expanded') && !rail.contains(event.target)) setExpanded(false);
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && rail.classList.contains('is-expanded')) {
+            event.preventDefault();
+            setExpanded(false);
+            more.focus();
+        }
+    });
     navBtns.forEach(btn => {
         if (btn.dataset.view) btn.onclick = () => switchView(btn.dataset.view);
     });
@@ -1905,6 +1867,8 @@ function switchView(viewName) {
     }[viewName] || viewName;
     navBtns.forEach(btn => {
         btn.classList.toggle('active', btn.dataset.view === navParent);
+        if (btn.dataset.view === navParent) btn.setAttribute('aria-current', 'page');
+        else btn.removeAttribute('aria-current');
     });
 
     // Update Section Visibility

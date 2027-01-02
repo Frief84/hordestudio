@@ -18,7 +18,8 @@ async function storeBridgeLedger() {
     await (0, __hordeExtractPorts________.HordeDB).set('worldBridgeLedger', bridgeLedger);
 }
 async function bridgeFingerprint(value) {
-    const bytes = new TextEncoder().encode(JSON.stringify(value));
+    const bytes = new TextEncoder().encode(JSON.stringify(value, (key, entry) =>
+        key === 'mediaAssets' ? [] : entry));
     const digest = await crypto.subtle.digest('SHA-256', bytes);
     return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
 }
@@ -29,10 +30,11 @@ async function saveLivingWorldDefinition(world, { required = false } = {}) {
         return false;
     }
     const ledger = await loadBridgeLedger();
-    const fingerprint = await bridgeFingerprint(world);
+    const definition = (0, __hordeExtractPorts________.safeJsonClone)({ ...world, mediaAssets: [] });
+    const fingerprint = await bridgeFingerprint(definition);
     const response = await (0, __hordeExtractPorts________.livingWorldFileRequest)('save-definition', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ world, expectedRevision: ledger.definitions[world.id]?.revision || null })
+        body: JSON.stringify({ world: definition, expectedRevision: ledger.definitions[world.id]?.revision || null })
     });
     const result = await response.json();
     ledger.definitions[world.id] = { revision: result.revision, fingerprint };
@@ -212,7 +214,9 @@ async function livingWorldFileRequest(path, options = {}) {
 }
 
 function livingWorldFileWorld(world, timelineId) {
-    const copy = (0, __hordeExtractPorts________.safeJsonClone)(world);
+    // Media is stored separately and may contain non-JSON values. Strip it
+    // before cloning, just as worldPersistenceManifest does for IndexedDB.
+    const copy = (0, __hordeExtractPorts________.safeJsonClone)({ ...world, mediaAssets: [] });
     const excluded = new Set((copy.locations || [])
         .filter(location => location?.sessionOrigin && location.sessionOrigin !== timelineId)
         .map(location => String(location.id || '').toLowerCase()));

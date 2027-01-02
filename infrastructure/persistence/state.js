@@ -115,6 +115,8 @@ function repairLoadedState() {
 
     const loadedTheme = isPlainObject((0, __hordeExtractPorts_________.state).theme) ? (0, __hordeExtractPorts_________.state).theme : {};
     (0, __hordeExtractPorts_________.state).theme = Object.fromEntries(Object.entries((0, __hordeExtractPorts_________.THEME_DEFAULTS)).map(([key, fallback]) => {
+        if (key === 'mode') return [key, ['dark', 'light', 'system', 'custom'].includes(loadedTheme[key]) ? loadedTheme[key] : fallback];
+        if (key === 'designMode') return [key, ['classic', 'immersive'].includes(loadedTheme[key]) ? loadedTheme[key] : fallback];
         if (key === 'chatFontSize') return [key, Math.max(10, Math.min(32, Number(loadedTheme[key]) || fallback))];
         return [key, /^#[0-9A-Fa-f]{6}$/.test(loadedTheme[key] || '') ? loadedTheme[key] : fallback];
     }));
@@ -404,38 +406,40 @@ async function loadState() {
         (0, __hordeExtractPorts_________.state).videoWorldSessions = await (0, __hordeExtractPorts_________.HordeDB).get('videoWorldSessions') || {};
         (0, __hordeExtractPorts_________.state).activeVideoWorldId = await (0, __hordeExtractPorts_________.HordeDB).get('activeVideoWorldId') || null;
         repairedCompanionIds = await (0, __hordeExtractPorts_________.loadCompanionsState)();
+        // The welcome flow may use this transient flag only for an empty local library.
+        // Existing work in any workspace takes precedence over missing settings.
+        const library = __hordeExtractPorts_________.state;
+        library.firstVisit = !isPlainObject(storedGlobalSettings) && !mirroredGlobalSettings
+            && !library.characters.length && !Object.keys(library.chats).length
+            && !library.rooms.length && !library.worlds.length
+            && !Object.keys(library.worldInstances).length && !library.videoWorlds.length
+            && !Object.keys(library.videoWorldSessions).length
+            && !library.companions?.length;
         
         // --- MIGRATION: Convert chats to sessions if needed ---
         let migrated = false;
-        Object.keys((0, __hordeExtractPorts_________.state).chats).forEach(id => {
-            // 1. Un-nest corrupted nested sessions safely (Max 5 levels deep to prevent infinite loops)
+        const { chats, activeSessionId } = __hordeExtractPorts_________.state;
+        Object.keys(chats).forEach(id => {
+            // Older saves could wrap a list of sessions in a single session.
             for (let i = 0; i < 5; i++) {
-                if (
-                    Array.isArray((0, __hordeExtractPorts_________.state).chats[id]) && 
-                    (0, __hordeExtractPorts_________.state).chats[id].length > 0 && 
-                    (0, __hordeExtractPorts_________.state).chats[id][0]?.id && 
-                    Array.isArray((0, __hordeExtractPorts_________.state).chats[id][0]?.messages) &&
-                    (0, __hordeExtractPorts_________.state).chats[id][0].messages.length > 0 &&
-                    (0, __hordeExtractPorts_________.state).chats[id][0].messages[0]?.id
-                ) {
-                    (0, __hordeExtractPorts_________.state).chats[id] = (0, __hordeExtractPorts_________.state).chats[id][0].messages;
-                    migrated = true;
-                } else {
-                    break;
-                }
+                const sessions = chats[id];
+                const nested = sessions?.[0]?.messages;
+                if (!Array.isArray(sessions) || sessions.length !== 1 ||
+                    !Array.isArray(nested) || !nested.length ||
+                    !nested.every(entry => entry?.id && !entry.role && Array.isArray(entry.messages))) break;
+                chats[id] = nested;
+                migrated = true;
             }
 
-            // 2. Wrap raw messages into a session (only if it's actually raw messages)
-            if (Array.isArray((0, __hordeExtractPorts_________.state).chats[id]) && ((0, __hordeExtractPorts_________.state).chats[id].length === 0 || (0, __hordeExtractPorts_________.state).chats[id][0]?.role)) {
-                const messages = (0, __hordeExtractPorts_________.state).chats[id];
-                (0, __hordeExtractPorts_________.state).chats[id] = [{
+            // Preserve session IDs and memory links when reloading normal chats.
+            const messages = chats[id];
+            if (Array.isArray(messages) && (!messages.length || messages[0]?.role)) {
+                chats[id] = [{
                     id: 'session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9),
                     name: 'Default Session',
                     messages: messages
                 }];
-                if ((0, __hordeExtractPorts_________.state).chats[id][0] && (0, __hordeExtractPorts_________.state).chats[id][0].id) {
-                    (0, __hordeExtractPorts_________.state).activeSessionId[id] = (0, __hordeExtractPorts_________.state).chats[id][0].id;
-                }
+                activeSessionId[id] = chats[id][0].id;
                 migrated = true;
             }
         });
@@ -495,6 +499,51 @@ async function loadState() {
         await (0, __hordeExtractPorts_________.saveState)();
     }
 
+    // Keep a compact baseline of shipped fields so later archive replacements
+    // can update unchanged fields without replacing user edits or play state.
+    const bundledHash = value => {
+        const json = JSON.stringify(value) ?? 'undefined';
+        let first = 2166136261, second = 374761393;
+        for (let i = 0; i < json.length; i++) {
+            const code = json.charCodeAt(i);
+            first = Math.imul(first ^ code, 16777619);
+            second = Math.imul(second ^ code, 2246822519);
+        }
+        return `${first >>> 0}:${second >>> 0}`;
+    };
+    const bundledObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+    const bundledKeyed = value => Array.isArray(value) && value.every(item => bundledObject(item) && typeof item.id === 'string');
+    const bundledBaseline = value => {
+        if (bundledKeyed(value)) return { items: Object.fromEntries(value.map(item => [item.id, bundledBaseline(item)])) };
+        if (bundledObject(value)) return { fields: Object.fromEntries(Object.entries(value).map(([key, item]) => [key, bundledBaseline(item)])) };
+        return { hash: bundledHash(value) };
+    };
+    const mergeBundledFields = (saved, shipped, previous) => {
+        let changed = false;
+        for (const [key, value] of Object.entries(shipped)) {
+            if (key === 'bundledId') continue;
+            if (!Object.hasOwn(saved, key)) {
+                saved[key] = structuredClone(value);
+                changed = true;
+                continue;
+            }
+            const old = previous?.fields?.[key];
+            if (bundledObject(value) && bundledObject(saved[key])) {
+                changed = mergeBundledFields(saved[key], value, old) || changed;
+            } else if (bundledKeyed(value) && bundledKeyed(saved[key])) {
+                const byId = new Map(saved[key].map(item => [item.id, item]));
+                for (const item of value) {
+                    if (!byId.has(item.id)) { saved[key].push(structuredClone(item)); changed = true; }
+                    else changed = mergeBundledFields(byId.get(item.id), item, old?.items?.[item.id]) || changed;
+                }
+            } else if (old && old.hash === bundledHash(saved[key]) && old.hash !== bundledHash(value)) {
+                saved[key] = structuredClone(value);
+                changed = true;
+            }
+        }
+        return changed;
+    };
+
     // Offer each bundled world exactly once. The
     // receipt deliberately survives deletion: a user who removes a showcase
     // world has made a choice and should not have it resurrect on next launch.
@@ -505,13 +554,25 @@ async function loadState() {
         const offered = Array.isArray((0, __hordeExtractPorts_________.state).globalSettings.includedWorldReceipts)
             ? (0, __hordeExtractPorts_________.state).globalSettings.includedWorldReceipts
             : [];
+        const baselines = isPlainObject((0, __hordeExtractPorts_________.state).globalSettings.includedWorldBaselines)
+            ? (0, __hordeExtractPorts_________.state).globalSettings.includedWorldBaselines : {};
         let changed = !Array.isArray((0, __hordeExtractPorts_________.state).globalSettings.includedWorldReceipts);
         for (const candidate of included) {
             const bundleId = String(candidate?.bundledId || '').trim();
-            if (!bundleId || offered.includes(bundleId)) continue;
+            if (!bundleId) continue;
             try {
+                (0, __hordeExtractPorts_________.validateWorldData)(candidate, `Included world ${bundleId}`, { clone: false });
                 const installed = (0, __hordeExtractPorts_________.state).worlds.find(world => world?.id === candidate.id);
-                if (!(0, __hordeExtractPorts_________.state).worlds.some(world => world?.bundledId === bundleId || world?.id === candidate.id)) {
+                const lineage = bundleId.replace(/-v\d+$/, '');
+                const previouslyOffered = offered.some(id => id === bundleId || id.replace(/-v\d+$/, '') === lineage);
+                const baseline = bundledBaseline(candidate);
+                const oldBaseline = baselines[candidate.id];
+                const contentChanged = oldBaseline && JSON.stringify(oldBaseline) !== JSON.stringify(baseline);
+                if (installed?.bundledId && (installed.bundledId !== bundleId || contentChanged)) {
+                    const merged = mergeBundledFields(installed, candidate, oldBaseline);
+                    if (installed.bundledId !== bundleId) { installed.bundledId = bundleId; changed = true; }
+                    if (merged) { __hordeExtractPorts_________.worldMediaDirty = true; changed = true; }
+                } else if (!previouslyOffered && !installed && !(0, __hordeExtractPorts_________.state).worlds.some(world => world?.bundledId === bundleId)) {
                     const world = (0, __hordeExtractPorts_________.validateWorldData)(candidate, `Included world ${bundleId}`);
                     world.locations.forEach((location, index) => {
                         if (!location.id) location.id = `loc_included_${Date.now()}_${index}`;
@@ -523,14 +584,20 @@ async function loadState() {
                     (0, __hordeExtractPorts_________.state).worlds.push(world);
                     __hordeExtractPorts_________.worldMediaDirty = true;
                 }
-                offered.push(bundleId);
-                changed = true;
+                if (!offered.includes(bundleId)) { offered.push(bundleId); changed = true; }
+                if (installed?.bundledId === bundleId || !installed) {
+                    if (!oldBaseline || contentChanged) {
+                        baselines[candidate.id] = baseline;
+                        changed = true;
+                    }
+                }
             } catch (error) {
                 console.error(`Could not install included world ${bundleId}:`, error);
             }
         }
         if (changed) {
             (0, __hordeExtractPorts_________.state).globalSettings.includedWorldReceipts = [...new Set(offered)];
+            (0, __hordeExtractPorts_________.state).globalSettings.includedWorldBaselines = baselines;
             await (0, __hordeExtractPorts_________.saveState)();
         }
     }

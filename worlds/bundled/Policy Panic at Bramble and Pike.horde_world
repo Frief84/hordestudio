@@ -7,7 +7,7 @@
     "count": 13,
     "embedded": true
   },
-  "bundledId": "policy-panic-v4",
+  "bundledId": "policy-panic-v5",
   "id": "world_policy_panic_bramble_pike",
   "name": "Policy Panic at Bramble & Pike",
   "description": "A living small-town workplace comedy inside a dysfunctional regional insurance office. Join at any rung, survive absurd claims, romance coworkers, expose secrets, chase promotion, ruin the copier and reshape the whole branch.",
@@ -1038,7 +1038,8 @@
         "portraitAssetId": "media_policy_denton",
         "portraitPosition": "center",
         "dialogueColor": "#D39B32"
-      }
+      },
+      "speechStyle": "Turns a personal inconvenience into a lesson in leadership. Entirely sincere."
     },
     {
       "id": "npc_gloria",
@@ -1135,6 +1136,26 @@
         "portraitAssetId": "media_policy_gloria",
         "portraitPosition": "center",
         "dialogueColor": "#D94F8A"
+      },
+      "speechStyle": "Smooth switchboard patter that suddenly goes confidential. Routes a vague request to a specific human problem. Knows when to drop the sweetness. A practical question about who needs what is often the fastest way through.",
+      "goalActionSteps": [
+        {
+          "label": "filed away the vendor quote before the switchboard rang",
+          "effect": {
+            "type": "item_transfer",
+            "payload": {
+              "actor_id": "npc_gloria",
+              "item_id": "bp_gala_order",
+              "from_id": "loc_reception",
+              "to_id": "npc_gloria",
+              "quantity": 1
+            }
+          }
+        }
+      ],
+      "goalCompletion": {
+        "type": "inventory_contains",
+        "itemId": "bp_gala_order"
       }
     },
     {
@@ -1212,7 +1233,49 @@
         "portraitAssetId": "media_policy_mara",
         "portraitPosition": "center",
         "dialogueColor": "#3D8EA6"
-      }
+      },
+      "speechStyle": "Cross-examines the smallest discrepancy. A grudging correction when the dull explanation wins.",
+      "goalActionSteps": [
+        {
+          "label": "opened the narrow claims file drawer",
+          "effect": {
+            "type": "interactable_transition",
+            "payload": {
+              "actor_id": "npc_mara",
+              "target_id": "bp_claims_drawer",
+              "to_state": "open"
+            }
+          }
+        },
+        {
+          "label": "pulled the Rainmaker storm sheet from the files",
+          "effect": {
+            "type": "item_transfer",
+            "payload": {
+              "actor_id": "npc_mara",
+              "item_id": "bp_rainmaker_storm_sheet",
+              "from_id": "loc_claims",
+              "to_id": "npc_mara",
+              "quantity": 1
+            }
+          }
+        },
+        {
+          "label": "lined up the storm sheet against the map on her worktable",
+          "effect": {
+            "type": "item_transfer",
+            "payload": {
+              "actor_id": "npc_mara",
+              "item_id": "bp_rainmaker_storm_sheet",
+              "from_id": "npc_mara",
+              "to_id": "loc_claims",
+              "quantity": 1,
+              "anchor_id": "bp_claims_evidence_desk",
+              "relation": "on"
+            }
+          }
+        }
+      ]
     },
     {
       "id": "npc_eli",
@@ -1288,7 +1351,8 @@
         "portraitAssetId": "media_policy_eli",
         "portraitPosition": "center",
         "dialogueColor": "#63A46C"
-      }
+      },
+      "speechStyle": "Already volunteering before the question ends. One anxious qualifying detail too many."
     },
     {
       "id": "npc_prudence",
@@ -1373,7 +1437,8 @@
         "portraitAssetId": "media_policy_prudence",
         "portraitPosition": "center",
         "dialogueColor": "#8D6CAB"
-      }
+      },
+      "speechStyle": "Names the discrepancy with exquisite accuracy. Lets the other person supply the panic."
     },
     {
       "id": "npc_wade",
@@ -1448,6 +1513,44 @@
         "portraitAssetId": "media_policy_wade",
         "portraitPosition": "center",
         "dialogueColor": "#B46A3C"
+      },
+      "speechStyle": "Listens first. Describes a failure in ordinary physical terms. Very few adjectives.",
+      "goalActionSteps": [
+        {
+          "label": "pocketed the pressure log from the repair bench",
+          "effect": {
+            "type": "item_transfer",
+            "payload": {
+              "actor_id": "npc_wade",
+              "item_id": "bp_boiler_readings",
+              "from_id": "loc_supply",
+              "to_id": "npc_wade",
+              "quantity": 1
+            }
+          }
+        },
+        {
+          "label": "went downstairs to check the boiler against the pressure log",
+          "effect": {
+            "type": "actor_move",
+            "payload": {
+              "actor_id": "npc_wade",
+              "to_location_id": "loc_records"
+            }
+          }
+        }
+      ],
+      "goalCompletion": {
+        "all": [
+          {
+            "type": "actor_location",
+            "locationId": "loc_records"
+          },
+          {
+            "type": "inventory_contains",
+            "itemId": "bp_boiler_readings"
+          }
+        ]
       }
     },
     {
@@ -1532,7 +1635,8 @@
         "portraitAssetId": "media_policy_connor",
         "portraitPosition": "center",
         "dialogueColor": "#D8B23E"
-      }
+      },
+      "speechStyle": "Makes the listener feel singled out, then slides a condition into the compliment."
     },
     {
       "id": "npc_nisha",
@@ -1616,6 +1720,98 @@
         "portraitAssetId": "media_policy_nisha",
         "portraitPosition": "center",
         "dialogueColor": "#4F6FBF"
+      },
+      "speechStyle": "Identifies whose problem it is and what counts as done. Can reduce an argument to one lethal question."
+    },
+    {
+      "id": "bp_claims_evidence_desk",
+      "name": "Claims Worktable",
+      "type": "interactable",
+      "description": "The table is scarred where Mara drives map pins through folders and into the wood.",
+      "startLocation": "loc_claims",
+      "locationId": "loc_claims",
+      "properties": {
+        "supportsItems": true
+      }
+    },
+    {
+      "id": "bp_claims_drawer",
+      "name": "Claims File Drawer",
+      "type": "interactable",
+      "description": "A shallow drawer below the marked-up storm map.",
+      "startLocation": "loc_claims",
+      "locationId": "loc_claims",
+      "interactable": {
+        "initialState": "closed",
+        "states": [
+          "closed",
+          "open"
+        ],
+        "transitions": [
+          {
+            "from": "closed",
+            "to": "open"
+          },
+          {
+            "from": "open",
+            "to": "closed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bp_rainmaker_storm_sheet",
+      "name": "Rainmaker Storm Sheet",
+      "type": "item",
+      "description": "The typed storm report puts wind in a street that lies in the lee of the ridge.",
+      "startLocation": "loc_claims",
+      "locationId": "loc_claims",
+      "properties": {
+        "containerId": "bp_claims_drawer"
+      }
+    },
+    {
+      "id": "bp_supply_bench",
+      "name": "Wade’s Repair Bench",
+      "type": "interactable",
+      "description": "A bench with a vise, a chipped enamel tray and a scorch mark that predates Wade.",
+      "startLocation": "loc_supply",
+      "locationId": "loc_supply",
+      "properties": {
+        "supportsItems": true
+      }
+    },
+    {
+      "id": "bp_boiler_readings",
+      "name": "Boiler Reading Card",
+      "type": "item",
+      "description": "Wade has drawn a second red line below the factory safety limit.",
+      "startLocation": "loc_supply",
+      "locationId": "loc_supply",
+      "properties": {
+        "anchorId": "bp_supply_bench"
+      }
+    },
+    {
+      "id": "bp_reception_tray",
+      "name": "Reception Counter",
+      "type": "interactable",
+      "description": "A counter beside the commercial switchboard. Calls and office favors converge here.",
+      "startLocation": "loc_reception",
+      "locationId": "loc_reception",
+      "properties": {
+        "supportsItems": true
+      }
+    },
+    {
+      "id": "bp_gala_order",
+      "name": "Gala Vendor Quote",
+      "type": "item",
+      "description": "The supplier has quoted a discount. The booking line has an office extension next to it.",
+      "startLocation": "loc_reception",
+      "locationId": "loc_reception",
+      "properties": {
+        "anchorId": "bp_reception_tray"
       }
     }
   ],
@@ -2279,5 +2475,62 @@
       "score": 39,
       "reason": "shares documentation she can weaponize"
     }
-  ]
+  ],
+  "narrationStyle": "An office farce played absolutely straight. Make incompatible professional priorities collide. Trust the awkward pause and the exact, embarrassing detail. Nobody explains the joke.",
+  "perception": {
+    "channels": {
+      "hearing": {
+        "enabled": true,
+        "maxHops": 1,
+        "threshold": 1,
+        "edgeAttenuation": 1,
+        "closedDoorAttenuation": 3
+      },
+      "sight": {
+        "enabled": true,
+        "maxHops": 0,
+        "threshold": 1
+      }
+    }
+  },
+  "perceptionRules": [
+    {
+      "id": "bp_claims_drawer_sound",
+      "on": {
+        "actor_id": "npc_mara",
+        "type": "environment",
+        "target_id": "bp_claims_drawer",
+        "action": "open"
+      },
+      "stimuli": [
+        {
+          "channel": "hearing",
+          "strength": 3,
+          "text": "The narrow claims file drawer scraped open.",
+          "remoteText": "The scrape of a steel file drawer came from the claims cubicles."
+        }
+      ]
+    },
+    {
+      "id": "bp_storm_sheet_seen",
+      "on": {
+        "actor_id": "npc_mara",
+        "type": "inventory",
+        "item": "bp_rainmaker_storm_sheet",
+        "action": "place"
+      },
+      "stimuli": [
+        {
+          "channel": "sight",
+          "strength": 2,
+          "text": "A Rainmaker storm sheet was spread over the marked-up map.",
+          "identifiesActor": true
+        }
+      ]
+    }
+  ],
+  "actionRules": {
+    "unified": true,
+    "minutes": 1
+  }
 }

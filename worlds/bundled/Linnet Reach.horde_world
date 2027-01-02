@@ -1,0 +1,1702 @@
+{
+  "id": "linnet_reach",
+  "linnetReachRevision": 5,
+  "name": "Linnet Reach",
+  "icon": "🕯️",
+  "description": "A neighborhood on the tidal steps. Trace the evidence of a flood decision, then decide whose names the public notice will carry.",
+  "outputLanguage": "en",
+  "narrationStyle": "A working riverside district in the rain. Let the way people mend, mark and reuse things carry the history. Use short, precise local phrasing. Use one concrete detail that matters now, then leave space for the player.",
+  "intro": "A bell rope knocks against a post at Ferry Square. The last boat is close enough to hear its engine, too far away to see who is aboard. On the dispatch board, someone has crossed out the word WEATHER in red pencil. A clerk holding that same pencil studies the correction.\n\n“The press in Dispatch House has one slot left before the night copy goes out. Bring the flood ledger if you want a public hearing. Bring a witness slip if you want a protected review. Once it prints, the first dispatch stands.”",
+  "dmPrompt": "You narrate Linnet Reach, a working tidal neighborhood with a ferry, pump station, rented rooms, and a civic dispatch house. This is a grounded mystery about a flood, how a community learns what happened, and the costs of public accountability.\n\nWrite in second person, close to the player’s viewpoint. Let facts surface through sights, sounds, material evidence and what a present speaker actually says. Describe strangers by observable traits until they identify themselves. Leave space for dialogue and choices. Never narrate the player’s private thoughts, words, consent or decisions.\n\nA handheld Flood Ledger can authorize the press to post a public hearing. A Witness Slip can authorize a protected review. Both are legitimate choices with different consequences. The first notice printed on the Dispatch Press is final. Treat the press state, item possession, doors, time and NPC actions as canonical. Do not choose an ending, move evidence, or disclose a testimony from outside the scene through prose.\n\nThe rain, tide and other people keep their own time. The public path emphasizes traceable discrepancies. The protected path emphasizes attribution and fear of retaliation. Keep those tensions personal and concrete. Use brief atmospheric passages for small actions and detailed dialogue when players engage.",
+  "authorNote": "Let the neighborhood show its history through worn things and disagreeing people. A public hearing gives the district leverage while exposing signed entries. A protected review keeps the witness unnamed while asking residents to trust the review board. Continue from the actual dispatch if play goes on.",
+  "startLocationId": "lr_square",
+  "regions": [
+    {
+      "id": "lr_district",
+      "name": "Linnet Reach",
+      "placeAwareness": {
+        "includeChildren": true,
+        "factions": {
+          "lr_neighbors": "know",
+          "lr_crew": "know",
+          "lr_clerks": "know"
+        }
+      }
+    }
+  ],
+  "locations": [
+    {
+      "id": "lr_square",
+      "name": "Ferry Square",
+      "regionId": "lr_district",
+      "mapType": "outdoor",
+      "description": "A rail hems in the tidal steps. A hand-painted district board leans above today’s notice. The dispatch office and a tea stall face each other across the bricks.",
+      "exits": [
+        {
+          "targetLocationId": "lr_dispatch",
+          "text": "inside to Dispatch House",
+          "direction": "inside",
+          "travelTime": 1,
+          "physicalDoor": false
+        },
+        {
+          "targetLocationId": "lr_tea",
+          "text": "west to Steam & Salt",
+          "direction": "west",
+          "travelTime": 1,
+          "physicalDoor": false
+        },
+        {
+          "targetLocationId": "lr_market",
+          "text": "north to Market Passage",
+          "direction": "north",
+          "travelTime": 1,
+          "physicalDoor": false
+        },
+        {
+          "targetLocationId": "lr_lower_quay",
+          "text": "down to Lower Quay",
+          "direction": "down",
+          "travelTime": 1,
+          "physicalDoor": false
+        }
+      ],
+      "mapX": 0,
+      "mapY": 0
+    },
+    {
+      "id": "lr_dispatch",
+      "name": "Dispatch House",
+      "regionId": "lr_district",
+      "mapType": "room",
+      "description": "Three bulbs illuminate a brass hand press. The two settings on its card are PUBLIC HEARING and PROTECTED REVIEW. Through the front windows you can see the ferry board.",
+      "exits": [
+        {
+          "targetLocationId": "lr_square",
+          "text": "out to Ferry Square",
+          "direction": "out",
+          "travelTime": 1,
+          "physicalDoor": false
+        },
+        {
+          "targetLocationId": "lr_council_stairs",
+          "text": "up to Council Landing",
+          "direction": "up",
+          "travelTime": 1,
+          "physicalDoor": false
+        }
+      ],
+      "mapFloor": "1"
+    },
+    {
+      "id": "lr_council_stairs",
+      "name": "Council Landing",
+      "regionId": "lr_district",
+      "mapType": "room",
+      "description": "The brass knob at the end of the stair rail is worn flat on one side. Rain ticks against the stairwell window. Past the turn, a painted notice hangs beside the Registry Room lock.",
+      "exits": [
+        {
+          "targetLocationId": "lr_dispatch",
+          "text": "down to Dispatch House",
+          "direction": "down",
+          "travelTime": 1,
+          "physicalDoor": false
+        },
+        {
+          "targetLocationId": "lr_registry",
+          "text": "east to Registry Room",
+          "direction": "east",
+          "travelTime": 1,
+          "physicalDoor": true,
+          "doorId": "lr_registry_door",
+          "doorInitialState": "locked",
+          "requiredItem": "Registry Key",
+          "closedListenText": "Rain ticks against the glass. When it lets up, you listen for the scrape of a shoe or the turn of a page. Nothing you can make out through the door."
+        }
+      ],
+      "mapFloor": "2"
+    },
+    {
+      "id": "lr_registry",
+      "name": "Registry Room",
+      "regionId": "lr_district",
+      "mapType": "room",
+      "description": "Past years of rain are penciled on the window frame. A clerk’s desk overlooks the ferry steps. The cabinet has a fraying paper handle labelled WITNESSES.",
+      "exits": [
+        {
+          "targetLocationId": "lr_council_stairs",
+          "text": "west to Council Landing",
+          "direction": "west",
+          "travelTime": 1,
+          "physicalDoor": true,
+          "doorId": "lr_registry_door",
+          "doorInitialState": "locked",
+          "requiredItem": "Registry Key",
+          "closedListenText": "Rain ticks against the glass. When it lets up, you listen for the scrape of a shoe or the turn of a page. Nothing you can make out through the door."
+        }
+      ],
+      "mapFloor": "2"
+    },
+    {
+      "id": "lr_tea",
+      "name": "Steam & Salt",
+      "regionId": "lr_district",
+      "mapType": "room",
+      "description": "The copper kettle speaks for the room between customers. A damp chalkboard offers tea on account until the first of the month.",
+      "exits": [
+        {
+          "targetLocationId": "lr_square",
+          "text": "east to Ferry Square",
+          "direction": "east",
+          "travelTime": 1,
+          "physicalDoor": false
+        },
+        {
+          "targetLocationId": "lr_linen",
+          "text": "north to Linen Court",
+          "direction": "north",
+          "travelTime": 1,
+          "physicalDoor": false
+        }
+      ]
+    },
+    {
+      "id": "lr_market",
+      "name": "Market Passage",
+      "regionId": "lr_district",
+      "mapType": "outdoor",
+      "description": "Shop awnings have been lashed to their posts with different sorts of rope. A set of white arrows leads to the transfer yard and is fresh enough to show the brush marks.",
+      "exits": [
+        {
+          "targetLocationId": "lr_square",
+          "text": "south to Ferry Square",
+          "direction": "south",
+          "travelTime": 1,
+          "physicalDoor": false
+        },
+        {
+          "targetLocationId": "lr_linen",
+          "text": "west to Linen Court",
+          "direction": "west",
+          "travelTime": 1,
+          "physicalDoor": false
+        },
+        {
+          "targetLocationId": "lr_transfer",
+          "text": "east to Transfer Court",
+          "direction": "east",
+          "travelTime": 1,
+          "physicalDoor": false
+        },
+        {
+          "targetLocationId": "lr_clinic",
+          "text": "north to Clinic Porch",
+          "direction": "north",
+          "travelTime": 1,
+          "physicalDoor": false
+        }
+      ]
+    },
+    {
+      "id": "lr_linen",
+      "name": "Linen Court",
+      "regionId": "lr_district",
+      "mapType": "outdoor",
+      "description": "A washing line spans two brick walls. Rain beads along the shirts. From the alley you can see the unlit window of the insurer’s intake office.",
+      "exits": [
+        {
+          "targetLocationId": "lr_market",
+          "text": "east to Market Passage",
+          "direction": "east",
+          "travelTime": 1,
+          "physicalDoor": false
+        },
+        {
+          "targetLocationId": "lr_tea",
+          "text": "south to Steam & Salt",
+          "direction": "south",
+          "travelTime": 1,
+          "physicalDoor": false
+        },
+        {
+          "targetLocationId": "lr_intake",
+          "text": "inside to Intake Office",
+          "direction": "inside",
+          "travelTime": 1,
+          "physicalDoor": false
+        },
+        {
+          "targetLocationId": "lr_rooftop",
+          "text": "up to Rooftop Walk",
+          "direction": "up",
+          "travelTime": 1,
+          "physicalDoor": false
+        }
+      ]
+    },
+    {
+      "id": "lr_rooftop",
+      "name": "Rooftop Walk",
+      "regionId": "lr_district",
+      "mapType": "outdoor",
+      "description": "A narrow wooden boardwalk joins two roofs above the tea stall. You can see the pump house clock from here, between two vents that smell of soap.",
+      "exits": [
+        {
+          "targetLocationId": "lr_linen",
+          "text": "down to Linen Court",
+          "direction": "down",
+          "travelTime": 1,
+          "physicalDoor": false
+        },
+        {
+          "targetLocationId": "lr_clinic",
+          "text": "east to Clinic Porch",
+          "direction": "east",
+          "travelTime": 1,
+          "physicalDoor": false
+        }
+      ],
+      "mapFloor": "2"
+    },
+    {
+      "id": "lr_intake",
+      "name": "Intake Office",
+      "regionId": "lr_district",
+      "mapType": "room",
+      "description": "Insurance forms curl on improvised shelves. The records case has a waterline halfway up its legs. A dated policy card says residents can inspect district records held here.",
+      "exits": [
+        {
+          "targetLocationId": "lr_linen",
+          "text": "out to Linen Court",
+          "direction": "out",
+          "travelTime": 1,
+          "physicalDoor": false
+        },
+        {
+          "targetLocationId": "lr_transfer",
+          "text": "east to Transfer Court",
+          "direction": "east",
+          "travelTime": 1,
+          "physicalDoor": false
+        }
+      ]
+    },
+    {
+      "id": "lr_transfer",
+      "name": "Transfer Court",
+      "regionId": "lr_district",
+      "mapType": "outdoor",
+      "description": "A stout transfer table stands beneath yellow canvas. Tin tags mark the racks for the clinic, the pump crew and the intake office. Small handcarts take the uphill route.",
+      "exits": [
+        {
+          "targetLocationId": "lr_market",
+          "text": "west to Market Passage",
+          "direction": "west",
+          "travelTime": 1,
+          "physicalDoor": false
+        },
+        {
+          "targetLocationId": "lr_intake",
+          "text": "inside to Intake Office",
+          "direction": "inside",
+          "travelTime": 1,
+          "physicalDoor": false
+        },
+        {
+          "targetLocationId": "lr_loading",
+          "text": "south to Loading Shed",
+          "direction": "south",
+          "travelTime": 1,
+          "physicalDoor": false
+        },
+        {
+          "targetLocationId": "lr_pump_walk",
+          "text": "east to Pump Walk",
+          "direction": "east",
+          "travelTime": 1,
+          "physicalDoor": false
+        }
+      ]
+    },
+    {
+      "id": "lr_loading",
+      "name": "Loading Shed",
+      "regionId": "lr_district",
+      "mapType": "room",
+      "description": "Flaking numbers run along the beam above a deep shelf. A place on the shelf is free of dust. The far doors face the tide.",
+      "exits": [
+        {
+          "targetLocationId": "lr_transfer",
+          "text": "north to Transfer Court",
+          "direction": "north",
+          "travelTime": 1,
+          "physicalDoor": false
+        },
+        {
+          "targetLocationId": "lr_lower_quay",
+          "text": "west to Lower Quay",
+          "direction": "west",
+          "travelTime": 1,
+          "physicalDoor": false
+        }
+      ]
+    },
+    {
+      "id": "lr_lower_quay",
+      "name": "Lower Quay",
+      "regionId": "lr_district",
+      "mapType": "outdoor",
+      "description": "Water taps the underside of the last stone step. A red line on the post marks when the lower route is out of use. The higher streets remain reachable along the square.",
+      "exits": [
+        {
+          "targetLocationId": "lr_square",
+          "text": "up to Ferry Square",
+          "direction": "up",
+          "travelTime": 1,
+          "physicalDoor": false
+        },
+        {
+          "targetLocationId": "lr_loading",
+          "text": "east to Loading Shed",
+          "direction": "east",
+          "travelTime": 1,
+          "physicalDoor": false
+        },
+        {
+          "targetLocationId": "lr_pump_walk",
+          "text": "north to Pump Walk",
+          "direction": "north",
+          "travelTime": 2,
+          "physicalDoor": false
+        }
+      ]
+    },
+    {
+      "id": "lr_pump_walk",
+      "name": "Pump Walk",
+      "regionId": "lr_district",
+      "mapType": "outdoor",
+      "description": "Old rivets shine on the iron walkway. Two paths fork around the pump wheels. Water beneath the grating moves in the opposite direction from the ferry wake.",
+      "exits": [
+        {
+          "targetLocationId": "lr_transfer",
+          "text": "west to Transfer Court",
+          "direction": "west",
+          "travelTime": 1,
+          "physicalDoor": false
+        },
+        {
+          "targetLocationId": "lr_lower_quay",
+          "text": "south to Lower Quay",
+          "direction": "south",
+          "travelTime": 2,
+          "physicalDoor": false
+        },
+        {
+          "targetLocationId": "lr_pump",
+          "text": "inside to Pump House",
+          "direction": "inside",
+          "travelTime": 1,
+          "physicalDoor": false
+        },
+        {
+          "targetLocationId": "lr_lamp",
+          "text": "north to Lamplighter Nook",
+          "direction": "north",
+          "travelTime": 1,
+          "physicalDoor": false
+        }
+      ]
+    },
+    {
+      "id": "lr_pump",
+      "name": "Pump House",
+      "regionId": "lr_district",
+      "mapType": "room",
+      "description": "A pressure dial ticks in its iron collar. Tools are arranged by use on one bench and by size on another. The test bell hangs on a hook above the log window.",
+      "exits": [
+        {
+          "targetLocationId": "lr_pump_walk",
+          "text": "out to Pump Walk",
+          "direction": "out",
+          "travelTime": 1,
+          "physicalDoor": false
+        }
+      ]
+    },
+    {
+      "id": "lr_lamp",
+      "name": "Lamplighter Nook",
+      "regionId": "lr_district",
+      "mapType": "room",
+      "description": "A narrow maintenance office shelters a clean pane of glass and a row of wick tins. You can hear the pump bells here without seeing which person pulls the rope.",
+      "exits": [
+        {
+          "targetLocationId": "lr_pump_walk",
+          "text": "south to Pump Walk",
+          "direction": "south",
+          "travelTime": 1,
+          "physicalDoor": false
+        },
+        {
+          "targetLocationId": "lr_clinic",
+          "text": "west to Clinic Porch",
+          "direction": "west",
+          "travelTime": 1,
+          "physicalDoor": false
+        }
+      ]
+    },
+    {
+      "id": "lr_clinic",
+      "name": "Clinic Porch",
+      "regionId": "lr_district",
+      "mapType": "outdoor",
+      "description": "Two dry blankets wait on a bench with a chipped basin. On the side wall a clean sign distinguishes a flood warning from a transfer bell.",
+      "exits": [
+        {
+          "targetLocationId": "lr_market",
+          "text": "south to Market Passage",
+          "direction": "south",
+          "travelTime": 1,
+          "physicalDoor": false
+        },
+        {
+          "targetLocationId": "lr_rooftop",
+          "text": "west to Rooftop Walk",
+          "direction": "west",
+          "travelTime": 1,
+          "physicalDoor": false
+        },
+        {
+          "targetLocationId": "lr_lamp",
+          "text": "east to Lamplighter Nook",
+          "direction": "east",
+          "travelTime": 1,
+          "physicalDoor": false
+        }
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "aliases": [
+        "press",
+        "dispatch slot",
+        "settings card"
+      ],
+      "id": "lr_press",
+      "name": "Dispatch Press",
+      "type": "interactable",
+      "locationId": "lr_dispatch",
+      "startLocation": "lr_dispatch",
+      "description": "A brass press with one dispatch slot. Someone has underlined the last line on the settings card twice.\n\nPUBLIC HEARING needs the signed Flood Ledger. The gate times and signatures go up on the public board.\n\nPROTECTED REVIEW needs the Witness Slip. Inspectors get the claim. You get a sealed receipt. The witness stays unnamed.\n\nThe first notice printed is the one that goes out.",
+      "interactable": {
+        "initialState": "ready",
+        "states": [
+          "ready",
+          "public hearing",
+          "protected review"
+        ],
+        "transitions": [
+          {
+            "from": "ready",
+            "to": "public hearing",
+            "requiredItem": "lr_flood_ledger",
+            "explicitChoice": true,
+            "actionLabel": "Post a public hearing",
+            "resultText": "Public hearing posted. The press prints the signed gate times, with a copy ready for the square board. Residents can cite the entries openly, and the people whose names are printed will have to answer for them. The slot is spent. No second notice can go out."
+          },
+          {
+            "from": "ready",
+            "to": "protected review",
+            "requiredItem": "lr_witness_slip",
+            "explicitChoice": true,
+            "actionLabel": "File a protected review",
+            "resultText": "Protected review filed. The press prints a sealed receipt and keeps the witness unnamed. Inspectors have a claim to investigate, while the people at the ferry board have to wait for the account. The slot is spent. No second notice can go out."
+          }
+        ]
+      }
+    },
+    {
+      "id": "lr_front_desk",
+      "name": "Dispatch Counter",
+      "type": "interactable",
+      "locationId": "lr_dispatch",
+      "startLocation": "lr_dispatch",
+      "description": "The countersunk edge keeps papers from sliding under the press.",
+      "properties": {
+        "supportsItems": true
+      }
+    },
+    {
+      "id": "lr_dispatch_drawer",
+      "name": "Key Drawer",
+      "type": "interactable",
+      "locationId": "lr_dispatch",
+      "startLocation": "lr_dispatch",
+      "description": "A small public drawer labelled REGISTRY VISITORS.",
+      "interactable": {
+        "initialState": "closed",
+        "states": [
+          "closed",
+          "open"
+        ],
+        "transitions": [
+          {
+            "from": "closed",
+            "to": "open"
+          },
+          {
+            "from": "open",
+            "to": "closed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lr_registry_key",
+      "name": "Registry Key",
+      "type": "item",
+      "locationId": "lr_dispatch",
+      "startLocation": "lr_dispatch",
+      "description": "A square brass key. Its paper tab reads REGISTRY and RETURN TO DISPATCH.",
+      "properties": {
+        "containerId": "lr_dispatch_drawer",
+        "visibleDescription": "A square brass key with a paper return tab."
+      }
+    },
+    {
+      "id": "lr_witness_cabinet",
+      "name": "Witness Cabinet",
+      "type": "interactable",
+      "locationId": "lr_registry",
+      "startLocation": "lr_registry",
+      "description": "A frayed paper handle is threaded through two holes in the cabinet door. WITNESSES is written along its fold.",
+      "interactable": {
+        "initialState": "closed",
+        "states": [
+          "closed",
+          "open"
+        ],
+        "transitions": [
+          {
+            "from": "closed",
+            "to": "open"
+          },
+          {
+            "from": "open",
+            "to": "closed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lr_witness_slip",
+      "name": "Witness Slip",
+      "type": "item",
+      "locationId": "lr_registry",
+      "startLocation": "lr_registry",
+      "description": "The box for a name has been cut out. Through the hole you can see the grain of the paper behind it. A clerk has stamped the margin CERTIFIED. The witness says a gate order was relayed before the warning bell. The slip authorizes a protected review and keeps the witness off the public notice.",
+      "properties": {
+        "containerId": "lr_witness_cabinet",
+        "readable": true,
+        "visibleDescription": "A neat rectangle has been cut through the slip where a name should go. The cut has left a fringe of paper fibres at one corner."
+      }
+    },
+    {
+      "id": "lr_access_register",
+      "name": "Access Register",
+      "type": "item",
+      "locationId": "lr_registry",
+      "startLocation": "lr_registry",
+      "description": "Two names signed in to the pump station before the tide came in. A later entry reads “wrong gate corrected,” with a gap where the time should be. The signature line for dispatch is blank.",
+      "properties": {
+        "readable": true,
+        "visibleDescription": "The Access Register lies on the clerk’s desk. The ink on the cover has run down the cloth spine."
+      }
+    },
+    {
+      "id": "lr_log_shelf",
+      "name": "Log Shelf",
+      "type": "interactable",
+      "locationId": "lr_loading",
+      "startLocation": "lr_loading",
+      "description": "Fresh pencil marks bracket the place where the flood ledger normally rests.",
+      "properties": {
+        "supportsItems": true
+      }
+    },
+    {
+      "id": "lr_transfer_table",
+      "name": "Transfer Table",
+      "type": "interactable",
+      "locationId": "lr_transfer",
+      "startLocation": "lr_transfer",
+      "description": "A pencilled arrow routes unsigned notes to the clinic and the flood ledger to Intake Office.",
+      "properties": {
+        "supportsItems": true
+      }
+    },
+    {
+      "id": "lr_intake_case",
+      "name": "Records Case",
+      "type": "interactable",
+      "locationId": "lr_intake",
+      "startLocation": "lr_intake",
+      "description": "A public case for signed district evidence. The filing card lists the flood ledger by name.",
+      "interactable": {
+        "initialState": "open",
+        "states": [
+          "open",
+          "closed"
+        ],
+        "transitions": [
+          {
+            "from": "closed",
+            "to": "open"
+          },
+          {
+            "from": "open",
+            "to": "closed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lr_flood_ledger",
+      "name": "Flood Ledger",
+      "type": "item",
+      "locationId": "lr_loading",
+      "startLocation": "lr_loading",
+      "description": "The signed times do not match. Under EAST GATE, a line in blue ink says to hold it open through the ferry warning. A later hand has squeezed three words into the margin. “Closed before warning.”\n\nThe signatures are hard to read, but both end in the same crooked loop. Rain has blurred both clock times. This original can authorize a public hearing.",
+      "properties": {
+        "anchorId": "lr_log_shelf",
+        "spatialRelation": "on",
+        "readable": true,
+        "visibleDescription": "Rain has drawn the blue ink into fine branching lines. The signatures end in the same crooked loop."
+      }
+    },
+    {
+      "id": "lr_pump_bench",
+      "name": "Pump Bench",
+      "type": "interactable",
+      "locationId": "lr_pump",
+      "startLocation": "lr_pump",
+      "description": "A broad iron work surface with a clean space for a gauge chart.",
+      "properties": {
+        "supportsItems": true
+      }
+    },
+    {
+      "id": "lr_gauge_cabinet",
+      "name": "Gauge Cabinet",
+      "type": "interactable",
+      "locationId": "lr_pump",
+      "startLocation": "lr_pump",
+      "description": "The locker rattles in its frame. A blue label reads GAUGES.",
+      "interactable": {
+        "initialState": "closed",
+        "states": [
+          "closed",
+          "open"
+        ],
+        "transitions": [
+          {
+            "from": "closed",
+            "to": "open"
+          },
+          {
+            "from": "open",
+            "to": "closed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lr_gauge_chart",
+      "name": "Gauge Chart",
+      "type": "item",
+      "locationId": "lr_pump",
+      "startLocation": "lr_pump",
+      "description": "The outgoing tide should have lowered the pressure at 16:50. The ink recorded a rise instead. There is no signature on this copy.",
+      "properties": {
+        "containerId": "lr_gauge_cabinet",
+        "readable": true
+      }
+    },
+    {
+      "id": "lr_test_bell",
+      "name": "Test Bell",
+      "type": "interactable",
+      "locationId": "lr_pump",
+      "startLocation": "lr_pump",
+      "description": "One brass stroke calls for a pressure check. A card by the rope says that a single stroke carries only to the nearby walk and the lamplighter.",
+      "interactable": {
+        "initialState": "silent",
+        "states": [
+          "silent",
+          "rung"
+        ],
+        "transitions": [
+          {
+            "from": "silent",
+            "to": "rung",
+            "actionLabel": "Ring the test bell"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lr_clinic_bench",
+      "name": "Clinic Bench",
+      "type": "interactable",
+      "locationId": "lr_clinic",
+      "startLocation": "lr_clinic",
+      "description": "A painted oak bench. Space beside the blankets has been cleared for fresh gauze.",
+      "properties": {
+        "supportsItems": true
+      }
+    },
+    {
+      "id": "lr_gauze",
+      "name": "Gauze Packet",
+      "type": "item",
+      "locationId": "lr_tea",
+      "startLocation": "lr_tea",
+      "description": "Clean rolled gauze in bakery paper. The tea keeper has drawn the clinic’s blue bowl on the wrapper.",
+      "properties": {
+        "visibleDescription": "The drawing of a blue bowl curves around the clean bakery paper wrapper."
+      }
+    },
+    {
+      "id": "lr_tea_table",
+      "name": "Tea Table",
+      "type": "interactable",
+      "locationId": "lr_tea",
+      "startLocation": "lr_tea",
+      "description": "A ring-marked table by the counter. Fresh chalk identifies a shelf for cups people mean to return.",
+      "properties": {
+        "supportsItems": true
+      }
+    },
+    {
+      "id": "lr_washstand",
+      "name": "Washstand",
+      "type": "interactable",
+      "locationId": "lr_linen",
+      "startLocation": "lr_linen",
+      "description": "Damp rings mark the slats beside a basin. A strip of green glaze is pinned above the draining board.",
+      "properties": {
+        "supportsItems": true
+      }
+    },
+    {
+      "id": "lr_bun",
+      "name": "Last Currant Bun",
+      "type": "item",
+      "locationId": "lr_pump_walk",
+      "startLocation": "lr_pump_walk",
+      "description": "The paper bag has a black tide mark where one currant stuck. Someone pencilled “help yourself” across the fold.",
+      "properties": {
+        "visibleDescription": "One currant has left a black tide mark across the fold of the paper bag.",
+        "npcConsumable": true,
+        "needEffects": [
+          {
+            "need": "sustenance",
+            "cause": "hunger",
+            "delta": -60
+          }
+        ]
+      }
+    },
+    {
+      "id": "lr_green_cup",
+      "name": "Green Cup",
+      "type": "item",
+      "locationId": "lr_tea",
+      "startLocation": "lr_tea",
+      "description": "A thumb-smoothed green cup with a hairline crack under the handle.",
+      "properties": {
+        "visibleDescription": "Green glaze, a smooth thumb rest and a hairline crack under the handle."
+      }
+    },
+    {
+      "id": "lr_service_lamp",
+      "name": "Service Lamp",
+      "type": "interactable",
+      "locationId": "lr_lamp",
+      "startLocation": "lr_lamp",
+      "description": "The old clear glass lens sends a white stripe across Pump Walk when the lamp is lit.",
+      "interactable": {
+        "initialState": "off",
+        "states": [
+          "off",
+          "on"
+        ],
+        "transitions": [
+          {
+            "from": "off",
+            "to": "on",
+            "actionLabel": "Light the service lamp"
+          },
+          {
+            "from": "on",
+            "to": "off",
+            "actionLabel": "Put out the service lamp"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lr_ferry_timetable",
+      "name": "Ferry Timetable",
+      "type": "item",
+      "locationId": "lr_square",
+      "startLocation": "lr_square",
+      "description": "A ferry runs at the quarter hour until the water touches the red line on Lower Quay. Upper roads stay open. The last line is in pencil. Check the red mark before boarding.",
+      "properties": {
+        "readable": true
+      }
+    },
+    {
+      "id": "lr_council_notice",
+      "name": "Council Notice",
+      "type": "item",
+      "locationId": "lr_council_stairs",
+      "startLocation": "lr_council_stairs",
+      "description": "Public hearings make the underlying signed evidence available to every resident. Protected reviews use coded receipts. Both start an inquiry. The dispatch choice cannot be withdrawn after posting.",
+      "properties": {
+        "readable": true
+      }
+    },
+    {
+      "id": "lr_mara",
+      "name": "Mara Vale",
+      "type": "npc",
+      "locationId": "lr_square",
+      "startLocation": "lr_square",
+      "description": "The red pencil barely clears her knuckles. The side of her little finger is stained pink.",
+      "playerLabel": "a clerk with a red pencil",
+      "playerDescription": "The red pencil barely clears her knuckles. The side of her little finger is stained pink.",
+      "persona": "Speaks in clean clauses. Separates what she saw from what someone told her. Used to proof notices for the district and learned the hard way that a printed name can change a lease.",
+      "factionId": "lr_clerks",
+      "goalAutonomy": "high",
+      "goal": "Prepare the Registry Key for visiting residents.",
+      "goalActionSteps": [
+        {
+          "label": "crossed the square into Dispatch House",
+          "effect": {
+            "type": "actor_move",
+            "payload": {
+              "actor_id": "lr_mara",
+              "to_location_id": "lr_dispatch"
+            }
+          }
+        },
+        {
+          "label": "opened the visitor key drawer",
+          "effect": {
+            "type": "interactable_transition",
+            "payload": {
+              "actor_id": "lr_mara",
+              "target_id": "lr_dispatch_drawer",
+              "to_state": "open"
+            }
+          }
+        }
+      ],
+      "goalPool": [
+        {
+          "goal": "Return to the public notice board.",
+          "actionSteps": [
+            {
+              "label": "returned to the notice board",
+              "effect": {
+                "type": "actor_move",
+                "payload": {
+                  "actor_id": "lr_mara",
+                  "to_location_id": "lr_square"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogueTopics": [
+        {
+          "topic": "your name",
+          "reply": "I’m Mara Vale. I check what the public notices actually say."
+        },
+        {
+          "topic": "the correction",
+          "reply": "I struck out WEATHER. You can blame rain for wet paper. You can’t blame it for a gate order. I left the space blank until I see who signed."
+        },
+        {
+          "topic": "the risk",
+          "reply": "It’s the signatures in the ledger that go up on the board. Not your name for bringing it in. Once the neighbors can read the times, they can demand answers. They can also go knocking on the signers’ doors. A protected review gives the inspectors a lead and keeps the witness unnamed. The neighbors have to take the inspectors’ word for it."
+        },
+        {
+          "topic": "the notice",
+          "reply": "Take an original signed ledger to the press for a public hearing, or a witness slip for protected review. The first print is final. There is space under my awning if you need a minute to decide."
+        },
+        {
+          "topic": "the registry",
+          "reply": "The visitor key is in Dispatch House. The cabinet upstairs has a certified statement. Read the terms on the stair before taking it."
+        }
+      ],
+      "speechStyle": "Proofreader’s ear. Picks out the one word that changes who is responsible. She struck out WEATHER and left a blank. Pressed for proof, defend the blank. She has yet to see a signature."
+    },
+    {
+      "id": "lr_dax",
+      "name": "Dax Ormond",
+      "type": "npc",
+      "locationId": "lr_loading",
+      "startLocation": "lr_loading",
+      "description": "A battered satchel rides high against his ribs. His coat’s hem is pale with dried salt.",
+      "playerLabel": "a courier in a salt-stained coat",
+      "playerDescription": "A battered satchel rides high against his ribs. His coat’s hem is pale with dried salt.",
+      "persona": "Says where and when rather than why. Volunteers for ugly delivery routes if they save someone younger a trip. Has nothing against the investigator and a great deal against promises without dates.",
+      "factionId": "lr_crew",
+      "goalAutonomy": "high",
+      "goal": "Keep the signed original dry and get it to the transfer table.",
+      "needProfile": {
+        "enabled": true,
+        "needs": {
+          "sustenance": {
+            "start": 72,
+            "rate": 2
+          }
+        }
+      },
+      "goalActionSteps": [
+        {
+          "label": "lifted the Flood Ledger off the Log Shelf",
+          "effect": {
+            "type": "item_transfer",
+            "payload": {
+              "actor_id": "lr_dax",
+              "item_id": "lr_flood_ledger",
+              "from_id": "lr_loading",
+              "to_id": "lr_dax"
+            }
+          }
+        },
+        {
+          "label": "carried the signed original to Transfer Court",
+          "effect": {
+            "type": "actor_move",
+            "payload": {
+              "actor_id": "lr_dax",
+              "to_location_id": "lr_transfer"
+            }
+          }
+        },
+        {
+          "label": "left the Flood Ledger on the Transfer Table for intake",
+          "effect": {
+            "type": "item_transfer",
+            "payload": {
+              "actor_id": "lr_dax",
+              "item_id": "lr_flood_ledger",
+              "from_id": "lr_dax",
+              "to_id": "lr_transfer",
+              "anchor_id": "lr_transfer_table",
+              "relation": "on"
+            }
+          }
+        },
+        {
+          "label": "walked on to Pump Walk to collect another route slip",
+          "effect": {
+            "type": "actor_move",
+            "payload": {
+              "actor_id": "lr_dax",
+              "to_location_id": "lr_pump_walk"
+            }
+          }
+        }
+      ],
+      "dialogueTopics": [
+        {
+          "topic": "your name",
+          "reply": "I’m Dax Ormond. If the case has wheels, it usually comes through me."
+        },
+        {
+          "topic": "the ledger",
+          "reply": "Signed papers from the Loading Shed go to the Transfer Table. If the table is empty, look in Intake. They are supposed to keep the public case unlocked."
+        }
+      ],
+      "speechStyle": "Measures trouble in routes and minutes. Has somewhere to be. Saves explanations for when pressed."
+    },
+    {
+      "id": "lr_ivo",
+      "name": "Ivo Saye",
+      "type": "npc",
+      "locationId": "lr_intake",
+      "startLocation": "lr_intake",
+      "description": "Violet ink stains his left cuff. A neat row of pinholes follows the crease.",
+      "playerLabel": "a man with an ink-stained cuff",
+      "playerDescription": "Violet ink stains his left cuff. A neat row of pinholes follows the crease.",
+      "persona": "An intake custodian. Knows safe filing looks like disappearance to people used to being ignored. Likes exact receipts and resents anyone treating dates as decorative. Will close a case against damp and leave it unlocked.",
+      "factionId": "lr_clerks",
+      "goalAutonomy": "high",
+      "goal": "Bring the original ledger indoors before the rain spoils it.",
+      "goalActionSteps": [
+        {
+          "label": "stepped into Linen Court to check the high route",
+          "effect": {
+            "type": "actor_move",
+            "payload": {
+              "actor_id": "lr_ivo",
+              "to_location_id": "lr_linen"
+            }
+          }
+        },
+        {
+          "label": "followed the painted arrows along Market Passage",
+          "effect": {
+            "type": "actor_move",
+            "payload": {
+              "actor_id": "lr_ivo",
+              "to_location_id": "lr_market"
+            }
+          }
+        },
+        {
+          "label": "walked to Transfer Court to collect the district record",
+          "effect": {
+            "type": "actor_move",
+            "payload": {
+              "actor_id": "lr_ivo",
+              "to_location_id": "lr_transfer"
+            }
+          }
+        },
+        {
+          "label": "picked up the Flood Ledger from the transfer yard",
+          "effect": {
+            "type": "item_transfer",
+            "payload": {
+              "actor_id": "lr_ivo",
+              "item_id": "lr_flood_ledger",
+              "from_id": "lr_transfer",
+              "to_id": "lr_ivo"
+            }
+          }
+        },
+        {
+          "label": "carried the record back to Intake Office",
+          "effect": {
+            "type": "actor_move",
+            "payload": {
+              "actor_id": "lr_ivo",
+              "to_location_id": "lr_intake"
+            }
+          }
+        },
+        {
+          "label": "put the Flood Ledger in the Records Case",
+          "effect": {
+            "type": "item_transfer",
+            "payload": {
+              "actor_id": "lr_ivo",
+              "item_id": "lr_flood_ledger",
+              "from_id": "lr_ivo",
+              "to_id": "lr_intake",
+              "container_id": "lr_intake_case"
+            }
+          }
+        },
+        {
+          "label": "closed the unlocked Records Case against the rain",
+          "effect": {
+            "type": "interactable_transition",
+            "payload": {
+              "actor_id": "lr_ivo",
+              "target_id": "lr_intake_case",
+              "to_state": "closed"
+            }
+          }
+        }
+      ],
+      "dialogueTopics": [
+        {
+          "topic": "your name",
+          "reply": "I’m Ivo Saye. The forms say registry agent. Intake custodian is nearer to it."
+        },
+        {
+          "topic": "the ledger",
+          "reply": "You are allowed to open the Records Case. I close it against the rain, not against you. An original ledger and a certified statement do different jobs."
+        }
+      ],
+      "speechStyle": "Careful with procedural verbs. When something matters, translates them into plain consequences."
+    },
+    {
+      "id": "lr_tessa",
+      "name": "Tessa Venn",
+      "type": "npc",
+      "locationId": "lr_pump",
+      "startLocation": "lr_pump",
+      "description": "The seam on her one leather glove has split as far as the second knuckle. The other hand is bare.",
+      "playerLabel": "an engineer with a split leather glove",
+      "playerDescription": "The seam on her one leather glove has split as far as the second knuckle. The other hand is bare.",
+      "persona": "A pump mechanic with a thin sense of humor and no patience for imprecise blame. Describes what instruments do and refuses to say what they intended. Her father’s burial was paid from the district emergency fund.",
+      "factionId": "lr_crew",
+      "goalAutonomy": "high",
+      "goal": "Open the gauge cabinet and signal the pressure check.",
+      "goalActionSteps": [
+        {
+          "label": "opened the gauge cabinet to compare the chart",
+          "effect": {
+            "type": "interactable_transition",
+            "payload": {
+              "actor_id": "lr_tessa",
+              "target_id": "lr_gauge_cabinet",
+              "to_state": "open"
+            }
+          }
+        },
+        {
+          "label": "rang the single-stroke test bell",
+          "effect": {
+            "type": "interactable_transition",
+            "payload": {
+              "actor_id": "lr_tessa",
+              "target_id": "lr_test_bell",
+              "to_state": "rung"
+            }
+          }
+        }
+      ],
+      "goalPool": [
+        {
+          "goal": "Walk outside to check the water below the grating.",
+          "actionSteps": [
+            {
+              "label": "stepped onto Pump Walk to read the tide marks",
+              "effect": {
+                "type": "actor_move",
+                "payload": {
+                  "actor_id": "lr_tessa",
+                  "to_location_id": "lr_pump_walk"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogueTopics": [
+        {
+          "topic": "your name",
+          "reply": "I’m Tessa Venn. Nobody ever remembers the second n on the forms."
+        },
+        {
+          "topic": "the bell",
+          "reply": "One stroke for a test. Two for keep clear. The lamplighter can hear it from the nook, but she couldn’t tell you who pulled the rope."
+        },
+        {
+          "topic": "the chart",
+          "reply": "The chart is in the Gauge Cabinet. A pressure rise is evidence of a pressure rise. For the operator’s name and gate order, get a signed record."
+        }
+      ],
+      "speechStyle": "Asks what actually failed. Amused by the distance between a theory and a working repair."
+    },
+    {
+      "id": "lr_jun",
+      "name": "Jun Fen",
+      "type": "npc",
+      "locationId": "lr_tea",
+      "startLocation": "lr_tea",
+      "description": "There’s a clean patch in the flour on his apron, exactly the width of his hand.",
+      "playerLabel": "a tea keeper in a flour-dusted apron",
+      "playerDescription": "There’s a clean patch in the flour on his apron, exactly the width of his hand.",
+      "persona": "Knows which debts people are actually ashamed of. Helps through practical favors and pretends they are stock control. Lost a back room in the flood and kept the rent receipts.",
+      "factionId": "lr_neighbors",
+      "goalAutonomy": "high",
+      "goal": "Restock the clinic’s open bench before the ferry shift.",
+      "goalActionSteps": [
+        {
+          "label": "picked up the clean gauze packet",
+          "effect": {
+            "type": "item_transfer",
+            "payload": {
+              "actor_id": "lr_jun",
+              "item_id": "lr_gauze",
+              "from_id": "lr_tea",
+              "to_id": "lr_jun"
+            }
+          }
+        },
+        {
+          "label": "crossed Ferry Square with the clinic supplies",
+          "effect": {
+            "type": "actor_move",
+            "payload": {
+              "actor_id": "lr_jun",
+              "to_location_id": "lr_square"
+            }
+          }
+        },
+        {
+          "label": "took the upper Market Passage",
+          "effect": {
+            "type": "actor_move",
+            "payload": {
+              "actor_id": "lr_jun",
+              "to_location_id": "lr_market"
+            }
+          }
+        },
+        {
+          "label": "reached Clinic Porch with the gauze",
+          "effect": {
+            "type": "actor_move",
+            "payload": {
+              "actor_id": "lr_jun",
+              "to_location_id": "lr_clinic"
+            }
+          }
+        },
+        {
+          "label": "left the Gauze Packet on the clinic bench",
+          "effect": {
+            "type": "item_transfer",
+            "payload": {
+              "actor_id": "lr_jun",
+              "item_id": "lr_gauze",
+              "from_id": "lr_jun",
+              "to_id": "lr_clinic",
+              "anchor_id": "lr_clinic_bench",
+              "relation": "on"
+            }
+          }
+        }
+      ],
+      "dialogueTopics": [
+        {
+          "topic": "your name",
+          "reply": "I’m Jun Fen. People call me Jun even when I owe them money."
+        },
+        {
+          "topic": "the flood",
+          "reply": "It did not wash away everyone’s forms equally. If you have the choice, decide whether a name on the notice will protect somebody or make them easier to find."
+        }
+      ],
+      "speechStyle": "Offers a small practical kindness while talking around anything embarrassing."
+    },
+    {
+      "id": "lr_lena",
+      "name": "Lena Moss",
+      "type": "npc",
+      "locationId": "lr_lamp",
+      "startLocation": "lr_lamp",
+      "description": "The corners of her wick tin have worn bright. A trace of soot follows the line of one eyebrow.",
+      "playerLabel": "a lamplighter with a wick tin",
+      "playerDescription": "The corners of her wick tin have worn bright. A trace of soot follows the line of one eyebrow.",
+      "persona": "Wary of big statements. Trusts physical direction over confident voices. Can tell whether a bell is upwind. Does not infer the identity of the hand on the rope.",
+      "factionId": "lr_neighbors",
+      "goalAutonomy": "high",
+      "goal": "Light the service lamp before the lower quay goes under.",
+      "goalActionSteps": [
+        {
+          "label": "lit the Service Lamp",
+          "effect": {
+            "type": "interactable_transition",
+            "payload": {
+              "actor_id": "lr_lena",
+              "target_id": "lr_service_lamp",
+              "to_state": "on"
+            }
+          }
+        }
+      ],
+      "schedule": [
+        {
+          "time": "17:00",
+          "locationId": "lr_lamp",
+          "activity": "checking the glass for cracks"
+        },
+        {
+          "time": "17:36",
+          "locationId": "lr_pump_walk",
+          "activity": "looking along the high route"
+        }
+      ],
+      "dialogueTopics": [
+        {
+          "topic": "your name",
+          "reply": "I’m Lena Moss. The lamp is district property, but I get the complaints."
+        },
+        {
+          "topic": "the bell",
+          "reply": "Sound carries along the ironwork. I can count strokes here. I cannot see the rope from this window."
+        }
+      ],
+      "speechStyle": "Checks directions and vantage points. Will correct an impressive story with a small physical fact."
+    },
+    {
+      "id": "lr_ada",
+      "name": "Ada Renn",
+      "type": "npc",
+      "locationId": "lr_clinic",
+      "startLocation": "lr_clinic",
+      "description": "Her coat cuffs are darned in three colors. Each line of stitches is exactly the same length.",
+      "playerLabel": "a medic with darned cuffs",
+      "playerDescription": "Her coat cuffs are darned in three colors. Each line of stitches is exactly the same length.",
+      "persona": "Talks gently until someone calls a neighbor collateral. Maintains a credible account of what landed on her porch and what she did with it. Would prefer fewer affidavits and more stairs that stay dry.",
+      "factionId": "lr_neighbors",
+      "goalAutonomy": "high",
+      "needProfile": {
+        "enabled": true,
+        "needs": {
+          "rest": {
+            "start": 69.5,
+            "rate": 3.75
+          }
+        }
+      },
+      "goal": "Take a dry route down from the porch to check the public notices.",
+      "goalActionSteps": [
+        {
+          "label": "crossed the rooftops above the low water",
+          "effect": {
+            "type": "actor_move",
+            "payload": {
+              "actor_id": "lr_ada",
+              "to_location_id": "lr_rooftop"
+            }
+          }
+        },
+        {
+          "label": "went down the stairs to Linen Court",
+          "effect": {
+            "type": "actor_move",
+            "payload": {
+              "actor_id": "lr_ada",
+              "to_location_id": "lr_linen"
+            }
+          }
+        },
+        {
+          "label": "walked past the stalls to Market Passage",
+          "effect": {
+            "type": "actor_move",
+            "payload": {
+              "actor_id": "lr_ada",
+              "to_location_id": "lr_market"
+            }
+          }
+        }
+      ],
+      "dialogueTopics": [
+        {
+          "topic": "your name",
+          "reply": "I’m Ada Renn. If you need a dry place to sit, the porch is open."
+        },
+        {
+          "topic": "the review",
+          "reply": "Protected paperwork may persuade a person to testify who otherwise won’t. It also asks everybody to wait for someone with a key to a filing cabinet."
+        }
+      ],
+      "speechStyle": "Soft, neighborly, specific about who bears a cost. Drops the softening words when people become numbers."
+    },
+    {
+      "id": "lr_sil",
+      "name": "Sil Calder",
+      "type": "npc",
+      "locationId": "lr_lower_quay",
+      "startLocation": "lr_lower_quay",
+      "description": "A coil of soaked rope hangs from his forearm. A dark line runs all the way to his elbow.",
+      "playerLabel": "a ferryman checking a wet rope",
+      "playerDescription": "A coil of soaked rope hangs from his forearm. A dark line runs all the way to his elbow.",
+      "persona": "Uses river directions and simple nouns. The bell sounds like a bell to him, regardless of which faction describes it. There is a measure for every current, he thinks, and no good one for shame.",
+      "factionId": "lr_crew",
+      "goalAutonomy": "high",
+      "sparringPartner": true,
+      "goal": "Get to the square before the lower quay closes.",
+      "goalActionSteps": [
+        {
+          "label": "climbed off the Lower Quay to Ferry Square",
+          "effect": {
+            "type": "actor_move",
+            "payload": {
+              "actor_id": "lr_sil",
+              "to_location_id": "lr_square"
+            }
+          }
+        }
+      ],
+      "schedule": [
+        {
+          "time": "17:00",
+          "locationId": "lr_square",
+          "activity": "taking the last boat’s names"
+        },
+        {
+          "time": "17:30",
+          "locationId": "lr_tea",
+          "activity": "draining his boots by the stove"
+        }
+      ],
+      "dialogueTopics": [
+        {
+          "topic": "your name",
+          "reply": "I’m Sil Calder. If you hear anyone say captain, they are trying to sell you something."
+        },
+        {
+          "topic": "practice",
+          "reply": "We play for taps on the shoulder. It’s how the deck crew learns to keep their feet. First to three. You can stop any time."
+        },
+        {
+          "topic": "the tide",
+          "reply": "Stay on the high streets once the tide reaches the quay’s red mark. Market Passage and Transfer Court still connect the two sides."
+        }
+      ],
+      "speechStyle": "Thinks in river directions. Short, concrete, literal even when invited to speculate."
+    }
+  ],
+  "factions": [
+    {
+      "id": "lr_neighbors",
+      "name": "Quay Neighbors",
+      "goal": "Keep access open and protect vulnerable witnesses.",
+      "influence": 45,
+      "territory": []
+    },
+    {
+      "id": "lr_crew",
+      "name": "Tidal Works Crew",
+      "goal": "Keep the pumps and ferry operating through high water.",
+      "influence": 50,
+      "territory": []
+    },
+    {
+      "id": "lr_clerks",
+      "name": "Dispatch Registry",
+      "goal": "Publish exactly one verified night dispatch.",
+      "influence": 40,
+      "territory": []
+    }
+  ],
+  "relationships": [
+    {
+      "a": "lr_dax",
+      "b": "lr_ivo",
+      "label": "strained colleagues",
+      "score": -22,
+      "reason": "A water-damaged dispatch once went missing between them."
+    },
+    {
+      "a": "lr_mara",
+      "b": "lr_ada",
+      "label": "longtime allies",
+      "score": 41,
+      "reason": "They helped neighbors replace lost flood notices."
+    },
+    {
+      "a": "lr_tessa",
+      "b": "lr_lena",
+      "label": "work friends",
+      "score": 25,
+      "reason": "They keep the high route usable without saying much about it."
+    }
+  ],
+  "lorebook": [
+    {
+      "keyword": "Flood Ledger / gate order",
+      "text": "The signed original is accepted as authority for a public hearing. A register or chart can corroborate a detail but cannot substitute for the original.",
+      "weight": "knowledge"
+    },
+    {
+      "keyword": "Witness Slip / protected review",
+      "text": "A certified but unnamed witness statement authorizes protected review. Its contents should be accessible only when the slip is found or the player learns them through testimony.",
+      "weight": "knowledge"
+    }
+  ],
+  "perception": {
+    "channels": {
+      "hearing": {
+        "enabled": true,
+        "maxHops": 2,
+        "threshold": 1,
+        "edgeAttenuation": 1,
+        "closedDoorAttenuation": 3
+      },
+      "sight": {
+        "enabled": true,
+        "maxHops": 0,
+        "threshold": 1
+      }
+    }
+  },
+  "perceptionRules": [
+    {
+      "id": "lr_hear_test_bell",
+      "on": {
+        "type": "environment",
+        "target_id": "lr_test_bell",
+        "action": "rung"
+      },
+      "stimuli": [
+        {
+          "channel": "hearing",
+          "strength": 3,
+          "kind": "test_bell",
+          "tags": [
+            "pump_signal"
+          ],
+          "text": "The Pump House test bell sounded one measured stroke.",
+          "remoteText": "A single test bell stroke came along the ironwork from the Pump House.",
+          "remoteInterpretation": {
+            "subject": "the bell",
+            "value": "a warning about the tide"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lr_see_ledger_move",
+      "on": {
+        "type": "inventory",
+        "actor_id": "lr_ivo",
+        "item": "lr_flood_ledger",
+        "action": "place"
+      },
+      "stimuli": [
+        {
+          "channel": "sight",
+          "strength": 2,
+          "kind": "ledger_delivery",
+          "tags": [
+            "signed_evidence"
+          ],
+          "text": "The flood ledger was put inside the public Records Case in Intake Office."
+        }
+      ]
+    }
+  ],
+  "scheduledEvents": [
+    {
+      "id": "lr_high_water",
+      "title": "High water at the Lower Quay",
+      "dueMinute": 1042,
+      "locationId": "lr_lower_quay",
+      "conditionOnTrigger": "Lower Quay impassable at high water",
+      "description": "The tide covers the last stone steps. The high streets through Market Passage still connect the district."
+    }
+  ],
+  "startingQuests": [
+    {
+      "id": "lr_night_dispatch",
+      "title": "The Night Dispatch",
+      "description": "Find an authorized way to start an inquiry into the flood. The signed original permits a public hearing. The certified witness slip permits a protected review. Choose at the Dispatch Press.",
+      "objectives": [
+        {
+          "id": "lr_file_notice",
+          "type": "interactable_state",
+          "target": "lr_press",
+          "expected": "public hearing | protected review",
+          "text": "Print one authorized notice on the Dispatch Press."
+        }
+      ]
+    }
+  ],
+  "actionRules": {
+    "unified": true,
+    "minutes": 1,
+    "minutePlans": true,
+    "residents": {
+      "lr_dax": {
+        "homeId": "lr_loading",
+        "useSupplies": true,
+        "shifts": [
+          {
+            "start": "17:00",
+            "end": "17:25",
+            "locationId": "lr_pump_walk",
+            "activity": "drying the inside of his satchel with a sleeve"
+          }
+        ],
+        "breaks": [
+          {
+            "need": "sustenance",
+            "threshold": 70,
+            "locationId": "lr_tea",
+            "minutes": 8,
+            "activity": "taking a meal break with his satchel across his knees"
+          }
+        ]
+      },
+      "lr_jun": {
+        "homeId": "lr_tea",
+        "shifts": [
+          {
+            "start": "06:00",
+            "end": "18:00",
+            "locationId": "lr_tea",
+            "activity": "rubbing chalk off the counter with his sleeve"
+          },
+          {
+            "start": "18:00",
+            "end": "18:30",
+            "locationId": "lr_market",
+            "activity": "counting out the change for tomorrow’s milk"
+          }
+        ],
+        "returns": [
+          {
+            "itemId": "lr_green_cup",
+            "fromId": "lr_tea_table",
+            "surfaceId": "lr_washstand"
+          }
+        ]
+      },
+      "lr_ada": {
+        "homeId": "lr_clinic",
+        "shifts": [
+          {
+            "start": "17:00",
+            "end": "17:18",
+            "locationId": "lr_market",
+            "activity": "pinning a corner of the wet notice flat with her wrist"
+          }
+        ],
+        "breaks": [
+          {
+            "need": "rest",
+            "threshold": 70,
+            "locationId": "lr_tea",
+            "minutes": 6,
+            "activity": "sitting on a folded coat, easing one boot off by the heel"
+          }
+        ]
+      }
+    }
+  },
+  "hudConfig": {
+    "timeStep": 1,
+    "startTimeHours": 17,
+    "startTimeMinutes": 0,
+    "enableSchedules": true,
+    "showInventory": true,
+    "showQuests": true,
+    "showClock": true
+  },
+  "gameRules": {
+    "profileId": "mystery",
+    "modules": {
+      "checks": false
+    }
+  },
+  "kernel": {
+    "enabled": true,
+    "sceneDrafts": true,
+    "sceneDraftProtocol": "scene_draft_v3"
+  },
+  "worldAgent": {
+    "enabled": false
+  },
+  "_format": "horde-world",
+  "_version": 2
+}
