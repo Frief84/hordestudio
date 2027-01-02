@@ -13,6 +13,14 @@ const root = path.resolve(__dirname, '..');
         await context.route('**/*', route => {
             const url = new URL(route.request().url());
             if (url.hostname !== 'worlds2-atomic-turn.test') return route.abort();
+            if (url.pathname === '/living-worlds/list')
+                return route.fulfill({ contentType:'application/json', body:'{"timelines":[]}' });
+            if (url.pathname === '/living-worlds/catalog')
+                return route.fulfill({ contentType:'application/json', body:'{"worlds":[],"timelines":[]}' });
+            if (url.pathname === '/living-worlds/save-definition')
+                return route.fulfill({ contentType:'application/json', body:'{"revision":"test-definition-revision"}' });
+            if (url.pathname === '/living-worlds/save')
+                return route.fulfill({ contentType:'application/json', body:'{"file":"atomic-fixture.liv_world","revision":"test-timeline-revision"}' });
             const file = path.resolve(root, '.' + (url.pathname === '/' ? '/index.html' : decodeURIComponent(url.pathname)));
             if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
                 return route.fulfill({ status: 404, body: '' });

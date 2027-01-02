@@ -15,6 +15,14 @@ const fixture = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures',
         await context.route('**/*', route => {
             const url = new URL(route.request().url());
             if (url.hostname !== 'world-mobile-play.test') return route.abort();
+            if (url.pathname === '/living-worlds/list')
+                return route.fulfill({ contentType:'application/json', body:'{"timelines":[]}' });
+            if (url.pathname === '/living-worlds/catalog')
+                return route.fulfill({ contentType:'application/json', body:'{"worlds":[],"timelines":[]}' });
+            if (url.pathname === '/living-worlds/save-definition')
+                return route.fulfill({ contentType:'application/json', body:'{"revision":"mobile-definition"}' });
+            if (url.pathname === '/living-worlds/save')
+                return route.fulfill({ contentType:'application/json', body:'{"file":"mobile-fixture.liv_world","revision":"mobile-timeline"}' });
             const file = path.resolve(root, '.' + (url.pathname === '/'
                 ? '/index.html' : decodeURIComponent(url.pathname)));
             if (!file.startsWith(root + path.sep) || !fs.existsSync(file)

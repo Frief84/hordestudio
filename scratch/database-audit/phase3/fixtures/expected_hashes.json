@@ -1,0 +1,64 @@
+{
+  "generatedBy": "fixtures/generate_fixtures.py",
+  "seed": 42,
+  "fixtures": {
+    "world_definition.json": {
+      "sha256": "3c858bc57271dfed4dc7fa48752f4eeee0a840ac69a06a5c35258492ea1bad4d",
+      "id": "world_phase3_alpha",
+      "entities": 3,
+      "locations": 2
+    },
+    "world_instance.json": {
+      "sha256": "e7f92177b9bc49dac0057abab91bdaa06d632d718f92400473d1679722d531bb",
+      "history": 3,
+      "entityStates": 3,
+      "observations": 6,
+      "npcRelationships": 1,
+      "quests": 1,
+      "questObjectives": 1,
+      "goals": 1,
+      "scheduledEvents": 1,
+      "factions": 1,
+      "checkHistory": 1,
+      "inventory": 1
+    },
+    "media_small.json": {
+      "sha256": "7b3f70a0c66241c9f3384c47cc5a11c19925aae5882a2f14e7f8a4982f38ce19",
+      "dataUrlLength": 58
+    },
+    "media_large.json": {
+      "sha256": "923dc8381b2ef152db02620c06636a8ef158ff4499af2493e6095f8f21443fd8",
+      "dataUrlLength": 93358,
+      "decodedBytes": 70000
+    },
+    "chat_backup_payload.json": {
+      "sha256": "2125e88b76bf9378b4a662aed8b5f05ca203603eacd76fb29133039d26cd363b",
+      "counts": {
+        "characters": 1,
+        "personas": 1,
+        "rooms": 1,
+        "systemPresets": 1,
+        "regexScripts": 1,
+        "worlds": 1,
+        "worldInstances": 1,
+        "chatSessions": 1,
+        "chatMessages": 2,
+        "companions": 1,
+        "companionTimelineSessions": 1
+      },
+      "secretFieldsToRedact": [
+        "globalSettings.localApiKey",
+        "globalSettings.embeddingApiKey",
+        "globalSettings.localTtsApiKey",
+        "globalSettings.localImageApiKey",
+        "globalSettings.labs.apiKey",
+        "globalSettings.vh2SelfHosts.host_1.accessToken"
+      ]
+    },
+    "edge_cases.json": {
+      "sha256": "b91657e4d004535e675b7a08327061f688587bf55efb724943ba8ffc037cbec0",
+      "cases": 13
+    }
+  },
+  "canonicalEncoding": "json.dumps(sort_keys=True, separators=(',',':'), allow_nan=False) (vh2_runtime.encode)"
+}

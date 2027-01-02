@@ -1,11 +1,14 @@
 """Ephemeral offline-only server for the VH2 browser acceptance test."""
-import sys, json
+import sys, json, os
 from test_runtime import node_executable
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import tempfile
 from http.server import ThreadingHTTPServer
 import horde_mcp_bridge as bridge
+if os.environ.get('HORDE_TEST_CALL_VOICE') == '1':
+    from elevenlabs_provider_fixture import install as install_fake_elevenlabs
+    install_fake_elevenlabs()
 from virtual_humans.backend.vh2_runtime import WorldService, QUANTUM
 from virtual_humans.backend import vh2_feeds
 def fixture_feed(url):

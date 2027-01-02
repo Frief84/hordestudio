@@ -9,9 +9,39 @@ const root = path.resolve(__dirname, '..');
     const browser = await chromium.launch(launchOptions);
     try {
         const context = await browser.newContext();
+        // Model the bridge contract used by production saves. Keep revisions
+        // and payloads across page reloads, as the real local service does.
+        const definitions = new Map(), timelines = new Map();
+        let revision = 0;
         await context.route('**/*', route => {
             const url = new URL(route.request().url());
             if (url.hostname !== 'worlds2-persistence.test') return route.abort();
+            if (url.pathname.startsWith('/living-worlds/')) {
+                const action = url.pathname.slice('/living-worlds/'.length);
+                const reply = (status, data) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(data) });
+                if (action === 'list') return reply(200, { timelines: [...timelines.values()].map(({ world, timeline, revision }) => ({ worldId: world.id, timelineId: timeline.id, revision })) });
+                if (action === 'catalog') return reply(200, {
+                    worlds: [...definitions.values()].map(({ world, revision }) => ({ worldId: world.id, world, revision })),
+                    timelines: [...timelines.values()].map(({ world, timeline, revision }) => ({ worldId: world.id, timelineId: timeline.id, revision })),
+                    deletedTimelines: []
+                });
+                if (action === 'load') {
+                    const item = timelines.get(`${url.searchParams.get('worldId')}\0${url.searchParams.get('timelineId')}`);
+                    return reply(item ? 200 : 404, item || { error: 'Timeline not found' });
+                }
+                if (action === 'save-definition' || action === 'save') {
+                    const payload = JSON.parse(route.request().postData() || '{}');
+                    const key = action === 'save' ? `${payload.world?.id}\0${payload.timeline?.id}` : payload.world?.id;
+                    const store = action === 'save' ? timelines : definitions;
+                    const previous = store.get(key);
+                    if (!key || !payload.world || (action === 'save' && !payload.timeline)) return reply(400, { error: 'Invalid World payload' });
+                    if ((payload.expectedRevision || null) !== (previous?.revision || null)) return reply(409, { error: 'World changed in another browser' });
+                    const next = `fixture-${++revision}`;
+                    store.set(key, { ...payload, revision: next });
+                    return reply(200, { revision: next });
+                }
+                return reply(404, { error: 'Unknown Living World route' });
+            }
             const file = path.resolve(root, '.' + (url.pathname === '/' ? '/index.html' : decodeURIComponent(url.pathname)));
             if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
                 return route.fulfill({ status: 404, body: '' });
@@ -55,7 +85,10 @@ const root = path.resolve(__dirname, '..');
             const realSetMultiple = HordeDB.setMultiple.bind(HordeDB);
             const scopedWrites = [];
             HordeDB.setMultiple = async records => {
-                scopedWrites.push(Object.keys(records));
+                const keys = Object.keys(records);
+                // Bridge revision bookkeeping is separate from the scoped
+                // World transaction being measured here.
+                if (!keys.every(key => key === 'worldBridgeLedger')) scopedWrites.push(keys);
                 return realSetMultiple(records);
             };
             state.worldInstances.worlds2_scoped_fixture.sessions[0].history.push({ id: 'turn_1', role: 'dm', text: 'First scene.' });
@@ -163,9 +196,8 @@ const root = path.resolve(__dirname, '..');
             alternateKept: state.worldInstances.worlds2_scoped_fixture.sessions[0].history[4].versionSnapshots.length === 2
         }));
         assert.deepEqual(reloaded, { world: true, otherWorld: true, turns: 7, compacted: true, alternateKept: true });
-        // A one-time bundled-world upgrade repairs opening-scene presence.
-        // Its timeline can be inactive, so the upgrade receipt and the repaired
-        // shard must commit together; otherwise a reload permanently skips it.
+        // Included archives preserve installed timelines. A new receipt must
+        // survive reload without silently overwriting an inactive campaign.
         const bundledWorldId = await page.evaluate(async () => {
             const candidate = (globalThis.HORDE_INCLUDED_WORLDS || [])
                 .find(world => world.bundledId === 'policy-panic-v4');
@@ -191,23 +223,23 @@ const root = path.resolve(__dirname, '..');
         await page.waitForFunction(id => state.worlds.find(world => world.id === id)?.bundledId === 'policy-panic-v4',
             bundledWorldId, { timeout: 30000 });
         await page.waitForFunction(async id => !saveStateInFlight && !worldSaveInFlight
-            && (await HordeDB.get(`worldInstance:${id}`))?.sessions?.[0]?.entityStates?.npc_gloria?.location === 'loc_reception',
+            && (await HordeDB.get(`worldInstance:${id}`))?.sessions?.[0]?.entityStates?.npc_gloria?.location === 'loc_bullpen',
             bundledWorldId, { timeout: 30000 });
-        const upgradedInactive = await page.evaluate(async id => ({
+        const preservedInactive = await page.evaluate(async id => ({
             activeWorldId: state.activeWorldId,
             liveLocation: state.worldInstances?.[id]?.sessions?.[0]?.entityStates?.npc_gloria?.location,
             savedLocation: (await HordeDB.get(`worldInstance:${id}`))?.sessions?.[0]?.entityStates?.npc_gloria?.location,
             receipt: state.globalSettings.includedWorldReceipts?.includes('policy-panic-v4')
         }), bundledWorldId);
-        assert.deepEqual(upgradedInactive, {
-            activeWorldId: 'worlds2_scoped_fixture', liveLocation: 'loc_reception',
-            savedLocation: 'loc_reception', receipt: true
+        assert.deepEqual(preservedInactive, {
+            activeWorldId: 'worlds2_scoped_fixture', liveLocation: 'loc_bullpen',
+            savedLocation: 'loc_bullpen', receipt: true
         });
         await page.reload();
-        await page.waitForFunction(id => state.worldInstances?.[id]?.sessions?.[0]?.entityStates?.npc_gloria?.location === 'loc_reception',
+        await page.waitForFunction(id => state.worldInstances?.[id]?.sessions?.[0]?.entityStates?.npc_gloria?.location === 'loc_bullpen',
             bundledWorldId, { timeout: 30000 });
         assert.deepEqual(errors, []);
-        console.log('PASS: scoped World saves, compacted history, and inactive bundled-world migration survive reload');
+        console.log('PASS: scoped World saves, compacted history, and inactive bundled-world preservation survive reload');
     } finally {
         await browser.close();
     }

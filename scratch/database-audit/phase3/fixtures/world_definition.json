@@ -1,0 +1,78 @@
+{
+  "_format": "horde-world",
+  "_version": 2,
+  "id": "world_phase3_alpha",
+  "name": "Phase3 Synthetic Alpha",
+  "description": "Synthetic acceptance fixture. No productive data.",
+  "banner": "",
+  "dmPrompt": "Narrate the market district.",
+  "activePresetId": "preset_phase3_1",
+  "model": "phase3-synthetic-model",
+  "temp": 0.7,
+  "maxTokens": 1024,
+  "contextSize": 4096,
+  "startLocationId": "room_market",
+  "intro": "The market bell rings.",
+  "locations": [
+    {
+      "id": "room_market",
+      "name": "Market",
+      "description": "Stalls and bells.",
+      "exits": [
+        "room_door"
+      ]
+    },
+    {
+      "id": "room_door",
+      "name": "Door Lane",
+      "description": "A narrow lane.",
+      "exits": [
+        "room_market"
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "npc_000001",
+      "type": "npc",
+      "name": "Mara",
+      "location": "room_market"
+    },
+    {
+      "id": "npc_000002",
+      "type": "npc",
+      "name": "Jonas",
+      "location": "room_door"
+    },
+    {
+      "id": "item_bread",
+      "type": "item",
+      "name": "Bread",
+      "location": "room_market"
+    }
+  ],
+  "lorebook": [
+    {
+      "id": "lore_1",
+      "title": "Market Bell",
+      "text": "The bell marks the hour."
+    }
+  ],
+  "authorNote": "Phase-3 fixture.",
+  "hudConfig": {
+    "stats": [
+      {
+        "id": "gold",
+        "name": "Gold",
+        "value": 12
+      }
+    ]
+  },
+  "gameRules": {
+    "modules": {
+      "livingWorld": true,
+      "relationships": true
+    }
+  },
+  "mediaAssets": []
+}

@@ -1,0 +1,434 @@
+{
+  "_format": "horde-studio-backup",
+  "_version": 1,
+  "_exportedAt": "2027-01-01T00:00:00.000Z",
+  "globalSettings": {
+    "localApiKey": "SECRET-local-must-be-redacted",
+    "embeddingApiKey": "SECRET-embedding-must-be-redacted",
+    "localTtsApiKey": "SECRET-tts-must-be-redacted",
+    "localImageApiKey": "SECRET-image-must-be-redacted",
+    "labs": {
+      "apiKey": "SECRET-labs-must-be-redacted",
+      "enabled": true
+    },
+    "vh2SelfHosts": {
+      "host_1": {
+        "url": "http://127.0.0.1:43127",
+        "accessToken": "SECRET-host-token"
+      }
+    },
+    "theme": "dark",
+    "model": "phase3-synthetic-model"
+  },
+  "characters": [
+    {
+      "id": "char_1",
+      "name": "Mara",
+      "avatar": ""
+    }
+  ],
+  "chats": {
+    "char_1": [
+      {
+        "id": "chat_1",
+        "title": "Phase3 chat",
+        "messages": [
+          {
+            "role": "user",
+            "content": "The market bell rings and Mara buys bread while rain falls on the cobbles. 0"
+          },
+          {
+            "role": "assistant",
+            "content": "The market bell rings and Mara buys bread while rain falls on the cobbles. 1"
+          }
+        ]
+      }
+    ]
+  },
+  "chatContinuities": {
+    "char_1": {
+      "records": [
+        {
+          "text": "The market bell rings and Mara buys bread while rain falls on the cobbles. memory",
+          "embedding": [
+            0.1,
+            0.2,
+            0.3
+          ]
+        }
+      ]
+    }
+  },
+  "activeSessionId": "chat_1",
+  "personas": [
+    {
+      "id": "persona_1",
+      "name": "Player",
+      "text": "Phase3 player.",
+      "color": "#336699"
+    }
+  ],
+  "activePersonaId": "persona_1",
+  "rooms": [
+    {
+      "id": "room_1",
+      "name": "General",
+      "topic": "Phase3"
+    }
+  ],
+  "theme": "dark",
+  "systemPresets": [
+    {
+      "id": "preset_phase3_1",
+      "name": "Phase3 preset",
+      "data": {
+        "temperature": 0.7
+      }
+    }
+  ],
+  "regexScripts": [
+    {
+      "id": "regex_1",
+      "name": "Phase3 regex",
+      "find": "bell",
+      "replace": "bell"
+    }
+  ],
+  "worlds": [
+    {
+      "_format": "horde-world",
+      "_version": 2,
+      "id": "world_phase3_alpha",
+      "name": "Phase3 Synthetic Alpha",
+      "description": "Synthetic acceptance fixture. No productive data.",
+      "banner": "",
+      "dmPrompt": "Narrate the market district.",
+      "activePresetId": "preset_phase3_1",
+      "model": "phase3-synthetic-model",
+      "temp": 0.7,
+      "maxTokens": 1024,
+      "contextSize": 4096,
+      "startLocationId": "room_market",
+      "intro": "The market bell rings.",
+      "locations": [
+        {
+          "id": "room_market",
+          "name": "Market",
+          "description": "Stalls and bells.",
+          "exits": [
+            "room_door"
+          ]
+        },
+        {
+          "id": "room_door",
+          "name": "Door Lane",
+          "description": "A narrow lane.",
+          "exits": [
+            "room_market"
+          ]
+        }
+      ],
+      "entities": [
+        {
+          "id": "npc_000001",
+          "type": "npc",
+          "name": "Mara",
+          "location": "room_market"
+        },
+        {
+          "id": "npc_000002",
+          "type": "npc",
+          "name": "Jonas",
+          "location": "room_door"
+        },
+        {
+          "id": "item_bread",
+          "type": "item",
+          "name": "Bread",
+          "location": "room_market"
+        }
+      ],
+      "lorebook": [
+        {
+          "id": "lore_1",
+          "title": "Market Bell",
+          "text": "The bell marks the hour."
+        }
+      ],
+      "authorNote": "Phase-3 fixture.",
+      "hudConfig": {
+        "stats": [
+          {
+            "id": "gold",
+            "name": "Gold",
+            "value": 12
+          }
+        ]
+      },
+      "gameRules": {
+        "modules": {
+          "livingWorld": true,
+          "relationships": true
+        }
+      },
+      "mediaAssets": []
+    }
+  ],
+  "worldInstances": {
+    "world_phase3_alpha": {
+      "sessions": [
+        {
+          "id": "sess_phase3_1",
+          "name": "Phase3 Session 1",
+          "activeSessionId": "sess_phase3_1",
+          "turnCount": 3,
+          "playerLocation": "room_market",
+          "history": [
+            {
+              "id": "m0",
+              "role": "user",
+              "text": "The market bell rings and Mara buys bread while rain falls on the cobbles. 0",
+              "sceneMemory": {
+                "receiptId": "r0",
+                "turn": 0
+              }
+            },
+            {
+              "id": "m1",
+              "role": "dm",
+              "text": "The market bell rings and Mara buys bread while rain falls on the cobbles. 1",
+              "sceneMemory": {
+                "receiptId": "r1",
+                "turn": 1
+              }
+            },
+            {
+              "id": "m2",
+              "role": "user",
+              "text": "The market bell rings and Mara buys bread while rain falls on the cobbles. 2",
+              "sceneMemory": {
+                "receiptId": "r2",
+                "turn": 2
+              }
+            }
+          ],
+          "entityStates": {
+            "npc_000001": {
+              "location": "room_market",
+              "active": true,
+              "goal": "find work",
+              "mood": -1,
+              "observations": [
+                {
+                  "id": "obs_1_0",
+                  "text": "The market bell rings and Mara buys bread while rain falls on the cobbles. (1:0)",
+                  "at": 0,
+                  "actor": "npc_000001"
+                },
+                {
+                  "id": "obs_1_1",
+                  "text": "The market bell rings and Mara buys bread while rain falls on the cobbles. (1:1)",
+                  "at": 1,
+                  "actor": "npc_000002"
+                }
+              ],
+              "inventory": [
+                "item_bread"
+              ]
+            },
+            "npc_000002": {
+              "location": "room_door",
+              "active": true,
+              "goal": "return home",
+              "mood": 0,
+              "observations": [
+                {
+                  "id": "obs_2_0",
+                  "text": "The market bell rings and Mara buys bread while rain falls on the cobbles. (2:0)",
+                  "at": 0,
+                  "actor": "npc_000001"
+                },
+                {
+                  "id": "obs_2_1",
+                  "text": "The market bell rings and Mara buys bread while rain falls on the cobbles. (2:1)",
+                  "at": 1,
+                  "actor": "npc_000002"
+                }
+              ],
+              "inventory": []
+            },
+            "npc_000003": {
+              "location": "room_market",
+              "active": true,
+              "goal": "return home",
+              "mood": 1,
+              "observations": [
+                {
+                  "id": "obs_3_0",
+                  "text": "The market bell rings and Mara buys bread while rain falls on the cobbles. (3:0)",
+                  "at": 0,
+                  "actor": "npc_000001"
+                },
+                {
+                  "id": "obs_3_1",
+                  "text": "The market bell rings and Mara buys bread while rain falls on the cobbles. (3:1)",
+                  "at": 1,
+                  "actor": "npc_000002"
+                }
+              ],
+              "inventory": []
+            }
+          },
+          "npcRelationships": {
+            "npc_000001|npc_000002": {
+              "score": 3,
+              "label": "acquaintance"
+            }
+          },
+          "quests": [
+            {
+              "id": "quest_1",
+              "title": "Buy bread",
+              "description": "Mara needs bread.",
+              "giver": "npc_000001",
+              "status": "active",
+              "completionNote": "",
+              "objectives": [
+                {
+                  "id": "obj_1",
+                  "text": "Visit the market",
+                  "type": "visit",
+                  "target": "room_market",
+                  "expected": "1",
+                  "status": "active",
+                  "required": 1,
+                  "current": 0
+                }
+              ],
+              "rewards": {
+                "items": [
+                  "item_bread"
+                ],
+                "stats": {},
+                "stat_changes": {},
+                "factionReputation": []
+              },
+              "rewardReceipt": ""
+            }
+          ],
+          "inventory": [
+            "item_bread"
+          ],
+          "ledger": "Bought bread for 1 gold.",
+          "ledgerRevision": 1,
+          "scheduledEvents": [
+            {
+              "id": "evt_1",
+              "at": 600,
+              "kind": "market_open",
+              "text": "Market opens."
+            }
+          ],
+          "factions": [
+            {
+              "id": "faction_market",
+              "name": "Market Guild",
+              "reputation": 2
+            }
+          ],
+          "economy": {
+            "currency": "gold",
+            "markets": {
+              "room_market": {
+                "bread": 1
+              }
+            }
+          },
+          "livingWorldActivity": {
+            "turn": 3,
+            "events": 0,
+            "goals": 0
+          },
+          "locationStates": {
+            "room_market": {
+              "visited": true
+            }
+          },
+          "playerStats": {
+            "gold": 11
+          },
+          "playerState": {
+            "status": "active",
+            "defeatCount": 0,
+            "conditions": []
+          },
+          "checkHistory": [
+            {
+              "id": "chk_1",
+              "turn": 1,
+              "kind": "perception",
+              "success": true
+            }
+          ],
+          "goals": [
+            {
+              "id": "goal_1",
+              "label": "find work",
+              "status": "planned",
+              "stepIndex": 0,
+              "steps": []
+            }
+          ]
+        }
+      ],
+      "activeSessionId": "sess_phase3_1"
+    }
+  },
+  "worldRecoverySnapshots": {},
+  "activeWorldId": "world_phase3_alpha",
+  "videoWorlds": [],
+  "videoWorldSessions": {},
+  "activeVideoWorldId": null,
+  "companions": [
+    {
+      "id": "comp_1",
+      "name": "Alex",
+      "mood": "calm"
+    }
+  ],
+  "companionThreads": {},
+  "companionTimelines": {
+    "comp_1": {
+      "activeSessionId": "ct_1",
+      "sessions": [
+        {
+          "id": "ct_1",
+          "name": "Phase3 timeline",
+          "messages": [
+            {
+              "id": "cm0",
+              "role": "user",
+              "text": "The market bell rings and Mara buys bread while rain falls on the cobbles. 0"
+            },
+            {
+              "id": "cm1",
+              "role": "assistant",
+              "text": "The market bell rings and Mara buys bread while rain falls on the cobbles. 1"
+            }
+          ],
+          "runtime": {
+            "memory": {
+              "longTerm": [
+                {
+                  "text": "The market bell rings and Mara buys bread while rain falls on the cobbles. kept"
+                }
+              ]
+            },
+            "lifeEvents": []
+          }
+        }
+      ]
+    }
+  },
+  "activeCompanionId": "comp_1"
+}

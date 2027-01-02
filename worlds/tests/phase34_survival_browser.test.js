@@ -10,12 +10,40 @@ const { chromium, launchOptions } = require('../../scratch/browser_runtime').bro
     try {
         const context = await browser.newContext();
         const page = await context.newPage();
+        const startupFailures = [];
         page.on('console', message => {
             if (message.text().startsWith('phase34 progress')) console.log(message.text());
+            if (message.type() === 'error' && /startup task failed|Included character installation failed|Living World bridge refresh failed/.test(message.text()))
+                startupFailures.push(message.text());
         });
+        page.on('pageerror', error => startupFailures.push(error.message));
         await page.goto('http://127.0.0.1:43127/', { waitUntil: 'domcontentloaded', timeout: 60000 });
         await page.waitForFunction(() => typeof simulateWorldSurvival === 'function', null, { timeout: 120000 });
         await page.waitForFunction(() => window.__hordeStartup?.loadStateMs != null, null, { timeout: 120000 });
+        // Keep background agency/always-on work from mutating state during
+        // long probes; the simulation itself runs on a cloned probe world.
+        await page.evaluate(() => { try { clearInterval(companionAgencyTimer); clearInterval(companionAlwaysOnTimer); } catch { /* timers may not exist yet */ } });
+        // All startup tasks that can seed or reconcile Worlds must finish
+        // before a probe snapshots the active state. A timed-out startup is
+        // a test failure, not a reason to compare two incomplete snapshots.
+        await page.waitForFunction(() =>
+            ['livingWorldBridge', 'bundledHumans', 'vectorMemory', 'companionAgency', 'alwaysOn']
+                .every(name => typeof window.__hordeStartup?.background?.[name] === 'number')
+            && !saveStateInFlight && !worldSaveInFlight && !virtualHumanSaveInFlight,
+            null, { timeout: 120000 });
+        const deadline = Date.now() + 120000;
+        let previous = null;
+        let stableSamples = 0;
+        while (Date.now() < deadline && stableSamples < 3) {
+            const snapshot = await page.evaluate(() => JSON.stringify({ worlds: state.worlds, instances: state.worldInstances }));
+            stableSamples = snapshot === previous ? stableSamples + 1 : 0;
+            previous = snapshot;
+            if (stableSamples < 3) await page.waitForTimeout(1500);
+        }
+        assert.equal(stableSamples, 3, 'startup World state did not settle');
+        assert.deepEqual(startupFailures, [], 'startup logged an error before survival began');
+        const seeded = await page.evaluate(() => Object.keys(state.worldInstances).length);
+        assert(seeded >= 8, `startup seeded only ${seeded} World instances`);
         const fixture = name => JSON.parse(fs.readFileSync(path.join(__dirname, 'phase33', `${name}.json`), 'utf8'));
         for (const [name, days] of [['household', 1], ['household', 7], ['household', 30],
             ['missing', 7], ['alternative', 1], ['finite', 7], ['school', 7]]

@@ -94,7 +94,7 @@ test('CSP blocks inline scripts and plugins', () => {
 test('starter world points to an installed preset', () => {
     const context = {};
     vm.runInNewContext(`${presetsSource}\nthis.presets = DEFAULT_SYSTEM_PRESETS;`, context);
-    const starterId = require('../worlds/bundled/aldenmere.js').createAldenmereWorld().activePresetId;
+    const starterId = JSON.parse(fs.readFileSync(path.join(root, 'worlds', 'bundled', 'Aldenmere.horde_world'), 'utf8')).activePresetId;
     assert(starterId);
     assert(context.presets.some(preset => preset.id === starterId));
 });

@@ -16,6 +16,7 @@ const state = {
 let uuidCounter = 0;
 const context = {
     state,
+    chatPersona: () => ({ id: 'persona_a' }),
     console: { warn() {}, log() {} },
     HordeVectorMemory: {
         namespace: () => 'https://embed.example/v1|embed-a',
@@ -26,7 +27,12 @@ const context = {
 buildContext(vm, [
     'normalizeChatMemoryRecord', 'upsertContinuityMemoryRecords',
     'parseStructuredChatMemory', 'memoryTextWithinBudget', 'chatMemoryVisibleTo'
-], context);
+], context, { exclude: [
+    // The source extractor follows same-named locals in the unrelated World
+    // Beliefs IIFE. This audit resolves Chat memory only.
+    'claim', 'question', 'beliefLocation', 'beliefCorrection', 'assertion',
+    'deliveredClaim', 'physical', 'canSense', 'classify', 'project', 'recall'
+] });
 
 const continuity = { id: 'continuity_a', records: [] };
 const first = context.upsertContinuityMemoryRecords(continuity, [{

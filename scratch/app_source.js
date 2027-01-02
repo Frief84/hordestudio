@@ -88,6 +88,10 @@ function matchTemplateEnd(start) {
 function matchStatementEnd(start) {
     let depth = 0;
     let lastSignificant = '=';
+    let lastWord = '';
+    const isRegexStart = () => /[0-9$)\]}"'`]/.test(lastSignificant) ? false
+        : lastWord ? ['return', 'typeof', 'case', 'delete', 'void', 'in', 'of', 'new', 'do', 'else', 'instanceof'].includes(lastWord)
+        : true;
     for (let i = start; i < app.length; i++) {
         const char = app[i];
         const next = app[i + 1];
@@ -102,7 +106,7 @@ function matchStatementEnd(start) {
             continue;
         }
         if (char === '`') { i = matchTemplateEnd(i); lastSignificant = '`'; continue; }
-        if (char === '/' && /[(,=:[!&|?{};\n+\-*%^~<>]/.test(lastSignificant || '\n')) {
+        if (char === '/' && isRegexStart()) {
             let inClass = false;
             for (i++; i < app.length; i++) {
                 if (app[i] === '\\') { i++; continue; }
@@ -113,7 +117,7 @@ function matchStatementEnd(start) {
             lastSignificant = '/';
             continue;
         }
-        if (!/\s/.test(char)) lastSignificant = char;
+        if (!/\s/.test(char)) { lastSignificant = char; lastWord = /[A-Za-z_$]/.test(char) ? lastWord + char : ''; }
         if (char === '(' || char === '[' || char === '{') depth++;
         else if (char === ')' || char === ']' || char === '}') depth--;
         else if (char === ';' && depth === 0) return app.slice(start, i + 1);
@@ -126,6 +130,10 @@ function matchSpan(startIndex, openChar, closeChar, label, searchFrom = startInd
     assert(open >= 0, `No opening ${openChar} for ${label}`);
     let depth = 0;
     let lastSignificant = '';
+    let lastWord = '';
+    const isRegexStart = () => /[0-9$)\]}"'`]/.test(lastSignificant) ? false
+        : lastWord ? ['return', 'typeof', 'case', 'delete', 'void', 'in', 'of', 'new', 'do', 'else', 'instanceof'].includes(lastWord)
+        : true;
     for (let i = open; i < app.length; i++) {
         const char = app[i];
         const next = app[i + 1];
@@ -146,7 +154,7 @@ function matchSpan(startIndex, openChar, closeChar, label, searchFrom = startInd
             lastSignificant = '`';
             continue;
         }
-        if (char === '/' && /[(,=:[!&|?{};\n+\-*%^~<>]/.test(lastSignificant || '\n')) {
+        if (char === '/' && isRegexStart()) {
             let inClass = false;
             for (i++; i < app.length; i++) {
                 if (app[i] === '\\') { i++; continue; }
@@ -157,7 +165,7 @@ function matchSpan(startIndex, openChar, closeChar, label, searchFrom = startInd
             lastSignificant = '/';
             continue;
         }
-        if (!/\s/.test(char)) lastSignificant = char;
+        if (!/\s/.test(char)) { lastSignificant = char; lastWord = /[A-Za-z_$]/.test(char) ? lastWord + char : ''; }
         if (char === openChar) depth++;
         else if (char === closeChar && --depth === 0) return app.slice(startIndex, i + 1);
     }

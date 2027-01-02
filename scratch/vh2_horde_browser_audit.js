@@ -135,7 +135,7 @@ globalThis.FileReader=class{readAsDataURL(blob){blob.arrayBuffer().then(bytes=>{
     const c=getCompanion('integrated-alex');await vh2GeneratePhoto(c,getActiveCompanionTimeline(c.id),'A saved close-up','front_camera_selfie','gallery');
   });
   assert.equal(await page.evaluate(()=>getCompanionThread('integrated-alex').filter(m=>m.type==='photo').length),2,'gallery capture does not send a chat photo');
-  assert.equal(await page.evaluate(()=>window.galleryRequest.prompt.includes('camera gallery')),true);
+  assert.equal(await page.evaluate(()=>window.galleryRequest.prompt.includes('camera-gallery')),true);
   await page.evaluate(()=>{const c=getCompanion('integrated-alex');companionSocialPanelVisibility.set(companionSocialPanelKey(c),true);renderCompanionSocialPanel(c);});
   const social=page.locator('#companion-social-content');
   const galleryId=await page.evaluate(()=>getActiveCompanionTimeline('integrated-alex').vh2.photos.find(p=>p.status==='stored').id);
@@ -296,7 +296,7 @@ globalThis.FileReader=class{readAsDataURL(blob){blob.arrayBuffer().then(bytes=>{
   await page.getByRole('button',{name:'Enter Reading corner',exact:true}).click();
   await page.waitForFunction(()=>!!getActiveCompanionTimeline('integrated-alex').vh2.visual.zoneId);
   await page.waitForFunction(()=>!vh2PollLocks.has(getActiveCompanionTimeline('integrated-alex').id));
-  assert.match(await page.evaluate(()=>buildCompanionPhotoPrompt(getCompanion('integrated-alex'),'A room',{photoContext:{zoneId:'test-zone',zoneDescription:'Blue sofa beside a tall lamp.'}})),/Current room zone: Blue sofa beside a tall lamp/);
+  assert.match(await page.evaluate(()=>buildCompanionPhotoPrompt(getCompanion('integrated-alex'),'A candid moment',{photoContext:{zoneId:'test-zone',zoneDescription:'Blue sofa beside a tall lamp.'}})),/Room zone, only when compatible with the requested moment: Blue sofa beside a tall lamp/);
   const imageSummary=page.locator('summary').filter({hasText:'Background images & routes',exact:true});
   const imagePanel=page.locator('details').filter({has:imageSummary}).last();
   const renderSocialPhotos=imagePanel.getByLabel('Render photos selected for social posts',{exact:true});
@@ -427,7 +427,29 @@ globalThis.FileReader=class{readAsDataURL(blob){blob.arrayBuffer().then(bytes=>{
   await recoveredCard.getByRole('button',{name:'Open human',exact:true}).click();
   assert.equal(await recovery.locator('#companion-chat-view').isVisible(),true);
   assert.deepEqual(errors,[]);
-  const [workspace]=await Promise.all([page.waitForEvent('download'),page.evaluate(()=>exportFullBackup())]);
+  await page.bringToFront();
+  await page.evaluate(()=>{showGlobalSettings();activateSettingsSection('data');});
+  assert.equal(await page.locator('#backup-all-btn').isVisible(),true,'Data & Backup is visible in the settings dialog');
+  await page.evaluate(()=>{
+   window.__backupToasts=[];
+   window.__backupClicks=[];
+   const backup=document.getElementById('backup-all-btn'), handler=backup.onclick;
+   backup.onclick=event=>{window.__backupClicks.push({disabled:backup.disabled,at:Date.now()});return handler(event);};
+   new MutationObserver(()=>document.querySelectorAll('#toast-container .toast').forEach(node=>{
+    if(!window.__backupToasts.includes(node.textContent))window.__backupToasts.push(node.textContent);
+   })).observe(document.getElementById('toast-container'),{childList:true});
+  });
+  assert.equal(await page.locator('#backup-all-btn').isDisabled(),false,'Full-backup control must be enabled');
+  const [workspace]=await Promise.all([
+   page.waitForEvent('download',{timeout:120000}).catch(async error=>{
+    const state=await page.evaluate(()=>({disabled:document.getElementById('backup-all-btn')?.disabled,
+     label:document.getElementById('backup-all-btn')?.textContent,
+     onclick:!!document.getElementById('backup-all-btn')?.onclick,clicks:window.__backupClicks,
+     toasts:window.__backupToasts,unsettled:hasUnsettledCompanionWork(), toast:document.querySelector('.toast:last-child')?.textContent,
+     inFlight:!!saveStateInFlight||!!worldSaveInFlight||!!virtualHumanSaveInFlight}));
+    throw new Error(`Full backup did not download: ${JSON.stringify(state)}; ${error.message}`);
+   }),page.locator('#backup-all-btn').click()
+  ]);
   await workspace.saveAs('/tmp/vh2-studio-workspace.hordebackup');
   const workspaceData=await Archive.unpack(new Blob([require('node:fs').readFileSync('/tmp/vh2-studio-workspace.hordebackup')]),'full-backup');
   assert.equal(workspaceData.vh2Checkpoints.length,1,'Studio backup includes the linked service timeline');

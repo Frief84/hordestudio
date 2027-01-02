@@ -43,16 +43,18 @@ async function run() {
     const cssSource = fs.readFileSync('assets/style.css', 'utf8');
     assert.ok(htmlSource.indexOf('infrastructure/labs/labs-core.js') < htmlSource.indexOf('app.js?v='), 'Labs runtime loads before the application');
     assert.match(appSource, /setupHordeLabs\(\)/, 'Labs is mounted during application startup');
-    assert.match(appSource, /labsProposal\('social_signal'[\s\S]+?'chat'/, 'Chat has an opt-in social-signal hook');
-    assert.match(appSource, /labsProposal\('social_signal'[\s\S]+?'humans'/, 'Virtual Humans have an opt-in social-signal hook');
-    assert.match(appSource, /requestWorldMicroFrame[\s\S]+?world_micro_frame/, 'Worlds has a Micro-capable semantic preflight');
-    assert.match(appSource, /explicitly named place[\s\S]+?addLocation\(resolveWorldContainmentParent/,
+    // Hooks live in their owning modules after modularization (app.js keeps
+    // only the startup call). Searching app.js alone made this audit stale.
+    assert.match(fs.readFileSync('chat/application/runtime.js', 'utf8'), /labsProposal\('social_signal'[\s\S]+?'chat'/, 'Chat has an opt-in social-signal hook');
+    assert.match(fs.readFileSync('virtual_humans/engine/companion-conversation.js', 'utf8'), /social_signal'[\s\S]+?'humans'/, 'Virtual Humans have an opt-in social-signal hook');
+    assert.match(fs.readFileSync('worlds/app/turn/intent-direct.js', 'utf8'), /requestWorldMicroFrame[\s\S]+?world_micro_frame/, 'Worlds has a Micro-capable semantic preflight');
+    assert.match(fs.readFileSync('worlds/app/turn/intent-direct.js', 'utf8'), /explicitly named place[\s\S]+?resolveWorldContainmentParent/,
         'the World Sensor prioritizes an explicitly named destination before dense child expansion');
     const taskSource = fs.readFileSync('infrastructure/labs/labs-tasks.js', 'utf8');
     assert.match(taskSource, /world_micro_frame[\s\S]+?needleInput\(envelope\)[\s\S]+?rawText\.slice\(-380\)/,
         'TinyBrain 2 receives a bounded complete capsule that preserves the player\'s final action');
-    assert.match(appSource, /updateChatHudFromTurn/, 'Traditional and Labs chat HUD controllers are wired into completed turns');
-    assert.match(appSource, /rerollHudBefore[\s\S]+?chatHudState/, 'Reroll restores the prior timeline HUD state');
+    assert.match(fs.readFileSync('chat/application/runtime.js', 'utf8'), /updateChatHudFromTurn/, 'Traditional and Labs chat HUD controllers are wired into completed turns');
+    assert.match(fs.readFileSync('chat/application/runtime.js', 'utf8'), /rerollHudBefore[\s\S]+?chatHudState/, 'Reroll restores the prior timeline HUD state');
     assert.match(htmlSource, /id="tab-hud"[\s\S]+?id="chat-status-col"|id="chat-status-col"[\s\S]+?id="tab-hud"/, 'Chat HUD authoring and right sidebar are present');
     assert.match(htmlSource, /labs-embedded\.js[\s\S]+?labs-core\.js/, 'Embedded runtime loads before Labs core');
     assert.match(cssSource, /\.labs-close-btn\s*\{[^}]*width:\s*38px[^}]*height:\s*38px/, 'Labs close control has a fixed square geometry');

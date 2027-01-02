@@ -4,6 +4,8 @@
  */
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
+const fs = require('node:fs');
+const path = require('node:path');
 const { buildContext } = require('./app_source.js');
 
 const context = {
@@ -12,7 +14,6 @@ const context = {
     FACTION_WAR_AT: -70
 };
 buildContext(vm, [
-    'createThronefallSandboxWorld',
     'normalizeWorldSandboxConfig',
     'seedWorldSocietyState',
     'normalizeWorldSocietyState',
@@ -31,7 +32,10 @@ buildContext(vm, [
 ], context);
 
 function world() {
-    const value = context.createThronefallSandboxWorld();
+    // Vaelora is a standalone .horde_world archive now; parse a fresh copy
+    // per call so tests never mutate a shared template.
+    const value = JSON.parse(fs.readFileSync(
+        path.join(__dirname, '..', 'worlds', 'bundled', 'Vaelora.horde_world'), 'utf8'));
     context.normalizeWorldSandboxConfig(value);
     return value;
 }

@@ -154,6 +154,32 @@ class Dialogue(unittest.TestCase):
         self.assertFalse(any(message.get('role')=='assistant' for message in self.state()['communication']['messages']))
         self.assertEqual([],vh2_workers.status(self.s,self.w))
 
+    def test_explicit_photo_uses_its_own_budget_and_player_scene(self):
+        self.enable_dialogue_photos()
+        vh2_workers.settings(self.s,dict(scope='horde:alex',provider='magnific',tool='fixture.generate',
+            enabled=False,model='fixture/image',dailyLimit=1,explicitDailyLimit=1,maxReferences=10))
+        self.cmd('receive_message',text='Could you send me a photo at the beach in a blue coat?')
+        self.cmd('advance',steps=1)
+        self.queue();job=self.s.dialogue.claim()
+        policy=job['snapshot']['context']['mediaActions']['photo']
+        self.assertEqual(policy['requestKind'],'explicit')
+        self.assertTrue(policy['enabled'])
+        self.assertIn('beach',policy['requestScene'])
+        self.assertTrue(self.s.dialogue.finish(job['id'],job['token'],json.dumps({'reply':'I can take one.'})),self.s.dialogue.list(self.w))
+        photo=self.state()['photos'][-1]
+        self.assertIn('beach',photo['scene'].lower())
+        with self.s.connect() as db:
+            frozen=json.loads(db.execute('SELECT snapshot FROM vh2_provider_jobs WHERE id=?',('image:'+photo['id'],)).fetchone()[0])
+            self.assertEqual((frozen['automatic'],frozen['explicitRequest']),(False,True))
+            self.assertEqual(vh2_workers.explicit_budget(db,'horde:alex',{'explicitDailyLimit':1},self.now)['remaining'],0)
+            self.assertEqual(vh2_workers.autonomous_budget(db,'horde:alex',{'dailyLimit':1},self.now)['remaining'],1)
+        self.s.image_executor=lambda *args:PNG
+        for _ in range(20):
+            vh2_workers.poll(self.s)
+            if any(message.get('type')=='photo' for message in self.state()['communication']['messages']):break
+        self.assertTrue(any(message.get('type')=='photo' and message.get('assetId') for message in self.state()['communication']['messages']))
+        self.assertEqual(self.state(),self.s.replay(self.w))
+
     def test_wrapped_json_with_trailing_text_is_rejected(self):
         self.queue();job=self.s.dialogue.claim()
         output='```json\n'+json.dumps({'reply':'Yep.','appraisals':[]})+'\n```\nExtra commentary'

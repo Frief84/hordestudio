@@ -11,6 +11,9 @@
  */
 const assert = require('node:assert');
 const vm = require('node:vm');
+const fs = require('node:fs');
+const path = require('node:path');
+const aldenmereArchive = () => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'worlds', 'bundled', 'Aldenmere.horde_world'), 'utf8'));
 
 // The extractor follows the call graph itself: name the functions this suite
 // is actually about, and anything they reach comes along. See app_source.js.
@@ -322,7 +325,7 @@ test('authored prose beats alone cannot certify an agenda or publish private fac
 });
 
 test('the shipped campaign gives its goal-bearing NPCs authored beats', () => {
-    const campaign = require('../worlds/bundled/aldenmere.js').createAldenmereWorld();
+    const campaign = aldenmereArchive();
     const withGoals = campaign.entities.filter(entity => entity.type === 'npc' && entity.goal);
     assert(withGoals.length >= 6, `expected several NPCs with agendas, found ${withGoals.length}`);
     withGoals.forEach(npc => assert((npc.goalSteps || []).length >= 3,
@@ -1195,7 +1198,7 @@ test('an NPC with no pool stays resolved instead of thrashing', () => {
 });
 
 test('the shipped campaign gives every goal-bearing NPC a follow-up agenda', () => {
-    const campaign = require('../worlds/bundled/aldenmere.js').createAldenmereWorld();
+    const campaign = aldenmereArchive();
     campaign.entities.filter(entity => entity.type === 'npc' && entity.goal)
         .forEach(npc => assert((npc.goalPool || []).length > 0,
             `${npc.id} has no follow-up agenda; their life ends with goal one`));

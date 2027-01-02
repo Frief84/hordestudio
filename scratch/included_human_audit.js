@@ -6,8 +6,9 @@ assert.match(app,/renderCompanionsGrid\(\)[\s\S]*?if\(!bundledHumanInstallTask\)
 assert.match(html,/bundled-humans\.js/);assert.match(html,/<strong>Virtual Humans 2\.0<\/strong>/);
 assert.doesNotMatch(html,/ashlyn-reynolds-human\.js|jane-harlow-human\.js/);
 const catalog=JSON.parse(fs.readFileSync('assets/bundled/humans.json'));
-assert.equal(catalog.humans.length,1);
-const c=JSON.parse(fs.readFileSync(catalog.humans[0].path)).companion;
+assert.equal(catalog.humans.length,2,'the public catalog contains Aslyn and Ren exactly once');
+assert.deepEqual(catalog.humans.map(h=>h.id),['aslyn-jonas-v18','ren-kowalski-v20']);
+const c=JSON.parse(fs.readFileSync(catalog.humans.find(h=>h.id==='aslyn' || h.name==='Aslyn Jonas' || h.path.includes('aslyn')).path)).companion;
 assert.equal(c.name,'Aslyn Jonas');assert.equal(c.startingReferences.length,62);assert(c.startingReferences.every(r=>r.status==='approved'));
 assert.equal(c.startingReferences.filter(r=>r.role==='zone').length,6);assert(c.socialWorld.includes('private bedroom'));assert.equal(c.lifeSetupPolicies.expression.socialWorld,c.socialWorld);assert.equal(c.lifeSetupPolicies.expression.videoModel,'');assert.equal(c.lifeSetupPolicies.relationshipPolicy.positiveStep,.1);
 const authoredPlaces=c.lifeProfile.places.filter(p=>!p.id.startsWith('osm:'));

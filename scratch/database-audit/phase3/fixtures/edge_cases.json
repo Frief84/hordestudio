@@ -1,0 +1,54 @@
+[
+  {
+    "id": "duplicate-world-id",
+    "description": "Same world id, different definition: must conflict, not overwrite silently."
+  },
+  {
+    "id": "stale-revision",
+    "description": "Write with expected_revision < current: must be rejected, live data unchanged."
+  },
+  {
+    "id": "unknown-delta-path",
+    "description": "Delta path not in projection map: fall back to full rebuild, never silently drop."
+  },
+  {
+    "id": "idempotency-same",
+    "description": "Same command key + same fingerprint: return stored response, no second effect."
+  },
+  {
+    "id": "idempotency-different",
+    "description": "Same command key + different fingerprint: Conflict, no effect."
+  },
+  {
+    "id": "unsafe-key",
+    "description": "Keys __proto__/prototype/constructor in imported JSON: reject."
+  },
+  {
+    "id": "non-finite-number",
+    "description": "NaN/Infinity in canonical encode: reject (allow_nan=False)."
+  },
+  {
+    "id": "wrong-format-version",
+    "description": "_format/_version mismatch in backup or .liv_world: reject before touching live data."
+  },
+  {
+    "id": "corrupt-gzip-shard",
+    "description": "gzip-json-v1 shard that does not decompress/parse: reject, keep last good state."
+  },
+  {
+    "id": "missing-media",
+    "description": "Media manifest entry without bytes / hash mismatch: reject import."
+  },
+  {
+    "id": "unknown-user-version",
+    "description": "SQLite user_version not in known chain: refuse to open, preserve file."
+  },
+  {
+    "id": "empty-delta",
+    "description": "No-op commit: zero projection writes, revision still advances only if caller commits."
+  },
+  {
+    "id": "unicode-and-empty",
+    "description": "Unicode text, empty strings, empty arrays: round-trip exactly."
+  }
+]

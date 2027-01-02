@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const theme = require('../ui/theme.js');
 const values = new Map();
-const document = { documentElement: { style: { setProperty(key, value) { values.set(key, value); } } } };
+const document = { documentElement: { style: { setProperty(key, value) { values.set(key, value); } } }, getElementById: () => null };
 assert.equal(theme.applyGlobalStyles({}, document), undefined);
 assert.equal(values.get('--edit-font-size'), '15px');
 assert.equal(values.get('--edit-color'), '#ffffff');

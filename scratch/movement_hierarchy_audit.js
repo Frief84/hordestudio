@@ -113,7 +113,7 @@ const names = [
     'extractUserMovementTarget'
 ];
 buildContext(vm, names, context);
-const aldenmere = require('../worlds/bundled/aldenmere.js').createAldenmereWorld();
+const aldenmere = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'worlds', 'bundled', 'Aldenmere.horde_world'), 'utf8'));
 assert(aldenmere, 'Aldenmere starter world is present');
 const world = JSON.parse(JSON.stringify(aldenmere));
 const byId = Object.fromEntries(world.locations.map(l => [l.id, l]));

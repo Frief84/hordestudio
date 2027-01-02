@@ -23,6 +23,8 @@ async function run() {
             return { id: session.continuityId, ownerId: id };
         },
         cloneChatContinuity: () => ({ id: `fork-${++counter}` }),
+        chatPersona: () => ({ id: 'persona-a' }),
+        forgetSessionMemories: session => calls.push('forget:' + session.id),
         ensureChatMessageIds: session => session.messages.forEach((m, i) => { m.id ||= `message-${i}`; }),
         newChatMemoryId: () => `message-${++counter}`,
         saveState: async () => calls.push('save'),
@@ -41,7 +43,8 @@ async function run() {
     assert.equal(current.continuityId, legacy.continuityId);
     assert.equal(current.messages[0].content, 'Hello');
     assert.deepEqual(current.messages[0].versions, ['Hello', 'Hi']);
-    assert.deepEqual(calls.slice(0, 3), ['save', 'render', 'New session started · shared continuity']);
+    assert.equal(current.personaId, 'persona-a');
+    assert.deepEqual(calls.slice(0, 3), ['render', 'save', 'New chat started · shared memory']);
     await api.renameCurrentSession();
     assert.equal(current.name, 'Renamed');
     assert.deepEqual(calls.slice(3, 5), ['save', 'render']);
@@ -57,6 +60,10 @@ async function run() {
     state.chats['room-a'] = [];
     await api.createNewSession('fresh');
     assert.deepEqual(api.getCurrentSession().messages, []);
-    console.log('PASS Chat session legacy recovery, continuity modes, greeting, rename, save/render order and room creation');
+    const roomSession = api.getCurrentSession();
+    assert.equal(await api.deleteChatSession('room-a', roomSession), true);
+    assert(calls.includes('forget:' + roomSession.id));
+    assert.notEqual(api.getCurrentSession(), roomSession);
+    console.log('PASS Chat session legacy recovery, continuity modes, persona, deletion, greeting, render/save order and room creation');
 }
 run().catch(error => { console.error(error); process.exitCode = 1; });
