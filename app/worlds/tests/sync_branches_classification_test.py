@@ -347,6 +347,13 @@ def verify_cmd_commit_guards():
 
 
 def verify():
+    assert sync.is_local_only("sync-branches.py")
+    assert sync.is_local_only(".branch-assignments.json")
+    assert sync.is_local_only("app/worlds/media/private.png")
+    assert sync.is_local_only("docs/wp03-local-safety-20270101/manifest.json")
+    assert sync.is_generated_scratch("app/scratch/phase3-run/results.json")
+    assert sync.territory_only_branch("app/worlds/tests/new_test.js", {
+        "main": ["/app/worlds/tests/"], "test": []}) == "test"
     verify_local_only()
     verify_generated_unchanged()
     verify_territory()

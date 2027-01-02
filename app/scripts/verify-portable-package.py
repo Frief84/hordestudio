@@ -36,11 +36,13 @@ def main():
                     for part in Path(entry.filename).parts), entry.filename
                 assert '/worlds/tests/' not in '/' + entry.filename, entry.filename
             if args.source:
-                tracked = subprocess.run(['git', '-C', str(args.source.resolve()), 'ls-tree', '-r', '-z',
-                                          '--name-only', 'HEAD', '--', 'worlds', 'world-packs',
-                                          'assets/bundled', 'assets/worlds', 'assets/bgm'],
+                tracked = subprocess.run(['git', '-C', str(args.source.resolve().parent), 'ls-tree', '-r', '-z',
+                                          '--name-only', 'HEAD', '--',
+                                          'app/worlds', 'app/world-packs', 'app/assets/bundled',
+                                          'app/assets/worlds', 'app/assets/bgm'],
                                          check=True, capture_output=True).stdout
-                committed = {name.decode('utf-8').replace('\\', '/') for name in tracked.split(b'\0') if name}
+                committed = {name.decode('utf-8').replace('\\', '/').removeprefix('app/')
+                             for name in tracked.split(b'\0') if name}
                 expected_worlds = {name for name in committed if name.startswith('worlds/')}
                 # Include source relocations while they await the main commit.
                 expected_worlds.update(name for name in (
@@ -96,6 +98,8 @@ def main():
             subprocess.run(command, check=True, timeout=90)
             if args.node and checker == 'verify-portable-vh2.py':
                 subprocess.run(command + ['--node', str(args.node.resolve())], check=True, timeout=90)
+        assert not any((app / name).exists() for name in
+                       ('Start Horde Studio.bat', 'Start Horde Studio.command', 'start-horde-studio.sh'))
         # Check both root and app-local virtual environments and both POSIX
         # launchers from a directory with spaces, without opening a browser.
         if os.name != 'nt':
@@ -111,7 +115,7 @@ def main():
                 interpreter.unlink()
         windows = (root / 'Start Horde Studio.bat').read_text(encoding='utf-8')
         assert 'cd /d "%~dp0app"' in windows
-        assert 'call "Start Horde Studio.bat"' in windows
+        assert 'if exist ".venv\\Scripts\\python.exe"' in windows
         assert '"%~dp0.venv\\Scripts\\python.exe"' in windows
         print('Portable root layout, HTML references, and launcher routing passed.')
         # Boot the actual packaged HTTP handler with fresh config and an OS-
