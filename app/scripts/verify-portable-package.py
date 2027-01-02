@@ -37,7 +37,7 @@ def main():
                 assert '/worlds/tests/' not in '/' + entry.filename, entry.filename
             if args.source:
                 tracked = subprocess.run(['git', '-C', str(args.source.resolve().parent), 'ls-tree', '-r', '-z',
-                                          '--name-only', 'HEAD', '--',
+                                          '--name-only', os.environ.get('HORDE_PACKAGE_REF', 'refs/heads/main'), '--',
                                           'app/worlds', 'app/world-packs', 'app/assets/bundled',
                                           'app/assets/worlds', 'app/assets/bgm'],
                                          check=True, capture_output=True).stdout
