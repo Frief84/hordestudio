@@ -9,7 +9,7 @@ import tempfile
 import unittest
 import venv
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 @unittest.skipUnless(os.name == 'nt', 'Requires native Windows cmd.exe')
 class WindowsLaunchers(unittest.TestCase):
@@ -18,8 +18,7 @@ class WindowsLaunchers(unittest.TestCase):
             root = Path(temporary) / 'Horde Studio portable'
             app = root / 'app'
             app.mkdir(parents=True)
-            shutil.copy2(ROOT/'scripts/portable/Start Horde Studio.bat', root/'Start Horde Studio.bat')
-            shutil.copy2(ROOT/'Start Horde Studio.bat', app/'Start Horde Studio.bat')
+            shutil.copy2(ROOT/'Start Horde Studio.bat', root/'Start Horde Studio.bat')
             (app/'horde_mcp_bridge.py').write_text(
                 'import json,os,sys\nfrom pathlib import Path\n'
                 'Path(os.environ["HORDE_LAUNCH_AUDIT_RESULT"]).write_text(json.dumps({"cwd":os.getcwd(),"args":sys.argv[1:],"text":"旅行 🐉 café"},ensure_ascii=False),encoding="utf-8")\n', encoding='utf-8')

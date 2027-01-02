@@ -5,7 +5,7 @@
 /__pycache__/
 /docs/
 /dist/
-/*.zip
+*.zip
 /*.log
 /.venv/
 /app/node_modules/

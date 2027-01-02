@@ -80,18 +80,21 @@ class PortableReleaseAudit(unittest.TestCase):
     def test_builder_verification_does_not_generate_staged_bytecode(self):
         builder = SCRIPT.with_name('build-portable.sh')
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            project = Path(directory)
+            root = project / 'app'
             scripts = root / 'scripts'
-            scripts.mkdir()
+            scripts.mkdir(parents=True)
             shutil.copyfile(builder, scripts / builder.name)
             shutil.copyfile(SCRIPT, scripts / SCRIPT.name)
             # Exercise the actual shell builder with small runtime fixtures;
             # verifier imports deliberately reproduce Python's cache writes.
             files = builder.read_text().split('for file in ', 1)[1].split('\ndo\n', 1)[0]
             for name in shlex.split(files.replace(chr(92) + chr(10), ' ')):
-                (root / name).write_text('fixture')
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text('fixture')
             for tree in package.TREES:
-                (root / tree).mkdir(parents=True)
+                (root / tree).mkdir(parents=True, exist_ok=True)
             (root / 'virtual_humans/probe.py').write_text('VALUE = 42\n')
             (scripts / 'stage-node-runtimes.py').write_text('pass\n')
             verifier = """import importlib.util, pathlib, sys
@@ -103,14 +106,25 @@ assert m.VALUE == 42
 """
             for name in ('verify-portable-vh2.py', 'verify-portable-humans.py'):
                 (scripts / name).write_text(verifier)
-            for name in ('docs/multiplayer.md', 'docs/vh2/START-HERE.md',
-                         'scripts/portable/Start Horde Studio.command',
-                         'scripts/portable/Start Horde Studio.bat',
-                         'scripts/portable/start-horde-studio.sh',
+            (scripts / 'verify-portable-package.py').write_text('pass\n')
+            for name in ('docs/multiplayer.md', 'docs/version.json', 'docs/vh2/START-HERE.md',
                          'scripts/portable/START HERE.txt'):
                 p = root / name
                 p.parent.mkdir(parents=True, exist_ok=True)
                 p.write_text('fixture')
+            for name in ('Start Horde Studio.command', 'Start Horde Studio.bat',
+                         'start-horde-studio.sh'):
+                (project / name).write_text('fixture')
+            subprocess.run(['git', 'init', '-b', 'main', str(project)], check=True,
+                           capture_output=True)
+            subprocess.run(['git', '-C', str(project), 'add', '--', 'app'], check=True,
+                           capture_output=True)
+            commit_env = {**os.environ, 'GIT_AUTHOR_NAME': 'Test',
+                          'GIT_AUTHOR_EMAIL': 'test@example.invalid',
+                          'GIT_COMMITTER_NAME': 'Test',
+                          'GIT_COMMITTER_EMAIL': 'test@example.invalid'}
+            subprocess.run(['git', '-C', str(project), 'commit', '-m', 'fixture'],
+                           env=commit_env, check=True, capture_output=True)
             env = dict(os.environ)
             env['PATH'] = str(Path(sys.executable).parent) + os.pathsep + env.get('PATH', '')
             env.pop('PYTHONDONTWRITEBYTECODE', None)
@@ -126,7 +140,7 @@ assert m.VALUE == 42
             result = subprocess.run([shell, str(scripts / builder.name), 'fixture'],
                                     env=env, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            with zipfile.ZipFile(root / 'dist/Horde-Studio-vfixture-portable.zip') as archive:
+            with zipfile.ZipFile(project / 'dist/Horde-Studio-vfixture-portable.zip') as archive:
                 self.assertIn('Horde Studio/app/virtual_humans/probe.py', archive.namelist())
                 self.assertFalse(any('__pycache__' in name or name.endswith('.pyc')
                                      for name in archive.namelist()))
