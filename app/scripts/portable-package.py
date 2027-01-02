@@ -26,8 +26,9 @@ def excluded(name):
 
 def tracked_paths(source):
     """Use committed main paths as provenance for shipped runtime trees."""
+    ref = os.environ.get('HORDE_PACKAGE_REF', 'refs/heads/main')
     result = subprocess.run(['git', '-C', str(source.parent), 'ls-tree', '-r', '-z', '--name-only',
-                             'refs/heads/main', '--', *(f'app/{tree}' for tree in TREES)],
+                             ref, '--', *(f'app/{tree}' for tree in TREES)],
                             check=True, capture_output=True)
     return {Path(path.decode('utf-8').removeprefix('app/'))
             for path in result.stdout.split(b'\0') if path}
